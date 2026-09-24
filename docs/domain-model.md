@@ -1,0 +1,229 @@
+# Pogramy — domain model (conceptual)
+
+Last updated: 2026-09-24. Draft. Sources: `glossary.md`, `use-cases.md`, `state-diagrams.md`, `decisions.md` (up to D-040).
+
+Conceptual model: entities, attributes and relationships with cardinalities. It is not a database schema yet — types are indicative, and foreign keys and indexes will be defined in `schema.prisma`. Once `schema.prisma` exists, attributes live there and this document tracks entities, relationships and cardinalities.
+
+Entity and field names match the code (see `glossary.md`). Enum values are written in camelCase here for readability; in `schema.prisma` and `schema.graphql` they are UPPER_SNAKE_CASE (`pending` → `PENDING`, `byInvitee` → `BY_INVITEE`).
+
+Physical model: `apps/api/prisma/schema.prisma`. API contract: `packages/graphql-schema/schema.graphql`.
+
+## Diagram
+
+```mermaid
+erDiagram
+    Player ||--o{ AuthIdentity : "signs in with"
+    Player ||--o{ PushDevice : "receives push on"
+    Player ||--o{ PlayerClub : "declares"
+    Club ||--o{ PlayerClub : "is declared in"
+    Player ||--o{ RecurringWindow : "has recurring windows"
+    Player ||--o{ OneOffWindow : "has one-off windows"
+    Player ||--o{ ClubSuggestion : "suggests"
+    ClubSuggestion }o--o| Club : "results in"
+
+    Player ||--o{ FriendRequest : "sends"
+    Player ||--o{ FriendRequest : "receives"
+    Player ||--o{ Friendship : "is a party to"
+    Player ||--o{ Follow : "follows"
+    Player ||--o{ Follow : "is followed"
+    Player ||--o{ Block : "blocks"
+    Player ||--o{ Block : "is blocked"
+    Player ||--o{ Referral : "creates link"
+    Referral }o--o| Player : "redeemed by"
+
+    Player ||--o{ Invitation : "invites"
+    Player ||--o{ Invitation : "is invited"
+    Club ||--o{ Invitation : "venue"
+    Invitation |o--o| Invitation : "rescheduled as"
+    Invitation ||--o{ Message : "thread"
+    Player ||--o{ Message : "writes"
+    Invitation ||--o{ AttendanceCheck : "0..2 ratings"
+
+    Player ||--o{ Report : "reports"
+    Player ||--o{ Report : "is reported"
+    Report }o--o| Invitation : "from thread"
+    Report }o--o| AttendanceCheck : "no-show dispute"
+
+    Player {
+        uuid id PK
+        string email UK
+        string passwordHash "optional"
+        datetime emailVerifiedAt "optional"
+        datetime termsAcceptedAt "ACC-01"
+        enum role "player | admin"
+        string displayName
+        string avatarUrl "optional"
+        enum preferredSide "left | right | both"
+        enum experience "ranges, D-039"
+        bool hasTournamentExperience "D-039"
+        date availabilityPausedUntil "optional, D-026"
+        datetime onboardedAt "optional, D-024"
+        datetime suspendedAt "optional, D-020"
+        datetime deletedAt "optional, anonymised D-019"
+        datetime createdAt
+    }
+    AuthIdentity {
+        uuid id PK
+        enum provider "google | apple"
+        string providerUserId
+    }
+    PushDevice {
+        uuid id PK
+        string expoPushToken UK
+        enum platform "ios | android"
+        datetime lastSeenAt
+    }
+    Club {
+        uuid id PK
+        string name
+        string city
+        string address "optional"
+        bool active
+    }
+    PlayerClub {
+        datetime createdAt
+    }
+    RecurringWindow {
+        uuid id PK
+        int weekday "1-7"
+        time startTime
+        time endTime
+    }
+    OneOffWindow {
+        uuid id PK
+        date date
+        time startTime
+        time endTime
+    }
+    ClubSuggestion {
+        uuid id PK
+        string name
+        string city
+        enum status "pending | accepted | rejected"
+        datetime createdAt
+        datetime resolvedAt "optional"
+    }
+    FriendRequest {
+        uuid id PK
+        enum status "pending | accepted | declined | cancelled"
+        datetime createdAt
+        datetime respondedAt "optional"
+    }
+    Friendship {
+        datetime createdAt
+    }
+    Follow {
+        datetime createdAt
+    }
+    Block {
+        datetime createdAt
+    }
+    Referral {
+        uuid id PK
+        string token UK
+        datetime createdAt
+        datetime expiresAt "optional, open D-014"
+        datetime usedAt "optional"
+        datetime revokedAt "optional"
+    }
+    Invitation {
+        uuid id PK
+        datetime slotStart
+        datetime slotEnd
+        enum status "pending | accepted | declined | cancelled | expired"
+        enum reason "optional, see below"
+        datetime createdAt
+        datetime respondedAt "optional"
+        datetime closedAt "optional"
+    }
+    Message {
+        uuid id PK
+        string body
+        datetime createdAt
+    }
+    AttendanceCheck {
+        uuid id PK
+        enum kind "inviterRatesInvitee | inviteeRatesInviter"
+        enum status "requested | submitted | expired | cancelled | voided"
+        bool attended "optional, inviterRatesInvitee only"
+        bool levelMatch "optional"
+        datetime requestedAt
+        datetime remindedAt "optional"
+        datetime submittedAt "optional"
+    }
+    Report {
+        uuid id PK
+        enum type "abuse | noShowDispute"
+        enum category "optional, open D-020"
+        string body "optional"
+        enum status "open | resolved | rejected"
+        datetime createdAt
+        datetime resolvedAt "optional"
+    }
+```
+
+## Entities
+
+### Account
+
+| Entity | What it is | Cardinality and rules |
+| --- | --- | --- |
+| `Player` | A player, including the admin (`role`). `termsAcceptedAt` records acceptance of the terms and privacy policy at sign-up (ACC-01). | The row stays after account deletion: personal data is cleared and `deletedAt` is set, so other players' history and ratings keep their references (D-019). |
+| `AuthIdentity` | A Google or Apple account linked to a player. | 0..n per player; (`provider`, `providerUserId`) is unique. Signing in with an existing email links the identity instead of creating a second player. Email + password and magic link use `Player.email` (D-011). |
+| `PushDevice` | A device with an Expo Push token. | 0..n per player. No active device → email is the fallback channel. |
+
+Sessions, magic-link tokens and email-verification tokens are an implementation detail of authentication (open in `tech-stack.md`) and are outside the domain model.
+
+### Clubs and availability
+
+| Entity | What it is | Cardinality and rules |
+| --- | --- | --- |
+| `Club` | A club from the admin-managed list (D-018). | `active = false` hides the club without deleting invitation history. |
+| `PlayerClub` | A declaration "I play at this club". | Player n–m club; the pair is unique. Onboarding requires at least one (D-024). |
+| `RecurringWindow` | A recurring window, e.g. Tuesdays 18:00–21:00 (D-013). | 0..n per player. Applies to all of the player's clubs (D-036). Local time (Europe/Warsaw), so "Tuesday 18:00" does not shift with daylight saving time. |
+| `OneOffWindow` | A window on a specific day (D-013). | 0..n per player. Applies to all of the player's clubs (D-036). |
+| `ClubSuggestion` | A request to add a missing club (D-018). | Submitted by 1 player; once accepted, points to 0..1 created club. |
+
+A player matches a search for a slot and a club when they declared that club (or are a friend or followed player, D-001) and one of their windows covers the slot. Availability is not split per club (D-036).
+
+### Relationships between players
+
+| Entity | What it is | Cardinality and rules |
+| --- | --- | --- |
+| `FriendRequest` | A friend request. | From 1 player to 1 player; at most one pending per pair. |
+| `Friendship` | A friendship (mutual, D-012), created when a friend request is accepted (D-038). | Exactly 2 players; the pair is unique regardless of order. |
+| `Follow` | A follow (one-way, D-012). | Follower → followed; the pair is unique. |
+| `Block` | A block (D-020). | Blocker → blocked. Queries apply it in both directions, but it is stored one-way because only the blocker can unblock. |
+| `Referral` | A single-use Pogramy invite link (D-014). | Created by 1 player; redeemed by 0..1 player. |
+
+### Game loop
+
+| Entity | What it is | Cardinality and rules |
+| --- | --- | --- |
+| `Invitation` | A game invitation for a slot (`slotStart`–`slotEnd`) at a club. | Exactly 1 inviter, 1 invitee (different players), 1 club. The club is agreed between the players; the app does not book courts (D-005, D-036). Previous invitation 0..1 and next 0..1 — the reschedule chain (D-035). Statuses and reasons: `state-diagrams.md`. |
+| `Message` | A message in an invitation thread (D-021). | Belongs to 1 invitation; the author is one of its two parties. The thread of a chain = messages of all invitations in the chain. |
+| `AttendanceCheck` | A post-game rating (D-031). | 0..2 per invitation, at most one of each `kind`. Who rates whom follows from `kind` and the invitation's parties, so there are no separate links to a player. `attended` only for `inviterRatesInvitee`. |
+
+`Invitation.reason`: `byInvitee`, `slotTaken` (for `declined`); `byInviter`, `byInvitee`, `slotFilled`, `rescheduled`, `blocked`, `accountClosed` (for `cancelled`).
+
+### Safety
+
+| Entity | What it is | Cardinality and rules |
+| --- | --- | --- |
+| `Report` | A player report or a no-show dispute (D-020, D-032). | Submitted by 1 player, about 1 player. Optionally points to an invitation (report from a thread) or a rating (`noShowDispute`). |
+
+## Derived values (not stored)
+
+| Value | Derived from |
+| --- | --- |
+| Invitation phase (upcoming, in progress, finished) | `status = accepted` + slot + current time |
+| Taken slot in the invitee's availability | Accepted invitations subtracted from windows at search time; windows are never modified (D-016) |
+| Available players | Windows + clubs + relationships − blocks − paused players − suspended and deleted accounts − taken slots |
+| Attendance score (`attendanceScore`) | `inviterRatesInvitee` ratings with status `submitted` |
+| Level match on the profile | `submitted` ratings of both kinds, aggregate only (D-031) |
+| Game history | Invitations with status `accepted` whose slot has ended (rescheduled ones are `cancelled`, so they drop out on their own) |
+
+## Open
+
+1. **`Referral` expiry** (D-014), **messages of a deleted player** (D-019), **report categories** and **whether a suspended player sees the reason** (D-020) — fields marked as open.
+2. **Experience range values** (D-039) — to be set with the profile screen.

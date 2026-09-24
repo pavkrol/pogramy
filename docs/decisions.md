@@ -1,0 +1,433 @@
+# Pogramy — decision log
+
+Product and technical decisions. Newest first. Format: date, decision, reason, rejected options, status.
+
+Statuses: **accepted** · **conditional** (depends on validation) · **open** (to be decided) · **superseded** (links to the newer one).
+
+UI copy is quoted in Polish (the primary UI language) with an English gloss.
+
+---
+
+## D-041 · Build order: web before mobile, responsive and mobile first
+
+- **Date:** 2026-09-24
+- **Status:** accepted
+- **Decision:**
+  - after the monorepo root, the shared GraphQL package and the API, the web app (`apps/web`) is built before the mobile app,
+  - the web app is responsive and designed mobile first; it is where mobile UI questions (layouts, flows, states) get settled,
+  - the mobile app (`apps/mobile`) follows and reuses the settled design and the shared packages (GraphQL operations and types, zod validation, tokens, domain logic).
+- **Reason:** the author knows the web stack well, so UI problems can be solved faster there. Screen designs and flows transfer to mobile; only UI components are rewritten (shadcn/ui → RN Reusables).
+- **Consequences:** push notifications arrive only with the mobile app — until then the web app relies on email (already the fallback channel). The product stays mobile first (D-009); only the build order changes.
+- **Rejected options:** mobile app first.
+
+## D-040 · "Same slot" for „Mam komplet"
+
+- **Date:** 2026-09-24
+- **Status:** accepted; to be checked in practice
+- **Decision:** „Mam komplet — anuluj pozostałe" ("Team complete — cancel the rest") cancels the inviter's pending invitations with the same club and the identical start and end. Invitations for 19:00 and 19:30 are different slots.
+- **Reason:** the simplest rule without a separate "search" object (D-016, D-022).
+- **Rejected options:** grouping by overlapping time.
+
+## D-039 · Experience as ranges, tournament experience as yes/no
+
+- **Date:** 2026-09-24
+- **Status:** accepted; range values to be set with the profile screen
+- **Decision:** experience (how long the player has played padel) is chosen from ranges (enum). Tournament experience is yes/no — whether the player has ever taken part in tournaments.
+- **Reason:** ranges are easy to show and filter; the level of tournaments is not needed to decide whether to invite someone.
+- **Rejected options:** number of years; free text; tournament level.
+
+## D-038 · Friendship as a separate entity
+
+- **Date:** 2026-09-24
+- **Status:** accepted
+- **Decision:** a friendship is stored as its own `Friendship` record created when a `FriendRequest` is accepted, not as an accepted request.
+- **Reason:** "my friends" queries and unfriending stay simple; it costs one table.
+- **Rejected options:** treating an accepted `FriendRequest` as the friendship.
+
+## D-037 · Blocking and account deletion cancel accepted invitations too
+
+- **Date:** 2026-09-24
+- **Status:** accepted; changes D-019 and D-020
+- **Decision:**
+  - blocking a player and deleting (or suspending, D-034) an account cancel both pending and accepted game invitations between the affected players,
+  - the other party always gets a push that the invitation was cancelled — whether they were the inviter or the invitee. After a block the notification does not reveal the block (D-020).
+- **Reason:** after a block nobody wants to meet on court, and a deleted account will not show up. The other party must know in time to find someone else.
+- **Rejected options:** cancelling only pending invitations and leaving accepted ones.
+
+## D-036 · Availability windows are shared across a player's clubs
+
+- **Date:** 2026-09-24
+- **Status:** accepted; clarifies D-001 and D-013
+- **Decision:**
+  - a player declares their clubs and their availability windows separately; every window applies to all of the player's clubs,
+  - there is no per-club availability,
+  - a player matches a search for a slot and a club when they declared that club (or are a friend or followed player) and one of their windows covers the slot,
+  - a game invitation still names a club; the players agree on it between themselves, usually in the thread. The app does not book courts (D-005).
+- **Reason:** simplest to build and to fill in during onboarding. Without a booking system, availability per club adds no value — players settle the venue themselves.
+- **Rejected options:** windows assigned to specific clubs ("Tuesdays in Gdynia, Saturdays in Sopot").
+
+## D-035 · Rescheduling a game invitation
+
+- **Date:** 2026-09-24
+- **Status:** accepted; complements D-034
+- **Decision:**
+  - the inviter can change the slot (and club) of a pending or accepted game invitation until the original slot starts,
+  - in one transaction the old invitation → `cancelled` with reason `rescheduled`, and a new `pending` invitation is created with the new slot and a link to the previous one (`previousInvitationId`),
+  - the new invitation must meet the same conditions as sending one (no block, slot in the future, no conflict); the re-invite ban from D-034 does not apply because the old invitation was not declined,
+  - if the old invitation was accepted, the slot returns to the invitee's availability and the new one has to be accepted again,
+  - thread: messages from earlier invitations in the chain are shown in the new one; new messages go to the current invitation,
+  - the invitee gets a single push „Termin zmieniony” ("Time changed"), not "cancelled" followed by "new invitation",
+  - an invitee who wants a different slot says so in the thread; there is no reschedule action for the invitee.
+- **Reason:** agreeing on a time in the thread is a natural scenario. The solution adds no new status and no in-place editing, and it does not clash with the re-invite ban.
+- **Rejected options:** cancel and manually re-invite (the invitee sees "cancelled", and if they declined first, the ban blocks the new slot); a re-invite ban limited to the identical slot (easy to work around); in-place editing with an `accepted` → `pending` transition (the most logic).
+
+## D-034 · Game invitation state rules: suspension, invites outside availability, availability changes, re-invites
+
+- **Date:** 2026-09-24
+- **Status:** accepted
+- **Decision:**
+  - suspending an account works like closing it: the suspended player's pending and accepted invitations → `cancelled` (`accountClosed`), and the other party gets a push,
+  - inviting from a profile for a slot outside the invitee's availability is allowed — it is a "maybe after all?" question; the invitee responds as usual,
+  - removing an availability window or a club does not change pending or accepted invitations (pausing is handled by D-029),
+  - after a decline (`declined`, `byInvitee`) the same inviter cannot invite the same player again for an overlapping slot — protection against harassment,
+  - „Mam komplet — anuluj pozostałe” ("Team complete — cancel the rest") has its own reason `slotFilled`, so the invitee sees "Team already complete" instead of "Invitation cancelled".
+- **Reason:** closes the gaps found in `state-diagrams.md` with the simplest rules and no new statuses.
+- **Rejected options:** none — the proposals from `state-diagrams.md` were accepted as they were.
+- **To clarify:** ~~rescheduling after agreeing in the thread vs. the re-invite ban~~ — resolved in D-035.
+
+## D-033 · Rating request right after the slot ends
+
+- **Date:** 2026-09-24
+- **Status:** accepted
+- **Decision:** the rating request (SYS-03) goes to both parties right after the slot ends, at any time of day.
+- **Reason:** the earlier note "1 h after the slot, after 22:00 → 9:00" had ended up in `use-cases.md` and `state-diagrams.md` without being agreed.
+- **Rejected options:** a 1-hour delay; moving night-time requests to the morning.
+- **To clarify:** when the single reminder is sent before the request expires.
+
+## D-032 · Wrongful "didn't show up": notification and „To pomyłka"
+
+- **Date:** 2026-09-22
+- **Status:** conditional — to be revisited
+- **Decision:**
+  - a player marked as absent gets a neutrally worded push, e.g. „Gracz X oznaczył, że nie pojawiłeś się na grze (klub, termin). Jeśli to pomyłka, daj nam znać" ("Player X marked that you didn't show up for the game (club, slot). If this is a mistake, let us know"),
+  - the „To pomyłka" ("That's a mistake") button creates a report in the admin panel (the same mechanism as a player report, D-020),
+  - the admin can void the no-show rating; the cancelled level rating given by the marked player is then restored (D-031).
+- **Reason:** an accusation with no way to respond is frustrating and drives people away. Reusing reports needs no new logic, and at small scale manual handling is manageable.
+- **Rejected options:** notification only, with no way to respond; automatically ignoring disputed ratings (everyone would dispute every no-show).
+
+## D-031 · Asymmetric rating, aggregate only
+
+- **Date:** 2026-09-22
+- **Status:** accepted; changes D-030
+- **Decision:**
+  - the inviter rates the invitee: did they show up, and was their level consistent with what they declared,
+  - the invitee rates only the inviter's level, not attendance,
+  - if the inviter marks the invitee as absent, the level rating given by the invitee is cancelled — marked as cancelled, not deleted, so it can be restored (D-032),
+  - individual ratings are never shown; the profile shows only the aggregate.
+- **Reason:** the inviter organises the game and has the court — their not showing up is not a realistic scenario. An absent player could not judge the level. The aggregate does not hide a rating from the rated player (with one rater per game they know who it was), but it keeps it from being shown to others.
+- **Rejected options:** fully symmetric rating (D-030); deleting the cancelled level rating.
+
+## D-030 · Mutual rating after the slot
+
+- **Date:** 2026-09-22
+- **Status:** superseded by D-031
+- **Decision:** after the slot ends, both parties rate each other with the same two questions: did the other party show up, and was their level consistent with what they declared (D-004). Both get a rating request.
+- **Reason:** the inviter may also fail to show up or overstate their level; attendance should apply to every player, not only to those who accept invitations.
+- **Rejected options:** rating only the invitee.
+- **To clarify:** risk of retaliation ("he gave me 'didn't show up', so I'll give him the same"). Proposal: independent ratings (neither party sees the other's rating before submitting their own) and only an aggregate on the profile, without showing who rated.
+
+## D-029 · Pausing availability vs. pending invitations: the player decides
+
+- **Date:** 2026-09-22
+- **Status:** accepted; complements D-026
+- **Decision:** if a player has pending game invitations in the pause period, setting the pause shows „W tym okresie masz X oczekujących zaproszeń. Co chcesz z nimi zrobić?" ("You have X pending invitations in this period. What do you want to do with them?") with the options „Odrzuć wszystkie" ("Decline all") and „Przejdź do zaproszeń" ("Go to invitations"). Nothing is declined automatically. Accepted invitations in that period stay unchanged.
+- **Reason:** pausing can be deliberate — the player does not want new invitations but may want to accept ones they already have.
+- **Rejected options:** automatically declining pending invitations.
+
+## D-028 · Cancelling an accepted invitation does not affect attendance (MVP)
+
+- **Date:** 2026-09-22
+- **Status:** accepted; to be revisited after MVP
+- **Decision:**
+  - either party can cancel an accepted game invitation until the slot starts,
+  - cancelling returns the slot to the invitee's availability and does not affect either party's attendance score,
+  - a cancelled invitation is not rated.
+- **Reason:** penalties for late cancellation need time thresholds, exceptions and dispute handling — a lot of logic without data on whether it is a real problem.
+- **Rejected options:** counting a late cancellation as a no-show.
+- **Revisit after MVP:** if late cancellations turn out to be a problem — e.g. a separate late-cancellation counter on the profile.
+
+## D-027 · Accepting an invitation declines overlapping invitations
+
+- **Date:** 2026-09-22
+- **Status:** accepted; complements D-016
+- **Decision:**
+  - when the invitee accepts a game invitation, their other pending invitations for an overlapping slot are declined automatically, in the same transaction,
+  - inviters of the declined invitations get a push; the UI shows that the player is already busy at that time, not that they refused (status `declined` with reason `slotTaken`).
+- **Reason:** after acceptance the slot disappears from the invitee's availability anyway, so the other invitations can no longer succeed. Inviters learn sooner that they need to keep looking.
+- **Rejected options:** keeping pending invitations and showing the conflict only on an attempt to accept; a separate status instead of a decline reason.
+
+## D-026 · Pausing availability
+
+- **Date:** 2026-09-22
+- **Status:** accepted
+- **Decision:** a player can pause their availability until a chosen date (holiday, injury) and resume earlier. Windows stay saved, but until that date the player does not appear among available players. They are still visible in „Gracze w klubie" ("Club players"). Resuming happens automatically after the date — it is a query condition, not a background job.
+- **Reason:** recurring windows show a player even when they are not playing; invitations expire unanswered, and searchers lose time and trust in the list. Deleting and recreating windows is too much work.
+- **Rejected options:** only deleting windows manually; a pause without an end date (easy to forget to resume).
+- **To clarify:** ~~what happens to pending invitations during a pause~~ — resolved in D-029.
+
+## D-025 · Discovering players: „Gracze w klubie"; swipe after MVP
+
+- **Date:** 2026-09-22
+- **Status:** accepted
+- **Decision:**
+  - a new screen „Gracze w klubie" ("Club players"): players who declared the same clubs as me, without a time filter,
+  - from the list you open a profile, which offers: follow, add friend, invite to a game,
+  - following serves as a lightweight way to look for a regular partner: you see them among available players when they are available,
+  - swipe, regular-partner matching and other ways of browsing (outside my clubs, by name) come back when clubs have more users.
+- **Reason:** the scope covered only searching for a slot, and the original need — discovering players and finding a regular partner — had disappeared from it. The list is in practice "available players" without a time window, so it is cheap. With few players, swipe runs out after a few cards, adds a third relationship ("match") next to friends and follows, and needs a matching order, i.e. an algorithm.
+- **Rejected options:** swipe in v1; swipe as the way to choose whom to invite for a slot (one card at a time is too slow for last-minute searches).
+- **To clarify:** list order (no algorithm, e.g. last activity); filters (e.g. side).
+
+## D-024 · Onboarding when creating a profile
+
+- **Date:** 2026-09-22
+- **Status:** accepted
+- **Decision:** after sign-up the player goes through onboarding: profile basics and at least one club are required; availability is strongly suggested but can be skipped.
+- **Reason:** a player with no club and no availability is invisible in lists, so the loop does not work from day one.
+- **Rejected options:** completing the profile at any time, without guidance.
+
+## D-023 · Adding friends: from a profile and from a link, also for existing accounts
+
+- **Date:** 2026-09-22
+- **Status:** accepted; complements D-014
+- **Decision:**
+  - the player profile has „Dodaj do znajomych" ("Add friend") and „Obserwuj" ("Follow") actions; you reach a profile from available players, „Gracze w klubie", game history and relationships,
+  - the single-use invite link also works when the recipient already has an account: it opens the question „Dodać <osoba> do znajomych?" ("Add <person> as a friend?").
+- **Reason:** a regular partner who signed up on their own was impossible to find. One link mechanism for new and existing accounts, with no search by name.
+- **Rejected options:** searching players by name in v1.
+
+## D-022 · Multiple game invitations for the same slot
+
+- **Date:** 2026-09-22
+- **Status:** accepted; complements D-016
+- **Decision:**
+  - the inviter can send many invitations for the same slot and club,
+  - once one of them is accepted, the action „Mam komplet — anuluj pozostałe" ("Team complete — cancel the rest") appears; it cancels only the pending invitations for that slot.
+- **Reason:** usually more than one player is missing, and when searching at the last minute nobody invites one person at a time and waits for an answer.
+- **Rejected options:** one pending invitation at a time; a "looking for 1/2/3" field with automatic cancellation (brings back a "search" object, contradicting D-016).
+- **To clarify:** what if more people accept than needed — the inviter cancels the extra invitations with a message.
+
+## D-021 · Thread in a game invitation; chat with friends out of v1
+
+- **Date:** 2026-09-22
+- **Status:** accepted
+- **Decision:**
+  - each game invitation has a message thread between the inviter and the invitee,
+  - the thread becomes read-only after the slot ends and after the invitation is declined, cancelled or expires,
+  - no chat with friends and no conversation list,
+  - post-game reactions (e.g. "thanks for the game") postponed until after MVP.
+- **Reason:** the thread is short-lived, has two participants and fits the current stack (push with grouping, polling every ~5 s). Chat with friends duplicates WhatsApp, where that conversation happens anyway, and as a separate product (conversation list, unread state, moderation) it would need real-time messaging, deliberately out of v1. Reactions do not feed the attendance loop, and counted on a profile they would become badges.
+- **Rejected options:** a single message when sending the invitation; chat with friends; post-game reactions in MVP.
+- **To clarify:** whether accepting an invitation requires a message; message length limit.
+
+## D-020 · Blocking and reporting players
+
+- **Date:** 2026-09-22
+- **Status:** accepted
+- **Decision:**
+  - a player can block and unblock another player; the blocked player is not told,
+  - a block works both ways: the players do not see each other among available players and cannot invite each other (to a game or as friends); an existing friendship and follows are removed, and pending invitations are cancelled (accepted ones too — D-037),
+  - a player can report another player; the report goes to the admin panel,
+  - the admin can suspend an account (reversibly) or delete it.
+- **Reason:** the app connects strangers and lets them message each other; the App Store (Guideline 1.2) requires blocking and reporting in such apps. Suspension is a milder, reversible response to a report than deletion.
+- **Rejected options:** notifying the blocked player; no blocking in MVP.
+- **To clarify:** report categories; whether a suspended player sees the reason. ~~What happens to a suspended player's invitations~~ — resolved in D-034.
+
+## D-019 · Account deletion with anonymisation
+
+- **Date:** 2026-09-22
+- **Status:** accepted
+- **Decision:**
+  - a player can delete their account in the app; the admin can delete an account from the panel,
+  - personal data is deleted and the account anonymised: game history and ratings on the other party's side stay, without data identifying the deleted player,
+  - deletion removes relationships and cancels pending invitations (accepted ones too — D-037).
+- **Reason:** the App Store requires in-app account deletion (Guideline 5.1.1(v)), and GDPR requires the right to erasure. Anonymisation keeps other players' history and attendance intact.
+- **Rejected options:** hard cascading deletion; deletion only on request by email.
+- **To clarify:** what happens to the deleted player's messages in threads; whether there is a grace period before deletion.
+
+## D-018 · Admin-managed clubs + missing club suggestions
+
+- **Date:** 2026-09-22
+- **Status:** accepted; admin panel details open
+- **Decision:**
+  - the club list is seeded in the database at launch; players do not create clubs,
+  - the admin (the project author) adds and edits clubs in the admin panel,
+  - a player who does not see their club can suggest it („Nie widzisz swojego klubu? Daj nam znać" — "Can't see your club? Let us know"); the suggestion goes to the admin panel, where the admin creates the club or rejects it.
+- **Reason:** control over the list with no duplicates or typos ("Padel Gdynia" vs "Gdynia Padel"), which is essential because clubs drive the list of available players (D-001). Suggestions let the list grow beyond the starting set.
+- **Rejected options:** clubs created by players.
+- **To clarify:** admin panel scope; proposed: protected `/admin` routes in `apps/web` and a role on the player account, no separate app; whether a suggestion also emails the admin (Resend).
+
+## D-017 · Interface style: calmer, inspired by Sequel
+
+- **Date:** 2026-09-22
+- **Status:** accepted
+- **Decision:** complements D-015 in the design system:
+  - borderless cards (lighter card background, 24–28 px radius), darker screen background in the dark theme,
+  - a large left-aligned title and round icon buttons instead of a navigation bar,
+  - a floating pill-shaped navigation: Dziś (Today), Dostępność (Availability), Profil (Profile) + a separate round „Szukam gracza" ("Find a player") button (lime),
+  - filters: the active one filled, inactive ones as plain text; buttons as pills,
+  - lime only on „Szukam gracza" and on one highlighted element per screen; „Zaproś" ("Invite") is neutral,
+  - progress and counters as bars and ticks (e.g. attendance 14/14).
+- **Reason:** a calm, clear, unobtrusive interface the author likes (Sequel); one accent instead of several.
+- **Rejected options:** 4 tabs with "Available players" in the navigation; a lime „Zaproś" button on every card.
+- **To clarify:** font — Manrope or system (SF Pro / Roboto); glass effect on iOS 26.
+
+## D-016 · No "match" object: a game invitation with a slot
+
+- **Date:** 2026-09-22
+- **Status:** accepted
+- **Decision:**
+  - the main list shows available players (D-003 unchanged),
+  - the app does not create matches or line-ups,
+  - the searcher picks a slot and a club, then sends the chosen player a game invitation for that slot,
+  - accepting the invitation changes the invitee's availability: the slot is no longer free,
+  - after the slot ends, the inviter gets a notification asking for a rating: did the invitee show up, and was their level consistent with what they declared (D-004 — no skill rating on a scale),
+  - game history is derived from accepted invitations.
+- **Reason:** the app connects two people for a slot; the match and the line-up exist outside it (court booked in Playtomic, the rest of the line-up arranged elsewhere). Fewer objects and screens to build and maintain.
+- **Rejected options:** a "match" object with a 4-player line-up, a match screen, a "line-up confirmed" status; a list of "looking for a player" posts.
+- **Consequences:** only the invitee is rated; the match screen and the "line-up confirmed" notification disappear.
+- **To clarify:** whether the inviter must confirm after acceptance; cancellation by either party; whether the invitee also rates the inviter.
+
+## D-015 · Visual direction: „Kort nocą" (Court at night) with a "ball" accent
+
+- **Date:** 2026-09-17
+- **Status:** accepted; accent conditional; complemented by D-017
+- **Decision:** dark court green as the brand colour (`primary`, `hero`), "ball" lime as the only action accent (`highlight`), Manrope font, both themes (light and dark, switchable). Statuses: success, info, warning, error, neutral. Design system: the "Pogramy — design system" artifact.
+- **Reason:** a serious, "premium" feel without garishness; green and the ball evoke padel; one clear accent brings a calm base to life.
+- **Rejected options:** Grafit (monochrome, no identity), Granat i mosiądz — navy and brass (the serif is less dynamic); Miedź — copper accent (too close to warnings) and Lazur — azure accent (clashes with info).
+- **To clarify:** whether green + lime is too generic — the accent may change; swapping it affects only the `highlight*` tokens.
+
+## D-014 · Pogramy invite links: single-use, no automatic relationship
+
+- **Date:** 2026-09-16
+- **Status:** accepted
+- **Decision:**
+  - the invite link is single-use, generated for a specific person and consumed at sign-up,
+  - redeeming it does not create any relationship automatically,
+  - at the end of sign-up the new player sees „Dodać <osoba> do znajomych?" ("Add <person> as a friend?"); "yes" sends a regular friend request, which the inviting player must accept.
+- **Reason:** a permanent link could circulate online; posted in a group, it would give the inviter dozens of random friends. Both sides consciously confirm the friendship, consistent with the relationship model (D-012). There is no separate code path — it is the same friend request mechanism.
+- **Rejected options:** a permanent player link; automatically adding as a friend after signing up from a link.
+- **To clarify:** link expiry and revocation; whether to also offer „Obserwuj" ("Follow") at the end of sign-up; how to pass the token after the app is installed (see `tech-stack.md`).
+
+## D-013 · Availability windows: recurring and one-off
+
+- **Date:** 2026-09-16
+- **Status:** accepted
+- **Decision:** a player can declare two kinds of windows: recurring (e.g. "Tuesdays 18:00–21:00") and one-off (a specific day and hours).
+- **Reason:** recurring windows are the basis and work without the player being in the app; one-off windows let a player offer a specific day outside their usual routine.
+
+## D-012 · Relationships: friends (mutual) and follows (one-way)
+
+- **Date:** 2026-09-16
+- **Status:** accepted
+- **Decision:** two kinds of relationships between players:
+  - **Friends** — a mutual relationship; requires a friend request and its acceptance.
+  - **Follows** — a one-way relationship, without the other party's consent. A followed player appears among the follower's available players when available.
+  - Friends and followed players are shown among available players regardless of club.
+- **Reason:** after a good game you want to see that person's availability, but adding them as a friend feels like a commitment. Following gives visibility without commitment.
+- **Rejected options:** a single friend relationship created automatically after a game together.
+- **To clarify (later):** whether a followed player knows who follows them; whether they can block it; how friends differ from follows in practice beyond mutuality (e.g. list priority, notifications).
+
+## D-011 · Sign-in: four methods, Apple in MVP
+
+- **Date:** 2026-09-16
+- **Status:** accepted
+- **Decision:** email + password, magic link, Google and Apple, all in MVP.
+- **Reason:** a low barrier to entry on the phone. App Store Guideline 4.8 requires, alongside Google sign-in, an equivalent service that can hide the email (in practice, Apple); our own email sign-in does not satisfy it. An Apple Developer account is needed for publishing anyway.
+- **Rejected options:** Apple after MVP; email + password only.
+
+## D-010 · Hosting: Railway + Cloudflare + Resend, no AWS
+
+- **Date:** 2026-09-16
+- **Status:** accepted
+- **Decision:** API with background jobs and PostgreSQL on Railway (EU region), web as a static SPA on Cloudflare, email via Resend.
+- **Reason:** the least maintenance work, cost around USD 10–15/month. The API runs in a Docker container, so moving to a VPS stays easy.
+- **Rejected options:** AWS + Terraform (high fixed costs without traffic in a previous project), Hetzner + Dokploy (more maintenance work; an alternative for later), Render (free instance sleeps), Neon (pg-boss exhausts the free tier).
+
+## D-009 · Native apps (Expo) + a separate web app (Vite) instead of a PWA
+
+- **Date:** 2026-09-16
+- **Status:** accepted; supersedes D-006
+- **Decision:** React Native + Expo for iOS and Android, a separate web app as a Vite SPA with a typical web stack.
+- **Reason:** full push notifications without PWA limitations on iOS. Expo can share TypeScript, GraphQL codegen and zod with the monorepo. The separate web app should showcase typical web skills and be able to evolve independently.
+- **Rejected options:** PWA, Flutter (new language, no sharing with the monorepo), Expo for web too (one UI, but a less "webby" web app).
+
+## D-008 · Technology stack
+
+- **Date:** 2026-09-16
+- **Status:** accepted
+- **Decision:** TypeScript across the project; details in `tech-stack.md`. Web: Vite 8, React 19, TanStack Router + Query, shadcn/ui + Tailwind v4, React Hook Form. Mobile: Expo, Expo Router, TanStack Query, RN Reusables + Uniwind. API: Fastify 5, Apollo Server 5, Prisma 7, PostgreSQL, pg-boss. Contract: `schema.graphql` + GraphQL Code Generator. Tests: Vitest, Testing Library, Playwright. CI: GitHub Actions.
+- **Reason:** a stack known from a previous project, updated and fitted to the product (push, background jobs, mobile). New elements only where the product needs them.
+- **Rejected options:** Next.js (SSR brings nothing to an app behind sign-in, server cost), Apollo Client (duplicates TanStack Query), Mantine (shadcn/ui gives one UI model with mobile), TanStack Form (preference for RHF), WebSockets in MVP.
+
+## D-007 · Second project goal: portfolio
+
+- **Date:** 2026-09-16
+- **Status:** accepted
+- **Decision:** besides the product goal, the project should be a CV item that demonstrates skills.
+- **Consequences:** craftsmanship matters too: architecture, tests, CI, documentation and a readable repository.
+
+## D-006 · PWA instead of a native app, mobile first
+
+- **Date:** 2026-09-16
+- **Status:** superseded by D-009
+- **Decision:** a PWA installed from a link; design for phones only.
+
+## D-005 · No integration with clubs or booking systems
+
+- **Date:** 2026-09-16
+- **Status:** accepted
+- **Decision:** no integration with Playtomic, kluby.org or club systems. Courts are booked wherever they always are.
+- **Reason:** every integration means negotiations and dependence on someone else's decision. A club will not abandon Playtomic.
+- **Rejected options:** court booking, payments and cost splitting, a slot marketplace.
+
+## D-004 · Attendance instead of a skill rating
+
+- **Date:** 2026-09-16
+- **Status:** accepted
+- **Decision:** we do not rate playing level on a scale. After the slot we collect two bits: showed up / didn't, and level consistent with what was declared (collection details: D-016).
+- **Reason:** the main fear about playing with a stranger is "they won't show up", not "they'll be weaker". A rating is a race that cannot be won (Playtomic, PADLR/OpenSkill).
+- **Rejected options:** ELO / OpenSkill rating, statistics and achievements.
+- **Open:** the name of the score in the UI (collision with *reliability* in Playtomic), see `glossary.md`.
+
+## D-003 · Searching by declared availability (inversion)
+
+- **Date:** 2026-09-16
+- **Status:** accepted; confirmed 2026-09-22 (D-016)
+- **Decision:** the person missing a player searches players who declared availability. They do not create a match and do not wait.
+- **Reason:** works without the other party being in the app. Sets the product apart from Playtomic, Lunda and Padel2All.
+- **Rejected options:** the "create an open match and wait" model; a list of "looking for a player" posts.
+
+## D-002 · We work alongside Playtomic, not instead of it
+
+- **Date:** 2026-09-16
+- **Status:** accepted
+- **Decision:** Pogramy only helps find a player. Booking stays where it is.
+- **Reason:** competing with Playtomic on polish and reach makes no sense.
+
+## D-001 · Search scope and cold start: clubs + relationships + invite links
+
+- **Date:** 2026-09-16
+- **Status:** accepted; clarified by D-036
+- **Decision:** three complementary mechanisms:
+  1. **Clubs** — the list of available players is based on the clubs a player declared. You look for a player for a slot at a specific club, so you see players who declared that club and are available at that time (availability is shared across clubs, D-036).
+  2. **Friends and followed players** — shown among available players regardless of club, when available in the window, even if they did not declare that club (relationship details: D-012).
+  3. **Pogramy invite links** — a player invites their regular partners to the app with a single-use link (details: D-014).
+- **Reason:** clubs reflect how games are really arranged (the court is already booked at a specific place). Relationships start the social graph from the first games. Invite links solve the cold start: every user brings their own group, so the app makes sense even without a critical mass in a club.
+- **Rejected options:** city or radius (a long but poorly targeted list), clubs only (an empty list in clubs with few users).
+- **Note:** showing friends and followed players from outside the club is an assumption to test in practice — easy to change.
+- **To clarify:** order of the available players list (decide later).
+
+## Out of scope for v1 (summary)
+
+Matches and line-ups as objects · chat with friends · court booking · payments and cost splitting · slot marketplace · Americano/Mexicano · statistics and achievements · skill rating · swipe and regular-partner matching (after MVP) · game clips (after MVP). Reasons in `product-scope.md`.

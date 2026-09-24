@@ -1,0 +1,475 @@
+// Pogramy — physical data model (Prisma 7).
+// Conceptual model and rules: docs/domain-model.md, docs/state-diagrams.md, docs/decisions.md.
+//
+// Conventions
+// - Models and fields in camelCase/PascalCase; tables and columns in snake_case (@@map / @map),
+//   so raw SQL (e.g. the available players query) needs no quoting.
+// - Enum values in UPPER_SNAKE_CASE, shared 1:1 with schema.graphql.
+// - All timestamps are timestamptz in UTC. Availability windows are local wall-clock time
+//   (Europe/Warsaw) stored as minutes from midnight, so "Tuesday 18:00" survives DST changes.
+// - Players are never hard-deleted: deletion anonymises the row (D-019), so relations to
+//   Player default to Restrict. Rows owned by a player (windows, devices, identities) cascade.
+//
+// Constraints Prisma cannot express are listed at the bottom and go into a SQL migration.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Prisma 7: the connection URL lives in prisma.config.ts, not here.
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Role {
+  PLAYER
+  ADMIN
+}
+
+enum PreferredSide {
+  LEFT
+  RIGHT
+  BOTH
+}
+
+/// Ranges are provisional; final values are set with the profile screen (D-039).
+enum ExperienceRange {
+  LESS_THAN_1_YEAR
+  ONE_TO_THREE_YEARS
+  THREE_TO_FIVE_YEARS
+  MORE_THAN_5_YEARS
+}
+
+enum AuthProvider {
+  GOOGLE
+  APPLE
+}
+
+enum DevicePlatform {
+  IOS
+  ANDROID
+}
+
+enum ClubSuggestionStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  EXPIRED
+}
+
+/// DECLINED: BY_INVITEE, SLOT_TAKEN. CANCELLED: BY_INVITER, BY_INVITEE, SLOT_FILLED,
+/// RESCHEDULED, BLOCKED, ACCOUNT_CLOSED. See docs/state-diagrams.md.
+enum InvitationReason {
+  BY_INVITEE
+  SLOT_TAKEN
+  BY_INVITER
+  SLOT_FILLED
+  RESCHEDULED
+  BLOCKED
+  ACCOUNT_CLOSED
+}
+
+enum AttendanceCheckKind {
+  INVITER_RATES_INVITEE
+  INVITEE_RATES_INVITER
+}
+
+enum AttendanceCheckStatus {
+  REQUESTED
+  SUBMITTED
+  EXPIRED
+  CANCELLED
+  VOIDED
+}
+
+enum ReportType {
+  ABUSE
+  NO_SHOW_DISPUTE
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  REJECTED
+}
+
+// ─── Account ──────────────────────────────────────────────────────────────────
+
+model Player {
+  id                      String           @id @default(uuid(7)) @db.Uuid
+  /// Stored lowercased by the application.
+  email                   String           @unique
+  passwordHash            String?          @map("password_hash")
+  emailVerifiedAt         DateTime?        @map("email_verified_at") @db.Timestamptz(3)
+  termsAcceptedAt         DateTime         @map("terms_accepted_at") @db.Timestamptz(3)
+  role                    Role             @default(PLAYER)
+  displayName             String           @map("display_name")
+  avatarUrl               String?          @map("avatar_url")
+  /// Profile fields are optional until onboarding is completed (D-024).
+  preferredSide           PreferredSide?   @map("preferred_side")
+  experience              ExperienceRange?
+  hasTournamentExperience Boolean?         @map("has_tournament_experience")
+  availabilityPausedUntil DateTime?        @map("availability_paused_until") @db.Date
+  onboardedAt             DateTime?        @map("onboarded_at") @db.Timestamptz(3)
+  suspendedAt             DateTime?        @map("suspended_at") @db.Timestamptz(3)
+  deletedAt               DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  createdAt               DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  authIdentities   AuthIdentity[]
+  pushDevices      PushDevice[]
+  clubs            PlayerClub[]
+  recurringWindows RecurringWindow[]
+  oneOffWindows    OneOffWindow[]
+  clubSuggestions  ClubSuggestion[]
+
+  sentFriendRequests     FriendRequest[] @relation("FriendRequestSender")
+  receivedFriendRequests FriendRequest[] @relation("FriendRequestReceiver")
+  friendshipsAsA         Friendship[]    @relation("FriendshipPlayerA")
+  friendshipsAsB         Friendship[]    @relation("FriendshipPlayerB")
+  following              Follow[]        @relation("FollowFollower")
+  followers              Follow[]        @relation("FollowFollowed")
+  blocking               Block[]         @relation("BlockBlocker")
+  blockedBy              Block[]         @relation("BlockBlocked")
+  createdReferrals       Referral[]      @relation("ReferralCreator")
+  redeemedReferrals      Referral[]      @relation("ReferralRedeemer")
+
+  sentInvitations     Invitation[] @relation("InvitationInviter")
+  receivedInvitations Invitation[] @relation("InvitationInvitee")
+  messages            Message[]
+
+  reportsSubmitted Report[] @relation("ReportReporter")
+  reportsReceived  Report[] @relation("ReportReported")
+
+  @@map("players")
+}
+
+model AuthIdentity {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  playerId       String       @map("player_id") @db.Uuid
+  provider       AuthProvider
+  providerUserId String       @map("provider_user_id")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@index([playerId])
+  @@map("auth_identities")
+}
+
+model PushDevice {
+  id            String         @id @default(uuid(7)) @db.Uuid
+  playerId      String         @map("player_id") @db.Uuid
+  expoPushToken String         @unique @map("expo_push_token")
+  platform      DevicePlatform
+  lastSeenAt    DateTime       @map("last_seen_at") @db.Timestamptz(3)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@index([playerId])
+  @@map("push_devices")
+}
+
+// ─── Clubs and availability ───────────────────────────────────────────────────
+
+model Club {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String
+  city      String
+  address   String?
+  /// Inactive clubs are hidden from lists but keep their history (D-018).
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  players     PlayerClub[]
+  invitations Invitation[]
+  suggestions ClubSuggestion[]
+
+  @@unique([name, city])
+  @@map("clubs")
+}
+
+/// "I play at this club". Availability windows apply to all of a player's clubs (D-036).
+model PlayerClub {
+  playerId  String   @map("player_id") @db.Uuid
+  clubId    String   @map("club_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  club   Club   @relation(fields: [clubId], references: [id], onDelete: Restrict)
+
+  @@id([playerId, clubId])
+  @@index([clubId])
+  @@map("player_clubs")
+}
+
+/// Recurring window, e.g. Tuesdays 18:00–21:00 (D-013). Local time, minutes from midnight.
+model RecurringWindow {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  playerId    String   @map("player_id") @db.Uuid
+  /// ISO weekday: 1 = Monday … 7 = Sunday.
+  weekday     Int      @db.SmallInt
+  startMinute Int      @map("start_minute") @db.SmallInt
+  endMinute   Int      @map("end_minute") @db.SmallInt
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@index([playerId])
+  @@index([weekday])
+  @@map("recurring_windows")
+}
+
+/// One-off window on a specific day (D-013). Local date and time, minutes from midnight.
+model OneOffWindow {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  playerId    String   @map("player_id") @db.Uuid
+  date        DateTime @db.Date
+  startMinute Int      @map("start_minute") @db.SmallInt
+  endMinute   Int      @map("end_minute") @db.SmallInt
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@index([playerId])
+  @@index([date])
+  @@map("one_off_windows")
+}
+
+model ClubSuggestion {
+  id            String               @id @default(uuid(7)) @db.Uuid
+  submittedById String               @map("submitted_by_id") @db.Uuid
+  name          String
+  city          String
+  status        ClubSuggestionStatus @default(PENDING)
+  /// Set when the admin creates the club from this suggestion.
+  clubId        String?              @map("club_id") @db.Uuid
+  createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt    DateTime?            @map("resolved_at") @db.Timestamptz(3)
+
+  submittedBy Player @relation(fields: [submittedById], references: [id])
+  club        Club?  @relation(fields: [clubId], references: [id])
+
+  @@index([status])
+  @@map("club_suggestions")
+}
+
+// ─── Relationships between players ────────────────────────────────────────────
+
+model FriendRequest {
+  id          String              @id @default(uuid(7)) @db.Uuid
+  senderId    String              @map("sender_id") @db.Uuid
+  receiverId  String              @map("receiver_id") @db.Uuid
+  status      FriendRequestStatus @default(PENDING)
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  respondedAt DateTime?           @map("responded_at") @db.Timestamptz(3)
+
+  sender   Player @relation("FriendRequestSender", fields: [senderId], references: [id])
+  receiver Player @relation("FriendRequestReceiver", fields: [receiverId], references: [id])
+
+  @@index([receiverId, status])
+  @@index([senderId, status])
+  @@map("friend_requests")
+}
+
+/// Mutual friendship (D-012, D-038). The pair is stored once with playerAId < playerBId.
+model Friendship {
+  playerAId String   @map("player_a_id") @db.Uuid
+  playerBId String   @map("player_b_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  playerA Player @relation("FriendshipPlayerA", fields: [playerAId], references: [id])
+  playerB Player @relation("FriendshipPlayerB", fields: [playerBId], references: [id])
+
+  @@id([playerAId, playerBId])
+  @@index([playerBId])
+  @@map("friendships")
+}
+
+/// One-way follow (D-012).
+model Follow {
+  followerId String   @map("follower_id") @db.Uuid
+  followedId String   @map("followed_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  follower Player @relation("FollowFollower", fields: [followerId], references: [id])
+  followed Player @relation("FollowFollowed", fields: [followedId], references: [id])
+
+  @@id([followerId, followedId])
+  @@index([followedId])
+  @@map("follows")
+}
+
+/// Stored one-way (only the blocker can unblock); queries apply it in both directions (D-020).
+model Block {
+  blockerId String   @map("blocker_id") @db.Uuid
+  blockedId String   @map("blocked_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  blocker Player @relation("BlockBlocker", fields: [blockerId], references: [id])
+  blocked Player @relation("BlockBlocked", fields: [blockedId], references: [id])
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("blocks")
+}
+
+/// Single-use Pogramy invite link (D-014). Expiry is still open, hence optional.
+model Referral {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  creatorId    String    @map("creator_id") @db.Uuid
+  token        String    @unique
+  redeemedById String?   @map("redeemed_by_id") @db.Uuid
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt    DateTime? @map("expires_at") @db.Timestamptz(3)
+  usedAt       DateTime? @map("used_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  creator    Player  @relation("ReferralCreator", fields: [creatorId], references: [id])
+  redeemedBy Player? @relation("ReferralRedeemer", fields: [redeemedById], references: [id])
+
+  @@index([creatorId])
+  @@map("referrals")
+}
+
+// ─── Game loop ────────────────────────────────────────────────────────────────
+
+/// Game invitation for a slot at a club. Lifecycle: docs/state-diagrams.md.
+model Invitation {
+  id                   String            @id @default(uuid(7)) @db.Uuid
+  inviterId            String            @map("inviter_id") @db.Uuid
+  inviteeId            String            @map("invitee_id") @db.Uuid
+  clubId               String            @map("club_id") @db.Uuid
+  slotStart            DateTime          @map("slot_start") @db.Timestamptz(3)
+  slotEnd              DateTime          @map("slot_end") @db.Timestamptz(3)
+  status               InvitationStatus  @default(PENDING)
+  reason               InvitationReason?
+  /// Reschedule chain (D-035): the invitation this one replaced.
+  previousInvitationId String?           @unique @map("previous_invitation_id") @db.Uuid
+  createdAt            DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  respondedAt          DateTime?         @map("responded_at") @db.Timestamptz(3)
+  closedAt             DateTime?         @map("closed_at") @db.Timestamptz(3)
+  updatedAt            DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  inviter            Player      @relation("InvitationInviter", fields: [inviterId], references: [id])
+  invitee            Player      @relation("InvitationInvitee", fields: [inviteeId], references: [id])
+  club               Club        @relation(fields: [clubId], references: [id])
+  previousInvitation Invitation? @relation("InvitationReschedule", fields: [previousInvitationId], references: [id])
+  nextInvitation     Invitation? @relation("InvitationReschedule")
+
+  messages         Message[]
+  attendanceChecks AttendanceCheck[]
+  reports          Report[]
+
+  // Invitee's inbox and conflict checks (D-027).
+  @@index([inviteeId, status, slotStart])
+  // Inviter's list and "Team complete" (same club, identical slot, D-040).
+  @@index([inviterId, clubId, slotStart, slotEnd, status])
+  // Scheduler: expiry and rating requests.
+  @@index([status, slotStart])
+  @@index([status, slotEnd])
+  @@map("invitations")
+}
+
+/// Message in an invitation thread (D-021). The author must be one of the invitation's parties.
+model Message {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  invitationId String   @map("invitation_id") @db.Uuid
+  authorId     String   @map("author_id") @db.Uuid
+  body         String
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  invitation Invitation @relation(fields: [invitationId], references: [id])
+  author     Player     @relation(fields: [authorId], references: [id])
+
+  @@index([invitationId, createdAt])
+  @@map("messages")
+}
+
+/// Post-game rating (D-031). Who rates whom follows from `kind` and the invitation's parties.
+model AttendanceCheck {
+  id           String                @id @default(uuid(7)) @db.Uuid
+  invitationId String                @map("invitation_id") @db.Uuid
+  kind         AttendanceCheckKind
+  status       AttendanceCheckStatus @default(REQUESTED)
+  /// Only for INVITER_RATES_INVITEE.
+  attended     Boolean?
+  levelMatch   Boolean?              @map("level_match")
+  requestedAt  DateTime              @default(now()) @map("requested_at") @db.Timestamptz(3)
+  remindedAt   DateTime?             @map("reminded_at") @db.Timestamptz(3)
+  submittedAt  DateTime?             @map("submitted_at") @db.Timestamptz(3)
+
+  invitation Invitation @relation(fields: [invitationId], references: [id])
+  reports    Report[]
+
+  @@unique([invitationId, kind])
+  @@index([status, requestedAt])
+  @@map("attendance_checks")
+}
+
+// ─── Safety ───────────────────────────────────────────────────────────────────
+
+/// Player report or no-show dispute (D-020, D-032).
+model Report {
+  id                String       @id @default(uuid(7)) @db.Uuid
+  reporterId        String       @map("reporter_id") @db.Uuid
+  reportedId        String       @map("reported_id") @db.Uuid
+  type              ReportType
+  /// Categories are still open (D-020); free text until they are defined.
+  category          String?
+  body              String?
+  status            ReportStatus @default(OPEN)
+  /// Report sent from an invitation thread.
+  invitationId      String?      @map("invitation_id") @db.Uuid
+  /// The disputed rating (NO_SHOW_DISPUTE).
+  attendanceCheckId String?      @map("attendance_check_id") @db.Uuid
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt        DateTime?    @map("resolved_at") @db.Timestamptz(3)
+
+  reporter        Player           @relation("ReportReporter", fields: [reporterId], references: [id])
+  reported        Player           @relation("ReportReported", fields: [reportedId], references: [id])
+  invitation      Invitation?      @relation(fields: [invitationId], references: [id])
+  attendanceCheck AttendanceCheck? @relation(fields: [attendanceCheckId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([reportedId])
+  @@map("reports")
+}
+
+// ─── Constraints for a hand-written SQL migration ─────────────────────────────
+//
+// CHECK
+//   recurring_windows.weekday BETWEEN 1 AND 7
+//   recurring_windows / one_off_windows: 0 <= start_minute < end_minute <= 1440
+//   invitations: slot_start < slot_end; inviter_id <> invitee_id
+//   friendships: player_a_id < player_b_id
+//   friend_requests, follows, blocks: the two player ids differ
+//   attendance_checks: attended IS NULL unless kind = 'INVITER_RATES_INVITEE'
+//
+// PARTIAL UNIQUE
+//   friend_requests (least(sender_id, receiver_id), greatest(sender_id, receiver_id))
+//     WHERE status = 'PENDING'                      -- at most one pending request per pair
+//
+// EXCLUSION (btree_gist) — optional safety net; the accept transaction checks it anyway (D-027)
+//   invitations: no two ACCEPTED rows for the same invitee with overlapping
+//     tstzrange(slot_start, slot_end)

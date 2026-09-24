@@ -1,0 +1,173 @@
+# Pogramy — tech stack
+
+Last updated: 2026-09-24. Reasons for the key choices: `decisions.md` (D-008–D-011, D-016, D-033).
+
+TypeScript across the project: mobile app (Expo), web (Vite SPA), API (Fastify + GraphQL), tied together by a single GraphQL schema and shared packages in a monorepo.
+
+## Architecture and monorepo
+
+- **Yarn 4 workspaces**, `nodeLinker: node-modules` (Metro in React Native does not work with Plug'n'Play).
+- **Contract:** a single `schema.graphql` → GraphQL Code Generator.
+- A pre-commit hook (simple-git-hooks) + CI keep the generated types in sync.
+
+```
+apps/
+  web/              Vite SPA
+  mobile/           Expo
+  api/              Fastify + Apollo Server
+packages/
+  graphql-schema/   schema.graphql + resolver types
+  graphql-client/   .graphql operations + typed documents (web and mobile)
+  validation/       zod schemas: business rules, env, external data
+  tokens/           design tokens (Tailwind v4 theme for web and mobile)
+```
+
+**Shared:** contract and types, GraphQL operations, validation rules, tokens, domain logic.
+**Separate:** UI components, navigation, screens.
+
+## Web (`apps/web`)
+
+| Area | Technology |
+| --- | --- |
+| Build | Vite 8 (Rolldown) |
+| UI runtime | React 19 |
+| Routing | TanStack Router |
+| Data | TanStack Query + typed documents from codegen (`client-preset`) |
+| Components | shadcn/ui (Base UI) |
+| Styling | Tailwind CSS v4 |
+| Forms | React Hook Form + `@hookform/resolvers` (zod) |
+| Hosting | Cloudflare (static SPA) |
+
+Session: a cookie set by `api.<domain>` for the parent domain (same-site, also works on iOS).
+
+## Mobile (`apps/mobile`)
+
+| Area | Technology |
+| --- | --- |
+| Framework | React Native + Expo (current SDK) |
+| Routing | Expo Router |
+| Data | TanStack Query (refetch via `AppState`) + typed documents from codegen |
+| Components | React Native Reusables (shadcn/ui port) |
+| Styling | Uniwind (Tailwind v4) |
+| Forms | React Hook Form (`Controller`) + zod |
+| Push | `expo-notifications` + Expo Push Service (APNs / FCM) |
+| Platforms | iOS, Android |
+
+## API (`apps/api`)
+
+| Area | Technology |
+| --- | --- |
+| HTTP server | Fastify 5 (ESM) |
+| GraphQL | Apollo Server 5 + Fastify integration |
+| ORM / DB | Prisma 7 (Rust-free client, driver adapters, `prisma.config.ts`) on PostgreSQL |
+| Validation | zod: env, external data (OAuth, push subscriptions), business rules |
+| Background jobs | pg-boss (Postgres-backed queue: delayed jobs, cron, retries, deduplication) |
+| Email | Resend |
+| Logging | pino (built into Fastify) |
+| Runtime | long-running Docker container |
+
+## Sign-in (MVP)
+
+- email + password
+- magic link
+- Google
+- Apple (required by App Store Guideline 4.8 alongside Google sign-in)
+
+## Pogramy invite links (D-014)
+
+- Single-use link with a token, e.g. `pogramy.pl/i/<token>`; consumed at sign-up.
+- App installed → universal link (iOS) / App Link (Android) opens the app.
+- App not installed → a web page with the invitation and store buttons. After installation the token has to be passed to the app (deferred deep linking) — method to be chosen, see "Open".
+
+## Real-time data
+
+**MVP without WebSockets.** New message → push → the app invalidates the query. On an open invitation screen, polling every ~5 s. Refetch when returning to the app.
+
+**After MVP:** GraphQL subscriptions (`graphql-ws`) + `LISTEN/NOTIFY` in Postgres.
+
+## Notifications (MVP)
+
+| Event | Channel | When |
+| --- | --- | --- |
+| Game invitation received | push | immediately |
+| Game invitation accepted or declined | push (+ email on acceptance) | immediately |
+| Game invitation cancelled | push | immediately |
+| Game invitation rescheduled (D-035) | push ("Time changed") | immediately |
+| New message in an invitation | push (grouped) | immediately, at most one per few minutes |
+| Arranged game reminder | push (both parties) | 2 h before the slot starts |
+| Post-game rating (both parties, D-031) | push | right after the slot ends, at any time of day (D-033); one reminder, then it expires |
+| Marked as absent (with the "That's a mistake" action, D-032) | push | immediately after the rating |
+| Game invitation expired | none (background job) | slot start passed without a response |
+| Friend request received | push | immediately |
+| Friend request accepted | push | immediately |
+| Magic link, email verification | email | immediately |
+
+Accepting a game invitation takes the slot out of the invitee's availability (D-016) and declines their other pending invitations for an overlapping slot (D-027) — in the same transaction, so two invitations for the same slot cannot be accepted at once.
+
+Rules:
+
+- **Email as fallback:** no active push token or a delivery error from Expo. Web users get email.
+- **Push tokens:** a separate job checks delivery receipts from Expo and removes inactive tokens.
+- **Deduplication:** key = event + recipient.
+- **Time:** UTC in the database, Europe/Warsaw in the UI.
+
+## Quality
+
+| Area | Technology |
+| --- | --- |
+| Unit tests | Vitest |
+| Component tests | Testing Library (web), React Native Testing Library (mobile) |
+| API mocks | MSW |
+| API integration tests | Vitest + real Postgres (Testcontainers) |
+| Web E2E | Playwright |
+| CI | GitHub Actions: lint, typecheck, tests, codegen check |
+| Formatting / lint | Prettier, ESLint |
+
+## Infrastructure and costs
+
+| Item | Service | Cost |
+| --- | --- | --- |
+| API + background jobs | Railway (EU region), spending limit set | Hobby USD 5/month with USD 5 usage included, realistically ~USD 10–15 |
+| PostgreSQL | Railway (same private network) | within usage |
+| Web | Cloudflare (static) | 0 |
+| Email | Resend | 0 up to 3,000/month and 100/day |
+| Push | Expo Push Service | 0 |
+| App Store | Apple Developer Program | USD 99/year |
+| Google Play | developer account | USD 25 one-off |
+
+The API runs in a Docker container, so moving to a VPS (e.g. Hetzner + Dokploy) stays easy.
+
+## After MVP
+
+- Game clips: S3-compatible storage with uploads via presigned URLs, length and size limits.
+- GraphQL subscriptions (see above).
+- Observability: Sentry.
+
+## Open
+
+- Authentication implementation: custom or a library; mobile session (token in `expo-secure-store` or cookie).
+- GraphQL fetcher: `graphql-request` or a custom `fetch`.
+- Mobile builds: locally on a Mac or EAS Build.
+- Mobile E2E (e.g. Maestro) — whether in MVP.
+- API security (proposed): `@fastify/rate-limit`, query depth and complexity limits, introspection disabled in production.
+- Icons: Lucide (adopted in the design system; default in shadcn/ui and RN Reusables).
+- UI translations (PL/EN): library, and whether EN is in MVP.
+- Passing the invite token after installation: a short code entered at sign-up (simplest), Play Install Referrer on Android, an external deferred deep linking service.
+
+## Rejected
+
+| Option | Why not |
+| --- | --- |
+| Next.js | App behind sign-in, SSR brings nothing but needs a Node server; weaker PWA/Apollo support |
+| PWA | Push on iOS only after adding to the home screen, no background sync; native apps chosen |
+| Flutter | New language (Dart), no sharing of TS/codegen/zod with the monorepo, longer path from mockup to code |
+| Expo as the only UI (web too) | The web app should showcase a typical web stack and evolve independently |
+| AWS + Terraform (ECS, Lambda, RDS, NAT) | High fixed costs without traffic; Lambda fits background jobs and Prisma poorly |
+| Apollo Client | Duplicates TanStack Query |
+| Mantine | shadcn/ui gives one UI model with RN Reusables on mobile and fits RHF better |
+| TanStack Form | Preference for and experience with React Hook Form |
+| WebSockets in MVP | Rare, short messages; the connection drops in the background anyway; push is needed anyway |
+| BullMQ | Requires Redis |
+| Render | Free instance sleeps (conflicts with pg-boss) |
+| Neon | pg-boss keeps the database awake; the free tier runs out mid-month |
+| Hetzner + Dokploy | A good alternative for later; more maintenance work to start with |

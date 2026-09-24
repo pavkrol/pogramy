@@ -1,0 +1,596 @@
+"""
+Pogramy API contract.
+
+Rules and lifecycles: docs/use-cases.md (IDs in brackets), docs/state-diagrams.md,
+docs/decisions.md. Enum values match schema.prisma 1:1.
+
+Conventions
+- Every operation requires a signed-in player unless marked "public"; "admin only" fields
+  check Player.role in the resolver.
+- Sign-up, sign-in, magic link, OAuth and password reset (ACC-01…ACC-05) are not part of this
+  schema: the authentication approach is still open (docs/tech-stack.md). The schema assumes
+  an existing session.
+- Business-rule violations are returned as GraphQL errors with `extensions.code` set to an
+  `ErrorCode` value.
+- Times: DateTime is ISO 8601 UTC; Date is a local calendar date (YYYY-MM-DD, Europe/Warsaw);
+  LocalTime is local wall-clock time (HH:mm, Europe/Warsaw).
+"""
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+scalar DateTime
+scalar Date
+scalar LocalTime
+
+# ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Role {
+  PLAYER
+  ADMIN
+}
+
+enum PreferredSide {
+  LEFT
+  RIGHT
+  BOTH
+}
+
+"Provisional ranges (D-039)."
+enum ExperienceRange {
+  LESS_THAN_1_YEAR
+  ONE_TO_THREE_YEARS
+  THREE_TO_FIVE_YEARS
+  MORE_THAN_5_YEARS
+}
+
+enum DevicePlatform {
+  IOS
+  ANDROID
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  EXPIRED
+}
+
+enum InvitationReason {
+  BY_INVITEE
+  SLOT_TAKEN
+  BY_INVITER
+  SLOT_FILLED
+  RESCHEDULED
+  BLOCKED
+  ACCOUNT_CLOSED
+}
+
+"Derived from status, slot and the current time; never stored."
+enum InvitationPhase {
+  UPCOMING
+  IN_PROGRESS
+  FINISHED
+}
+
+enum InvitationBox {
+  "Invitations I received."
+  RECEIVED
+  "Invitations I sent."
+  SENT
+}
+
+enum AttendanceCheckKind {
+  INVITER_RATES_INVITEE
+  INVITEE_RATES_INVITER
+}
+
+enum AttendanceCheckStatus {
+  REQUESTED
+  SUBMITTED
+  EXPIRED
+  CANCELLED
+  VOIDED
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+}
+
+enum ClubSuggestionStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum ReportType {
+  ABUSE
+  NO_SHOW_DISPUTE
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  REJECTED
+}
+
+"How the viewer relates to another player."
+enum Relationship {
+  NONE
+  FRIEND
+  FRIEND_REQUEST_SENT
+  FRIEND_REQUEST_RECEIVED
+}
+
+"Values of `extensions.code` on business-rule errors."
+enum ErrorCode {
+  UNAUTHENTICATED
+  FORBIDDEN
+  NOT_FOUND
+  VALIDATION_FAILED
+  ONBOARDING_REQUIRED
+  "One of the players blocks the other (D-020)."
+  BLOCKED
+  "The slot has already started."
+  SLOT_IN_PAST
+  "The inviter already has a pending invitation to this player for an overlapping slot."
+  DUPLICATE_INVITATION
+  "The invitee declined this inviter for an overlapping slot (D-034)."
+  REINVITE_NOT_ALLOWED
+  "The invitee already has an accepted invitation for an overlapping slot (D-027)."
+  SLOT_TAKEN
+  "The invitation is no longer in a state that allows this action."
+  INVALID_STATE
+  "Team complete needs an accepted invitation for the same club and slot (D-040)."
+  NO_ACCEPTED_INVITATION
+  "The invite link is used, revoked or expired (D-014)."
+  REFERRAL_INVALID
+}
+
+# ─── Players and profile ──────────────────────────────────────────────────────
+
+"Public profile of a player, as other players see it (PRO-03)."
+type Player {
+  id: ID!
+  displayName: String!
+  avatarUrl: String
+  preferredSide: PreferredSide
+  experience: ExperienceRange
+  hasTournamentExperience: Boolean
+  clubs: [Club!]!
+  "Aggregate only; individual ratings are never exposed (D-031)."
+  attendance: AttendanceSummary!
+  levelMatch: LevelMatchSummary!
+  "Relationship between the viewer and this player. Null when the player is the viewer."
+  relationship: Relationship
+  "Whether the viewer follows this player."
+  followedByMe: Boolean!
+  "Number of past games the viewer played with this player (game history)."
+  gamesWithMe: Int!
+}
+
+"Shown as bars and ticks, e.g. 14/14 (D-017)."
+type AttendanceSummary {
+  attended: Int!
+  rated: Int!
+}
+
+type LevelMatchSummary {
+  matched: Int!
+  rated: Int!
+}
+
+"The signed-in player, including private fields."
+type Me {
+  id: ID!
+  email: String!
+  emailVerified: Boolean!
+  role: Role!
+  "Profile basics and at least one club are set (D-024)."
+  onboardingCompleted: Boolean!
+  profile: Player!
+  availability: Availability!
+  friendRequests: FriendRequests!
+  friends: [Player!]!
+  following: [Player!]!
+  blocked: [Player!]!
+  referrals: [Referral!]!
+}
+
+type Club {
+  id: ID!
+  name: String!
+  city: String!
+  address: String
+}
+
+# ─── Availability ─────────────────────────────────────────────────────────────
+
+"Clubs and time windows. Windows apply to all of the player's clubs (D-036)."
+type Availability {
+  clubs: [Club!]!
+  recurringWindows: [RecurringWindow!]!
+  oneOffWindows: [OneOffWindow!]!
+  "Paused until this date, inclusive (D-026). Null when not paused."
+  pausedUntil: Date
+}
+
+type RecurringWindow {
+  id: ID!
+  "ISO weekday: 1 = Monday … 7 = Sunday."
+  weekday: Int!
+  start: LocalTime!
+  end: LocalTime!
+}
+
+type OneOffWindow {
+  id: ID!
+  date: Date!
+  start: LocalTime!
+  end: LocalTime!
+}
+
+# ─── Game loop ────────────────────────────────────────────────────────────────
+
+type Invitation {
+  id: ID!
+  inviter: Player!
+  invitee: Player!
+  club: Club!
+  slotStart: DateTime!
+  slotEnd: DateTime!
+  status: InvitationStatus!
+  reason: InvitationReason
+  phase: InvitationPhase
+  "The invitation this one replaced (D-035)."
+  previousInvitation: Invitation
+  "The invitation that replaced this one (D-035)."
+  nextInvitation: Invitation
+  "Messages of the whole reschedule chain, oldest first (D-035)."
+  messages: [Message!]!
+  "False in final states and after the slot ends (D-021)."
+  canWriteMessages: Boolean!
+  "The viewer's own rating for this invitation, if one was requested."
+  myRating: AttendanceCheck
+  createdAt: DateTime!
+}
+
+type Message {
+  id: ID!
+  author: Player!
+  body: String!
+  createdAt: DateTime!
+}
+
+"A rating the viewer gives. Only the rater ever sees an individual rating (D-031)."
+type AttendanceCheck {
+  id: ID!
+  invitation: Invitation!
+  kind: AttendanceCheckKind!
+  status: AttendanceCheckStatus!
+  "The player being rated."
+  ratedPlayer: Player!
+  attended: Boolean
+  levelMatch: Boolean
+  requestedAt: DateTime!
+  submittedAt: DateTime
+}
+
+"The Today screen (GAME-09)."
+type Today {
+  "Accepted invitations that have not finished yet, soonest first."
+  arrangedGames: [Invitation!]!
+  "Pending invitations waiting for my answer."
+  awaitingMyResponse: [Invitation!]!
+  "Pending invitations I sent."
+  awaitingTheirResponse: [Invitation!]!
+  "Ratings I still have to give."
+  pendingRatings: [AttendanceCheck!]!
+}
+
+type GameHistoryEntry {
+  invitation: Invitation!
+  "The other party."
+  player: Player!
+}
+
+type GameHistoryPage {
+  entries: [GameHistoryEntry!]!
+  "Pass as `after` to get the next page. Null on the last page."
+  nextCursor: String
+}
+
+type PlayerPage {
+  players: [Player!]!
+  nextCursor: String
+}
+
+# ─── Relationships and invite links ───────────────────────────────────────────
+
+type FriendRequests {
+  incoming: [FriendRequest!]!
+  outgoing: [FriendRequest!]!
+}
+
+type FriendRequest {
+  id: ID!
+  sender: Player!
+  receiver: Player!
+  status: FriendRequestStatus!
+  createdAt: DateTime!
+}
+
+type Referral {
+  id: ID!
+  "Full link to share, e.g. https://pogramy.pl/i/<token>."
+  url: String!
+  createdAt: DateTime!
+  expiresAt: DateTime
+  usedAt: DateTime
+  revokedAt: DateTime
+  redeemedBy: Player
+}
+
+"What opening an invite link shows (REF-03, REF-04). Public."
+type ReferralPreview {
+  valid: Boolean!
+  creator: Player
+}
+
+# ─── Admin ────────────────────────────────────────────────────────────────────
+
+type ClubSuggestion {
+  id: ID!
+  submittedBy: Player!
+  name: String!
+  city: String!
+  status: ClubSuggestionStatus!
+  club: Club
+  createdAt: DateTime!
+  resolvedAt: DateTime
+}
+
+type Report {
+  id: ID!
+  type: ReportType!
+  reporter: Player!
+  reported: Player!
+  category: String
+  body: String
+  status: ReportStatus!
+  "Invitation the report came from, with its thread (SEC-02)."
+  invitation: Invitation
+  "The disputed rating (GAME-13)."
+  attendanceCheck: AttendanceCheck
+  createdAt: DateTime!
+  resolvedAt: DateTime
+}
+
+"Admin view of an account."
+type AdminPlayer {
+  id: ID!
+  email: String!
+  profile: Player!
+  role: Role!
+  suspendedAt: DateTime
+  deletedAt: DateTime
+  createdAt: DateTime!
+}
+
+# ─── Queries ──────────────────────────────────────────────────────────────────
+
+type Query {
+  me: Me!
+
+  "Active clubs, optionally filtered by city (AVL-01). Public."
+  clubs(city: String): [Club!]!
+
+  "Today screen (GAME-09)."
+  today: Today!
+
+  "Available players for a slot at a club, plus available friends and followed players (GAME-01)."
+  availablePlayers(input: AvailablePlayersInput!): [Player!]!
+
+  "Players who declared this club, without a time filter (GAME-02)."
+  clubPlayers(clubId: ID!, first: Int = 20, after: String): PlayerPage!
+
+  "A player's public profile (PRO-03)."
+  player(id: ID!): Player
+
+  "An invitation where the viewer is a party."
+  invitation(id: ID!): Invitation
+
+  "The viewer's invitations, newest slot first."
+  invitations(box: InvitationBox!, status: [InvitationStatus!]): [Invitation!]!
+
+  "Past games (GAME-11)."
+  gameHistory(first: Int = 20, after: String): GameHistoryPage!
+
+  "Preview of an invite link before sign-up or when signed in (REF-03, REF-04). Public."
+  referral(token: String!): ReferralPreview!
+
+  "Admin only (ADM-02)."
+  clubSuggestions(status: ClubSuggestionStatus = PENDING): [ClubSuggestion!]!
+  "Admin only (ADM-03)."
+  reports(status: ReportStatus = OPEN): [Report!]!
+  "Admin only (ADM-04, ADM-05)."
+  adminPlayer(id: ID!): AdminPlayer
+}
+
+input AvailablePlayersInput {
+  clubId: ID!
+  slotStart: DateTime!
+  slotEnd: DateTime!
+}
+
+# ─── Mutations ────────────────────────────────────────────────────────────────
+
+type Mutation {
+  # Profile and onboarding
+  "Profile basics and at least one club (PRO-01, D-024)."
+  completeOnboarding(input: CompleteOnboardingInput!): Me!
+  "PRO-02."
+  updateProfile(input: UpdateProfileInput!): Me!
+  "ACC-06. Anonymises the account and cancels its invitations (D-019, D-037)."
+  deleteAccount: Boolean!
+
+  # Notifications
+  "ACC-07."
+  registerPushDevice(input: RegisterPushDeviceInput!): Boolean!
+  unregisterPushDevice(expoPushToken: String!): Boolean!
+
+  # Availability
+  "Replaces the declared clubs (AVL-01)."
+  setMyClubs(clubIds: [ID!]!): Availability!
+  "AVL-02."
+  suggestClub(input: SuggestClubInput!): ClubSuggestion!
+  "AVL-03."
+  addRecurringWindow(input: RecurringWindowInput!): RecurringWindow!
+  updateRecurringWindow(id: ID!, input: RecurringWindowInput!): RecurringWindow!
+  deleteRecurringWindow(id: ID!): Boolean!
+  "AVL-04."
+  addOneOffWindow(input: OneOffWindowInput!): OneOffWindow!
+  updateOneOffWindow(id: ID!, input: OneOffWindowInput!): OneOffWindow!
+  deleteOneOffWindow(id: ID!): Boolean!
+  "AVL-05. With declinePending, pending invitations in the period are declined (D-029)."
+  pauseAvailability(until: Date!, declinePending: Boolean! = false): Availability!
+  resumeAvailability: Availability!
+
+  # Game invitations
+  "GAME-03."
+  sendInvitation(input: SendInvitationInput!): Invitation!
+  "GAME-04. Declines the invitee's overlapping pending invitations (D-027)."
+  acceptInvitation(id: ID!): Invitation!
+  "GAME-05."
+  declineInvitation(id: ID!): Invitation!
+  "GAME-06. Either party, before the slot starts."
+  cancelInvitation(id: ID!): Invitation!
+  "GAME-14. Inviter only; returns the new invitation (D-035)."
+  rescheduleInvitation(id: ID!, input: RescheduleInvitationInput!): Invitation!
+  "GAME-07. Cancels the inviter's pending invitations for the same club and identical slot as the given accepted invitation (D-040). Returns the cancelled invitations."
+  completeTeam(acceptedInvitationId: ID!): [Invitation!]!
+  "GAME-08."
+  sendMessage(invitationId: ID!, body: String!): Message!
+
+  # Ratings
+  "GAME-10. `levelMatch` is required when `attended` is true."
+  rateInvitee(attendanceCheckId: ID!, attended: Boolean!, levelMatch: Boolean): AttendanceCheck!
+  "GAME-12."
+  rateInviter(attendanceCheckId: ID!, levelMatch: Boolean!): AttendanceCheck!
+  "GAME-13. Creates a NO_SHOW_DISPUTE report (D-032)."
+  disputeNoShow(attendanceCheckId: ID!, body: String): Boolean!
+
+  # Relationships
+  "REL-01."
+  sendFriendRequest(playerId: ID!): FriendRequest!
+  "REL-02."
+  respondToFriendRequest(id: ID!, accept: Boolean!): FriendRequest!
+  cancelFriendRequest(id: ID!): FriendRequest!
+  "REL-03."
+  removeFriend(playerId: ID!): Boolean!
+  "REL-04."
+  follow(playerId: ID!): Player!
+  unfollow(playerId: ID!): Player!
+
+  # Invite links
+  "REF-01."
+  createReferral: Referral!
+  "REF-02."
+  revokeReferral(id: ID!): Referral!
+  "REF-04. Signed-in player opens a link: sends a friend request to its creator."
+  acceptReferralAsFriend(token: String!): FriendRequest!
+
+  # Safety
+  "SEC-01. Cancels pending and accepted invitations between the two (D-037)."
+  block(playerId: ID!): Boolean!
+  unblock(playerId: ID!): Boolean!
+  "SEC-02."
+  reportPlayer(input: ReportPlayerInput!): Boolean!
+
+  # Admin only
+  "ADM-01."
+  createClub(input: ClubInput!): Club!
+  updateClub(id: ID!, input: ClubInput!, active: Boolean): Club!
+  "ADM-02. With `accept`, creates the club from the suggestion (optionally edited)."
+  resolveClubSuggestion(id: ID!, accept: Boolean!, club: ClubInput): ClubSuggestion!
+  "ADM-03. For NO_SHOW_DISPUTE, `voidNoShow` voids the disputed rating (D-032)."
+  resolveReport(id: ID!, status: ReportStatus!, voidNoShow: Boolean = false): Report!
+  "ADM-04. Suspension cancels the player's invitations (D-034, D-037)."
+  suspendPlayer(id: ID!): AdminPlayer!
+  restorePlayer(id: ID!): AdminPlayer!
+  "ADM-05."
+  deletePlayer(id: ID!): Boolean!
+}
+
+input CompleteOnboardingInput {
+  displayName: String!
+  preferredSide: PreferredSide!
+  experience: ExperienceRange!
+  hasTournamentExperience: Boolean!
+  clubIds: [ID!]!
+}
+
+input UpdateProfileInput {
+  displayName: String
+  avatarUrl: String
+  preferredSide: PreferredSide
+  experience: ExperienceRange
+  hasTournamentExperience: Boolean
+}
+
+input RegisterPushDeviceInput {
+  expoPushToken: String!
+  platform: DevicePlatform!
+}
+
+input SuggestClubInput {
+  name: String!
+  city: String!
+}
+
+input RecurringWindowInput {
+  weekday: Int!
+  start: LocalTime!
+  end: LocalTime!
+}
+
+input OneOffWindowInput {
+  date: Date!
+  start: LocalTime!
+  end: LocalTime!
+}
+
+input SendInvitationInput {
+  inviteeId: ID!
+  clubId: ID!
+  slotStart: DateTime!
+  slotEnd: DateTime!
+  "Optional first message in the thread."
+  message: String
+}
+
+input RescheduleInvitationInput {
+  slotStart: DateTime!
+  slotEnd: DateTime!
+  "Defaults to the current club."
+  clubId: ID
+}
+
+input ReportPlayerInput {
+  playerId: ID!
+  "Set when reporting from a thread; the thread content is attached (SEC-02)."
+  invitationId: ID
+  category: String
+  body: String
+}
+
+input ClubInput {
+  name: String!
+  city: String!
+  address: String
+}

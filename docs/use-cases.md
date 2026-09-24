@@ -1,0 +1,318 @@
+# Pogramy — use cases
+
+Last updated: 2026-09-24. Draft. Sources: `product-scope.md`, `decisions.md` (up to D-040), `glossary.md`.
+
+IDs carry an area prefix (e.g. `GAME-04`), so new use cases can be added without renumbering the rest. The same IDs are used in GitHub issues.
+
+Diagrams use Mermaid because GitHub renders it natively. Mermaid has no UML use-case notation, so this is an approximation: an actor is a box with an icon, a use case is an oval, and `«include»` and `«extend»` are dashed lines.
+
+## Actors
+
+| Actor | Kind | Description |
+| --- | --- | --- |
+| Guest | primary | A person without an account, including someone who opened a Pogramy invite link. |
+| Player | primary | A signed-in user. |
+| Inviter | primary, role of Player | A player who sends a game invitation for a slot. |
+| Invitee | primary, role of Player | A player who received a game invitation. |
+| Admin | primary | The project author; admin panel (D-018). |
+| Scheduler | initiating | Background jobs (pg-boss): expiry, reminders, rating requests. |
+| Identity provider | secondary | Google, Apple. |
+| Notification service | secondary | Expo Push, Resend. Involved in most use cases; left out of the diagrams for readability. |
+
+Inviter and Invitee are roles of the same account, not separate users.
+
+## Use cases
+
+### Account (ACC)
+
+| ID | Use case | Actor | Notes |
+| --- | --- | --- | --- |
+| ACC-01 | Sign up | Guest, Identity provider | Email + password, Google, Apple. Requires accepting the terms and privacy policy. Ends with onboarding (PRO-01). |
+| ACC-02 | Sign in | Guest, Identity provider | Password, magic link, Google, Apple (D-011). |
+| ACC-03 | Verify email | Player | |
+| ACC-04 | Reset password | Guest | |
+| ACC-05 | Sign out | Player | |
+| ACC-06 | Delete account | Player | Anonymisation instead of deletion; removes relationships, cancels pending and accepted invitations, and the other parties get a push (D-019, D-037). |
+| ACC-07 | Enable notifications | Player | System permission and device registration. Without it, email is the fallback channel. |
+
+### Profile (PRO)
+
+| ID | Use case | Actor | Notes |
+| --- | --- | --- | --- |
+| PRO-01 | Complete onboarding | Player | Required: profile basics and at least one club. Availability suggested, can be skipped (D-024). |
+| PRO-02 | Edit profile | Player | Side, experience (ranges), tournament experience (yes/no) (D-039). |
+| PRO-03 | View a player's profile | Player | Attendance, game history. Actions: follow, add friend, invite to a game, block, report. |
+
+### Availability (AVL)
+
+| ID | Use case | Actor | Notes |
+| --- | --- | --- | --- |
+| AVL-01 | Declare clubs | Player | Chosen from the admin-managed list (D-018). |
+| AVL-02 | Suggest a missing club | Player | „Nie widzisz swojego klubu? Daj nam znać" ("Can't see your club? Let us know") (D-018). |
+| AVL-03 | Manage recurring windows | Player | E.g. "Tuesdays 18:00–21:00" (D-013). Windows apply to all of the player's clubs (D-036). Changing windows does not affect existing invitations (D-034). |
+| AVL-04 | Manage one-off windows | Player | A specific day and hours (D-013). Windows apply to all of the player's clubs (D-036). Changing windows does not affect existing invitations (D-034). |
+| AVL-05 | Pause or resume availability | Player | Until a chosen date; windows stay saved. Pending invitations in that period: "Decline all" or "Go to invitations" (D-026, D-029). |
+
+### Game (GAME)
+
+| ID | Use case | Actor | Notes |
+| --- | --- | --- | --- |
+| GAME-01 | Find a player for a slot | Inviter | Slot + club → available players; also friends and followed players from outside the club (D-001, D-012, D-036). |
+| GAME-02 | Browse club players | Player | No time filter, for discovering players (D-025). |
+| GAME-03 | Send a game invitation | Inviter | From available players or from a profile, also for a slot outside the invitee's availability. Many invitations for the same slot (D-022). After a decline, the same player cannot be invited again for an overlapping slot (D-034). |
+| GAME-04 | Accept a game invitation | Invitee | Takes the slot out of the invitee's availability and declines their overlapping invitations (D-016, D-027). Scenario below. |
+| GAME-05 | Decline a game invitation | Invitee | |
+| GAME-06 | Cancel a game invitation | Inviter, Invitee | Either party, until the slot starts. Returns the slot to availability; no effect on attendance in MVP (D-028). |
+| GAME-07 | Team complete — cancel the rest | Inviter | Cancels pending invitations for the same club and identical slot with reason `slotFilled` (D-022, D-034, D-040). Scenario below. |
+| GAME-08 | Write in the invitation thread | Inviter, Invitee | Read-only after the slot and after the invitation is closed (D-021). |
+| GAME-09 | View the "Today" screen | Player | Arranged games, invitations awaiting a response, availability summary. |
+| GAME-10 | Rate the invitee after the slot | Inviter | Showed up / didn't, level consistent with what was declared (D-004, D-031). |
+| GAME-11 | View game history | Player | From accepted invitations. |
+| GAME-12 | Rate the inviter's level | Invitee | Level only; cancelled if the invitee is marked as absent (D-031). |
+| GAME-13 | Dispute a no-show rating | Invitee | From the notification, „To pomyłka" ("That's a mistake") → report to the admin (D-032). |
+| GAME-14 | Reschedule an invitation | Inviter | Pending or accepted, until the slot starts. Old → `cancelled` (`rescheduled`), new `pending`; an accepted one must be accepted again; the thread carries over (D-035). The invitee asks for a change in the thread. |
+
+### Relationships (REL)
+
+| ID | Use case | Actor | Notes |
+| --- | --- | --- | --- |
+| REL-01 | Send a friend request | Player | From a profile, after a rating or after signing up from a link (D-023). |
+| REL-02 | Accept or decline a friend request | Player | |
+| REL-03 | Remove a friend | Player | |
+| REL-04 | Follow / unfollow | Player | No consent from the other party (D-012). |
+| REL-05 | Manage relationships | Player | Lists: friends, followed, blocked. |
+
+### Pogramy invite links (REF)
+
+| ID | Use case | Actor | Notes |
+| --- | --- | --- | --- |
+| REF-01 | Generate and share a link | Player | Single-use, for a specific person (D-014). |
+| REF-02 | Revoke a link | Player | Expiry — open (D-014). |
+| REF-03 | Sign up from a link | Guest | Extends ACC-01; at the end „Dodać <osoba> do znajomych?" ("Add <person> as a friend?") (D-014). |
+| REF-04 | Open a link with an existing account | Player | The question "Add <person> as a friend?" (D-023). |
+
+### Safety (SEC)
+
+| ID | Use case | Actor | Notes |
+| --- | --- | --- | --- |
+| SEC-01 | Block or unblock a player | Player | The blocked player is not told about the block; removes relationships and cancels pending and accepted invitations between the two, with an "invitation cancelled" push to the other party (D-020, D-037). |
+| SEC-02 | Report a player | Player | From a profile or a thread; a report from a thread includes its content (D-020). |
+
+### Admin panel (ADM)
+
+| ID | Use case | Actor | Notes |
+| --- | --- | --- | --- |
+| ADM-01 | Manage clubs | Admin | Add and edit (D-018). |
+| ADM-02 | Review club suggestions | Admin | Create the club or reject (D-018). |
+| ADM-03 | Review player reports | Admin | Including no-show disputes; can void a no-show rating (D-020, D-032). |
+| ADM-04 | Suspend or restore an account | Admin | Suspension cancels pending and accepted invitations like account closure (`accountClosed`) (D-020, D-034). |
+| ADM-05 | Delete a player's account | Admin | Anonymisation as in ACC-06 (D-019). |
+
+### Scheduler (SYS)
+
+| ID | Use case | Actor | Notes |
+| --- | --- | --- | --- |
+| SYS-01 | Expire an unanswered invitation | Scheduler | When the slot start has passed. |
+| SYS-02 | Remind about an arranged game | Scheduler | 2 h before the slot starts, both parties. |
+| SYS-03 | Request a post-game rating | Scheduler | To both parties, right after the slot ends, at any time of day (D-033); one reminder, then it expires. Triggers GAME-10 and GAME-12. |
+
+## Diagrams
+
+### Account, profile and availability
+
+```mermaid
+flowchart LR
+    Guest["👤 Guest"]
+    Player["👤 Player"]
+    IdP["👤 Identity provider"]
+
+    ACC01(["ACC-01 Sign up"])
+    ACC02(["ACC-02 Sign in"])
+    ACC04(["ACC-04 Reset password"])
+    ACC06(["ACC-06 Delete account"])
+    ACC07(["ACC-07 Enable notifications"])
+    PRO01(["PRO-01 Complete onboarding"])
+    PRO02(["PRO-02 Edit profile"])
+    AVL01(["AVL-01 Declare clubs"])
+    AVL02(["AVL-02 Suggest a missing club"])
+    AVL03(["AVL-03 Recurring windows"])
+    AVL04(["AVL-04 One-off windows"])
+    AVL05(["AVL-05 Pause availability"])
+
+    Guest --- ACC01
+    Guest --- ACC02
+    Guest --- ACC04
+    ACC01 --- IdP
+    ACC02 --- IdP
+    ACC01 -.->|«include»| PRO01
+    PRO01 -.->|«include»| PRO02
+    PRO01 -.->|«include»| AVL01
+    AVL02 -.->|«extend»| AVL01
+
+    Player --- ACC06
+    Player --- ACC07
+    Player --- PRO02
+    Player --- AVL01
+    Player --- AVL03
+    Player --- AVL04
+    Player --- AVL05
+```
+
+### Game loop
+
+```mermaid
+flowchart LR
+    Inviter["👤 Inviter"]
+    Invitee["👤 Invitee"]
+    Sched["⏱ Scheduler"]
+
+    GAME01(["GAME-01 Find a player for a slot"])
+    GAME03(["GAME-03 Send a game invitation"])
+    GAME04(["GAME-04 Accept invitation"])
+    GAME05(["GAME-05 Decline invitation"])
+    GAME06(["GAME-06 Cancel invitation"])
+    GAME07(["GAME-07 Team complete"])
+    GAME08(["GAME-08 Write in thread"])
+    GAME10(["GAME-10 Rate the invitee"])
+    GAME12(["GAME-12 Rate the inviter's level"])
+    GAME13(["GAME-13 Dispute a no-show"])
+    GAME14(["GAME-14 Reschedule"])
+    SYS01(["SYS-01 Expire invitation"])
+    SYS02(["SYS-02 Game reminder"])
+    SYS03(["SYS-03 Request rating"])
+
+    Inviter --- GAME01
+    Inviter --- GAME03
+    Inviter --- GAME07
+    Inviter --- GAME06
+    Inviter --- GAME14
+    Inviter --- GAME08
+    Inviter --- GAME10
+    GAME03 -.->|«extend»| GAME01
+
+    Invitee --- GAME04
+    Invitee --- GAME05
+    Invitee --- GAME06
+    Invitee --- GAME08
+    Invitee --- GAME12
+    Invitee --- GAME13
+
+    Sched --- SYS01
+    Sched --- SYS02
+    Sched --- SYS03
+    SYS03 -.->|«include»| GAME10
+    SYS03 -.->|«include»| GAME12
+```
+
+### Discovery, relationships, invite links and safety
+
+```mermaid
+flowchart LR
+    Guest["👤 Guest"]
+    Player["👤 Player"]
+
+    GAME02(["GAME-02 Browse club players"])
+    PRO03(["PRO-03 View a player's profile"])
+    REL01(["REL-01 Send a friend request"])
+    REL02(["REL-02 Accept / decline"])
+    REL03(["REL-03 Remove a friend"])
+    REL04(["REL-04 Follow"])
+    REL05(["REL-05 Manage relationships"])
+    REF01(["REF-01 Generate a link"])
+    REF02(["REF-02 Revoke a link"])
+    REF03(["REF-03 Sign up from a link"])
+    REF04(["REF-04 Open a link with an account"])
+    SEC01(["SEC-01 Block a player"])
+    SEC02(["SEC-02 Report a player"])
+
+    Player --- GAME02
+    Player --- PRO03
+    GAME02 -.->|«extend»| PRO03
+    REL01 -.->|«extend»| PRO03
+    REL04 -.->|«extend»| PRO03
+    SEC01 -.->|«extend»| PRO03
+    SEC02 -.->|«extend»| PRO03
+
+    Player --- REL02
+    Player --- REL03
+    Player --- REL05
+    Player --- REF01
+    Player --- REF02
+    Player --- REF04
+    REF04 -.->|«extend»| REL01
+
+    Guest --- REF03
+    REF03 -.->|«extend»| REL01
+```
+
+### Admin panel
+
+```mermaid
+flowchart LR
+    Admin["👤 Admin"]
+
+    ADM01(["ADM-01 Manage clubs"])
+    ADM02(["ADM-02 Review club suggestions"])
+    ADM03(["ADM-03 Review player reports"])
+    ADM04(["ADM-04 Suspend / restore account"])
+    ADM05(["ADM-05 Delete a player's account"])
+
+    Admin --- ADM01
+    Admin --- ADM02
+    Admin --- ADM03
+    Admin --- ADM04
+    Admin --- ADM05
+    ADM02 -.->|«include»| ADM01
+    ADM04 -.->|«extend»| ADM03
+    ADM05 -.->|«extend»| ADM03
+```
+
+## Key scenarios
+
+### GAME-04 Accept a game invitation
+
+- **Preconditions:** the invitation is `pending`, the slot has not started, the players do not block each other.
+- **Main scenario:**
+  1. The invitee opens the invitation (from a push or from the "Today" screen) and sees the inviter's profile, the slot, the club and the thread.
+  2. They choose "Accept".
+  3. In one transaction the system sets the status to `accepted`, takes the slot out of the invitee's availability and declines their other pending invitations for an overlapping slot (`declined`, reason `slotTaken`) (D-027).
+  4. The inviter gets a push (and an email); inviters of the declined invitations get a push saying the player is already busy.
+  5. The inviter sees the "Team complete — cancel the rest" action (GAME-07).
+- **Alternative scenarios:**
+  - 3a. Race: another invitation for an overlapping slot was accepted in the meantime — the transaction refuses and shows the conflict.
+  - 3b. The invitation was cancelled or expired in the meantime: the system shows the current status.
+- **Rule:** an invitation is not edited in place; changing the slot uses "Reschedule" (GAME-14, D-035).
+
+### GAME-07 Team complete — cancel the rest
+
+- **Preconditions:** the inviter has at least one accepted invitation for the given slot and club.
+- **Main scenario:**
+  1. The inviter chooses „Mam komplet — anuluj pozostałe" ("Team complete — cancel the rest").
+  2. The system sets all of this inviter's pending invitations with the same club, start and end to `cancelled` with reason `slotFilled` (D-040).
+  3. Each cancelled invitee gets a "Team already complete" push.
+- **Notes:** accepted invitations stay. The inviter cancels extra accepted ones manually (GAME-06), with a message.
+
+## Business rules
+
+- A game invitation is not edited in place. Rescheduling (inviter only, until the slot starts) cancels the old invitation with reason `rescheduled` and creates a new `pending` one with the same thread (D-035).
+- After a decline (`byInvitee`) the same inviter cannot invite the same player again for an overlapping slot (D-034).
+- Inviting for a slot outside the invitee's availability is allowed (D-034).
+- Availability windows apply to all of a player's clubs; availability is not split per club (D-036).
+- Changing availability windows or clubs does not change existing invitations (D-034).
+- Blocking, deleting or suspending an account cancels pending and accepted invitations between the affected players; the other party always gets a push (D-034, D-037).
+- Signing in with Google or Apple on an existing email links to that account instead of creating a second one.
+- Sign-up requires accepting the terms and privacy policy.
+- A block works both ways: the players do not see each other in lists and cannot invite each other.
+- A paused player does not appear among available players but is visible in "Club players".
+- The inviter rates the invitee's attendance and level, the invitee rates only the inviter's level; a cancelled invitation is not rated (D-028, D-031).
+- The rating request goes out right after the slot ends, at any time of day (D-033).
+- Marking a player as absent cancels the level rating given by the absent player; voiding by the admin restores it (D-031, D-032).
+- Individual ratings are never shown, only the aggregate (D-031).
+- Cancelling an accepted invitation does not affect attendance in MVP (D-028).
+- Accepting an invitation declines the invitee's other pending invitations for an overlapping slot (D-027).
+
+## Open
+
+- Handling a wrongful "didn't show up" — accepted conditionally, to be revisited (D-032).
+- Whether the inviter must confirm after the invitee accepts (D-016).
+- When the single rating reminder is sent (D-033).

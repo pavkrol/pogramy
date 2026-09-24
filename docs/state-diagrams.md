@@ -1,0 +1,108 @@
+# Pogramy — state diagrams
+
+Last updated: 2026-09-24. Draft. Sources: `use-cases.md`, `decisions.md` (up to D-040).
+
+## Game invitation (`Invitation`)
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "pending" as pending
+    state "accepted" as accepted
+    state "finished (derived phase)" as played
+    state "declined" as declined
+    state "cancelled" as cancelled
+    state "expired" as expired
+
+    [*] --> pending : send (GAME-03)
+    pending --> accepted : accept (GAME-04)
+    pending --> declined : decline (GAME-05) / another accepted for this slot
+    pending --> cancelled : cancel, team complete, reschedule, block, account closed or suspended
+    pending --> expired : slot start passed (SYS-01)
+    accepted --> cancelled : cancel or reschedule before start (GAME-06, GAME-14), block, account closed or suspended
+    accepted --> played : slot ends
+    played --> [*] : ratings (SYS-03)
+    declined --> [*]
+    cancelled --> [*]
+    expired --> [*]
+```
+
+"Finished" is not a stored status. The database keeps `accepted`; the phase (upcoming, in progress, finished) is derived from the slot and the current time.
+
+### Transitions
+
+| From | To | Event | Who | Conditions | Effects |
+| --- | --- | --- | --- | --- | --- |
+| — | `pending` | Send invitation | Inviter | No block between the parties; slot starts in the future; no other pending invitation from the same inviter to the same player for an overlapping slot; the invitee has not declined (`byInvitee`) an invitation from this inviter for an overlapping slot (D-034). The slot may be outside the invitee's availability (D-034) | Push to the invitee; thread open |
+| `pending` | `accepted` | Accept | Invitee | Slot starts in the future; the invitee has no accepted invitation for an overlapping slot | In one transaction: the slot leaves the invitee's availability, their other pending invitations for an overlapping slot → `declined` (`slotTaken`); push and email to the inviter (D-016, D-027) |
+| `pending` | `declined` (`byInvitee`) | Decline | Invitee | — | Push to the inviter. Includes "Decline all" when pausing availability (D-029) |
+| `pending` | `declined` (`slotTaken`) | The invitee accepted another invitation for an overlapping slot | System | — | Push to the inviter: "the player is already busy at that time" (D-027) |
+| `pending` | `cancelled` (`byInviter`) | Cancel | Inviter | — | Push to the invitee |
+| `pending` | `cancelled` (`slotFilled`) | "Team complete — cancel the rest" | Inviter | The inviter has an accepted invitation for the same club and identical slot (D-040) | Push to the invitee (D-022, D-034) |
+| `pending`, `accepted` | `cancelled` (`rescheduled`) + new `pending` | "Reschedule" | Inviter | Before the original slot starts; the new slot meets the sending conditions | In one transaction: new invitation with `previousInvitationId`; if the old one was accepted, the slot returns to the invitee's availability; a single "Time changed" push (D-035) |
+| `pending`, `accepted` | `cancelled` (`blocked`) | Block | Either party | — | The slot returns to the invitee's availability; push to the other party (inviter or invitee) about the cancellation, without revealing the block (D-020, D-037) |
+| `pending`, `accepted` | `cancelled` (`accountClosed`) | Account deleted or suspended | The party or the admin | — | If the invitee remains, the slot returns to their availability; push to the other party, inviter or invitee (D-019, D-034, D-037) |
+| `pending` | `expired` | Slot start passed without a response | Scheduler | — | No notification |
+| `accepted` | `cancelled` (`byInviter` / `byInvitee`) | Cancel | Either party | Before the slot starts | The slot returns to the invitee's availability; push to the other party; no effect on attendance; no ratings (D-028) |
+| `accepted` | (finished) | Slot ends | — | — | The scheduler immediately creates rating requests for both parties (SYS-03, D-033) |
+
+Changing availability (removing a window or a club) does not change pending or accepted invitations; pausing is handled by D-029 (D-034).
+
+### Reasons
+
+| Status | Reason (`reason`) | What the other party sees |
+| --- | --- | --- |
+| `declined` | `byInvitee` | Declined the invitation |
+| `declined` | `slotTaken` | Already busy at that time |
+| `cancelled` | `byInviter`, `byInvitee` | Invitation cancelled |
+| `cancelled` | `slotFilled` | Team already complete |
+| `cancelled` | `rescheduled` | Time changed (the new invitation is shown) |
+| `cancelled` | `blocked` | Invitation cancelled (the block is not revealed) |
+| `cancelled` | `accountClosed` | The player's account was closed (also on suspension) |
+
+### Invitation thread
+
+Messages can be written while the invitation is `pending` or `accepted`, until the slot ends. In every final state and after the slot ends the thread is read-only (D-021). After a reschedule the new invitation shows messages from earlier invitations in the chain; new messages go to the current one (D-035).
+
+## Post-game rating (`AttendanceCheck`)
+
+Two kinds of ratings (D-031):
+
+- **inviter → invitee:** attendance and, if they showed up, level match,
+- **invitee → inviter:** level match only.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    state "requested" as requested
+    state "submitted" as submitted
+    state "expired" as expired
+    state "cancelled" as cancelled
+    state "voided" as voided
+
+    [*] --> requested : slot ends (SYS-03)
+    requested --> submitted : rating submitted (GAME-10, GAME-12)
+    requested --> expired : no rating after the reminder
+    requested --> cancelled : rater marked as absent
+    submitted --> cancelled : rater marked as absent
+    cancelled --> submitted : admin voids the no-show
+    submitted --> voided : admin accepts the dispute (D-032)
+    submitted --> [*]
+    expired --> [*]
+    voided --> [*]
+```
+
+| From | To | Event | Applies to | Effects |
+| --- | --- | --- | --- | --- |
+| — | `requested` | Slot ends, immediately, at any time of day (D-033) | Both ratings | Push to the rater |
+| `requested` | `submitted` | Rating submitted | Both ratings | Counts towards the rated player's aggregate |
+| `requested` | `expired` | No rating after one reminder | Both ratings | Does not count |
+| `requested`, `submitted` | `cancelled` | The inviter marked the invitee as absent | Invitee → inviter rating only | Does not count; a submitted rating is not deleted (D-031) |
+| `cancelled` | `submitted` | The admin voids the no-show rating | Only a previously submitted rating | Counts towards the aggregate again. An unsubmitted rating does not come back as a new request |
+| `submitted` | `voided` | The admin accepts "That's a mistake" | The rating with the no-show only | Does not count; the invitee → inviter rating returns to `submitted` |
+
+Marking a player as absent sends a push with the "That's a mistake" action (D-032).
+
+## Open
+
+1. **When the rating reminder is sent** before the request expires (D-033).
