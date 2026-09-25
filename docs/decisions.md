@@ -8,6 +8,18 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-044 · Notifications through an outbox table; a Go delivery worker after MVP
+
+- **Date:** 2026-09-25
+- **Status:** accepted (outbox, MVP); planned (Go worker, after MVP)
+- **Decision:**
+  - MVP: resolvers do not send push or email. They write a notification row to an outbox table in the same transaction as the change that causes it (e.g. accepting a game invitation). The deduplication key (event + recipient) is a unique constraint on that table.
+  - MVP: a Node worker (pg-boss) reads the outbox and sends through Expo Push or Resend, including the email fallback, retries and the Expo receipt check.
+  - After MVP: the delivery worker is rewritten in Go as a separate service. It shares nothing with the TypeScript code except the database: it claims rows with `SELECT … FOR UPDATE SKIP LOCKED` and reads the schema from the Prisma migrations (e.g. through sqlc). Prisma migrations stay the only source of the schema.
+- **Reason:** a notification is stored only when the transaction commits, so a rollback sends nothing and a failed delivery can be retried. The table is a language-neutral contract, so the worker can move to Go without touching the API. Learning Go on an isolated service does not slow the MVP (D-007: the project is also a portfolio item).
+- **Consequences:** after MVP, a second toolchain in CI and a second service on Railway (a few USD a month). pg-boss stays in the API for the other background jobs (expiry, reminders, rating requests).
+- **Rejected options:** sending directly from resolvers (lost or duplicate notifications on rollback or crash); a Go worker reading pg-boss tables (internal format of a Node library); rewriting the API core in Go (loses the shared contract, types and zod rules, D-008).
+
 ## D-043 · API skeleton: resolver types in the API, internal scalar values, tsx runtime
 
 - **Date:** 2026-09-25

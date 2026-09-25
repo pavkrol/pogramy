@@ -458,6 +458,9 @@ model Report {
 
 // ─── Constraints for a hand-written SQL migration ─────────────────────────────
 //
+// Implemented in migrations/20260925121707_constraints. Prisma ignores them when diffing,
+// so new constraints of this kind go into a new hand-written migration.
+//
 // CHECK
 //   recurring_windows.weekday BETWEEN 1 AND 7
 //   recurring_windows / one_off_windows: 0 <= start_minute < end_minute <= 1440
@@ -470,6 +473,7 @@ model Report {
 //   friend_requests (least(sender_id, receiver_id), greatest(sender_id, receiver_id))
 //     WHERE status = 'PENDING'                      -- at most one pending request per pair
 //
-// EXCLUSION (btree_gist) — optional safety net; the accept transaction checks it anyway (D-027)
+// EXCLUSION (btree_gist) — the accept transaction checks it too (D-027), but only the constraint
+//   holds under concurrent accepts; its violation maps to SLOT_TAKEN
 //   invitations: no two ACCEPTED rows for the same invitee with overlapping
 //     tstzrange(slot_start, slot_end)

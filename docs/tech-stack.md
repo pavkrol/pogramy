@@ -104,10 +104,11 @@ Session: a cookie set by `api.<domain>` for the parent domain (same-site, also w
 | Friend request accepted                                      | push                         | immediately                                                                          |
 | Magic link, email verification                               | email                        | immediately                                                                          |
 
-Accepting a game invitation takes the slot out of the invitee's availability (D-016) and declines their other pending invitations for an overlapping slot (D-027) — in the same transaction, so two invitations for the same slot cannot be accepted at once.
+Accepting a game invitation takes the slot out of the invitee's availability (D-016) and declines their other pending invitations for an overlapping slot (D-027) — in the same transaction. An exclusion constraint on `invitations` guarantees that two invitations for overlapping slots cannot both be accepted, even by concurrent requests (the violation maps to `SLOT_TAKEN`).
 
 Rules:
 
+- **Outbox (D-044):** resolvers write notifications to an outbox table in the same transaction; a background worker delivers them.
 - **Email as fallback:** no active push token or a delivery error from Expo. Web users get email.
 - **Push tokens:** a separate job checks delivery receipts from Expo and removes inactive tokens.
 - **Deduplication:** key = event + recipient.
@@ -144,6 +145,7 @@ The API runs in a Docker container, so moving to a VPS (e.g. Hetzner + Dokploy) 
 - Game clips: S3-compatible storage with uploads via presigned URLs, length and size limits.
 - GraphQL subscriptions (see above).
 - Observability: Sentry.
+- Notification delivery worker rewritten in Go as a separate service, reading the outbox table (D-044).
 
 ## Open
 
