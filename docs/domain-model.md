@@ -135,6 +135,7 @@ erDiagram
         datetime createdAt
         datetime respondedAt "optional"
         datetime closedAt "optional"
+        enum cancellationSticker "optional, D-050"
     }
     Message {
         uuid id PK
@@ -206,6 +207,10 @@ A player matches a search for a slot and a club when they declared that club (or
 
 `Invitation.reason`: `byInvitee`, `slotTaken` (for `declined`); `byInviter`, `byInvitee`, `slotFilled`, `rescheduled`, `blocked`, `accountClosed` (for `cancelled`).
 
+`Invitation.cancellationSticker`: optional, only for `cancelled` with reason `byInviter` or `byInvitee`; a value from a fixed list (D-050). Deleted together with the invitation (D-048).
+
+`Player` notification settings: one on/off flag per notification type, all on by default (D-052). The exact shape (columns on `Player` or a separate table) is decided with the Prisma schema.
+
 ### Safety
 
 | Entity   | What it is                                           | Cardinality and rules                                                                                                                                                                                                                                         |
@@ -214,14 +219,16 @@ A player matches a search for a slot and a club when they declared that club (or
 
 ## Derived values (not stored)
 
-| Value                                              | Derived from                                                                                                              |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Invitation phase (upcoming, in progress, finished) | `status = accepted` + slot + current time                                                                                 |
-| Taken slot in the invitee's availability           | Accepted invitations subtracted from windows at search time; windows are never modified (D-016)                           |
-| Available players                                  | Windows + clubs + relationships − blocks − paused players − suspended and deleted accounts − taken slots                  |
-| Attendance score (`attendanceScore`)               | `inviterRatesInvitee` ratings with status `submitted`                                                                     |
-| Level match on the profile                         | `submitted` ratings of both kinds, aggregate only (D-031)                                                                 |
-| Game history                                       | Invitations with status `accepted` whose slot has ended (rescheduled ones are `cancelled`, so they drop out on their own) |
+| Value                                              | Derived from                                                                                                                                                                                    |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Invitation phase (upcoming, in progress, finished) | `status = accepted` + slot + current time                                                                                                                                                       |
+| Taken slot in the invitee's availability           | Accepted invitations subtracted from windows at search time; windows are never modified (D-016)                                                                                                 |
+| Available players                                  | Windows + clubs + relationships − blocks − paused players − suspended and deleted accounts − taken slots                                                                                        |
+| Attendance score (`attendanceScore`)               | `inviterRatesInvitee` ratings with status `submitted`                                                                                                                                           |
+| Level match on the profile                         | `submitted` ratings of both kinds, aggregate only (D-031)                                                                                                                                       |
+| Game history                                       | Invitations with status `accepted` whose slot has ended (rescheduled ones are `cancelled`, so they drop out on their own)                                                                       |
+| „Zwykle odwołuje z dużym wyprzedzeniem" (D-049)    | Invitations `cancelled` by the player (`byInviter` / `byInvitee`) that had been accepted (`respondedAt` set), slot in the last 90 days: at least 3, and most with `slotStart − closedAt` ≥ 12 h |
+| Forgotten partner (D-051)                          | Last game of a pair from game history + overlapping windows of both players in the next 7 days − blocks − paused and closed accounts                                                            |
 
 ## Open
 

@@ -52,11 +52,15 @@ One concept = one name in the UI, in the docs and in the code. The UI is Polish-
 
 ## Attendance
 
-| Term (EN)              | UI (PL)                | In code                       | Definition                                                                                                |
-| ---------------------- | ---------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Attendance _(working)_ | Rzetelność _(robocze)_ | `attendanceScore` _(working)_ | A score showing whether a player shows up for arranged games. Computed from "showed up / didn't" answers. |
-| Level match            | Zgodność poziomu       | `levelMatch`                  | Whether the player's level was roughly consistent with what they declared. Not a skill rating.            |
-| No-show                | Nieobecność            | `noShow`                      | The player did not show up for an arranged game.                                                          |
+| Term (EN)                              | UI (PL)                               | In code                          | Definition                                                                                                                                                                |
+| -------------------------------------- | ------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Attendance _(working)_                 | Rzetelność _(robocze)_                | `attendanceScore` _(working)_    | A score showing whether a player shows up for arranged games. Computed from "showed up / didn't" answers.                                                                 |
+| Level match                            | Zgodność poziomu                      | `levelMatch`                     | Whether the player's level was roughly consistent with what they declared. Not a skill rating.                                                                            |
+| No-show                                | Nieobecność                           | `noShow`                         | The player did not show up for an arranged game.                                                                                                                          |
+| Early canceller _(working)_            | Zwykle odwołuje z dużym wyprzedzeniem | derived, D-049                   | Shown on the profile when most of a player's cancellations of accepted invitations (at least 3 in 90 days) came at least 12 h before the slot. Positive information only. |
+| Cancellation sticker                   | Naklejka                              | `Invitation.cancellationSticker` | A light-hearted label from a fixed list added when cancelling a game invitation; seen by the other party (D-050). Not a badge.                                            |
+| Forgotten partner reminder _(working)_ | Dawno nie graliście _(robocze)_       | `SYS-04`, notification type      | A weekly push suggesting a game with someone you played with, when you both have free time in the next 7 days (D-051).                                                    |
+| Notification settings                  | Powiadomienia                         | per-type flags on `Player`       | Which notification types a player wants to receive (D-052).                                                                                                               |
 
 **Name collision:** Playtomic uses _reliability_ for the confidence of its level rating, not for attendance. Do not translate „rzetelność" as _reliability_ in communication. UI name candidates (PL): rzetelność, słowność, obecność, frekwencja.
 

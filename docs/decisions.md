@@ -8,6 +8,50 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-052 · Notification settings per type
+
+- **Date:** 2026-09-25
+- **Status:** accepted
+- **Decision:** a player can turn each type of notification on or off in their profile settings (ACC-08). The settings apply to every channel (push and email fallback). Sign-in emails (magic link, email verification, password reset) are not notifications and cannot be turned off. All types are on by default.
+- **Reason:** the forgotten partner reminder (D-051) is a suggestion, not an event the player must know about; the player decides which notifications they want, not us.
+- **Rejected options:** a single on/off switch for all notifications (all or nothing); a setting only for the forgotten partner reminder.
+- **Note:** turning off "Game invitation received" means invitations show up only in the app. That is the player's choice; the app does not warn about it beyond the label of the setting.
+
+## D-051 · Forgotten partner reminder
+
+- **Date:** 2026-09-25
+- **Status:** accepted
+- **Decision:**
+  - every 7 days after the slot of the last game two players played together (an accepted invitation whose slot has ended), a background job checks whether both have availability windows that overlap in the next 7 days,
+  - if they do, and the players have not arranged another game in the meantime (no accepted invitation between them with a later slot), each of them gets a push: „Dawno nie graliście z <gracz>. W <dzień> <godziny> oboje macie wolne" ("You haven't played with <player> for a while. On <day> <hours> you're both free"), with a "Invite" action that opens a game invitation for that slot,
+  - the check repeats every 7 days until they play together again,
+  - a pair is skipped when either player has blocked the other, has paused availability, or has a suspended or deleted account,
+  - the reminder can be turned off in notification settings (D-052).
+- **Reason:** relationships from game history die quietly when nobody takes the first step; the reminder uses data v1 already has (game history, availability windows), so it works from the first game, with no minimum history.
+- **Rejected options:** a card on the "Today" screen computed on opening (the player does not see it unless they open the app); a 4- or 6-week gap (too long for players who play weekly).
+- **To clarify:** a cap when a player has many past partners — e.g. one grouped push per week instead of one per partner.
+
+## D-050 · Sticker on a cancelled game invitation
+
+- **Date:** 2026-09-25
+- **Status:** accepted
+- **Decision:** when cancelling a game invitation (GAME-06), the player can pick a light-hearted sticker from a fixed list (e.g. „Kolano" ("Knee"), „Szef" ("The boss"), „Deszcz, choć gramy pod dachem" ("Rain, even though we play indoors")) or skip it. The sticker is shown to the other party in the cancellation push and in the invitation thread. No free text. Clubs are not involved and there is no ranking of stickers.
+- **Reason:** makes cancelling less awkward, so players cancel instead of simply not showing up; a fixed list needs no moderation.
+- **Rejected options:** a public or per-club ranking of excuses (badges and statistics are out of scope); a custom text title (needs length limits and reports, and the thread already exists for messages).
+- **To clarify:** the list of stickers — written together with the cancel screen.
+
+## D-049 · "Cancels well in advance" on the profile
+
+- **Date:** 2026-09-25
+- **Status:** accepted; complements D-028
+- **Decision:**
+  - for every cancelled accepted game invitation the app knows who cancelled (`byInviter` / `byInvitee`) and how long before the slot start (`slotStart − closedAt`),
+  - a cancellation at least 12 hours before the slot start counts as early,
+  - the profile shows „Zwykle odwołuje z dużym wyprzedzeniem" ("Usually cancels well in advance") when the player cancelled at least 3 accepted invitations in the last 90 days and most of them were early,
+  - only this positive information is shown; late cancellations are not shown and do not affect attendance (D-028 stands).
+- **Reason:** gives some credit to players who cancel responsibly without adding penalties. 90 days follows D-048: cancelled invitations are deleted 90 days after their slot ends, so the value is computed from what is still stored. No new fields are needed — `respondedAt`, `reason` and `closedAt` are already stored.
+- **Rejected options:** a late-cancellation counter on the profile (a penalty in disguise); a 24- or 48-hour threshold.
+
 ## D-048 · Data retention
 
 - **Date:** 2026-09-25
@@ -243,6 +287,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 - **Reason:** penalties for late cancellation need time thresholds, exceptions and dispute handling — a lot of logic without data on whether it is a real problem.
 - **Rejected options:** counting a late cancellation as a no-show.
 - **Revisit after MVP:** if late cancellations turn out to be a problem — e.g. a separate late-cancellation counter on the profile.
+- **Complemented by:** D-049 — the profile shows only the positive „Zwykle odwołuje z dużym wyprzedzeniem" ("Usually cancels well in advance"); attendance is still unaffected.
 
 ## D-027 · Accepting an invitation declines overlapping invitations
 

@@ -733,7 +733,7 @@ export type Referral = {
   id: Scalars['ID']['output'];
   redeemedBy?: Maybe<Player>;
   revokedAt?: Maybe<Scalars['DateTime']['output']>;
-  /** Full link to share, e.g. https://pogramy.pl/i/<token>. */
+  /** Full link to share, e.g. https://pogramy.app/i/<token>. */
   url: Scalars['String']['output'];
   usedAt?: Maybe<Scalars['DateTime']['output']>;
 };

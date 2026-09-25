@@ -331,7 +331,7 @@ type FriendRequest {
 
 type Referral {
   id: ID!
-  "Full link to share, e.g. https://pogramy.pl/i/<token>."
+  "Full link to share, e.g. https://pogramy.app/i/<token>."
   url: String!
   createdAt: DateTime!
   expiresAt: DateTime

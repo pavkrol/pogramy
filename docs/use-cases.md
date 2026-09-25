@@ -25,23 +25,24 @@ Inviter and Invitee are roles of the same account, not separate users.
 
 ### Account (ACC)
 
-| ID     | Use case             | Actor                    | Notes                                                                                                                                                |
-| ------ | -------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ACC-01 | Sign up              | Guest, Identity provider | Email + password, Google, Apple. Requires accepting the terms and privacy policy, shown with every sign-up method. Ends with onboarding (PRO-01).    |
-| ACC-02 | Sign in              | Guest, Identity provider | Password, magic link, Google, Apple (D-011).                                                                                                         |
-| ACC-03 | Verify email         | Player                   |                                                                                                                                                      |
-| ACC-04 | Reset password       | Guest                    |                                                                                                                                                      |
-| ACC-05 | Sign out             | Player                   |                                                                                                                                                      |
-| ACC-06 | Delete account       | Player                   | Anonymisation instead of deletion; removes relationships, cancels pending and accepted invitations, and the other parties get a push (D-019, D-037). |
-| ACC-07 | Enable notifications | Player                   | System permission and device registration. Without it, email is the fallback channel.                                                                |
+| ID     | Use case                     | Actor                    | Notes                                                                                                                                                |
+| ------ | ---------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ACC-01 | Sign up                      | Guest, Identity provider | Email + password, Google, Apple. Requires accepting the terms and privacy policy, shown with every sign-up method. Ends with onboarding (PRO-01).    |
+| ACC-02 | Sign in                      | Guest, Identity provider | Password, magic link, Google, Apple (D-011).                                                                                                         |
+| ACC-03 | Verify email                 | Player                   |                                                                                                                                                      |
+| ACC-04 | Reset password               | Guest                    |                                                                                                                                                      |
+| ACC-05 | Sign out                     | Player                   |                                                                                                                                                      |
+| ACC-06 | Delete account               | Player                   | Anonymisation instead of deletion; removes relationships, cancels pending and accepted invitations, and the other parties get a push (D-019, D-037). |
+| ACC-07 | Enable notifications         | Player                   | System permission and device registration. Without it, email is the fallback channel.                                                                |
+| ACC-08 | Manage notification settings | Player                   | Turn each type of notification on or off; applies to push and email; sign-in emails cannot be turned off (D-052).                                    |
 
 ### Profile (PRO)
 
-| ID     | Use case                | Actor  | Notes                                                                                           |
-| ------ | ----------------------- | ------ | ----------------------------------------------------------------------------------------------- |
-| PRO-01 | Complete onboarding     | Player | Required: profile basics and at least one club. Availability suggested, can be skipped (D-024). |
-| PRO-02 | Edit profile            | Player | Side, experience (ranges), tournament experience (yes/no) (D-039).                              |
-| PRO-03 | View a player's profile | Player | Attendance, game history. Actions: follow, add friend, invite to a game, block, report.         |
+| ID     | Use case                | Actor  | Notes                                                                                                                                                                                        |
+| ------ | ----------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PRO-01 | Complete onboarding     | Player | Required: profile basics and at least one club. Availability suggested, can be skipped (D-024).                                                                                              |
+| PRO-02 | Edit profile            | Player | Side, experience (ranges), tournament experience (yes/no) (D-039).                                                                                                                           |
+| PRO-03 | View a player's profile | Player | Attendance, game history, „Zwykle odwołuje z dużym wyprzedzeniem" ("Usually cancels well in advance") when it applies (D-049). Actions: follow, add friend, invite to a game, block, report. |
 
 ### Availability (AVL)
 
@@ -55,22 +56,22 @@ Inviter and Invitee are roles of the same account, not separate users.
 
 ### Game (GAME)
 
-| ID      | Use case                        | Actor            | Notes                                                                                                                                                                                                                               |
-| ------- | ------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GAME-01 | Find a player for a slot        | Inviter          | Slot + club → available players; also friends and followed players from outside the club (D-001, D-012, D-036).                                                                                                                     |
-| GAME-02 | Browse club players             | Player           | No time filter, for discovering players (D-025).                                                                                                                                                                                    |
-| GAME-03 | Send a game invitation          | Inviter          | From available players or from a profile, also for a slot outside the invitee's availability. Many invitations for the same slot (D-022). After a decline, the same player cannot be invited again for an overlapping slot (D-034). |
-| GAME-04 | Accept a game invitation        | Invitee          | Takes the slot out of the invitee's availability and declines their overlapping invitations (D-016, D-027). Scenario below.                                                                                                         |
-| GAME-05 | Decline a game invitation       | Invitee          |                                                                                                                                                                                                                                     |
-| GAME-06 | Cancel a game invitation        | Inviter, Invitee | Either party, until the slot starts. Returns the slot to availability; no effect on attendance in MVP (D-028).                                                                                                                      |
-| GAME-07 | Team complete — cancel the rest | Inviter          | Cancels pending invitations for the same club and identical slot with reason `slotFilled` (D-022, D-034, D-040). Scenario below.                                                                                                    |
-| GAME-08 | Write in the invitation thread  | Inviter, Invitee | Read-only after the slot and after the invitation is closed (D-021).                                                                                                                                                                |
-| GAME-09 | View the "Today" screen         | Player           | Arranged games, invitations awaiting a response, availability summary.                                                                                                                                                              |
-| GAME-10 | Rate the invitee after the slot | Inviter          | Showed up / didn't, level consistent with what was declared (D-004, D-031).                                                                                                                                                         |
-| GAME-11 | View game history               | Player           | From accepted invitations.                                                                                                                                                                                                          |
-| GAME-12 | Rate the inviter's level        | Invitee          | Level only; cancelled if the invitee is marked as absent (D-031).                                                                                                                                                                   |
-| GAME-13 | Dispute a no-show rating        | Invitee          | From the notification, „To pomyłka" ("That's a mistake") → report to the admin (D-032).                                                                                                                                             |
-| GAME-14 | Reschedule an invitation        | Inviter          | Pending or accepted, until the slot starts. Old → `cancelled` (`rescheduled`), new `pending`; an accepted one must be accepted again; the thread carries over (D-035). The invitee asks for a change in the thread.                 |
+| ID      | Use case                        | Actor            | Notes                                                                                                                                                                                                                                                                                                                                          |
+| ------- | ------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GAME-01 | Find a player for a slot        | Inviter          | Slot + club → available players; also friends and followed players from outside the club (D-001, D-012, D-036).                                                                                                                                                                                                                                |
+| GAME-02 | Browse club players             | Player           | No time filter, for discovering players (D-025).                                                                                                                                                                                                                                                                                               |
+| GAME-03 | Send a game invitation          | Inviter          | From available players or from a profile, also for a slot outside the invitee's availability. Many invitations for the same slot (D-022). After a decline, the same player cannot be invited again for an overlapping slot (D-034).                                                                                                            |
+| GAME-04 | Accept a game invitation        | Invitee          | Takes the slot out of the invitee's availability and declines their overlapping invitations (D-016, D-027). Scenario below.                                                                                                                                                                                                                    |
+| GAME-05 | Decline a game invitation       | Invitee          |                                                                                                                                                                                                                                                                                                                                                |
+| GAME-06 | Cancel a game invitation        | Inviter, Invitee | Either party, until the slot starts. Returns the slot to availability; no effect on attendance in MVP (D-028). Optional sticker from a fixed list, shown to the other party in the push and the thread (D-050). Cancelling an accepted invitation 12 h or more before the slot counts towards „Zwykle odwołuje z dużym wyprzedzeniem" (D-049). |
+| GAME-07 | Team complete — cancel the rest | Inviter          | Cancels pending invitations for the same club and identical slot with reason `slotFilled` (D-022, D-034, D-040). Scenario below.                                                                                                                                                                                                               |
+| GAME-08 | Write in the invitation thread  | Inviter, Invitee | Read-only after the slot and after the invitation is closed (D-021).                                                                                                                                                                                                                                                                           |
+| GAME-09 | View the "Today" screen         | Player           | Arranged games, invitations awaiting a response, availability summary.                                                                                                                                                                                                                                                                         |
+| GAME-10 | Rate the invitee after the slot | Inviter          | Showed up / didn't, level consistent with what was declared (D-004, D-031).                                                                                                                                                                                                                                                                    |
+| GAME-11 | View game history               | Player           | From accepted invitations.                                                                                                                                                                                                                                                                                                                     |
+| GAME-12 | Rate the inviter's level        | Invitee          | Level only; cancelled if the invitee is marked as absent (D-031).                                                                                                                                                                                                                                                                              |
+| GAME-13 | Dispute a no-show rating        | Invitee          | From the notification, „To pomyłka" ("That's a mistake") → report to the admin (D-032).                                                                                                                                                                                                                                                        |
+| GAME-14 | Reschedule an invitation        | Inviter          | Pending or accepted, until the slot starts. Old → `cancelled` (`rescheduled`), new `pending`; an accepted one must be accepted again; the thread carries over (D-035). The invitee asks for a change in the thread.                                                                                                                            |
 
 ### Relationships (REL)
 
@@ -110,11 +111,12 @@ Inviter and Invitee are roles of the same account, not separate users.
 
 ### Scheduler (SYS)
 
-| ID     | Use case                        | Actor     | Notes                                                                                                                                |
-| ------ | ------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| SYS-01 | Expire an unanswered invitation | Scheduler | When the slot start has passed.                                                                                                      |
-| SYS-02 | Remind about an arranged game   | Scheduler | 2 h before the slot starts, both parties.                                                                                            |
-| SYS-03 | Request a post-game rating      | Scheduler | To both parties, right after the slot ends, at any time of day (D-033); one reminder, then it expires. Triggers GAME-10 and GAME-12. |
+| ID     | Use case                         | Actor     | Notes                                                                                                                                                                                                                                                                     |
+| ------ | -------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SYS-01 | Expire an unanswered invitation  | Scheduler | When the slot start has passed.                                                                                                                                                                                                                                           |
+| SYS-02 | Remind about an arranged game    | Scheduler | 2 h before the slot starts, both parties.                                                                                                                                                                                                                                 |
+| SYS-03 | Request a post-game rating       | Scheduler | To both parties, right after the slot ends, at any time of day (D-033); one reminder, then it expires. Triggers GAME-10 and GAME-12.                                                                                                                                      |
+| SYS-04 | Remind about a forgotten partner | Scheduler | Every 7 days after the last game of a pair, if both have overlapping windows in the next 7 days and no later accepted invitation between them. Push to both, with an invite action (GAME-03). Skips blocks, paused and closed accounts. Can be turned off (D-051, D-052). |
 
 ## Diagrams
 
@@ -180,6 +182,7 @@ flowchart LR
     SYS01(["SYS-01 Expire invitation"])
     SYS02(["SYS-02 Game reminder"])
     SYS03(["SYS-03 Request rating"])
+    SYS04(["SYS-04 Forgotten partner"])
 
     Inviter --- GAME01
     Inviter --- GAME03
@@ -200,6 +203,8 @@ flowchart LR
     Sched --- SYS01
     Sched --- SYS02
     Sched --- SYS03
+    Sched --- SYS04
+    SYS04 -.->|«extend»| GAME03
     SYS03 -.->|«include»| GAME10
     SYS03 -.->|«include»| GAME12
 ```
@@ -308,7 +313,9 @@ flowchart LR
 - The rating request goes out right after the slot ends, at any time of day (D-033).
 - Marking a player as absent cancels the level rating given by the absent player; voiding by the admin restores it (D-031, D-032).
 - Individual ratings are never shown, only the aggregate (D-031).
-- Cancelling an accepted invitation does not affect attendance in MVP (D-028).
+- Cancelling an accepted invitation does not affect attendance in MVP (D-028). The profile shows „Zwykle odwołuje z dużym wyprzedzeniem" ("Usually cancels well in advance") after at least 3 cancelled accepted invitations in the last 90 days, most of them at least 12 h before the slot (D-049).
+- A cancellation sticker comes from a fixed list; no free text (D-050).
+- The forgotten partner reminder repeats every 7 days after a pair's last game until they play again (D-051).
 - Accepting an invitation declines the invitee's other pending invitations for an overlapping slot (D-027).
 
 ## Open

@@ -79,7 +79,7 @@ Implementation: Better Auth (core + `magicLink` and `expo` plugins), mounted in 
 
 ## Pogramy invite links (D-014)
 
-- Single-use link with a token, e.g. `pogramy.pl/i/<token>`; consumed at sign-up.
+- Single-use link with a token, e.g. `pogramy.app/i/<token>`; consumed at sign-up.
 - App installed → universal link (iOS) / App Link (Android) opens the app.
 - App not installed → a web page with the invitation and store buttons. After installation the token has to be passed to the app (deferred deep linking) — method to be chosen, see "Open".
 
@@ -91,20 +91,21 @@ Implementation: Better Auth (core + `magicLink` and `expo` plugins), mounted in 
 
 ## Notifications (MVP)
 
-| Event                                                        | Channel                      | When                                                                                 |
-| ------------------------------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------------ |
-| Game invitation received                                     | push                         | immediately                                                                          |
-| Game invitation accepted or declined                         | push (+ email on acceptance) | immediately                                                                          |
-| Game invitation cancelled                                    | push                         | immediately                                                                          |
-| Game invitation rescheduled (D-035)                          | push ("Time changed")        | immediately                                                                          |
-| New message in an invitation (preview ~100 chars, D-047)     | push (grouped)               | immediately, at most one per few minutes                                             |
-| Arranged game reminder                                       | push (both parties)          | 2 h before the slot starts                                                           |
-| Post-game rating (both parties, D-031)                       | push                         | right after the slot ends, at any time of day (D-033); one reminder, then it expires |
-| Marked as absent (with the "That's a mistake" action, D-032) | push                         | immediately after the rating                                                         |
-| Game invitation expired                                      | none (background job)        | slot start passed without a response                                                 |
-| Friend request received                                      | push                         | immediately                                                                          |
-| Friend request accepted                                      | push                         | immediately                                                                          |
-| Magic link, email verification                               | email                        | immediately                                                                          |
+| Event                                                        | Channel                      | When                                                                                                                                                                       |
+| ------------------------------------------------------------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Game invitation received                                     | push                         | immediately                                                                                                                                                                |
+| Game invitation accepted or declined                         | push (+ email on acceptance) | immediately                                                                                                                                                                |
+| Game invitation cancelled                                    | push                         | immediately                                                                                                                                                                |
+| Game invitation rescheduled (D-035)                          | push ("Time changed")        | immediately                                                                                                                                                                |
+| New message in an invitation (preview ~100 chars, D-047)     | push (grouped)               | immediately, at most one per few minutes                                                                                                                                   |
+| Arranged game reminder                                       | push (both parties)          | 2 h before the slot starts                                                                                                                                                 |
+| Post-game rating (both parties, D-031)                       | push                         | right after the slot ends, at any time of day (D-033); one reminder, then it expires                                                                                       |
+| Marked as absent (with the "That's a mistake" action, D-032) | push                         | immediately after the rating                                                                                                                                               |
+| Game invitation expired                                      | none (background job)        | slot start passed without a response                                                                                                                                       |
+| Friend request received                                      | push                         | immediately                                                                                                                                                                |
+| Friend request accepted                                      | push                         | immediately                                                                                                                                                                |
+| Forgotten partner reminder (D-051)                           | push                         | every 7 days after a pair's last game, if both have overlapping windows in the next 7 days; a daily pg-boss job picks pairs whose last game ended a multiple of 7 days ago |
+| Magic link, email verification                               | email                        | immediately                                                                                                                                                                |
 
 Accepting a game invitation takes the slot out of the invitee's availability (D-016) and declines their other pending invitations for an overlapping slot (D-027) — in the same transaction. An exclusion constraint on `invitations` guarantees that two invitations for overlapping slots cannot both be accepted, even by concurrent requests (the violation maps to `SLOT_TAKEN`).
 
@@ -114,6 +115,7 @@ Rules:
 - **Email as fallback:** no active push token or a delivery error from Expo. Web users get email.
 - **Push tokens:** a separate job checks delivery receipts from Expo and removes inactive tokens.
 - **Deduplication:** key = event + recipient.
+- **Settings (D-052):** each notification type can be turned off in the profile; the worker skips types the recipient turned off, on every channel. Sign-in emails are always sent.
 - **Retention:** a daily job deletes expired and no longer needed data (D-048).
 - **Time:** UTC in the database, Europe/Warsaw in the UI.
 
@@ -142,6 +144,19 @@ Rules:
 | Google Play           | developer account                       | USD 25 one-off                                                        |
 
 The API runs in a Docker container, so moving to a VPS (e.g. Hetzner + Dokploy) stays easy.
+
+### Accounts to set up
+
+Domain: `pogramy.app` (Cloudflare Registrar and DNS). These need no code but take time to verify, so they start before the first deployment, which follows the web sign-in screens.
+
+- [ ] **Resend:** account; add `pogramy.app` and its DNS records in Cloudflare (SPF, DKIM, DMARC); API key into the Railway environment variables.
+- [ ] **Apple Developer Program** (Individual, USD 99/year):
+  - enrolment; trader status for the EU (Digital Services Act) declared in App Store Connect,
+  - Sign in with Apple: App ID, Services ID for the web, a key for the client secret JWT and for token revocation (SR-AUTH-14),
+  - `pogramy.app` registered as an email source for Apple's private relay, so email reaches players with a hidden Apple address.
+- [ ] **Google:**
+  - Google Play Console (personal account, USD 25 one-off); new personal accounts must run a closed test with a group of testers before publishing to production — plan it ahead,
+  - Google Cloud: OAuth consent screen and OAuth client IDs for web, iOS and Android (Google sign-in).
 
 ## After MVP
 

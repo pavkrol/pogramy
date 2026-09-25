@@ -24,6 +24,7 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 - Say so when an idea is weak or contradicts an earlier decision.
 - Record new product or technical decisions in `docs/decisions.md` (date, decision, reason, rejected options, status). Newest entry on top.
 - When behaviour changes, update the affected docs in the same change (use cases, state diagrams, domain model, glossary).
+- Never model designs, screens, UI copy or features on other apps with similar functionality. Do not open, reference or adapt their screens. If a proposal resembles an existing competing app, say so and suggest a different approach.
 
 ## Language
 

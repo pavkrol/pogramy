@@ -1,6 +1,6 @@
 # Pogramy — product scope
 
-Last updated: 2026-09-24
+Last updated: 2026-09-25
 
 ## Problem
 
@@ -72,7 +72,7 @@ Nothing here needs an algorithm — the hardest technical parts are push notific
 | After the slot                 | Inviter: showed up / didn't, level consistent with what was declared. Invitee: inviter's level consistent with what was declared (D-031). Option: follow / add friend                                                                                                                                                                                                                                                                                                                                 | Feeds the profile and relationships, zero effort                                              |
 | Availability (Dostępność)      | Clubs you play at + time windows shared across those clubs: recurring (e.g. "Tuesdays 18–21") and one-off (a specific day) (D-036). Club missing from the list → „Nie widzisz swojego klubu? Daj nam znać" ("Can't see your club? Let us know"). Pause availability until a date; pending invitations in that period: decline all or go to invitations (D-026, D-029)                                                                                                                                 | Source data for search — works without the player being in the app                            |
 | Club players (Gracze w klubie) | Players from my clubs without a time filter                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Discovering players and finding a regular partner: open a profile, follow, add friend (D-025) |
-| Profile                        | Side (right/left), experience (ranges), tournament experience (yes/no) (D-039), attendance. Actions: follow, add friend, invite to a game. Short game clip — after MVP                                                                                                                                                                                                                                                                                                                                | Proof of level instead of a number nobody trusts                                              |
+| Profile                        | Side (right/left), experience (ranges), tournament experience (yes/no) (D-039), attendance, „Zwykle odwołuje z dużym wyprzedzeniem" ("Usually cancels well in advance") when it applies (D-049). Actions: follow, add friend, invite to a game. Short game clip — after MVP                                                                                                                                                                                                                           | Proof of level instead of a number nobody trusts                                              |
 
 **Onboarding** — when creating a profile: profile basics and at least one club required, availability suggested, can be skipped (D-024).
 
@@ -86,6 +86,10 @@ Nothing here needs an algorithm — the hardest technical parts are push notific
 - a recipient who already has an account sees the same question when opening the link (D-023).
 
 **Sign-in:** email + password, magic link, Google, Apple (D-011).
+
+**Forgotten partner reminder** — every 7 days after the last game two players played together, if both have overlapping availability in the next 7 days and have not arranged another game, each gets a push „Dawno nie graliście z <gracz>…" ("You haven't played with <player> for a while…") with an invite action. Works from the first game (D-051).
+
+**Notification settings** — each type of notification can be turned on or off in the profile (D-052).
 
 **Safety and account:**
 
@@ -106,7 +110,7 @@ Nothing here needs an algorithm — the hardest technical parts are push notific
 
 The real fear about playing with a stranger is not "what if they're weaker", but **"what if they don't show up"**. Nobody measures that.
 
-Mechanism: after the slot ends, the inviter answers two questions with one tap — did the invitee show up, and was their level roughly consistent with what they declared. The invitee rates only the inviter's level; their rating is cancelled if they were marked as absent (D-031). The profile shows only the aggregate. Cancelling an accepted invitation does not affect attendance in MVP (D-028).
+Mechanism: after the slot ends, the inviter answers two questions with one tap — did the invitee show up, and was their level roughly consistent with what they declared. The invitee rates only the inviter's level; their rating is cancelled if they were marked as absent (D-031). The profile shows only the aggregate. Cancelling an accepted invitation does not affect attendance in MVP (D-028). The profile only gives credit for cancelling early: at least 3 cancelled accepted invitations in the last 90 days, most of them at least 12 hours before the slot → „Zwykle odwołuje z dużym wyprzedzeniem" ("Usually cancels well in advance") (D-049). When cancelling, a player can add a light-hearted sticker from a fixed list, shown to the other party (D-050).
 
 A player marked as absent gets a notification and can report a mistake to the admin, who can void the rating (D-032, to be revisited).
 

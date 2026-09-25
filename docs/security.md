@@ -60,6 +60,7 @@ Better Auth (D-045). Most items harden its defaults or close classes of vulnerab
 | SR-PRIV-03 | Other players never see a player's email or other contact data; the `Player` type is the public profile.                                                                                                                                                                                        | D-012, PRO-03       | Manual review of `schema.graphql`; integration test                          | planned |
 | SR-PRIV-04 | Invite link tokens have at least 128 bits of randomness, are single-use and revocable; the preview shows only the creator's public profile.                                                                                                                                                     | D-014               | Integration test                                                             | planned |
 | SR-PRIV-05 | Push and email content does not include more personal data than the notification needs. The "new message" push carries a preview of about 100 characters; on Android the message channel is private on the lock screen (D-047).                                                                 | D-047               | Manual review of notification templates and channel config                   | planned |
+| SR-PRIV-06 | The forgotten partner reminder never names a player who blocked the recipient or was blocked by them, nor a paused, suspended or deleted account, and it respects the recipient's notification settings (D-051, D-052).                                                                         | D-020, D-051, D-052 | Integration test of the reminder job                                         | planned |
 
 ## Personal data and GDPR (DATA)
 
@@ -125,7 +126,7 @@ GitHub settings live outside the code, so they are checked by hand: Settings →
 | ------------ | -------------------------------------------------------------------------------------------------------------------- | ------------ | ----------------------------------- | ------- |
 | SR-CLIENT-01 | Web: a Content Security Policy and security headers (Cloudflare `_headers`); user content is never rendered as HTML. | —            | Manual pre-release check; lint rule | planned |
 | SR-CLIENT-02 | Web: external links opened in a new tab use `rel="noopener noreferrer"`.                                             | CLAUDE.md    | Lint rule                           | planned |
-| SR-CLIENT-03 | Mobile: universal links (iOS) and App Links (Android) are verified for `pogramy.pl` (AASA and `assetlinks.json`).    | D-014, D-045 | Manual check on devices             | planned |
+| SR-CLIENT-03 | Mobile: universal links (iOS) and App Links (Android) are verified for `pogramy.app` (AASA and `assetlinks.json`).   | D-014, D-045 | Manual check on devices             | planned |
 | SR-CLIENT-04 | Mobile and web bundles contain no secrets, only public configuration.                                                | —            | Manual review                       | planned |
 
 ## Process (PROC)
