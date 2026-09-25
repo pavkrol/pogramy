@@ -1,0 +1,15 @@
+# Local development database. Production runs on Railway (docs/tech-stack.md).
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: pogramy
+      POSTGRES_PASSWORD: pogramy
+      POSTGRES_DB: pogramy
+    ports:
+      - "5433:5432" # 5433 on the host, so it does not clash with other local Postgres instances
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+volumes:
+  postgres-data:

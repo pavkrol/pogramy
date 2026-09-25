@@ -1,6 +1,6 @@
 # Pogramy — tech stack
 
-Last updated: 2026-09-24. Reasons for the key choices: `decisions.md` (D-008–D-011, D-016, D-033, D-042).
+Last updated: 2026-09-24. Reasons for the key choices: `decisions.md` (D-008–D-011, D-016, D-033, D-042, D-043).
 
 TypeScript across the project: mobile app (Expo), web (Vite SPA), API (Fastify + GraphQL), tied together by a single GraphQL schema and shared packages in a monorepo.
 
@@ -9,6 +9,7 @@ TypeScript across the project: mobile app (Expo), web (Vite SPA), API (Fastify +
 - **Yarn 4 workspaces**, `nodeLinker: node-modules` (Metro in React Native does not work with Plug'n'Play).
 - **Contract:** a single `schema.graphql` → GraphQL Code Generator.
 - Tasks run with `yarn workspaces foreach` (no Turborepo); TypeScript `~6.0` (D-042).
+- Local database: Postgres in `compose.yaml` (host port 5433).
 - A pre-commit hook (simple-git-hooks + lint-staged) + CI keep formatting, lint and the generated types in sync.
 
 ```
@@ -17,7 +18,7 @@ apps/
   mobile/           Expo
   api/              Fastify + Apollo Server
 packages/
-  graphql-schema/   schema.graphql + resolver types
+  graphql-schema/   schema.graphql + codegen config (resolver types are generated into apps/api)
   graphql-client/   .graphql operations + typed documents (web and mobile)
   validation/       zod schemas: business rules, env, external data
   tokens/           design tokens (Tailwind v4 theme for web and mobile)
@@ -65,7 +66,7 @@ Session: a cookie set by `api.<domain>` for the parent domain (same-site, also w
 | Background jobs | pg-boss (Postgres-backed queue: delayed jobs, cron, retries, deduplication)    |
 | Email           | Resend                                                                         |
 | Logging         | pino (built into Fastify)                                                      |
-| Runtime         | long-running Docker container                                                  |
+| Runtime         | long-running Docker container; TypeScript run with tsx, no build step (D-043)  |
 
 ## Sign-in (MVP)
 

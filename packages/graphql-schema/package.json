@@ -5,5 +5,17 @@
   "type": "module",
   "exports": {
     "./schema.graphql": "./schema.graphql"
+  },
+  "devDependencies": {
+    "@graphql-codegen/cli": "^7.4.3",
+    "@graphql-codegen/typescript": "^6.1.0",
+    "@graphql-codegen/typescript-resolvers": "^6.1.0",
+    "@types/node": "^24",
+    "graphql": "^16.11.0",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "codegen": "graphql-codegen --config codegen.ts",
+    "typecheck": "tsc"
   }
 }

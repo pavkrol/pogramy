@@ -90,4 +90,8 @@ Node 24 (`.nvmrc`), Yarn 4 via Corepack (`corepack enable`).
 - `yarn format` / `yarn format:check` — Prettier
 - `yarn lint` / `yarn lint:fix` — ESLint (one flat config at the root)
 - `yarn typecheck` — `tsc` in every workspace that has a `typecheck` script
-- `yarn workspace @pogramy/api prisma:validate` / `prisma:generate` — Prisma (needs `DATABASE_URL`)
+- `yarn test` — Vitest in every workspace that has a `test` script
+- `yarn codegen` — GraphQL Code Generator (config in `packages/graphql-schema/codegen.ts`)
+- `docker compose up -d` — local Postgres on port 5433; then copy `apps/api/.env.example` to `apps/api/.env`
+- `yarn workspace @pogramy/api dev` — API with reload on http://localhost:4000 (`/graphql`, `/health`)
+- `yarn workspace @pogramy/api prisma:generate` / `prisma:validate` — Prisma client (also generated on install) / schema check

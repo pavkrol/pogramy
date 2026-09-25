@@ -20,6 +20,11 @@ jobs:
           node-version-file: .nvmrc
           cache: yarn
       - run: yarn install --immutable
+      - name: Generated GraphQL types are up to date
+        run: |
+          yarn codegen
+          git diff --exit-code -- apps/api/src/graphql/generated
       - run: yarn format:check
       - run: yarn lint
       - run: yarn typecheck
+      - run: yarn test

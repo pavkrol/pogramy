@@ -16,17 +16,12 @@
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "yarn workspaces foreach --all --exclude pogramy --parallel --topological --verbose run typecheck"
+    "typecheck": "yarn workspaces foreach --all --exclude pogramy --parallel --topological --verbose run typecheck",
+    "codegen": "yarn workspace @pogramy/graphql-schema codegen",
+    "test": "yarn workspaces foreach --all --exclude pogramy --parallel --topological --verbose run test"
   },
   "simple-git-hooks": {
     "pre-commit": "yarn lint-staged"
-  },
-  "lint-staged": {
-    "*.{ts,tsx,js,mjs,cjs}": [
-      "eslint --fix",
-      "prettier --write"
-    ],
-    "*.{json,md,yml,yaml,graphql,css,html}": "prettier --write"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

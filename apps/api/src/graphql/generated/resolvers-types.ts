@@ -1,0 +1,1309 @@
+import type { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
+import type { Player as PlayerModel, Club as ClubModel, RecurringWindow as RecurringWindowModel, OneOffWindow as OneOffWindowModel, Invitation as InvitationModel, Message as MessageModel, AttendanceCheck as AttendanceCheckModel, FriendRequest as FriendRequestModel, Referral as ReferralModel, ClubSuggestion as ClubSuggestionModel, Report as ReportModel } from '../../generated/prisma/client.js';
+import type { GraphQLContext } from '../context.js';
+export type Maybe<T> = T | null;
+export type InputMaybe<T> = Maybe<T>;
+export type Omit<T, K extends keyof T> = Pick<T, Exclude<keyof T, K>>;
+export type RequireFields<T, K extends keyof T> = Omit<T, K> & { [P in K]-?: NonNullable<T[P]> };
+/** All built-in and custom scalars, mapped to their actual values */
+export type Scalars = {
+  ID: { input: string; output: string; }
+  String: { input: string; output: string; }
+  Boolean: { input: boolean; output: boolean; }
+  Int: { input: number; output: number; }
+  Float: { input: number; output: number; }
+  Date: { input: string; output: string; }
+  DateTime: { input: Date; output: Date; }
+  LocalTime: { input: number; output: number; }
+};
+
+/** Admin view of an account. */
+export type AdminPlayer = {
+  __typename?: 'AdminPlayer';
+  createdAt: Scalars['DateTime']['output'];
+  deletedAt?: Maybe<Scalars['DateTime']['output']>;
+  email: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  profile: Player;
+  role: Role;
+  suspendedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
+/** A rating the viewer gives. Only the rater ever sees an individual rating (D-031). */
+export type AttendanceCheck = {
+  __typename?: 'AttendanceCheck';
+  attended?: Maybe<Scalars['Boolean']['output']>;
+  id: Scalars['ID']['output'];
+  invitation: Invitation;
+  kind: AttendanceCheckKind;
+  levelMatch?: Maybe<Scalars['Boolean']['output']>;
+  /** The player being rated. */
+  ratedPlayer: Player;
+  requestedAt: Scalars['DateTime']['output'];
+  status: AttendanceCheckStatus;
+  submittedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
+export type AttendanceCheckKind =
+  | 'INVITEE_RATES_INVITER'
+  | 'INVITER_RATES_INVITEE';
+
+export type AttendanceCheckStatus =
+  | 'CANCELLED'
+  | 'EXPIRED'
+  | 'REQUESTED'
+  | 'SUBMITTED'
+  | 'VOIDED';
+
+/** Shown as bars and ticks, e.g. 14/14 (D-017). */
+export type AttendanceSummary = {
+  __typename?: 'AttendanceSummary';
+  attended: Scalars['Int']['output'];
+  rated: Scalars['Int']['output'];
+};
+
+/** Clubs and time windows. Windows apply to all of the player's clubs (D-036). */
+export type Availability = {
+  __typename?: 'Availability';
+  clubs: Array<Club>;
+  oneOffWindows: Array<OneOffWindow>;
+  /** Paused until this date, inclusive (D-026). Null when not paused. */
+  pausedUntil?: Maybe<Scalars['Date']['output']>;
+  recurringWindows: Array<RecurringWindow>;
+};
+
+export type AvailablePlayersInput = {
+  clubId: Scalars['ID']['input'];
+  slotEnd: Scalars['DateTime']['input'];
+  slotStart: Scalars['DateTime']['input'];
+};
+
+export type Club = {
+  __typename?: 'Club';
+  address?: Maybe<Scalars['String']['output']>;
+  city: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+};
+
+export type ClubInput = {
+  address?: InputMaybe<Scalars['String']['input']>;
+  city: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+};
+
+export type ClubSuggestion = {
+  __typename?: 'ClubSuggestion';
+  city: Scalars['String']['output'];
+  club?: Maybe<Club>;
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  resolvedAt?: Maybe<Scalars['DateTime']['output']>;
+  status: ClubSuggestionStatus;
+  submittedBy: Player;
+};
+
+export type ClubSuggestionStatus =
+  | 'ACCEPTED'
+  | 'PENDING'
+  | 'REJECTED';
+
+export type CompleteOnboardingInput = {
+  clubIds: Array<Scalars['ID']['input']>;
+  displayName: Scalars['String']['input'];
+  experience: ExperienceRange;
+  hasTournamentExperience: Scalars['Boolean']['input'];
+  preferredSide: PreferredSide;
+};
+
+export type DevicePlatform =
+  | 'ANDROID'
+  | 'IOS';
+
+/** Values of `extensions.code` on business-rule errors. */
+export type ErrorCode =
+  /** One of the players blocks the other (D-020). */
+  | 'BLOCKED'
+  /** The inviter already has a pending invitation to this player for an overlapping slot. */
+  | 'DUPLICATE_INVITATION'
+  | 'FORBIDDEN'
+  /** The invitation is no longer in a state that allows this action. */
+  | 'INVALID_STATE'
+  | 'NOT_FOUND'
+  /** Team complete needs an accepted invitation for the same club and slot (D-040). */
+  | 'NO_ACCEPTED_INVITATION'
+  | 'ONBOARDING_REQUIRED'
+  /** The invite link is used, revoked or expired (D-014). */
+  | 'REFERRAL_INVALID'
+  /** The invitee declined this inviter for an overlapping slot (D-034). */
+  | 'REINVITE_NOT_ALLOWED'
+  /** The slot has already started. */
+  | 'SLOT_IN_PAST'
+  /** The invitee already has an accepted invitation for an overlapping slot (D-027). */
+  | 'SLOT_TAKEN'
+  | 'UNAUTHENTICATED'
+  | 'VALIDATION_FAILED';
+
+/** Provisional ranges (D-039). */
+export type ExperienceRange =
+  | 'LESS_THAN_1_YEAR'
+  | 'MORE_THAN_5_YEARS'
+  | 'ONE_TO_THREE_YEARS'
+  | 'THREE_TO_FIVE_YEARS';
+
+export type FriendRequest = {
+  __typename?: 'FriendRequest';
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  receiver: Player;
+  sender: Player;
+  status: FriendRequestStatus;
+};
+
+export type FriendRequestStatus =
+  | 'ACCEPTED'
+  | 'CANCELLED'
+  | 'DECLINED'
+  | 'PENDING';
+
+export type FriendRequests = {
+  __typename?: 'FriendRequests';
+  incoming: Array<FriendRequest>;
+  outgoing: Array<FriendRequest>;
+};
+
+export type GameHistoryEntry = {
+  __typename?: 'GameHistoryEntry';
+  invitation: Invitation;
+  /** The other party. */
+  player: Player;
+};
+
+export type GameHistoryPage = {
+  __typename?: 'GameHistoryPage';
+  entries: Array<GameHistoryEntry>;
+  /** Pass as `after` to get the next page. Null on the last page. */
+  nextCursor?: Maybe<Scalars['String']['output']>;
+};
+
+export type Invitation = {
+  __typename?: 'Invitation';
+  /** False in final states and after the slot ends (D-021). */
+  canWriteMessages: Scalars['Boolean']['output'];
+  club: Club;
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  invitee: Player;
+  inviter: Player;
+  /** Messages of the whole reschedule chain, oldest first (D-035). */
+  messages: Array<Message>;
+  /** The viewer's own rating for this invitation, if one was requested. */
+  myRating?: Maybe<AttendanceCheck>;
+  /** The invitation that replaced this one (D-035). */
+  nextInvitation?: Maybe<Invitation>;
+  phase?: Maybe<InvitationPhase>;
+  /** The invitation this one replaced (D-035). */
+  previousInvitation?: Maybe<Invitation>;
+  reason?: Maybe<InvitationReason>;
+  slotEnd: Scalars['DateTime']['output'];
+  slotStart: Scalars['DateTime']['output'];
+  status: InvitationStatus;
+};
+
+export type InvitationBox =
+  /** Invitations I received. */
+  | 'RECEIVED'
+  /** Invitations I sent. */
+  | 'SENT';
+
+/** Derived from status, slot and the current time; never stored. */
+export type InvitationPhase =
+  | 'FINISHED'
+  | 'IN_PROGRESS'
+  | 'UPCOMING';
+
+export type InvitationReason =
+  | 'ACCOUNT_CLOSED'
+  | 'BLOCKED'
+  | 'BY_INVITEE'
+  | 'BY_INVITER'
+  | 'RESCHEDULED'
+  | 'SLOT_FILLED'
+  | 'SLOT_TAKEN';
+
+export type InvitationStatus =
+  | 'ACCEPTED'
+  | 'CANCELLED'
+  | 'DECLINED'
+  | 'EXPIRED'
+  | 'PENDING';
+
+export type LevelMatchSummary = {
+  __typename?: 'LevelMatchSummary';
+  matched: Scalars['Int']['output'];
+  rated: Scalars['Int']['output'];
+};
+
+/** The signed-in player, including private fields. */
+export type Me = {
+  __typename?: 'Me';
+  availability: Availability;
+  blocked: Array<Player>;
+  email: Scalars['String']['output'];
+  emailVerified: Scalars['Boolean']['output'];
+  following: Array<Player>;
+  friendRequests: FriendRequests;
+  friends: Array<Player>;
+  id: Scalars['ID']['output'];
+  /** Profile basics and at least one club are set (D-024). */
+  onboardingCompleted: Scalars['Boolean']['output'];
+  profile: Player;
+  referrals: Array<Referral>;
+  role: Role;
+};
+
+export type Message = {
+  __typename?: 'Message';
+  author: Player;
+  body: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+};
+
+export type Mutation = {
+  __typename?: 'Mutation';
+  /** GAME-04. Declines the invitee's overlapping pending invitations (D-027). */
+  acceptInvitation: Invitation;
+  /** REF-04. Signed-in player opens a link: sends a friend request to its creator. */
+  acceptReferralAsFriend: FriendRequest;
+  /** AVL-04. */
+  addOneOffWindow: OneOffWindow;
+  /** AVL-03. */
+  addRecurringWindow: RecurringWindow;
+  /** SEC-01. Cancels pending and accepted invitations between the two (D-037). */
+  block: Scalars['Boolean']['output'];
+  cancelFriendRequest: FriendRequest;
+  /** GAME-06. Either party, before the slot starts. */
+  cancelInvitation: Invitation;
+  /** Profile basics and at least one club (PRO-01, D-024). */
+  completeOnboarding: Me;
+  /** GAME-07. Cancels the inviter's pending invitations for the same club and identical slot as the given accepted invitation (D-040). Returns the cancelled invitations. */
+  completeTeam: Array<Invitation>;
+  /** ADM-01. */
+  createClub: Club;
+  /** REF-01. */
+  createReferral: Referral;
+  /** GAME-05. */
+  declineInvitation: Invitation;
+  /** ACC-06. Anonymises the account and cancels its invitations (D-019, D-037). */
+  deleteAccount: Scalars['Boolean']['output'];
+  deleteOneOffWindow: Scalars['Boolean']['output'];
+  /** ADM-05. */
+  deletePlayer: Scalars['Boolean']['output'];
+  deleteRecurringWindow: Scalars['Boolean']['output'];
+  /** GAME-13. Creates a NO_SHOW_DISPUTE report (D-032). */
+  disputeNoShow: Scalars['Boolean']['output'];
+  /** REL-04. */
+  follow: Player;
+  /** AVL-05. With declinePending, pending invitations in the period are declined (D-029). */
+  pauseAvailability: Availability;
+  /** GAME-10. `levelMatch` is required when `attended` is true. */
+  rateInvitee: AttendanceCheck;
+  /** GAME-12. */
+  rateInviter: AttendanceCheck;
+  /** ACC-07. */
+  registerPushDevice: Scalars['Boolean']['output'];
+  /** REL-03. */
+  removeFriend: Scalars['Boolean']['output'];
+  /** SEC-02. */
+  reportPlayer: Scalars['Boolean']['output'];
+  /** GAME-14. Inviter only; returns the new invitation (D-035). */
+  rescheduleInvitation: Invitation;
+  /** ADM-02. With `accept`, creates the club from the suggestion (optionally edited). */
+  resolveClubSuggestion: ClubSuggestion;
+  /** ADM-03. For NO_SHOW_DISPUTE, `voidNoShow` voids the disputed rating (D-032). */
+  resolveReport: Report;
+  /** REL-02. */
+  respondToFriendRequest: FriendRequest;
+  restorePlayer: AdminPlayer;
+  resumeAvailability: Availability;
+  /** REF-02. */
+  revokeReferral: Referral;
+  /** REL-01. */
+  sendFriendRequest: FriendRequest;
+  /** GAME-03. */
+  sendInvitation: Invitation;
+  /** GAME-08. */
+  sendMessage: Message;
+  /** Replaces the declared clubs (AVL-01). */
+  setMyClubs: Availability;
+  /** AVL-02. */
+  suggestClub: ClubSuggestion;
+  /** ADM-04. Suspension cancels the player's invitations (D-034, D-037). */
+  suspendPlayer: AdminPlayer;
+  unblock: Scalars['Boolean']['output'];
+  unfollow: Player;
+  unregisterPushDevice: Scalars['Boolean']['output'];
+  updateClub: Club;
+  updateOneOffWindow: OneOffWindow;
+  /** PRO-02. */
+  updateProfile: Me;
+  updateRecurringWindow: RecurringWindow;
+};
+
+
+export type MutationAcceptInvitationArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationAcceptReferralAsFriendArgs = {
+  token: Scalars['String']['input'];
+};
+
+
+export type MutationAddOneOffWindowArgs = {
+  input: OneOffWindowInput;
+};
+
+
+export type MutationAddRecurringWindowArgs = {
+  input: RecurringWindowInput;
+};
+
+
+export type MutationBlockArgs = {
+  playerId: Scalars['ID']['input'];
+};
+
+
+export type MutationCancelFriendRequestArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationCancelInvitationArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationCompleteOnboardingArgs = {
+  input: CompleteOnboardingInput;
+};
+
+
+export type MutationCompleteTeamArgs = {
+  acceptedInvitationId: Scalars['ID']['input'];
+};
+
+
+export type MutationCreateClubArgs = {
+  input: ClubInput;
+};
+
+
+export type MutationDeclineInvitationArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteOneOffWindowArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeletePlayerArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteRecurringWindowArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationDisputeNoShowArgs = {
+  attendanceCheckId: Scalars['ID']['input'];
+  body?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationFollowArgs = {
+  playerId: Scalars['ID']['input'];
+};
+
+
+export type MutationPauseAvailabilityArgs = {
+  declinePending?: Scalars['Boolean']['input'];
+  until: Scalars['Date']['input'];
+};
+
+
+export type MutationRateInviteeArgs = {
+  attendanceCheckId: Scalars['ID']['input'];
+  attended: Scalars['Boolean']['input'];
+  levelMatch?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationRateInviterArgs = {
+  attendanceCheckId: Scalars['ID']['input'];
+  levelMatch: Scalars['Boolean']['input'];
+};
+
+
+export type MutationRegisterPushDeviceArgs = {
+  input: RegisterPushDeviceInput;
+};
+
+
+export type MutationRemoveFriendArgs = {
+  playerId: Scalars['ID']['input'];
+};
+
+
+export type MutationReportPlayerArgs = {
+  input: ReportPlayerInput;
+};
+
+
+export type MutationRescheduleInvitationArgs = {
+  id: Scalars['ID']['input'];
+  input: RescheduleInvitationInput;
+};
+
+
+export type MutationResolveClubSuggestionArgs = {
+  accept: Scalars['Boolean']['input'];
+  club?: InputMaybe<ClubInput>;
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationResolveReportArgs = {
+  id: Scalars['ID']['input'];
+  status: ReportStatus;
+  voidNoShow?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+
+export type MutationRespondToFriendRequestArgs = {
+  accept: Scalars['Boolean']['input'];
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationRestorePlayerArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationRevokeReferralArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationSendFriendRequestArgs = {
+  playerId: Scalars['ID']['input'];
+};
+
+
+export type MutationSendInvitationArgs = {
+  input: SendInvitationInput;
+};
+
+
+export type MutationSendMessageArgs = {
+  body: Scalars['String']['input'];
+  invitationId: Scalars['ID']['input'];
+};
+
+
+export type MutationSetMyClubsArgs = {
+  clubIds: Array<Scalars['ID']['input']>;
+};
+
+
+export type MutationSuggestClubArgs = {
+  input: SuggestClubInput;
+};
+
+
+export type MutationSuspendPlayerArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationUnblockArgs = {
+  playerId: Scalars['ID']['input'];
+};
+
+
+export type MutationUnfollowArgs = {
+  playerId: Scalars['ID']['input'];
+};
+
+
+export type MutationUnregisterPushDeviceArgs = {
+  expoPushToken: Scalars['String']['input'];
+};
+
+
+export type MutationUpdateClubArgs = {
+  active?: InputMaybe<Scalars['Boolean']['input']>;
+  id: Scalars['ID']['input'];
+  input: ClubInput;
+};
+
+
+export type MutationUpdateOneOffWindowArgs = {
+  id: Scalars['ID']['input'];
+  input: OneOffWindowInput;
+};
+
+
+export type MutationUpdateProfileArgs = {
+  input: UpdateProfileInput;
+};
+
+
+export type MutationUpdateRecurringWindowArgs = {
+  id: Scalars['ID']['input'];
+  input: RecurringWindowInput;
+};
+
+export type OneOffWindow = {
+  __typename?: 'OneOffWindow';
+  date: Scalars['Date']['output'];
+  end: Scalars['LocalTime']['output'];
+  id: Scalars['ID']['output'];
+  start: Scalars['LocalTime']['output'];
+};
+
+export type OneOffWindowInput = {
+  date: Scalars['Date']['input'];
+  end: Scalars['LocalTime']['input'];
+  start: Scalars['LocalTime']['input'];
+};
+
+/** Public profile of a player, as other players see it (PRO-03). */
+export type Player = {
+  __typename?: 'Player';
+  /** Aggregate only; individual ratings are never exposed (D-031). */
+  attendance: AttendanceSummary;
+  avatarUrl?: Maybe<Scalars['String']['output']>;
+  clubs: Array<Club>;
+  displayName: Scalars['String']['output'];
+  experience?: Maybe<ExperienceRange>;
+  /** Whether the viewer follows this player. */
+  followedByMe: Scalars['Boolean']['output'];
+  /** Number of past games the viewer played with this player (game history). */
+  gamesWithMe: Scalars['Int']['output'];
+  hasTournamentExperience?: Maybe<Scalars['Boolean']['output']>;
+  id: Scalars['ID']['output'];
+  levelMatch: LevelMatchSummary;
+  preferredSide?: Maybe<PreferredSide>;
+  /** Relationship between the viewer and this player. Null when the player is the viewer. */
+  relationship?: Maybe<Relationship>;
+};
+
+export type PlayerPage = {
+  __typename?: 'PlayerPage';
+  nextCursor?: Maybe<Scalars['String']['output']>;
+  players: Array<Player>;
+};
+
+export type PreferredSide =
+  | 'BOTH'
+  | 'LEFT'
+  | 'RIGHT';
+
+export type Query = {
+  __typename?: 'Query';
+  /** Admin only (ADM-04, ADM-05). */
+  adminPlayer?: Maybe<AdminPlayer>;
+  /** Available players for a slot at a club, plus available friends and followed players (GAME-01). */
+  availablePlayers: Array<Player>;
+  /** Players who declared this club, without a time filter (GAME-02). */
+  clubPlayers: PlayerPage;
+  /** Admin only (ADM-02). */
+  clubSuggestions: Array<ClubSuggestion>;
+  /** Active clubs, optionally filtered by city (AVL-01). Public. */
+  clubs: Array<Club>;
+  /** Past games (GAME-11). */
+  gameHistory: GameHistoryPage;
+  /** An invitation where the viewer is a party. */
+  invitation?: Maybe<Invitation>;
+  /** The viewer's invitations, newest slot first. */
+  invitations: Array<Invitation>;
+  me: Me;
+  /** A player's public profile (PRO-03). */
+  player?: Maybe<Player>;
+  /** Preview of an invite link before sign-up or when signed in (REF-03, REF-04). Public. */
+  referral: ReferralPreview;
+  /** Admin only (ADM-03). */
+  reports: Array<Report>;
+  /** Today screen (GAME-09). */
+  today: Today;
+};
+
+
+export type QueryAdminPlayerArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryAvailablePlayersArgs = {
+  input: AvailablePlayersInput;
+};
+
+
+export type QueryClubPlayersArgs = {
+  after?: InputMaybe<Scalars['String']['input']>;
+  clubId: Scalars['ID']['input'];
+  first?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryClubSuggestionsArgs = {
+  status?: InputMaybe<ClubSuggestionStatus>;
+};
+
+
+export type QueryClubsArgs = {
+  city?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryGameHistoryArgs = {
+  after?: InputMaybe<Scalars['String']['input']>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryInvitationArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryInvitationsArgs = {
+  box: InvitationBox;
+  status?: InputMaybe<Array<InvitationStatus>>;
+};
+
+
+export type QueryPlayerArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryReferralArgs = {
+  token: Scalars['String']['input'];
+};
+
+
+export type QueryReportsArgs = {
+  status?: InputMaybe<ReportStatus>;
+};
+
+export type RecurringWindow = {
+  __typename?: 'RecurringWindow';
+  end: Scalars['LocalTime']['output'];
+  id: Scalars['ID']['output'];
+  start: Scalars['LocalTime']['output'];
+  /** ISO weekday: 1 = Monday … 7 = Sunday. */
+  weekday: Scalars['Int']['output'];
+};
+
+export type RecurringWindowInput = {
+  end: Scalars['LocalTime']['input'];
+  start: Scalars['LocalTime']['input'];
+  weekday: Scalars['Int']['input'];
+};
+
+export type Referral = {
+  __typename?: 'Referral';
+  createdAt: Scalars['DateTime']['output'];
+  expiresAt?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  redeemedBy?: Maybe<Player>;
+  revokedAt?: Maybe<Scalars['DateTime']['output']>;
+  /** Full link to share, e.g. https://pogramy.pl/i/<token>. */
+  url: Scalars['String']['output'];
+  usedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
+/** What opening an invite link shows (REF-03, REF-04). Public. */
+export type ReferralPreview = {
+  __typename?: 'ReferralPreview';
+  creator?: Maybe<Player>;
+  valid: Scalars['Boolean']['output'];
+};
+
+export type RegisterPushDeviceInput = {
+  expoPushToken: Scalars['String']['input'];
+  platform: DevicePlatform;
+};
+
+/** How the viewer relates to another player. */
+export type Relationship =
+  | 'FRIEND'
+  | 'FRIEND_REQUEST_RECEIVED'
+  | 'FRIEND_REQUEST_SENT'
+  | 'NONE';
+
+export type Report = {
+  __typename?: 'Report';
+  /** The disputed rating (GAME-13). */
+  attendanceCheck?: Maybe<AttendanceCheck>;
+  body?: Maybe<Scalars['String']['output']>;
+  category?: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  /** Invitation the report came from, with its thread (SEC-02). */
+  invitation?: Maybe<Invitation>;
+  reported: Player;
+  reporter: Player;
+  resolvedAt?: Maybe<Scalars['DateTime']['output']>;
+  status: ReportStatus;
+  type: ReportType;
+};
+
+export type ReportPlayerInput = {
+  body?: InputMaybe<Scalars['String']['input']>;
+  category?: InputMaybe<Scalars['String']['input']>;
+  /** Set when reporting from a thread; the thread content is attached (SEC-02). */
+  invitationId?: InputMaybe<Scalars['ID']['input']>;
+  playerId: Scalars['ID']['input'];
+};
+
+export type ReportStatus =
+  | 'OPEN'
+  | 'REJECTED'
+  | 'RESOLVED';
+
+export type ReportType =
+  | 'ABUSE'
+  | 'NO_SHOW_DISPUTE';
+
+export type RescheduleInvitationInput = {
+  /** Defaults to the current club. */
+  clubId?: InputMaybe<Scalars['ID']['input']>;
+  slotEnd: Scalars['DateTime']['input'];
+  slotStart: Scalars['DateTime']['input'];
+};
+
+export type Role =
+  | 'ADMIN'
+  | 'PLAYER';
+
+export type SendInvitationInput = {
+  clubId: Scalars['ID']['input'];
+  inviteeId: Scalars['ID']['input'];
+  /** Optional first message in the thread. */
+  message?: InputMaybe<Scalars['String']['input']>;
+  slotEnd: Scalars['DateTime']['input'];
+  slotStart: Scalars['DateTime']['input'];
+};
+
+export type SuggestClubInput = {
+  city: Scalars['String']['input'];
+  name: Scalars['String']['input'];
+};
+
+/** The Today screen (GAME-09). */
+export type Today = {
+  __typename?: 'Today';
+  /** Accepted invitations that have not finished yet, soonest first. */
+  arrangedGames: Array<Invitation>;
+  /** Pending invitations waiting for my answer. */
+  awaitingMyResponse: Array<Invitation>;
+  /** Pending invitations I sent. */
+  awaitingTheirResponse: Array<Invitation>;
+  /** Ratings I still have to give. */
+  pendingRatings: Array<AttendanceCheck>;
+};
+
+export type UpdateProfileInput = {
+  avatarUrl?: InputMaybe<Scalars['String']['input']>;
+  displayName?: InputMaybe<Scalars['String']['input']>;
+  experience?: InputMaybe<ExperienceRange>;
+  hasTournamentExperience?: InputMaybe<Scalars['Boolean']['input']>;
+  preferredSide?: InputMaybe<PreferredSide>;
+};
+
+
+
+export type ResolverTypeWrapper<T> = Promise<T> | T;
+
+
+export type ResolverWithResolve<TResult, TParent, TContext, TArgs> = {
+  resolve: ResolverFn<TResult, TParent, TContext, TArgs>;
+};
+export type Resolver<TResult, TParent = Record<PropertyKey, never>, TContext = Record<PropertyKey, never>, TArgs = Record<PropertyKey, never>> = ResolverFn<TResult, TParent, TContext, TArgs> | ResolverWithResolve<TResult, TParent, TContext, TArgs>;
+
+export type ResolverFn<TResult, TParent, TContext, TArgs> = (
+  parent: TParent,
+  args: TArgs,
+  context: TContext,
+  info: GraphQLResolveInfo
+) => Promise<TResult> | TResult;
+
+export type SubscriptionSubscribeFn<TResult, TParent, TContext, TArgs> = (
+  parent: TParent,
+  args: TArgs,
+  context: TContext,
+  info: GraphQLResolveInfo
+) => AsyncIterable<TResult> | Promise<AsyncIterable<TResult>>;
+
+export type SubscriptionResolveFn<TResult, TParent, TContext, TArgs> = (
+  parent: TParent,
+  args: TArgs,
+  context: TContext,
+  info: GraphQLResolveInfo
+) => TResult | Promise<TResult>;
+
+export interface SubscriptionSubscriberObject<TResult, TKey extends string, TParent, TContext, TArgs> {
+  subscribe: SubscriptionSubscribeFn<{ [key in TKey]: TResult }, TParent, TContext, TArgs>;
+  resolve?: SubscriptionResolveFn<TResult, { [key in TKey]: TResult }, TContext, TArgs>;
+}
+
+export interface SubscriptionResolverObject<TResult, TParent, TContext, TArgs> {
+  subscribe: SubscriptionSubscribeFn<any, TParent, TContext, TArgs>;
+  resolve: SubscriptionResolveFn<TResult, any, TContext, TArgs>;
+}
+
+export type SubscriptionObject<TResult, TKey extends string, TParent, TContext, TArgs> =
+  | SubscriptionSubscriberObject<TResult, TKey, TParent, TContext, TArgs>
+  | SubscriptionResolverObject<TResult, TParent, TContext, TArgs>;
+
+export type SubscriptionResolver<TResult, TKey extends string, TParent = Record<PropertyKey, never>, TContext = Record<PropertyKey, never>, TArgs = Record<PropertyKey, never>> =
+  | ((...args: any[]) => SubscriptionObject<TResult, TKey, TParent, TContext, TArgs>)
+  | SubscriptionObject<TResult, TKey, TParent, TContext, TArgs>;
+
+export type TypeResolveFn<TTypes, TParent = Record<PropertyKey, never>, TContext = Record<PropertyKey, never>> = (
+  parent: TParent,
+  context: TContext,
+  info: GraphQLResolveInfo
+) => Maybe<TTypes> | Promise<Maybe<TTypes>>;
+
+export type IsTypeOfResolverFn<T = Record<PropertyKey, never>, TContext = Record<PropertyKey, never>> = (obj: T, context: TContext, info: GraphQLResolveInfo) => boolean | Promise<boolean>;
+
+export type NextResolverFn<T> = () => Promise<T>;
+
+export type DirectiveResolverFn<TResult = Record<PropertyKey, never>, TParent = Record<PropertyKey, never>, TContext = Record<PropertyKey, never>, TArgs = Record<PropertyKey, never>> = (
+  next: NextResolverFn<TResult>,
+  parent: TParent,
+  args: TArgs,
+  context: TContext,
+  info: GraphQLResolveInfo
+) => TResult | Promise<TResult>;
+
+
+
+
+
+/** Mapping between all available schema types and the resolvers types */
+export type ResolversTypes = {
+  AdminPlayer: ResolverTypeWrapper<PlayerModel>;
+  AttendanceCheck: ResolverTypeWrapper<AttendanceCheckModel>;
+  AttendanceCheckKind: AttendanceCheckKind;
+  AttendanceCheckStatus: AttendanceCheckStatus;
+  AttendanceSummary: ResolverTypeWrapper<AttendanceSummary>;
+  Availability: ResolverTypeWrapper<Omit<Availability, 'clubs' | 'oneOffWindows' | 'recurringWindows'> & { clubs: Array<ResolversTypes['Club']>, oneOffWindows: Array<ResolversTypes['OneOffWindow']>, recurringWindows: Array<ResolversTypes['RecurringWindow']> }>;
+  AvailablePlayersInput: AvailablePlayersInput;
+  Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
+  Club: ResolverTypeWrapper<ClubModel>;
+  ClubInput: ClubInput;
+  ClubSuggestion: ResolverTypeWrapper<ClubSuggestionModel>;
+  ClubSuggestionStatus: ClubSuggestionStatus;
+  CompleteOnboardingInput: CompleteOnboardingInput;
+  Date: ResolverTypeWrapper<Scalars['Date']['output']>;
+  DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
+  DevicePlatform: DevicePlatform;
+  ErrorCode: ErrorCode;
+  ExperienceRange: ExperienceRange;
+  FriendRequest: ResolverTypeWrapper<FriendRequestModel>;
+  FriendRequestStatus: FriendRequestStatus;
+  FriendRequests: ResolverTypeWrapper<Omit<FriendRequests, 'incoming' | 'outgoing'> & { incoming: Array<ResolversTypes['FriendRequest']>, outgoing: Array<ResolversTypes['FriendRequest']> }>;
+  GameHistoryEntry: ResolverTypeWrapper<Omit<GameHistoryEntry, 'invitation' | 'player'> & { invitation: ResolversTypes['Invitation'], player: ResolversTypes['Player'] }>;
+  GameHistoryPage: ResolverTypeWrapper<Omit<GameHistoryPage, 'entries'> & { entries: Array<ResolversTypes['GameHistoryEntry']> }>;
+  ID: ResolverTypeWrapper<Scalars['ID']['output']>;
+  Int: ResolverTypeWrapper<Scalars['Int']['output']>;
+  Invitation: ResolverTypeWrapper<InvitationModel>;
+  InvitationBox: InvitationBox;
+  InvitationPhase: InvitationPhase;
+  InvitationReason: InvitationReason;
+  InvitationStatus: InvitationStatus;
+  LevelMatchSummary: ResolverTypeWrapper<LevelMatchSummary>;
+  LocalTime: ResolverTypeWrapper<Scalars['LocalTime']['output']>;
+  Me: ResolverTypeWrapper<PlayerModel>;
+  Message: ResolverTypeWrapper<MessageModel>;
+  Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
+  OneOffWindow: ResolverTypeWrapper<OneOffWindowModel>;
+  OneOffWindowInput: OneOffWindowInput;
+  Player: ResolverTypeWrapper<PlayerModel>;
+  PlayerPage: ResolverTypeWrapper<Omit<PlayerPage, 'players'> & { players: Array<ResolversTypes['Player']> }>;
+  PreferredSide: PreferredSide;
+  Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
+  RecurringWindow: ResolverTypeWrapper<RecurringWindowModel>;
+  RecurringWindowInput: RecurringWindowInput;
+  Referral: ResolverTypeWrapper<ReferralModel>;
+  ReferralPreview: ResolverTypeWrapper<Omit<ReferralPreview, 'creator'> & { creator?: Maybe<ResolversTypes['Player']> }>;
+  RegisterPushDeviceInput: RegisterPushDeviceInput;
+  Relationship: Relationship;
+  Report: ResolverTypeWrapper<ReportModel>;
+  ReportPlayerInput: ReportPlayerInput;
+  ReportStatus: ReportStatus;
+  ReportType: ReportType;
+  RescheduleInvitationInput: RescheduleInvitationInput;
+  Role: Role;
+  SendInvitationInput: SendInvitationInput;
+  String: ResolverTypeWrapper<Scalars['String']['output']>;
+  SuggestClubInput: SuggestClubInput;
+  Today: ResolverTypeWrapper<Omit<Today, 'arrangedGames' | 'awaitingMyResponse' | 'awaitingTheirResponse' | 'pendingRatings'> & { arrangedGames: Array<ResolversTypes['Invitation']>, awaitingMyResponse: Array<ResolversTypes['Invitation']>, awaitingTheirResponse: Array<ResolversTypes['Invitation']>, pendingRatings: Array<ResolversTypes['AttendanceCheck']> }>;
+  UpdateProfileInput: UpdateProfileInput;
+};
+
+/** Mapping between all available schema types and the resolvers parents */
+export type ResolversParentTypes = {
+  AdminPlayer: PlayerModel;
+  AttendanceCheck: AttendanceCheckModel;
+  AttendanceSummary: AttendanceSummary;
+  Availability: Omit<Availability, 'clubs' | 'oneOffWindows' | 'recurringWindows'> & { clubs: Array<ResolversParentTypes['Club']>, oneOffWindows: Array<ResolversParentTypes['OneOffWindow']>, recurringWindows: Array<ResolversParentTypes['RecurringWindow']> };
+  AvailablePlayersInput: AvailablePlayersInput;
+  Boolean: Scalars['Boolean']['output'];
+  Club: ClubModel;
+  ClubInput: ClubInput;
+  ClubSuggestion: ClubSuggestionModel;
+  CompleteOnboardingInput: CompleteOnboardingInput;
+  Date: Scalars['Date']['output'];
+  DateTime: Scalars['DateTime']['output'];
+  FriendRequest: FriendRequestModel;
+  FriendRequests: Omit<FriendRequests, 'incoming' | 'outgoing'> & { incoming: Array<ResolversParentTypes['FriendRequest']>, outgoing: Array<ResolversParentTypes['FriendRequest']> };
+  GameHistoryEntry: Omit<GameHistoryEntry, 'invitation' | 'player'> & { invitation: ResolversParentTypes['Invitation'], player: ResolversParentTypes['Player'] };
+  GameHistoryPage: Omit<GameHistoryPage, 'entries'> & { entries: Array<ResolversParentTypes['GameHistoryEntry']> };
+  ID: Scalars['ID']['output'];
+  Int: Scalars['Int']['output'];
+  Invitation: InvitationModel;
+  LevelMatchSummary: LevelMatchSummary;
+  LocalTime: Scalars['LocalTime']['output'];
+  Me: PlayerModel;
+  Message: MessageModel;
+  Mutation: Record<PropertyKey, never>;
+  OneOffWindow: OneOffWindowModel;
+  OneOffWindowInput: OneOffWindowInput;
+  Player: PlayerModel;
+  PlayerPage: Omit<PlayerPage, 'players'> & { players: Array<ResolversParentTypes['Player']> };
+  Query: Record<PropertyKey, never>;
+  RecurringWindow: RecurringWindowModel;
+  RecurringWindowInput: RecurringWindowInput;
+  Referral: ReferralModel;
+  ReferralPreview: Omit<ReferralPreview, 'creator'> & { creator?: Maybe<ResolversParentTypes['Player']> };
+  RegisterPushDeviceInput: RegisterPushDeviceInput;
+  Report: ReportModel;
+  ReportPlayerInput: ReportPlayerInput;
+  RescheduleInvitationInput: RescheduleInvitationInput;
+  SendInvitationInput: SendInvitationInput;
+  String: Scalars['String']['output'];
+  SuggestClubInput: SuggestClubInput;
+  Today: Omit<Today, 'arrangedGames' | 'awaitingMyResponse' | 'awaitingTheirResponse' | 'pendingRatings'> & { arrangedGames: Array<ResolversParentTypes['Invitation']>, awaitingMyResponse: Array<ResolversParentTypes['Invitation']>, awaitingTheirResponse: Array<ResolversParentTypes['Invitation']>, pendingRatings: Array<ResolversParentTypes['AttendanceCheck']> };
+  UpdateProfileInput: UpdateProfileInput;
+};
+
+export type AdminPlayerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminPlayer'] = ResolversParentTypes['AdminPlayer']> = {
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  deletedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  profile?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+  role?: Resolver<ResolversTypes['Role'], ParentType, ContextType>;
+  suspendedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+};
+
+export type AttendanceCheckResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AttendanceCheck'] = ResolversParentTypes['AttendanceCheck']> = {
+  attended?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  invitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType>;
+  kind?: Resolver<ResolversTypes['AttendanceCheckKind'], ParentType, ContextType>;
+  levelMatch?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  ratedPlayer?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+  requestedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['AttendanceCheckStatus'], ParentType, ContextType>;
+  submittedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+};
+
+export type AttendanceSummaryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AttendanceSummary'] = ResolversParentTypes['AttendanceSummary']> = {
+  attended?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  rated?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
+export type AvailabilityResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Availability'] = ResolversParentTypes['Availability']> = {
+  clubs?: Resolver<Array<ResolversTypes['Club']>, ParentType, ContextType>;
+  oneOffWindows?: Resolver<Array<ResolversTypes['OneOffWindow']>, ParentType, ContextType>;
+  pausedUntil?: Resolver<Maybe<ResolversTypes['Date']>, ParentType, ContextType>;
+  recurringWindows?: Resolver<Array<ResolversTypes['RecurringWindow']>, ParentType, ContextType>;
+};
+
+export type ClubResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Club'] = ResolversParentTypes['Club']> = {
+  address?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  city?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
+export type ClubSuggestionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ClubSuggestion'] = ResolversParentTypes['ClubSuggestion']> = {
+  city?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  club?: Resolver<Maybe<ResolversTypes['Club']>, ParentType, ContextType>;
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  resolvedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['ClubSuggestionStatus'], ParentType, ContextType>;
+  submittedBy?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+};
+
+export interface DateScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['Date'], any> {
+  name: 'Date';
+}
+
+export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['DateTime'], any> {
+  name: 'DateTime';
+}
+
+export type FriendRequestResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FriendRequest'] = ResolversParentTypes['FriendRequest']> = {
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  receiver?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+  sender?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['FriendRequestStatus'], ParentType, ContextType>;
+};
+
+export type FriendRequestsResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FriendRequests'] = ResolversParentTypes['FriendRequests']> = {
+  incoming?: Resolver<Array<ResolversTypes['FriendRequest']>, ParentType, ContextType>;
+  outgoing?: Resolver<Array<ResolversTypes['FriendRequest']>, ParentType, ContextType>;
+};
+
+export type GameHistoryEntryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['GameHistoryEntry'] = ResolversParentTypes['GameHistoryEntry']> = {
+  invitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType>;
+  player?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+};
+
+export type GameHistoryPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['GameHistoryPage'] = ResolversParentTypes['GameHistoryPage']> = {
+  entries?: Resolver<Array<ResolversTypes['GameHistoryEntry']>, ParentType, ContextType>;
+  nextCursor?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+};
+
+export type InvitationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Invitation'] = ResolversParentTypes['Invitation']> = {
+  canWriteMessages?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  club?: Resolver<ResolversTypes['Club'], ParentType, ContextType>;
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  invitee?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+  inviter?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+  messages?: Resolver<Array<ResolversTypes['Message']>, ParentType, ContextType>;
+  myRating?: Resolver<Maybe<ResolversTypes['AttendanceCheck']>, ParentType, ContextType>;
+  nextInvitation?: Resolver<Maybe<ResolversTypes['Invitation']>, ParentType, ContextType>;
+  phase?: Resolver<Maybe<ResolversTypes['InvitationPhase']>, ParentType, ContextType>;
+  previousInvitation?: Resolver<Maybe<ResolversTypes['Invitation']>, ParentType, ContextType>;
+  reason?: Resolver<Maybe<ResolversTypes['InvitationReason']>, ParentType, ContextType>;
+  slotEnd?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  slotStart?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['InvitationStatus'], ParentType, ContextType>;
+};
+
+export type LevelMatchSummaryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['LevelMatchSummary'] = ResolversParentTypes['LevelMatchSummary']> = {
+  matched?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  rated?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
+export interface LocalTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['LocalTime'], any> {
+  name: 'LocalTime';
+}
+
+export type MeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Me'] = ResolversParentTypes['Me']> = {
+  availability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType>;
+  blocked?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
+  email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  emailVerified?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  following?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
+  friendRequests?: Resolver<ResolversTypes['FriendRequests'], ParentType, ContextType>;
+  friends?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  onboardingCompleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  profile?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+  referrals?: Resolver<Array<ResolversTypes['Referral']>, ParentType, ContextType>;
+  role?: Resolver<ResolversTypes['Role'], ParentType, ContextType>;
+};
+
+export type MessageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Message'] = ResolversParentTypes['Message']> = {
+  author?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+  body?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+};
+
+export type MutationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
+  acceptInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationAcceptInvitationArgs, 'id'>>;
+  acceptReferralAsFriend?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationAcceptReferralAsFriendArgs, 'token'>>;
+  addOneOffWindow?: Resolver<ResolversTypes['OneOffWindow'], ParentType, ContextType, RequireFields<MutationAddOneOffWindowArgs, 'input'>>;
+  addRecurringWindow?: Resolver<ResolversTypes['RecurringWindow'], ParentType, ContextType, RequireFields<MutationAddRecurringWindowArgs, 'input'>>;
+  block?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationBlockArgs, 'playerId'>>;
+  cancelFriendRequest?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationCancelFriendRequestArgs, 'id'>>;
+  cancelInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationCancelInvitationArgs, 'id'>>;
+  completeOnboarding?: Resolver<ResolversTypes['Me'], ParentType, ContextType, RequireFields<MutationCompleteOnboardingArgs, 'input'>>;
+  completeTeam?: Resolver<Array<ResolversTypes['Invitation']>, ParentType, ContextType, RequireFields<MutationCompleteTeamArgs, 'acceptedInvitationId'>>;
+  createClub?: Resolver<ResolversTypes['Club'], ParentType, ContextType, RequireFields<MutationCreateClubArgs, 'input'>>;
+  createReferral?: Resolver<ResolversTypes['Referral'], ParentType, ContextType>;
+  declineInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationDeclineInvitationArgs, 'id'>>;
+  deleteAccount?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  deleteOneOffWindow?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteOneOffWindowArgs, 'id'>>;
+  deletePlayer?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeletePlayerArgs, 'id'>>;
+  deleteRecurringWindow?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteRecurringWindowArgs, 'id'>>;
+  disputeNoShow?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDisputeNoShowArgs, 'attendanceCheckId'>>;
+  follow?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationFollowArgs, 'playerId'>>;
+  pauseAvailability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationPauseAvailabilityArgs, 'declinePending' | 'until'>>;
+  rateInvitee?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviteeArgs, 'attendanceCheckId' | 'attended'>>;
+  rateInviter?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviterArgs, 'attendanceCheckId' | 'levelMatch'>>;
+  registerPushDevice?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRegisterPushDeviceArgs, 'input'>>;
+  removeFriend?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRemoveFriendArgs, 'playerId'>>;
+  reportPlayer?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationReportPlayerArgs, 'input'>>;
+  rescheduleInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationRescheduleInvitationArgs, 'id' | 'input'>>;
+  resolveClubSuggestion?: Resolver<ResolversTypes['ClubSuggestion'], ParentType, ContextType, RequireFields<MutationResolveClubSuggestionArgs, 'accept' | 'id'>>;
+  resolveReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<MutationResolveReportArgs, 'id' | 'status' | 'voidNoShow'>>;
+  respondToFriendRequest?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationRespondToFriendRequestArgs, 'accept' | 'id'>>;
+  restorePlayer?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType, RequireFields<MutationRestorePlayerArgs, 'id'>>;
+  resumeAvailability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType>;
+  revokeReferral?: Resolver<ResolversTypes['Referral'], ParentType, ContextType, RequireFields<MutationRevokeReferralArgs, 'id'>>;
+  sendFriendRequest?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationSendFriendRequestArgs, 'playerId'>>;
+  sendInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationSendInvitationArgs, 'input'>>;
+  sendMessage?: Resolver<ResolversTypes['Message'], ParentType, ContextType, RequireFields<MutationSendMessageArgs, 'body' | 'invitationId'>>;
+  setMyClubs?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationSetMyClubsArgs, 'clubIds'>>;
+  suggestClub?: Resolver<ResolversTypes['ClubSuggestion'], ParentType, ContextType, RequireFields<MutationSuggestClubArgs, 'input'>>;
+  suspendPlayer?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType, RequireFields<MutationSuspendPlayerArgs, 'id'>>;
+  unblock?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnblockArgs, 'playerId'>>;
+  unfollow?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationUnfollowArgs, 'playerId'>>;
+  unregisterPushDevice?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnregisterPushDeviceArgs, 'expoPushToken'>>;
+  updateClub?: Resolver<ResolversTypes['Club'], ParentType, ContextType, RequireFields<MutationUpdateClubArgs, 'id' | 'input'>>;
+  updateOneOffWindow?: Resolver<ResolversTypes['OneOffWindow'], ParentType, ContextType, RequireFields<MutationUpdateOneOffWindowArgs, 'id' | 'input'>>;
+  updateProfile?: Resolver<ResolversTypes['Me'], ParentType, ContextType, RequireFields<MutationUpdateProfileArgs, 'input'>>;
+  updateRecurringWindow?: Resolver<ResolversTypes['RecurringWindow'], ParentType, ContextType, RequireFields<MutationUpdateRecurringWindowArgs, 'id' | 'input'>>;
+};
+
+export type OneOffWindowResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['OneOffWindow'] = ResolversParentTypes['OneOffWindow']> = {
+  date?: Resolver<ResolversTypes['Date'], ParentType, ContextType>;
+  end?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  start?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
+};
+
+export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Player'] = ResolversParentTypes['Player']> = {
+  attendance?: Resolver<ResolversTypes['AttendanceSummary'], ParentType, ContextType>;
+  avatarUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  clubs?: Resolver<Array<ResolversTypes['Club']>, ParentType, ContextType>;
+  displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  experience?: Resolver<Maybe<ResolversTypes['ExperienceRange']>, ParentType, ContextType>;
+  followedByMe?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  gamesWithMe?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  hasTournamentExperience?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  levelMatch?: Resolver<ResolversTypes['LevelMatchSummary'], ParentType, ContextType>;
+  preferredSide?: Resolver<Maybe<ResolversTypes['PreferredSide']>, ParentType, ContextType>;
+  relationship?: Resolver<Maybe<ResolversTypes['Relationship']>, ParentType, ContextType>;
+};
+
+export type PlayerPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PlayerPage'] = ResolversParentTypes['PlayerPage']> = {
+  nextCursor?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  players?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
+};
+
+export type QueryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
+  adminPlayer?: Resolver<Maybe<ResolversTypes['AdminPlayer']>, ParentType, ContextType, RequireFields<QueryAdminPlayerArgs, 'id'>>;
+  availablePlayers?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType, RequireFields<QueryAvailablePlayersArgs, 'input'>>;
+  clubPlayers?: Resolver<ResolversTypes['PlayerPage'], ParentType, ContextType, RequireFields<QueryClubPlayersArgs, 'clubId' | 'first'>>;
+  clubSuggestions?: Resolver<Array<ResolversTypes['ClubSuggestion']>, ParentType, ContextType, RequireFields<QueryClubSuggestionsArgs, 'status'>>;
+  clubs?: Resolver<Array<ResolversTypes['Club']>, ParentType, ContextType, Partial<QueryClubsArgs>>;
+  gameHistory?: Resolver<ResolversTypes['GameHistoryPage'], ParentType, ContextType, RequireFields<QueryGameHistoryArgs, 'first'>>;
+  invitation?: Resolver<Maybe<ResolversTypes['Invitation']>, ParentType, ContextType, RequireFields<QueryInvitationArgs, 'id'>>;
+  invitations?: Resolver<Array<ResolversTypes['Invitation']>, ParentType, ContextType, RequireFields<QueryInvitationsArgs, 'box'>>;
+  me?: Resolver<ResolversTypes['Me'], ParentType, ContextType>;
+  player?: Resolver<Maybe<ResolversTypes['Player']>, ParentType, ContextType, RequireFields<QueryPlayerArgs, 'id'>>;
+  referral?: Resolver<ResolversTypes['ReferralPreview'], ParentType, ContextType, RequireFields<QueryReferralArgs, 'token'>>;
+  reports?: Resolver<Array<ResolversTypes['Report']>, ParentType, ContextType, RequireFields<QueryReportsArgs, 'status'>>;
+  today?: Resolver<ResolversTypes['Today'], ParentType, ContextType>;
+};
+
+export type RecurringWindowResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['RecurringWindow'] = ResolversParentTypes['RecurringWindow']> = {
+  end?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  start?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
+  weekday?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
+export type ReferralResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Referral'] = ResolversParentTypes['Referral']> = {
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  expiresAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  redeemedBy?: Resolver<Maybe<ResolversTypes['Player']>, ParentType, ContextType>;
+  revokedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  usedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+};
+
+export type ReferralPreviewResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ReferralPreview'] = ResolversParentTypes['ReferralPreview']> = {
+  creator?: Resolver<Maybe<ResolversTypes['Player']>, ParentType, ContextType>;
+  valid?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+};
+
+export type ReportResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Report'] = ResolversParentTypes['Report']> = {
+  attendanceCheck?: Resolver<Maybe<ResolversTypes['AttendanceCheck']>, ParentType, ContextType>;
+  body?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  category?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  invitation?: Resolver<Maybe<ResolversTypes['Invitation']>, ParentType, ContextType>;
+  reported?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+  reporter?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+  resolvedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['ReportStatus'], ParentType, ContextType>;
+  type?: Resolver<ResolversTypes['ReportType'], ParentType, ContextType>;
+};
+
+export type TodayResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Today'] = ResolversParentTypes['Today']> = {
+  arrangedGames?: Resolver<Array<ResolversTypes['Invitation']>, ParentType, ContextType>;
+  awaitingMyResponse?: Resolver<Array<ResolversTypes['Invitation']>, ParentType, ContextType>;
+  awaitingTheirResponse?: Resolver<Array<ResolversTypes['Invitation']>, ParentType, ContextType>;
+  pendingRatings?: Resolver<Array<ResolversTypes['AttendanceCheck']>, ParentType, ContextType>;
+};
+
+export type Resolvers<ContextType = GraphQLContext> = {
+  AdminPlayer?: AdminPlayerResolvers<ContextType>;
+  AttendanceCheck?: AttendanceCheckResolvers<ContextType>;
+  AttendanceSummary?: AttendanceSummaryResolvers<ContextType>;
+  Availability?: AvailabilityResolvers<ContextType>;
+  Club?: ClubResolvers<ContextType>;
+  ClubSuggestion?: ClubSuggestionResolvers<ContextType>;
+  Date?: GraphQLScalarType;
+  DateTime?: GraphQLScalarType;
+  FriendRequest?: FriendRequestResolvers<ContextType>;
+  FriendRequests?: FriendRequestsResolvers<ContextType>;
+  GameHistoryEntry?: GameHistoryEntryResolvers<ContextType>;
+  GameHistoryPage?: GameHistoryPageResolvers<ContextType>;
+  Invitation?: InvitationResolvers<ContextType>;
+  LevelMatchSummary?: LevelMatchSummaryResolvers<ContextType>;
+  LocalTime?: GraphQLScalarType;
+  Me?: MeResolvers<ContextType>;
+  Message?: MessageResolvers<ContextType>;
+  Mutation?: MutationResolvers<ContextType>;
+  OneOffWindow?: OneOffWindowResolvers<ContextType>;
+  Player?: PlayerResolvers<ContextType>;
+  PlayerPage?: PlayerPageResolvers<ContextType>;
+  Query?: QueryResolvers<ContextType>;
+  RecurringWindow?: RecurringWindowResolvers<ContextType>;
+  Referral?: ReferralResolvers<ContextType>;
+  ReferralPreview?: ReferralPreviewResolvers<ContextType>;
+  Report?: ReportResolvers<ContextType>;
+  Today?: TodayResolvers<ContextType>;
+};
+

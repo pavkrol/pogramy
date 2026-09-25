@@ -8,6 +8,19 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-043 · API skeleton: resolver types in the API, internal scalar values, tsx runtime
+
+- **Date:** 2026-09-25
+- **Status:** accepted
+- **Decision:**
+  - codegen config lives in `packages/graphql-schema` (one config for every consumer of the contract), but the resolver types are generated into `apps/api/src/graphql/generated/` and mapped to Prisma models (`Player`, `Invitation`, …), so resolvers return database rows and resolve derived fields separately,
+  - generated GraphQL code is committed (CI fails when it is stale; the pre-commit hook regenerates it); the Prisma client is not committed and is generated on install,
+  - GraphQL enums are generated as string unions, which match the Prisma enums 1:1,
+  - scalars inside the API: `DateTime` is a JS `Date`, `Date` is a `YYYY-MM-DD` string, `LocalTime` is minutes from midnight (0–1440, `24:00` is the end of the day), the same unit as the database,
+  - the API runs TypeScript with tsx in development and production, without a build step.
+- **Reason:** mapping to Prisma models in `packages/graphql-schema` would make the package depend on the API. Minutes for `LocalTime` avoid conversions between the database and the resolvers. Node's own type stripping cannot run the generated Prisma client (namespaces, `.js` imports), and a separate build adds a step with no benefit for one container.
+- **Rejected options:** resolver types in `packages/graphql-schema` (as first planned in `tech-stack.md`); `graphql-scalars` (a dependency for three small scalars with project-specific rules); a tsc or bundler build for the API.
+
 ## D-042 · Monorepo tooling: plain Yarn workspaces, TypeScript 6.0
 
 - **Date:** 2026-09-24
