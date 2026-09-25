@@ -47,8 +47,7 @@ erDiagram
     Player {
         uuid id PK
         string email UK
-        string passwordHash "optional"
-        datetime emailVerifiedAt "optional"
+        bool emailVerified
         datetime termsAcceptedAt "ACC-01"
         enum role "player | admin"
         string displayName
@@ -64,8 +63,9 @@ erDiagram
     }
     AuthIdentity {
         uuid id PK
-        enum provider "google | apple"
+        string provider "credential | google | apple"
         string providerUserId
+        string password "optional, credential only"
     }
     PushDevice {
         uuid id PK
@@ -166,13 +166,13 @@ erDiagram
 
 ### Account
 
-| Entity         | What it is                                                                                                                        | Cardinality and rules                                                                                                                                                                                                                                                            |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Player`       | A player, including the admin (`role`). `termsAcceptedAt` records acceptance of the terms and privacy policy at sign-up (ACC-01). | The row stays after account deletion: personal data is cleared and `deletedAt` is set, so other players' history and ratings keep their references (D-019).                                                                                                                      |
-| `AuthIdentity` | A Google or Apple account linked to a player.                                                                                     | 0..n per player; (`provider`, `providerUserId`) is unique. Signing in with an existing email links the identity instead of creating a second player, but only when the email is verified on both sides (SR-AUTH-04). Email + password and magic link use `Player.email` (D-011). |
-| `PushDevice`   | A device with an Expo Push token.                                                                                                 | 0..n per player. No active device → email is the fallback channel.                                                                                                                                                                                                               |
+| Entity         | What it is                                                                                                                                                                                                           | Cardinality and rules                                                                                                                                                                                                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Player`       | A player, including the admin (`role`). `termsAcceptedAt` records acceptance of the terms and privacy policy at sign-up; every sign-up method is shown together with the terms (ACC-01). Better Auth's user (D-045). | The row stays after account deletion: personal data is cleared and `deletedAt` is set, so other players' history and ratings keep their references (D-019).                                                                                                                             |
+| `AuthIdentity` | One way a player signs in: email + password (`credential`, holds the password hash), Google or Apple. Better Auth's account (D-045).                                                                                 | 0..n per player; (`provider`, `providerUserId`) is unique. Signing in with an existing email links the identity instead of creating a second player, but only when the email is verified on both sides (SR-AUTH-04). Magic link has no row: it signs in through `Player.email` (D-011). |
+| `PushDevice`   | A device with an Expo Push token.                                                                                                                                                                                    | 0..n per player. No active device → email is the fallback channel.                                                                                                                                                                                                                      |
 
-Sessions, magic-link tokens and email-verification tokens are an implementation detail of authentication (Better Auth, D-045) and are outside the domain model.
+Sessions, verification tokens (magic link, email verification, password reset) and rate-limit counters are Better Auth's implementation detail (D-045): they are in `schema.prisma` (`Session`, `Verification`, `RateLimit`) but outside the domain model.
 
 ### Clubs and availability
 

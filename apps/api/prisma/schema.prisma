@@ -43,11 +43,6 @@ enum ExperienceRange {
   MORE_THAN_5_YEARS
 }
 
-enum AuthProvider {
-  GOOGLE
-  APPLE
-}
-
 enum DevicePlatform {
   IOS
   ANDROID
@@ -111,13 +106,20 @@ enum ReportStatus {
 }
 
 // ─── Account ──────────────────────────────────────────────────────────────────
+//
+// Authentication is Better Auth (D-045). Its tables map onto ours: user → Player
+// (name → displayName, image → avatarUrl), account → AuthIdentity, session → Session,
+// verification → Verification, rateLimit → RateLimit. Better Auth passes no ids
+// (`generateId: false`), so Prisma generates them. Field names Better Auth relies on must not be
+// renamed without updating the mapping in the auth config.
 
+/// Better Auth's user.
 model Player {
   id                      String           @id @default(uuid(7)) @db.Uuid
-  /// Stored lowercased by the application.
+  /// Stored lowercased (Better Auth normalises it).
   email                   String           @unique
-  passwordHash            String?          @map("password_hash")
-  emailVerifiedAt         DateTime?        @map("email_verified_at") @db.Timestamptz(3)
+  emailVerified           Boolean          @default(false) @map("email_verified")
+  /// Set on every sign-up: each sign-up method is shown together with the terms (ACC-01).
   termsAcceptedAt         DateTime         @map("terms_accepted_at") @db.Timestamptz(3)
   role                    Role             @default(PLAYER)
   displayName             String           @map("display_name")
@@ -134,6 +136,7 @@ model Player {
   updatedAt               DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   authIdentities   AuthIdentity[]
+  sessions         Session[]
   pushDevices      PushDevice[]
   clubs            PlayerClub[]
   recurringWindows RecurringWindow[]
@@ -161,18 +164,76 @@ model Player {
   @@map("players")
 }
 
+/// Better Auth's account: one way a player signs in. `provider` is "credential" (email +
+/// password; `providerUserId` is then the player id), "google" or "apple" (CHECK in SQL).
+/// Magic link has no row: it signs in through Player.email.
 model AuthIdentity {
-  id             String       @id @default(uuid(7)) @db.Uuid
-  playerId       String       @map("player_id") @db.Uuid
-  provider       AuthProvider
-  providerUserId String       @map("provider_user_id")
-  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  playerId              String    @map("player_id") @db.Uuid
+  provider              String
+  providerUserId        String    @map("provider_user_id")
+  /// scrypt hash; only for "credential".
+  password              String?
+  /// OAuth tokens, encrypted by Better Auth (`encryptOAuthTokens`).
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(3)
+  scope                 String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerUserId])
   @@index([playerId])
   @@map("auth_identities")
+}
+
+/// Better Auth's session. Deleted when it expires (D-048), on sign-out, suspension and deletion.
+model Session {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  playerId  String   @map("player_id") @db.Uuid
+  token     String   @unique
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@index([playerId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// Better Auth's verification: magic link, email verification and password reset tokens.
+/// Single-use and short-lived; expired rows are deleted daily (D-048).
+model Verification {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([identifier])
+  @@index([expiresAt])
+  @@map("verifications")
+}
+
+/// Better Auth's rate limit counters, stored in the database so a deploy does not reset them
+/// (SR-AUTH-06).
+model RateLimit {
+  id          String @id @default(uuid(7)) @db.Uuid
+  key         String @unique
+  count       Int
+  /// Milliseconds since the epoch (Better Auth's format).
+  lastRequest BigInt @map("last_request")
+
+  @@map("rate_limits")
 }
 
 model PushDevice {
@@ -443,6 +504,9 @@ model Report {
   invitationId      String?      @map("invitation_id") @db.Uuid
   /// The disputed rating (NO_SHOW_DISPUTE).
   attendanceCheckId String?      @map("attendance_check_id") @db.Uuid
+  /// Copy of the thread at the time of the report (messages: author id, body, sent at), so
+  /// moderation does not depend on messages deleted by retention (D-048).
+  threadSnapshot    Json?        @map("thread_snapshot")
   createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   resolvedAt        DateTime?    @map("resolved_at") @db.Timestamptz(3)
 
@@ -463,6 +527,7 @@ model Report {
 //
 // CHECK
 //   recurring_windows.weekday BETWEEN 1 AND 7
+//   auth_identities.provider IN ('credential', 'google', 'apple')
 //   recurring_windows / one_off_windows: 0 <= start_minute < end_minute <= 1440
 //   invitations: slot_start < slot_end; inviter_id <> invitee_id
 //   friendships: player_a_id < player_b_id

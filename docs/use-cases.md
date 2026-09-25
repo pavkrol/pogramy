@@ -27,7 +27,7 @@ Inviter and Invitee are roles of the same account, not separate users.
 
 | ID     | Use case             | Actor                    | Notes                                                                                                                                                |
 | ------ | -------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ACC-01 | Sign up              | Guest, Identity provider | Email + password, Google, Apple. Requires accepting the terms and privacy policy. Ends with onboarding (PRO-01).                                     |
+| ACC-01 | Sign up              | Guest, Identity provider | Email + password, Google, Apple. Requires accepting the terms and privacy policy, shown with every sign-up method. Ends with onboarding (PRO-01).    |
 | ACC-02 | Sign in              | Guest, Identity provider | Password, magic link, Google, Apple (D-011).                                                                                                         |
 | ACC-03 | Verify email         | Player                   |                                                                                                                                                      |
 | ACC-04 | Reset password       | Guest                    |                                                                                                                                                      |
