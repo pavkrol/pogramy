@@ -28,3 +28,36 @@ jobs:
       - run: yarn lint
       - run: yarn typecheck
       - run: yarn test
+
+  # Migrations apply cleanly to an empty database (as in production) and match schema.prisma.
+  # Hand-written constraints are invisible to the diff, so they cause no false alarms.
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: pogramy
+          POSTGRES_PASSWORD: pogramy
+          POSTGRES_DB: pogramy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://pogramy:pogramy@localhost:5432/pogramy
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: yarn
+      - run: yarn install --immutable
+      - name: Migrations apply to an empty database
+        run: yarn workspace @pogramy/api prisma migrate deploy
+      - name: Migrations match schema.prisma
+        run: yarn workspace @pogramy/api prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code

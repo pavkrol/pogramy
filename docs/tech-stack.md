@@ -116,15 +116,15 @@ Rules:
 
 ## Quality
 
-| Area                  | Technology                                                   |
-| --------------------- | ------------------------------------------------------------ |
-| Unit tests            | Vitest                                                       |
-| Component tests       | Testing Library (web), React Native Testing Library (mobile) |
-| API mocks             | MSW                                                          |
-| API integration tests | Vitest + real Postgres (Testcontainers)                      |
-| Web E2E               | Playwright                                                   |
-| CI                    | GitHub Actions: lint, typecheck, tests, codegen check        |
-| Formatting / lint     | Prettier, ESLint                                             |
+| Area                  | Technology                                                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Unit tests            | Vitest                                                                                                                             |
+| Component tests       | Testing Library (web), React Native Testing Library (mobile)                                                                       |
+| API mocks             | MSW                                                                                                                                |
+| API integration tests | Vitest + real Postgres (Testcontainers)                                                                                            |
+| Web E2E               | Playwright                                                                                                                         |
+| CI                    | GitHub Actions: lint, typecheck, tests, codegen check, migrations check (apply to an empty Postgres, diff against `schema.prisma`) |
+| Formatting / lint     | Prettier, ESLint                                                                                                                   |
 
 ## Infrastructure and costs
 
