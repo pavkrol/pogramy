@@ -115,7 +115,7 @@ Rules:
 - **Email as fallback:** no active push token or a delivery error from Expo. Web users get email.
 - **Push tokens:** a separate job checks delivery receipts from Expo and removes inactive tokens.
 - **Deduplication:** key = event + recipient.
-- **Settings (D-052):** each notification type can be turned off in the profile; the worker skips types the recipient turned off, on every channel. Sign-in emails are always sent.
+- **Settings (D-052):** each notification type (`NotificationType`) can be turned off in the profile; the worker skips types the recipient turned off, on every channel. Sign-in emails, rating requests and "marked as absent" (D-053) are always sent.
 - **Retention:** a daily job deletes expired and no longer needed data (D-048).
 - **Time:** UTC in the database, Europe/Warsaw in the UI.
 

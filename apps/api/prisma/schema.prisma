@@ -105,6 +105,28 @@ enum ReportStatus {
   REJECTED
 }
 
+/// Fixed list, provisional until the cancel screen is designed (D-050).
+enum CancellationSticker {
+  KNEE
+  THE_BOSS
+  RAIN_INDOORS
+}
+
+/// Notification types a player can turn off (D-052). Shared with the outbox (D-044).
+enum NotificationType {
+  INVITATION_RECEIVED
+  INVITATION_ANSWERED
+  INVITATION_CANCELLED
+  INVITATION_RESCHEDULED
+  INVITATION_MESSAGE
+  GAME_REMINDER
+  RATING_REQUEST
+  MARKED_ABSENT
+  FRIEND_REQUEST_RECEIVED
+  FRIEND_REQUEST_ACCEPTED
+  FORGOTTEN_PARTNER
+}
+
 // ─── Account ──────────────────────────────────────────────────────────────────
 //
 // Authentication is Better Auth (D-045). Its tables map onto ours: user → Player
@@ -115,25 +137,28 @@ enum ReportStatus {
 
 /// Better Auth's user.
 model Player {
-  id                      String           @id @default(uuid(7)) @db.Uuid
+  id                        String             @id @default(uuid(7)) @db.Uuid
   /// Stored lowercased (Better Auth normalises it).
-  email                   String           @unique
-  emailVerified           Boolean          @default(false) @map("email_verified")
+  email                     String             @unique
+  emailVerified             Boolean            @default(false) @map("email_verified")
   /// Set on every sign-up: each sign-up method is shown together with the terms (ACC-01).
-  termsAcceptedAt         DateTime         @map("terms_accepted_at") @db.Timestamptz(3)
-  role                    Role             @default(PLAYER)
-  displayName             String           @map("display_name")
-  avatarUrl               String?          @map("avatar_url")
+  termsAcceptedAt           DateTime           @map("terms_accepted_at") @db.Timestamptz(3)
+  role                      Role               @default(PLAYER)
+  displayName               String             @map("display_name")
+  avatarUrl                 String?            @map("avatar_url")
   /// Profile fields are optional until onboarding is completed (D-024).
-  preferredSide           PreferredSide?   @map("preferred_side")
-  experience              ExperienceRange?
-  hasTournamentExperience Boolean?         @map("has_tournament_experience")
-  availabilityPausedUntil DateTime?        @map("availability_paused_until") @db.Date
-  onboardedAt             DateTime?        @map("onboarded_at") @db.Timestamptz(3)
-  suspendedAt             DateTime?        @map("suspended_at") @db.Timestamptz(3)
-  deletedAt               DateTime?        @map("deleted_at") @db.Timestamptz(3)
-  createdAt               DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt               DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  preferredSide             PreferredSide?     @map("preferred_side")
+  experience                ExperienceRange?
+  hasTournamentExperience   Boolean?           @map("has_tournament_experience")
+  availabilityPausedUntil   DateTime?          @map("availability_paused_until") @db.Date
+  /// Types the player turned off; empty = everything on, so new types start on (D-052).
+  /// RATING_REQUEST and MARKED_ABSENT are never allowed here (D-053; CHECK in SQL).
+  disabledNotificationTypes NotificationType[] @default([]) @map("disabled_notification_types")
+  onboardedAt               DateTime?          @map("onboarded_at") @db.Timestamptz(3)
+  suspendedAt               DateTime?          @map("suspended_at") @db.Timestamptz(3)
+  deletedAt                 DateTime?          @map("deleted_at") @db.Timestamptz(3)
+  createdAt                 DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   authIdentities   AuthIdentity[]
   sessions         Session[]
@@ -417,20 +442,22 @@ model Referral {
 
 /// Game invitation for a slot at a club. Lifecycle: docs/state-diagrams.md.
 model Invitation {
-  id                   String            @id @default(uuid(7)) @db.Uuid
-  inviterId            String            @map("inviter_id") @db.Uuid
-  inviteeId            String            @map("invitee_id") @db.Uuid
-  clubId               String            @map("club_id") @db.Uuid
-  slotStart            DateTime          @map("slot_start") @db.Timestamptz(3)
-  slotEnd              DateTime          @map("slot_end") @db.Timestamptz(3)
-  status               InvitationStatus  @default(PENDING)
+  id                   String               @id @default(uuid(7)) @db.Uuid
+  inviterId            String               @map("inviter_id") @db.Uuid
+  inviteeId            String               @map("invitee_id") @db.Uuid
+  clubId               String               @map("club_id") @db.Uuid
+  slotStart            DateTime             @map("slot_start") @db.Timestamptz(3)
+  slotEnd              DateTime             @map("slot_end") @db.Timestamptz(3)
+  status               InvitationStatus     @default(PENDING)
   reason               InvitationReason?
+  /// Only for CANCELLED with BY_INVITER or BY_INVITEE (D-050; CHECK in SQL).
+  cancellationSticker  CancellationSticker? @map("cancellation_sticker")
   /// Reschedule chain (D-035): the invitation this one replaced.
-  previousInvitationId String?           @unique @map("previous_invitation_id") @db.Uuid
-  createdAt            DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
-  respondedAt          DateTime?         @map("responded_at") @db.Timestamptz(3)
-  closedAt             DateTime?         @map("closed_at") @db.Timestamptz(3)
-  updatedAt            DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  previousInvitationId String?              @unique @map("previous_invitation_id") @db.Uuid
+  createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  respondedAt          DateTime?            @map("responded_at") @db.Timestamptz(3)
+  closedAt             DateTime?            @map("closed_at") @db.Timestamptz(3)
+  updatedAt            DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   inviter            Player      @relation("InvitationInviter", fields: [inviterId], references: [id])
   invitee            Player      @relation("InvitationInvitee", fields: [inviteeId], references: [id])
@@ -530,6 +557,8 @@ model Report {
 //   auth_identities.provider IN ('credential', 'google', 'apple')
 //   recurring_windows / one_off_windows: 0 <= start_minute < end_minute <= 1440
 //   invitations: slot_start < slot_end; inviter_id <> invitee_id
+//   invitations: cancellation_sticker IS NULL unless status = 'CANCELLED' AND reason IN ('BY_INVITER', 'BY_INVITEE')
+//   players: disabled_notification_types does not contain RATING_REQUEST or MARKED_ABSENT (D-053)
 //   friendships: player_a_id < player_b_id
 //   friend_requests, follows, blocks: the two player ids differ
 //   attendance_checks: attended IS NULL unless kind = 'INVITER_RATES_INVITEE'

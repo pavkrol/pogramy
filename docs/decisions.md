@@ -8,6 +8,14 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-053 · Rating request and "marked as absent" notifications cannot be turned off
+
+- **Date:** 2026-09-26
+- **Status:** accepted; complements D-052
+- **Decision:** the post-game rating request (D-033) and the "marked as absent" notification with the „To pomyłka" ("That's a mistake") action (D-032) are always sent, like sign-in emails. They do not appear in notification settings.
+- **Reason:** both feed the attendance loop, the core of the product. Without rating requests attendance has too little data; without the absent notification a player would not learn that they can report a mistake.
+- **Rejected options:** leaving every type switchable (D-052 as first written).
+
 ## D-052 · Notification settings per type
 
 - **Date:** 2026-09-25
@@ -15,6 +23,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 - **Decision:** a player can turn each type of notification on or off in their profile settings (ACC-08). The settings apply to every channel (push and email fallback). Sign-in emails (magic link, email verification, password reset) are not notifications and cannot be turned off. All types are on by default.
 - **Reason:** the forgotten partner reminder (D-051) is a suggestion, not an event the player must know about; the player decides which notifications they want, not us.
 - **Rejected options:** a single on/off switch for all notifications (all or nothing); a setting only for the forgotten partner reminder.
+- **Complemented by:** D-053 — rating requests and "marked as absent" cannot be turned off.
 - **Note:** turning off "Game invitation received" means invitations show up only in the app. That is the player's choice; the app does not warn about it beyond the label of the setting.
 
 ## D-051 · Forgotten partner reminder

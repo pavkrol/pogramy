@@ -89,7 +89,7 @@ Nothing here needs an algorithm — the hardest technical parts are push notific
 
 **Forgotten partner reminder** — every 7 days after the last game two players played together, if both have overlapping availability in the next 7 days and have not arranged another game, each gets a push „Dawno nie graliście z <gracz>…" ("You haven't played with <player> for a while…") with an invite action. Works from the first game (D-051).
 
-**Notification settings** — each type of notification can be turned on or off in the profile (D-052).
+**Notification settings** — each type of notification can be turned on or off in the profile, except rating requests and "marked as absent", which feed attendance (D-052, D-053).
 
 **Safety and account:**
 

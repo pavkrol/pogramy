@@ -25,16 +25,16 @@ Inviter and Invitee are roles of the same account, not separate users.
 
 ### Account (ACC)
 
-| ID     | Use case                     | Actor                    | Notes                                                                                                                                                |
-| ------ | ---------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ACC-01 | Sign up                      | Guest, Identity provider | Email + password, Google, Apple. Requires accepting the terms and privacy policy, shown with every sign-up method. Ends with onboarding (PRO-01).    |
-| ACC-02 | Sign in                      | Guest, Identity provider | Password, magic link, Google, Apple (D-011).                                                                                                         |
-| ACC-03 | Verify email                 | Player                   |                                                                                                                                                      |
-| ACC-04 | Reset password               | Guest                    |                                                                                                                                                      |
-| ACC-05 | Sign out                     | Player                   |                                                                                                                                                      |
-| ACC-06 | Delete account               | Player                   | Anonymisation instead of deletion; removes relationships, cancels pending and accepted invitations, and the other parties get a push (D-019, D-037). |
-| ACC-07 | Enable notifications         | Player                   | System permission and device registration. Without it, email is the fallback channel.                                                                |
-| ACC-08 | Manage notification settings | Player                   | Turn each type of notification on or off; applies to push and email; sign-in emails cannot be turned off (D-052).                                    |
+| ID     | Use case                     | Actor                    | Notes                                                                                                                                                            |
+| ------ | ---------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ACC-01 | Sign up                      | Guest, Identity provider | Email + password, Google, Apple. Requires accepting the terms and privacy policy, shown with every sign-up method. Ends with onboarding (PRO-01).                |
+| ACC-02 | Sign in                      | Guest, Identity provider | Password, magic link, Google, Apple (D-011).                                                                                                                     |
+| ACC-03 | Verify email                 | Player                   |                                                                                                                                                                  |
+| ACC-04 | Reset password               | Guest                    |                                                                                                                                                                  |
+| ACC-05 | Sign out                     | Player                   |                                                                                                                                                                  |
+| ACC-06 | Delete account               | Player                   | Anonymisation instead of deletion; removes relationships, cancels pending and accepted invitations, and the other parties get a push (D-019, D-037).             |
+| ACC-07 | Enable notifications         | Player                   | System permission and device registration. Without it, email is the fallback channel.                                                                            |
+| ACC-08 | Manage notification settings | Player                   | Turn each type of notification on or off; applies to push and email; sign-in emails, rating requests and "marked as absent" cannot be turned off (D-052, D-053). |
 
 ### Profile (PRO)
 

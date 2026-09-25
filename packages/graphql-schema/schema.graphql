@@ -119,6 +119,35 @@ enum ReportStatus {
   REJECTED
 }
 
+"""
+Light-hearted label added when cancelling a game invitation, shown to the other party (D-050).
+The list is provisional; the final one is written together with the cancel screen.
+"""
+enum CancellationSticker {
+  KNEE
+  THE_BOSS
+  RAIN_INDOORS
+}
+
+"Notification types (D-052). RATING_REQUEST and MARKED_ABSENT cannot be turned off (D-053). Sign-in emails are not notifications."
+enum NotificationType {
+  INVITATION_RECEIVED
+  "Accepted, or declined (including SLOT_TAKEN)."
+  INVITATION_ANSWERED
+  INVITATION_CANCELLED
+  INVITATION_RESCHEDULED
+  INVITATION_MESSAGE
+  "Arranged game reminder, 2 h before the slot."
+  GAME_REMINDER
+  RATING_REQUEST
+  "Marked as absent, with the „To pomyłka\" action (D-032)."
+  MARKED_ABSENT
+  FRIEND_REQUEST_RECEIVED
+  FRIEND_REQUEST_ACCEPTED
+  "D-051."
+  FORGOTTEN_PARTNER
+}
+
 "How the viewer relates to another player."
 enum Relationship {
   NONE
@@ -169,6 +198,8 @@ type Player {
   "Aggregate only; individual ratings are never exposed (D-031)."
   attendance: AttendanceSummary!
   levelMatch: LevelMatchSummary!
+  "„Zwykle odwołuje z dużym wyprzedzeniem\": at least 3 cancelled accepted invitations in the last 90 days, most of them 12 h or more before the slot (D-049)."
+  usuallyCancelsEarly: Boolean!
   "Relationship between the viewer and this player. Null when the player is the viewer."
   relationship: Relationship
   "Whether the viewer follows this player."
@@ -188,6 +219,11 @@ type LevelMatchSummary {
   rated: Int!
 }
 
+type NotificationSetting {
+  type: NotificationType!
+  enabled: Boolean!
+}
+
 "The signed-in player, including private fields."
 type Me {
   id: ID!
@@ -203,6 +239,8 @@ type Me {
   following: [Player!]!
   blocked: [Player!]!
   referrals: [Referral!]!
+  "Every notification type that can be turned off, with its state; all on by default (D-052, D-053)."
+  notificationSettings: [NotificationSetting!]!
 }
 
 type Club {
@@ -251,6 +289,8 @@ type Invitation {
   "BLOCKED only for the player who blocked; the other party sees BY_INVITER or BY_INVITEE, after whoever blocked (D-046)."
   reason: InvitationReason
   phase: InvitationPhase
+  "Only for CANCELLED by a party (BY_INVITER, BY_INVITEE) (D-050)."
+  cancellationSticker: CancellationSticker
   "The invitation this one replaced (D-035)."
   previousInvitation: Invitation
   "The invitation that replaced this one (D-035)."
@@ -447,6 +487,8 @@ type Mutation {
   "ACC-07."
   registerPushDevice(input: RegisterPushDeviceInput!): Boolean!
   unregisterPushDevice(expoPushToken: String!): Boolean!
+  "ACC-08. Applies to push and the email fallback (D-052). RATING_REQUEST and MARKED_ABSENT fail with VALIDATION_FAILED (D-053)."
+  setNotificationEnabled(type: NotificationType!, enabled: Boolean!): [NotificationSetting!]!
 
   # Availability
   "Replaces the declared clubs (AVL-01)."
@@ -472,8 +514,8 @@ type Mutation {
   acceptInvitation(id: ID!): Invitation!
   "GAME-05."
   declineInvitation(id: ID!): Invitation!
-  "GAME-06. Either party, before the slot starts."
-  cancelInvitation(id: ID!): Invitation!
+  "GAME-06. Either party, before the slot starts. Optional sticker for the other party (D-050)."
+  cancelInvitation(id: ID!, sticker: CancellationSticker): Invitation!
   "GAME-14. Inviter only; returns the new invitation (D-035)."
   rescheduleInvitation(id: ID!, input: RescheduleInvitationInput!): Invitation!
   "GAME-07. Cancels the inviter's pending invitations for the same club and identical slot as the given accepted invitation (D-040). Returns the cancelled invitations."

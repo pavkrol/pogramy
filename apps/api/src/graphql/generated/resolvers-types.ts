@@ -78,6 +78,15 @@ export type AvailablePlayersInput = {
   slotStart: Scalars['DateTime']['input'];
 };
 
+/**
+ * Light-hearted label added when cancelling a game invitation, shown to the other party (D-050).
+ * The list is provisional; the final one is written together with the cancel screen.
+ */
+export type CancellationSticker =
+  | 'KNEE'
+  | 'RAIN_INDOORS'
+  | 'THE_BOSS';
+
 export type Club = {
   __typename?: 'Club';
   address?: Maybe<Scalars['String']['output']>;
@@ -194,6 +203,8 @@ export type Invitation = {
   __typename?: 'Invitation';
   /** False in final states and after the slot ends (D-021). */
   canWriteMessages: Scalars['Boolean']['output'];
+  /** Only for CANCELLED by a party (BY_INVITER, BY_INVITEE) (D-050). */
+  cancellationSticker?: Maybe<CancellationSticker>;
   club: Club;
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['ID']['output'];
@@ -260,6 +271,8 @@ export type Me = {
   friendRequests: FriendRequests;
   friends: Array<Player>;
   id: Scalars['ID']['output'];
+  /** Every notification type that can be turned off, with its state; all on by default (D-052, D-053). */
+  notificationSettings: Array<NotificationSetting>;
   /** Profile basics and at least one club are set (D-024). */
   onboardingCompleted: Scalars['Boolean']['output'];
   profile: Player;
@@ -288,7 +301,7 @@ export type Mutation = {
   /** SEC-01. Cancels pending and accepted invitations between the two (D-037). */
   block: Scalars['Boolean']['output'];
   cancelFriendRequest: FriendRequest;
-  /** GAME-06. Either party, before the slot starts. */
+  /** GAME-06. Either party, before the slot starts. Optional sticker for the other party (D-050). */
   cancelInvitation: Invitation;
   /** Profile basics and at least one club (PRO-01, D-024). */
   completeOnboarding: Me;
@@ -342,6 +355,8 @@ export type Mutation = {
   sendMessage: Message;
   /** Replaces the declared clubs (AVL-01). */
   setMyClubs: Availability;
+  /** ACC-08. Applies to push and the email fallback (D-052). RATING_REQUEST and MARKED_ABSENT fail with VALIDATION_FAILED (D-053). */
+  setNotificationEnabled: Array<NotificationSetting>;
   /** AVL-02. */
   suggestClub: ClubSuggestion;
   /** ADM-04. Suspension cancels the player's invitations (D-034, D-037). */
@@ -389,6 +404,7 @@ export type MutationCancelFriendRequestArgs = {
 
 export type MutationCancelInvitationArgs = {
   id: Scalars['ID']['input'];
+  sticker?: InputMaybe<CancellationSticker>;
 };
 
 
@@ -529,6 +545,12 @@ export type MutationSetMyClubsArgs = {
 };
 
 
+export type MutationSetNotificationEnabledArgs = {
+  enabled: Scalars['Boolean']['input'];
+  type: NotificationType;
+};
+
+
 export type MutationSuggestClubArgs = {
   input: SuggestClubInput;
 };
@@ -577,6 +599,30 @@ export type MutationUpdateRecurringWindowArgs = {
   input: RecurringWindowInput;
 };
 
+export type NotificationSetting = {
+  __typename?: 'NotificationSetting';
+  enabled: Scalars['Boolean']['output'];
+  type: NotificationType;
+};
+
+/** Notification types (D-052). RATING_REQUEST and MARKED_ABSENT cannot be turned off (D-053). Sign-in emails are not notifications. */
+export type NotificationType =
+  /** D-051. */
+  | 'FORGOTTEN_PARTNER'
+  | 'FRIEND_REQUEST_ACCEPTED'
+  | 'FRIEND_REQUEST_RECEIVED'
+  /** Arranged game reminder, 2 h before the slot. */
+  | 'GAME_REMINDER'
+  /** Accepted, or declined (including SLOT_TAKEN). */
+  | 'INVITATION_ANSWERED'
+  | 'INVITATION_CANCELLED'
+  | 'INVITATION_MESSAGE'
+  | 'INVITATION_RECEIVED'
+  | 'INVITATION_RESCHEDULED'
+  /** Marked as absent, with the „To pomyłka" action (D-032). */
+  | 'MARKED_ABSENT'
+  | 'RATING_REQUEST';
+
 export type OneOffWindow = {
   __typename?: 'OneOffWindow';
   date: Scalars['Date']['output'];
@@ -610,6 +656,8 @@ export type Player = {
   preferredSide?: Maybe<PreferredSide>;
   /** Relationship between the viewer and this player. Null when the player is the viewer. */
   relationship?: Maybe<Relationship>;
+  /** „Zwykle odwołuje z dużym wyprzedzeniem": at least 3 cancelled accepted invitations in the last 90 days, most of them 12 h or more before the slot (D-049). */
+  usuallyCancelsEarly: Scalars['Boolean']['output'];
 };
 
 export type PlayerPage = {
@@ -918,6 +966,7 @@ export type ResolversTypes = {
   Availability: ResolverTypeWrapper<Omit<Availability, 'clubs' | 'oneOffWindows' | 'recurringWindows'> & { clubs: Array<ResolversTypes['Club']>, oneOffWindows: Array<ResolversTypes['OneOffWindow']>, recurringWindows: Array<ResolversTypes['RecurringWindow']> }>;
   AvailablePlayersInput: AvailablePlayersInput;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
+  CancellationSticker: CancellationSticker;
   Club: ResolverTypeWrapper<ClubModel>;
   ClubInput: ClubInput;
   ClubSuggestion: ResolverTypeWrapper<ClubSuggestionModel>;
@@ -945,6 +994,8 @@ export type ResolversTypes = {
   Me: ResolverTypeWrapper<PlayerModel>;
   Message: ResolverTypeWrapper<MessageModel>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
+  NotificationSetting: ResolverTypeWrapper<NotificationSetting>;
+  NotificationType: NotificationType;
   OneOffWindow: ResolverTypeWrapper<OneOffWindowModel>;
   OneOffWindowInput: OneOffWindowInput;
   Player: ResolverTypeWrapper<PlayerModel>;
@@ -996,6 +1047,7 @@ export type ResolversParentTypes = {
   Me: PlayerModel;
   Message: MessageModel;
   Mutation: Record<PropertyKey, never>;
+  NotificationSetting: NotificationSetting;
   OneOffWindow: OneOffWindowModel;
   OneOffWindowInput: OneOffWindowInput;
   Player: PlayerModel;
@@ -1101,6 +1153,7 @@ export type GameHistoryPageResolvers<ContextType = GraphQLContext, ParentType ex
 
 export type InvitationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Invitation'] = ResolversParentTypes['Invitation']> = {
   canWriteMessages?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  cancellationSticker?: Resolver<Maybe<ResolversTypes['CancellationSticker']>, ParentType, ContextType>;
   club?: Resolver<ResolversTypes['Club'], ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -1135,6 +1188,7 @@ export type MeResolvers<ContextType = GraphQLContext, ParentType extends Resolve
   friendRequests?: Resolver<ResolversTypes['FriendRequests'], ParentType, ContextType>;
   friends?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  notificationSettings?: Resolver<Array<ResolversTypes['NotificationSetting']>, ParentType, ContextType>;
   onboardingCompleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   profile?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
   referrals?: Resolver<Array<ResolversTypes['Referral']>, ParentType, ContextType>;
@@ -1184,6 +1238,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   sendInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationSendInvitationArgs, 'input'>>;
   sendMessage?: Resolver<ResolversTypes['Message'], ParentType, ContextType, RequireFields<MutationSendMessageArgs, 'body' | 'invitationId'>>;
   setMyClubs?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationSetMyClubsArgs, 'clubIds'>>;
+  setNotificationEnabled?: Resolver<Array<ResolversTypes['NotificationSetting']>, ParentType, ContextType, RequireFields<MutationSetNotificationEnabledArgs, 'enabled' | 'type'>>;
   suggestClub?: Resolver<ResolversTypes['ClubSuggestion'], ParentType, ContextType, RequireFields<MutationSuggestClubArgs, 'input'>>;
   suspendPlayer?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType, RequireFields<MutationSuspendPlayerArgs, 'id'>>;
   unblock?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnblockArgs, 'playerId'>>;
@@ -1193,6 +1248,11 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   updateOneOffWindow?: Resolver<ResolversTypes['OneOffWindow'], ParentType, ContextType, RequireFields<MutationUpdateOneOffWindowArgs, 'id' | 'input'>>;
   updateProfile?: Resolver<ResolversTypes['Me'], ParentType, ContextType, RequireFields<MutationUpdateProfileArgs, 'input'>>;
   updateRecurringWindow?: Resolver<ResolversTypes['RecurringWindow'], ParentType, ContextType, RequireFields<MutationUpdateRecurringWindowArgs, 'id' | 'input'>>;
+};
+
+export type NotificationSettingResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['NotificationSetting'] = ResolversParentTypes['NotificationSetting']> = {
+  enabled?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  type?: Resolver<ResolversTypes['NotificationType'], ParentType, ContextType>;
 };
 
 export type OneOffWindowResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['OneOffWindow'] = ResolversParentTypes['OneOffWindow']> = {
@@ -1215,6 +1275,7 @@ export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends Res
   levelMatch?: Resolver<ResolversTypes['LevelMatchSummary'], ParentType, ContextType>;
   preferredSide?: Resolver<Maybe<ResolversTypes['PreferredSide']>, ParentType, ContextType>;
   relationship?: Resolver<Maybe<ResolversTypes['Relationship']>, ParentType, ContextType>;
+  usuallyCancelsEarly?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
 };
 
 export type PlayerPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PlayerPage'] = ResolversParentTypes['PlayerPage']> = {
@@ -1300,6 +1361,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   Me?: MeResolvers<ContextType>;
   Message?: MessageResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
+  NotificationSetting?: NotificationSettingResolvers<ContextType>;
   OneOffWindow?: OneOffWindowResolvers<ContextType>;
   Player?: PlayerResolvers<ContextType>;
   PlayerPage?: PlayerPageResolvers<ContextType>;

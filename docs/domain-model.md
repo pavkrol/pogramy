@@ -56,6 +56,7 @@ erDiagram
         enum experience "ranges, D-039"
         bool hasTournamentExperience "D-039"
         date availabilityPausedUntil "optional, D-026"
+        enum[] disabledNotificationTypes "D-052"
         datetime onboardedAt "optional, D-024"
         datetime suspendedAt "optional, D-020"
         datetime deletedAt "optional, anonymised D-019"
@@ -207,9 +208,9 @@ A player matches a search for a slot and a club when they declared that club (or
 
 `Invitation.reason`: `byInvitee`, `slotTaken` (for `declined`); `byInviter`, `byInvitee`, `slotFilled`, `rescheduled`, `blocked`, `accountClosed` (for `cancelled`).
 
-`Invitation.cancellationSticker`: optional, only for `cancelled` with reason `byInviter` or `byInvitee`; a value from a fixed list (D-050). Deleted together with the invitation (D-048).
+`Invitation.cancellationSticker`: optional, only for `cancelled` with reason `byInviter` or `byInvitee` (CHECK in SQL); a value of `CancellationSticker`, a fixed list that is provisional until the cancel screen is designed (D-050). Deleted together with the invitation (D-048).
 
-`Player` notification settings: one on/off flag per notification type, all on by default (D-052). The exact shape (columns on `Player` or a separate table) is decided with the Prisma schema.
+`Player.disabledNotificationTypes`: the notification types the player turned off (`NotificationType`); empty means everything is on, so a new type starts on for everyone (D-052). `ratingRequest` and `markedAbsent` can never be in it (D-053; CHECK in SQL).
 
 ### Safety
 
