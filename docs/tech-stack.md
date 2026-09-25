@@ -1,6 +1,6 @@
 # Pogramy — tech stack
 
-Last updated: 2026-09-24. Reasons for the key choices: `decisions.md` (D-008–D-011, D-016, D-033, D-042, D-043).
+Last updated: 2026-09-24. Reasons for the key choices: `decisions.md` (D-008–D-011, D-016, D-033, D-042, D-043, D-045).
 
 TypeScript across the project: mobile app (Expo), web (Vite SPA), API (Fastify + GraphQL), tied together by a single GraphQL schema and shared packages in a monorepo.
 
@@ -75,6 +75,8 @@ Session: a cookie set by `api.<domain>` for the parent domain (same-site, also w
 - Google
 - Apple (required by App Store Guideline 4.8 alongside Google sign-in)
 
+Implementation: Better Auth (core + `magicLink` and `expo` plugins), mounted in the API at `/api/auth/*`, outside the GraphQL contract (D-045). Web: `HttpOnly` cookie; mobile: session in `expo-secure-store` through the Expo plugin. Links carrying a token are `https://` universal links / App Links. Hardening requirements: `security.md` (SR-AUTH).
+
 ## Pogramy invite links (D-014)
 
 - Single-use link with a token, e.g. `pogramy.pl/i/<token>`; consumed at sign-up.
@@ -95,7 +97,7 @@ Session: a cookie set by `api.<domain>` for the parent domain (same-site, also w
 | Game invitation accepted or declined                         | push (+ email on acceptance) | immediately                                                                          |
 | Game invitation cancelled                                    | push                         | immediately                                                                          |
 | Game invitation rescheduled (D-035)                          | push ("Time changed")        | immediately                                                                          |
-| New message in an invitation                                 | push (grouped)               | immediately, at most one per few minutes                                             |
+| New message in an invitation (preview ~100 chars, D-047)     | push (grouped)               | immediately, at most one per few minutes                                             |
 | Arranged game reminder                                       | push (both parties)          | 2 h before the slot starts                                                           |
 | Post-game rating (both parties, D-031)                       | push                         | right after the slot ends, at any time of day (D-033); one reminder, then it expires |
 | Marked as absent (with the "That's a mistake" action, D-032) | push                         | immediately after the rating                                                         |
@@ -112,6 +114,7 @@ Rules:
 - **Email as fallback:** no active push token or a delivery error from Expo. Web users get email.
 - **Push tokens:** a separate job checks delivery receipts from Expo and removes inactive tokens.
 - **Deduplication:** key = event + recipient.
+- **Retention:** a daily job deletes expired and no longer needed data (D-048).
 - **Time:** UTC in the database, Europe/Warsaw in the UI.
 
 ## Quality
@@ -149,11 +152,9 @@ The API runs in a Docker container, so moving to a VPS (e.g. Hetzner + Dokploy) 
 
 ## Open
 
-- Authentication implementation: custom or a library; mobile session (token in `expo-secure-store` or cookie).
 - GraphQL fetcher: `graphql-request` or a custom `fetch`.
 - Mobile builds: locally on a Mac or EAS Build.
 - Mobile E2E (e.g. Maestro) — whether in MVP.
-- API security (proposed): `@fastify/rate-limit`, query depth and complexity limits, introspection disabled in production.
 - Icons: Lucide (adopted in the design system; default in shadcn/ui and RN Reusables).
 - UI translations (PL/EN): library, and whether EN is in MVP.
 - Passing the invite token after installation: a short code entered at sign-up (simplest), Play Install Referrer on Android, an external deferred deep linking service.

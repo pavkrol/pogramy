@@ -4,15 +4,16 @@ Mobile-first app that helps padel players find a missing player for a game, or a
 
 ## Documentation — read before changing behaviour
 
-| File                     | Use it for                                                         |
-| ------------------------ | ------------------------------------------------------------------ |
-| `docs/product-scope.md`  | What v1 does and what is deliberately out of scope                 |
-| `docs/decisions.md`      | Decision log (D-001…). Reasons and rejected options                |
-| `docs/glossary.md`       | One name per concept in UI, docs and code                          |
-| `docs/use-cases.md`      | Use cases with IDs (e.g. `GAME-04`) used in issues, business rules |
-| `docs/state-diagrams.md` | Lifecycle of `Invitation` and `AttendanceCheck`                    |
-| `docs/domain-model.md`   | Entities, relationships, derived values                            |
-| `docs/tech-stack.md`     | Stack, monorepo layout, notifications, infrastructure              |
+| File                     | Use it for                                                          |
+| ------------------------ | ------------------------------------------------------------------- |
+| `docs/product-scope.md`  | What v1 does and what is deliberately out of scope                  |
+| `docs/decisions.md`      | Decision log (D-001…). Reasons and rejected options                 |
+| `docs/glossary.md`       | One name per concept in UI, docs and code                           |
+| `docs/use-cases.md`      | Use cases with IDs (e.g. `GAME-04`) used in issues, business rules  |
+| `docs/state-diagrams.md` | Lifecycle of `Invitation` and `AttendanceCheck`                     |
+| `docs/domain-model.md`   | Entities, relationships, derived values                             |
+| `docs/tech-stack.md`     | Stack, monorepo layout, notifications, infrastructure               |
+| `docs/security.md`       | Security and privacy requirements (`SR-…`) and how each is verified |
 
 The physical model is `apps/api/prisma/schema.prisma`; the API contract is `packages/graphql-schema/schema.graphql`.
 
@@ -63,6 +64,7 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 
 ## Security
 
+- Requirements live in `docs/security.md`. A change that touches authentication, authorization, personal data or the API surface updates it in the same change (new `SR-` entry or a status change).
 - Never log tokens, secrets or personal data (emails, names, message bodies).
 - Client-side validation is for UX; the API is authoritative. Shared zod schemas live in `packages/validation`.
 - New environment variable → add it to the env schema and to `.env.example`.

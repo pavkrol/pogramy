@@ -11,5 +11,6 @@ Pogramy is a mobile-first app that helps padel players find a missing player for
 | [state-diagrams.md](state-diagrams.md) | Lifecycle of a game invitation and of a post-game rating                                           |
 | [domain-model.md](domain-model.md)     | Conceptual data model (ER diagram), entities, cardinalities and derived values                     |
 | [tech-stack.md](tech-stack.md)         | Monorepo layout, web / mobile / API stack, notifications, quality, infrastructure and costs        |
+| [security.md](security.md)             | Security and privacy requirements (`SR-…`), how each is verified, accepted risks                   |
 
 Diagrams are written in Mermaid and render directly on GitHub.

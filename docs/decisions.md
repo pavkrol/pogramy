@@ -8,6 +8,57 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-048 · Data retention
+
+- **Date:** 2026-09-25
+- **Status:** accepted
+- **Decision:** a daily background job (pg-boss) removes data that is no longer needed:
+  - accepted game invitations (played games) are kept without a time limit — game history and attendance depend on them (D-031); they hold no personal data beyond player ids, club and time, and point to an anonymised player after deletion (D-019),
+  - game invitations that never became a game (`declined`, `cancelled`, `expired`) are deleted 90 days after their slot ends, except those in a reschedule chain that ends in an accepted invitation (D-035) and those referenced by an open report,
+  - message bodies are deleted 90 days after the slot of the chain's last invitation ends; the thread then shows that older messages were removed,
+  - when an account is deleted, the bodies of that player's messages are deleted at once; the other party sees „Wiadomość usunięta" ("Message deleted"),
+  - a report created from a thread stores a copy of the thread at the time of the report, so moderation does not depend on the messages; reports are deleted 12 months after they are resolved,
+  - expired sessions and verification tokens (magic link, email verification, password reset) are deleted daily,
+  - delivered notifications in the outbox (D-044) are deleted after 30 days,
+  - database backups follow Railway's retention; deleted data disappears from them as backups rotate, and the privacy policy says so.
+- **Reason:** GDPR storage limitation: data is kept only as long as it serves a purpose. 90 days covers disputes about attendance (GAME-13) and reports about a game; 12 months lets the admin see repeated reports against the same player. The periods are our choice, not a legal requirement; the privacy policy states them.
+- **Rejected options:** keeping everything indefinitely; deleting messages as soon as the thread becomes read-only (too short for reports and disputes).
+- **Resolves:** the question in D-019 about a deleted player's messages.
+
+## D-047 · Message previews in push notifications
+
+- **Date:** 2026-09-25
+- **Status:** accepted
+- **Decision:**
+  - the "new message" push includes a short preview of the text (about 100 characters),
+  - whether the preview shows on the lock screen is left to the phone's settings: iOS shows previews only when unlocked by default; on Android the message channel is marked private (`lockscreenVisibility: PRIVATE` in `expo-notifications`), so a locked screen shows only that there is a new message unless the user changes it.
+- **Reason:** a preview is what users expect from a messaging feature, and both systems already give users per-app control. The preview passes through Expo, Apple and Google, which are listed as processors anyway (SR-DATA-04).
+- **Rejected options:** no preview at all (less useful, and the system settings already cover privacy); our own in-app setting for previews (duplicates the system one).
+
+## D-046 · The block stays hidden in the API too
+
+- **Date:** 2026-09-25
+- **Status:** accepted; complements D-020
+- **Decision:**
+  - the `BLOCKED` error code is returned only to the player who blocked; a blocked player trying to reach the blocker (profile, game invitation, friend request) gets `NOT_FOUND`,
+  - `Invitation.reason = blocked` is shown only to the player who blocked; the other party sees `byInviter` or `byInvitee`, after whoever blocked.
+- **Reason:** D-020 says the blocked player is not told. Hiding it only in the UI is not enough: the API response is visible to anyone who inspects network traffic.
+- **Rejected options:** a neutral error for both players (the blocker would not understand why the action failed).
+
+## D-045 · Authentication: Better Auth with hardened configuration
+
+- **Date:** 2026-09-25
+- **Status:** accepted
+- **Decision:**
+  - authentication uses Better Auth (core + `magicLink` and `expo` plugins only), mounted in the API at `/api/auth/*`; it stays outside the GraphQL contract, which assumes an existing session,
+  - web: `HttpOnly` session cookie set by `api.<domain>` for the parent domain; mobile: the session in `expo-secure-store` through the Expo plugin,
+  - the configuration is hardened as listed in `security.md` (SR-AUTH-01…15): magic link for existing accounts only, password sign-in only with a verified email, account linking only with verified emails, exact `trustedOrigins`, rate limits stored in the database,
+  - the data model is adapted to Better Auth's tables (`Player` as its user, `AuthIdentity` as its account, new session and verification tables) while the database is still empty,
+  - our own code covers what Better Auth does not: anonymisation instead of its `deleteUser` (D-019), revoking Sign in with Apple tokens on account deletion (Apple re-authentication → code exchange → `auth/revoke`), and `https://` universal links for magic links instead of custom-scheme redirects.
+- **Reason:** covers all four sign-in methods (D-011), Fastify, Prisma 7 and Expo with one dependency and no extra service, and keeps players in our database. Its security record is public: about 32 advisories from 12.2024 to 08.2026, mostly in plugins we do not use; about 10 affected features we use (open redirects and origin checks, account takeover through account linking, rate limit bypasses), all fixed. The hardened configuration and attack-scenario tests (SR-PROC-02) address those classes directly. Checked in the 1.7.6 source: Better Auth does not revoke Apple tokens and stores no Apple refresh token on native sign-in; its Expo plugin passes the session in a custom-scheme URL for magic links, hence the universal link approach.
+- **Consequences:** dependency updates are a security task (SR-DEP-02…04); Better Auth's schema conventions shape `Player` (e.g. `emailVerified` becomes a boolean); `security.md` becomes the checklist for a release.
+- **Rejected options:** a custom implementation (weeks of work on the same classes of bugs Better Auth has already fixed, with no second pair of eyes); a hosted service such as Firebase Auth, Clerk, Auth0 or WorkOS (strongest security, but another vendor, personal data outside our infrastructure and lock-in — the right choice if authentication security had to outrank everything else); a self-hosted identity server such as Ory Kratos, Keycloak, Zitadel or SuperTokens (mature, but another service to run and configure); Auth.js (maintained by the Better Auth team since 2025 and focused on Next.js); Lucia (deprecated).
+
 ## D-044 · Notifications through an outbox table; a Go delivery worker after MVP
 
 - **Date:** 2026-09-25
@@ -290,7 +341,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
   - deletion removes relationships and cancels pending invitations (accepted ones too — D-037).
 - **Reason:** the App Store requires in-app account deletion (Guideline 5.1.1(v)), and GDPR requires the right to erasure. Anonymisation keeps other players' history and attendance intact.
 - **Rejected options:** hard cascading deletion; deletion only on request by email.
-- **To clarify:** what happens to the deleted player's messages in threads; whether there is a grace period before deletion.
+- **To clarify:** ~~what happens to the deleted player's messages in threads~~ — resolved in D-048; whether there is a grace period before deletion.
 
 ## D-018 · Admin-managed clubs + missing club suggestions
 

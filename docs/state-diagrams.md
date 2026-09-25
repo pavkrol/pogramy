@@ -50,15 +50,15 @@ Changing availability (removing a window or a club) does not change pending or a
 
 ### Reasons
 
-| Status      | Reason (`reason`)        | What the other party sees                            |
-| ----------- | ------------------------ | ---------------------------------------------------- |
-| `declined`  | `byInvitee`              | Declined the invitation                              |
-| `declined`  | `slotTaken`              | Already busy at that time                            |
-| `cancelled` | `byInviter`, `byInvitee` | Invitation cancelled                                 |
-| `cancelled` | `slotFilled`             | Team already complete                                |
-| `cancelled` | `rescheduled`            | Time changed (the new invitation is shown)           |
-| `cancelled` | `blocked`                | Invitation cancelled (the block is not revealed)     |
-| `cancelled` | `accountClosed`          | The player's account was closed (also on suspension) |
+| Status      | Reason (`reason`)        | What the other party sees                                                                                                 |
+| ----------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `declined`  | `byInvitee`              | Declined the invitation                                                                                                   |
+| `declined`  | `slotTaken`              | Already busy at that time                                                                                                 |
+| `cancelled` | `byInviter`, `byInvitee` | Invitation cancelled                                                                                                      |
+| `cancelled` | `slotFilled`             | Team already complete                                                                                                     |
+| `cancelled` | `rescheduled`            | Time changed (the new invitation is shown)                                                                                |
+| `cancelled` | `blocked`                | Invitation cancelled (the block is not revealed; the API returns `byInviter` or `byInvitee` to the blocked player, D-046) |
+| `cancelled` | `accountClosed`          | The player's account was closed (also on suspension)                                                                      |
 
 ### Invitation thread
 

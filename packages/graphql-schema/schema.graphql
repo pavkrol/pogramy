@@ -134,7 +134,10 @@ enum ErrorCode {
   NOT_FOUND
   VALIDATION_FAILED
   ONBOARDING_REQUIRED
-  "One of the players blocks the other (D-020)."
+  """
+  The viewer blocks this player (D-020). A blocked player gets NOT_FOUND instead, so the block
+  is not revealed (D-046).
+  """
   BLOCKED
   "The slot has already started."
   SLOT_IN_PAST
@@ -245,6 +248,7 @@ type Invitation {
   slotStart: DateTime!
   slotEnd: DateTime!
   status: InvitationStatus!
+  "BLOCKED only for the player who blocked; the other party sees BY_INVITER or BY_INVITEE, after whoever blocked (D-046)."
   reason: InvitationReason
   phase: InvitationPhase
   "The invitation this one replaced (D-035)."

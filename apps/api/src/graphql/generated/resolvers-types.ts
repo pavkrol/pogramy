@@ -123,7 +123,10 @@ export type DevicePlatform =
 
 /** Values of `extensions.code` on business-rule errors. */
 export type ErrorCode =
-  /** One of the players blocks the other (D-020). */
+  /**
+   * The viewer blocks this player (D-020). A blocked player gets NOT_FOUND instead, so the block
+   * is not revealed (D-046).
+   */
   | 'BLOCKED'
   /** The inviter already has a pending invitation to this player for an overlapping slot. */
   | 'DUPLICATE_INVITATION'
@@ -205,6 +208,7 @@ export type Invitation = {
   phase?: Maybe<InvitationPhase>;
   /** The invitation this one replaced (D-035). */
   previousInvitation?: Maybe<Invitation>;
+  /** BLOCKED only for the player who blocked; the other party sees BY_INVITER or BY_INVITEE, after whoever blocked (D-046). */
   reason?: Maybe<InvitationReason>;
   slotEnd: Scalars['DateTime']['output'];
   slotStart: Scalars['DateTime']['output'];
