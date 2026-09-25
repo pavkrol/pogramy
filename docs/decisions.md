@@ -8,6 +8,18 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-042 · Monorepo tooling: plain Yarn workspaces, TypeScript 6.0
+
+- **Date:** 2026-09-24
+- **Status:** accepted
+- **Decision:**
+  - workspace tasks run through `yarn workspaces foreach` (no task orchestrator),
+  - one ESLint flat config (typescript-eslint, type-checked rules) and one Prettier config at the root; `tsconfig.base.json` shared by all workspaces,
+  - pre-commit hook: simple-git-hooks + lint-staged; CI: GitHub Actions (format check, lint, typecheck),
+  - TypeScript pinned to `~6.0`: typescript-eslint does not support TypeScript 7 (native compiler) yet. Revisit when it does.
+- **Reason:** with three apps and four packages a build cache saves little; fewer tools to maintain alone.
+- **Rejected options:** Turborepo, Nx (extra dependency and configuration); Biome (docs already chose Prettier + ESLint; type-aware lint rules); TypeScript 7 (no typescript-eslint support).
+
 ## D-041 · Build order: web before mobile, responsive and mobile first
 
 - **Date:** 2026-09-24
@@ -398,7 +410,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 - **Decision:** we do not rate playing level on a scale. After the slot we collect two bits: showed up / didn't, and level consistent with what was declared (collection details: D-016).
 - **Reason:** the main fear about playing with a stranger is "they won't show up", not "they'll be weaker". A rating is a race that cannot be won (Playtomic, PADLR/OpenSkill).
 - **Rejected options:** ELO / OpenSkill rating, statistics and achievements.
-- **Open:** the name of the score in the UI (collision with *reliability* in Playtomic), see `glossary.md`.
+- **Open:** the name of the score in the UI (collision with _reliability_ in Playtomic), see `glossary.md`.
 
 ## D-003 · Searching by declared availability (inversion)
 

@@ -4,15 +4,15 @@ Mobile-first app that helps padel players find a missing player for a game, or a
 
 ## Documentation — read before changing behaviour
 
-| File | Use it for |
-| --- | --- |
-| `docs/product-scope.md` | What v1 does and what is deliberately out of scope |
-| `docs/decisions.md` | Decision log (D-001…). Reasons and rejected options |
-| `docs/glossary.md` | One name per concept in UI, docs and code |
-| `docs/use-cases.md` | Use cases with IDs (e.g. `GAME-04`) used in issues, business rules |
-| `docs/state-diagrams.md` | Lifecycle of `Invitation` and `AttendanceCheck` |
-| `docs/domain-model.md` | Entities, relationships, derived values |
-| `docs/tech-stack.md` | Stack, monorepo layout, notifications, infrastructure |
+| File                     | Use it for                                                         |
+| ------------------------ | ------------------------------------------------------------------ |
+| `docs/product-scope.md`  | What v1 does and what is deliberately out of scope                 |
+| `docs/decisions.md`      | Decision log (D-001…). Reasons and rejected options                |
+| `docs/glossary.md`       | One name per concept in UI, docs and code                          |
+| `docs/use-cases.md`      | Use cases with IDs (e.g. `GAME-04`) used in issues, business rules |
+| `docs/state-diagrams.md` | Lifecycle of `Invitation` and `AttendanceCheck`                    |
+| `docs/domain-model.md`   | Entities, relationships, derived values                            |
+| `docs/tech-stack.md`     | Stack, monorepo layout, notifications, infrastructure              |
 
 The physical model is `apps/api/prisma/schema.prisma`; the API contract is `packages/graphql-schema/schema.graphql`.
 
@@ -40,6 +40,54 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 - Business-rule errors are GraphQL errors with `extensions.code` from the `ErrorCode` enum.
 - Game invitation state changes that touch several rows (accept, reschedule, team complete, block, account closure) run in one transaction.
 
+## Before you finish a change
+
+- Run `yarn typecheck` and `yarn lint` (or `yarn workspace @pogramy/<name> typecheck` for one workspace). Fix what they report; never leave the repo in a broken compile state.
+- Changed `packages/graphql-schema/schema.graphql` or any `.graphql` operation → run codegen and commit the generated files.
+- Changed `apps/api/prisma/schema.prisma` → create a migration and run `prisma:generate` (Prisma 7 no longer generates on `migrate dev`).
+
+## Change discipline
+
+- Minimal diffs: only what the task needs. No drive-by refactors, no unrelated formatting, no renames "while you're there".
+- Match the codebase: naming, file layout, import style. Look at neighbouring files before adding a new pattern.
+- Do not create new Markdown files unless asked. Updating existing docs affected by a behaviour change is required (see Working rules).
+- Use glossary names (`docs/glossary.md`) for domain concepts, in full words (`invitation`, not `inv`). Common abbreviations (`id`, `props`, `ref`) are fine.
+
+## TypeScript
+
+- `import type` for type-only imports (`verbatimModuleSyntax` enforces it).
+- No `any`: use `unknown` and narrow. Prefer type guards to casts.
+- Prefer string-literal unions and generated enums to bare `string`.
+- `noUncheckedIndexedAccess` is on: handle `undefined` from index access instead of asserting it away.
+- Comments only where the code cannot explain itself; no JSDoc blocks unless the file already uses them.
+
+## Security
+
+- Never log tokens, secrets or personal data (emails, names, message bodies).
+- Client-side validation is for UX; the API is authoritative. Shared zod schemas live in `packages/validation`.
+- New environment variable → add it to the env schema and to `.env.example`.
+- External links opened in a new tab: `rel="noopener noreferrer"`.
+
+## Code review
+
+When asked to review:
+
+1. A short summary.
+2. Proposed fixes as a numbered list, each with a before/after snippet.
+3. Ask which numbers to apply (e.g. `1,3,7`); apply only those.
+
+## Tests (once the tooling is in place)
+
+- Vitest everywhere; Testing Library on the web, MSW for API mocks, Playwright for web E2E, Testcontainers (real Postgres) for API integration tests.
+- Colocate unit tests as `name.test.ts(x)` next to the source.
+- Query by role first (`getByRole`), then text; `getByTestId` only when neither works. Assert what the user sees, not implementation details.
+
 ## Commands
 
-To be added once the monorepo is scaffolded.
+Node 24 (`.nvmrc`), Yarn 4 via Corepack (`corepack enable`).
+
+- `yarn install` — install dependencies and the pre-commit hook (lint-staged)
+- `yarn format` / `yarn format:check` — Prettier
+- `yarn lint` / `yarn lint:fix` — ESLint (one flat config at the root)
+- `yarn typecheck` — `tsc` in every workspace that has a `typecheck` script
+- `yarn workspace @pogramy/api prisma:validate` / `prisma:generate` — Prisma (needs `DATABASE_URL`)

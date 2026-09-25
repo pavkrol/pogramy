@@ -1,0 +1,37 @@
+# apps/api
+
+Fastify 5 + Apollo Server 5 (`@as-integrations/fastify`), Prisma 7 on PostgreSQL, pg-boss for background jobs, Resend for email.
+
+## Modules
+
+- ESM only, `module`/`moduleResolution: nodenext`: relative imports need the `.js` extension (`from './invitations/service.js'`).
+- Prisma Client is imported from the generated output (`src/generated/prisma`), not from `@prisma/client`, and is created with the `@prisma/adapter-pg` adapter.
+
+## Layers
+
+- Resolvers stay thin: parse input, check who is asking, call a domain service, map the result.
+- Business rules live in domain services (e.g. `src/invitations/`). They follow `docs/state-diagrams.md` and `docs/use-cases.md`; cite the use-case ID or decision in a comment only where the rule is not obvious.
+- State changes that touch several rows (accept, reschedule, team complete, block, account closure) run in one `prisma.$transaction`.
+
+## GraphQL
+
+- `packages/graphql-schema/schema.graphql` is the source of truth; resolver types come from codegen. Change the schema first, then the resolvers.
+- Business-rule violations throw a `GraphQLError` with `extensions.code` from `ErrorCode`. No other error shapes.
+- Authorization in every resolver: the viewer must be a party to the invitation, the owner of the record, or an admin. Suspended and deleted players are treated as absent.
+
+## Database
+
+- After changing `schema.prisma`: `prisma migrate dev --name <change>` and `prisma:generate`.
+- Constraints Prisma cannot express (listed at the bottom of `schema.prisma`) go into the migration SQL by hand.
+- All timestamps in UTC; availability windows are local minutes from midnight (Europe/Warsaw).
+- Never hard-delete players: account deletion anonymises the row (D-019).
+
+## Environment and logging
+
+- Read configuration only through the zod-validated env module; add every new variable to `.env.example`.
+- Log with the Fastify logger (pino). No tokens, secrets or personal data in logs.
+
+## Background jobs
+
+- pg-boss jobs must be idempotent: deduplicate on event + recipient (see notifications in `docs/tech-stack.md`).
+- A job re-reads the current state before acting (an invitation may have been cancelled since the job was scheduled).

@@ -1,0 +1,7 @@
+.yarn/
+**/generated/
+**/dist/
+**/build/
+**/coverage/
+**/.expo/
+yarn.lock
