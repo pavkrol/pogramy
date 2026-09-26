@@ -67,8 +67,13 @@ export function createAuth(env: Env, db: Db, email: EmailSender) {
     },
     session: { modelName: "session", fields: { userId: "playerId" } },
     verification: { modelName: "verification" },
-    rateLimit: { storage: "database", modelName: "rateLimit" }, // SR-AUTH-06
+    rateLimit: {
+      enabled: env.NODE_ENV === "production",
+      storage: "database",
+      modelName: "rateLimit",
+    }, // SR-AUTH-06
     advanced: {
+      disableOriginCheck: false, // SR-AUTH-05; Better Auth skips it when NODE_ENV=test
       database: { generateId: false },
       ...(env.COOKIE_DOMAIN && {
         crossSubDomainCookies: { enabled: true, domain: env.COOKIE_DOMAIN },

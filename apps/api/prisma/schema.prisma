@@ -215,7 +215,8 @@ model Session {
 
 /// Better Auth's tokens for magic link, email verification and password reset.
 model Verification {
-  id         String   @id @default(uuid(7)) @db.Uuid
+  /// Text, not uuid: Better Auth writes its own ids here (revokeUnprovenAccountAccess).
+  id         String   @id @default(uuid(7))
   identifier String
   value      String
   expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)

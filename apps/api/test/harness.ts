@@ -1,0 +1,79 @@
+import type { FastifyInstance, LightMyRequestResponse } from "fastify";
+import { inject } from "vitest";
+import { buildApp } from "../src/app.js";
+import { createDb, type Db } from "../src/db.js";
+import { MemoryEmailSender } from "../src/email/email.js";
+import { type Env, parseEnv } from "../src/env.js";
+
+export const WEB_URL = "http://localhost:5173";
+export const PASSWORD = "correct horse battery";
+
+export interface TestApp {
+  app: FastifyInstance;
+  db: Db;
+  email: MemoryEmailSender;
+}
+
+export async function startApp(
+  overrides: Partial<Record<keyof Env, string>> = {},
+): Promise<TestApp> {
+  const env = parseEnv({
+    NODE_ENV: "test",
+    LOG_LEVEL: "silent",
+    DATABASE_URL: inject("databaseUrl"),
+    API_URL: "http://localhost:4000",
+    WEB_URL,
+    BETTER_AUTH_SECRET: "integration-test-secret-at-least-32-chars",
+    ...overrides,
+  });
+  const db = createDb(env.DATABASE_URL);
+  const email = new MemoryEmailSender();
+  const app = await buildApp(env, db, { email });
+  return { app, db, email };
+}
+
+export async function resetDatabase(db: Db): Promise<void> {
+  await db.$executeRawUnsafe(
+    "TRUNCATE players, clubs, verifications, rate_limits RESTART IDENTITY CASCADE",
+  );
+}
+
+export function tokenFromLastEmail(email: MemoryEmailSender, path: string): string {
+  const sent = email.sent.at(-1);
+  const match = sent?.text.match(new RegExp(`${path}\\?token=([^\\s]+)`));
+  if (!match?.[1]) throw new Error(`No ${path} link in the last email`);
+  return decodeURIComponent(match[1]);
+}
+
+export function sessionCookie(response: LightMyRequestResponse): string {
+  const cookie = response.cookies.find((c) => c.name.endsWith("session_token"));
+  if (!cookie) throw new Error("No session cookie in the response");
+  return `${cookie.name}=${cookie.value}`;
+}
+
+export function post(app: FastifyInstance, url: string, payload: object, headers = {}) {
+  return app.inject({
+    method: "POST",
+    url,
+    payload,
+    headers: { origin: WEB_URL, ...headers },
+  });
+}
+
+export async function signUpVerified(t: TestApp, email: string): Promise<void> {
+  await post(t.app, "/api/auth/sign-up/email", { email, password: PASSWORD, name: "Gracz" });
+  const token = tokenFromLastEmail(t.email, "/auth/verify-email");
+  await t.app.inject({ method: "GET", url: `/api/auth/verify-email?token=${token}` });
+}
+
+export async function isSignedIn(app: FastifyInstance, cookie: string): Promise<boolean> {
+  const response = await app.inject({
+    method: "POST",
+    url: "/graphql",
+    headers: { cookie },
+    payload: { query: "{ me { id } }" },
+  });
+  const body = response.json<{ errors?: { extensions: { code: string } }[] }>();
+  // `me` has no resolver yet: any error other than UNAUTHENTICATED means the session was accepted.
+  return body.errors?.[0]?.extensions.code !== "UNAUTHENTICATED";
+}

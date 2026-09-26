@@ -1,0 +1,47 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { post, resetDatabase, startApp, type TestApp } from "../../test/harness.js";
+
+let t: TestApp;
+
+beforeAll(async () => {
+  t = await startApp({
+    NODE_ENV: "production",
+    API_URL: "https://api.example.test",
+    WEB_URL: "https://example.test",
+    TRUST_PROXY_HOPS: "1",
+  });
+  await resetDatabase(t.db);
+});
+afterAll(async () => {
+  await resetDatabase(t.db);
+  await t.app.close();
+});
+
+const attempt = (forwardedFor: string) =>
+  post(
+    t.app,
+    "/api/auth/sign-in/email",
+    { email: "nobody@example.com", password: "wrong password" },
+    { origin: "https://example.test", "x-forwarded-for": forwardedFor },
+  );
+
+describe("rate limiting (SR-AUTH-06)", () => {
+  it("limits sign-in attempts per client IP and stores the counters in the database", async () => {
+    const statuses = [];
+    for (let i = 0; i < 4; i++) statuses.push((await attempt("203.0.113.7")).statusCode);
+
+    expect(statuses.slice(0, 3)).not.toContain(429);
+    expect(statuses[3]).toBe(429);
+    expect(await t.db.rateLimit.count()).toBeGreaterThan(0);
+  });
+
+  it("cannot be bypassed by a client-supplied X-Forwarded-For chain", async () => {
+    const response = await attempt("198.51.100.99, 203.0.113.7");
+    expect(response.statusCode).toBe(429);
+  });
+
+  it("counts other clients separately", async () => {
+    const response = await attempt("203.0.113.8");
+    expect(response.statusCode).not.toBe(429);
+  });
+});
