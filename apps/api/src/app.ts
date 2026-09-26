@@ -14,7 +14,6 @@ import { resolvers } from "./graphql/resolvers.js";
 import { typeDefs } from "./graphql/type-defs.js";
 
 interface AppOptions {
-  // Tests pass a MemoryEmailSender to read the links it received.
   email?: EmailSender;
 }
 
@@ -30,15 +29,14 @@ export async function buildApp(
       // Never log credentials (SR-DATA-02).
       redact: ["req.headers.authorization", "req.headers.cookie", 'res.headers["set-cookie"]'],
     },
-    // Trust the first TRUST_PROXY_HOPS proxies, as Fastify does for a numeric value.
+    // Same as a numeric trustProxy, which Fastify's types reject.
     trustProxy: (_address: string, hop: number) => hop < env.TRUST_PROXY_HOPS,
   });
 
   const auth = createAuth(env, db, options.email ?? createEmailSender(env, app.log));
 
-  // The web app calls the API from another origin, with the session cookie (SR-API-05).
   await app.register(cors, {
-    origin: [env.WEB_URL],
+    origin: [env.WEB_URL], // SR-API-05
     credentials: true,
     methods: ["GET", "POST", "OPTIONS"],
   });
@@ -55,7 +53,7 @@ export async function buildApp(
     }
   });
 
-  // Introspection and the landing page follow Apollo defaults: off when NODE_ENV=production.
+  // Apollo turns introspection off when NODE_ENV=production (SR-API-01).
   const apollo = new ApolloServer<GraphQLContext>({
     typeDefs,
     resolvers,
@@ -67,7 +65,7 @@ export async function buildApp(
     context: async (request): Promise<GraphQLContext> => {
       const session = await auth.api.getSession({ headers: fromNodeHeaders(request.headers) });
       const player = session?.user;
-      // Suspended and deleted players count as signed out, even if a session survived (SR-AUTH-11).
+      // A surviving session of a suspended or deleted player counts as signed out (SR-AUTH-11).
       const active = player && !player.suspendedAt && !player.deletedAt;
       return { db, viewerId: active ? player.id : null };
     },

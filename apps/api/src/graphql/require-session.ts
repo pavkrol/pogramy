@@ -8,8 +8,7 @@ import {
 } from "graphql";
 import type { GraphQLContext } from "./context.js";
 
-// Root fields the contract marks "public"; everything else needs a session (SR-AUTHZ-01).
-// Introspection fields are allowed; introspection itself is off in production (SR-API-01).
+// Public per the contract; everything else needs a session (SR-AUTHZ-01).
 const PUBLIC_ROOT_FIELDS: Readonly<Record<string, ReadonlySet<string>>> = {
   query: new Set(["clubs", "referral", "__typename", "__schema", "__type"]),
   mutation: new Set(["__typename"]),

@@ -61,7 +61,7 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 - No `any`: use `unknown` and narrow. Prefer type guards to casts.
 - Prefer string-literal unions and generated enums to bare `string`.
 - `noUncheckedIndexedAccess` is on: handle `undefined` from index access instead of asserting it away.
-- Comments only where the code cannot explain itself; no JSDoc blocks unless the file already uses them.
+- Well-written code explains itself. No comments on obvious things; comment only when it adds real value the code cannot carry (a non-obvious reason, a requirement ID such as `SR-AUTH-06`). At most one line per comment — ask before writing a longer one. No JSDoc blocks.
 
 ## Security
 

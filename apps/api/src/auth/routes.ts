@@ -8,10 +8,9 @@ interface AuthRoutesOptions {
   env: Env;
 }
 
-// Mounts Better Auth at /api/auth/*. Registered as its own plugin, so the raw body parser
-// below applies only here.
+// Own plugin, so the raw body parser applies only to auth routes.
 export function authRoutes(app: FastifyInstance, { auth, env }: AuthRoutesOptions): Promise<void> {
-  // Better Auth parses bodies itself; some callbacks are forms (Sign in with Apple posts one).
+  // Better Auth parses bodies itself (Sign in with Apple posts a form).
   app.removeAllContentTypeParsers();
   app.addContentTypeParser("*", { parseAs: "string" }, (_request, body, done) => {
     done(null, body);
@@ -22,9 +21,7 @@ export function authRoutes(app: FastifyInstance, { auth, env }: AuthRoutesOption
     url: `${AUTH_BASE_PATH}/*`,
     handler: async (request, reply) => {
       const headers = fromNodeHeaders(request.headers);
-      // One trusted address: Fastify resolved it from X-Forwarded-For with TRUST_PROXY_HOPS.
-      // A client-supplied chain would otherwise make Better Auth fall back to a shared
-      // rate-limit bucket (SR-AUTH-06).
+      // One resolved IP; a client-sent chain would share one rate-limit bucket (SR-AUTH-06).
       headers.set("x-forwarded-for", request.ip);
 
       const response = await auth.handler(

@@ -14,20 +14,16 @@ const EnvSchema = z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
       .default("info"),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-    // Number of reverse proxies in front of the API (Railway: 1). Fastify resolves the client IP
-    // from X-Forwarded-For with it; rate limits key on that IP (SR-AUTH-06).
+    // Proxies in front of the API (Railway: 1); rate limits key on the resolved IP (SR-AUTH-06).
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 
-    // Public URL of this API and of the web app, without a trailing slash.
     API_URL: z.url({ protocol: /^https?$/ }),
     WEB_URL: z.url({ protocol: /^https?$/ }),
-    // Parent domain for the session cookie in production, e.g. "pogramy.app" (SR-AUTH-07).
+    // Production: parent domain for the session cookie, e.g. pogramy.app (SR-AUTH-07).
     COOKIE_DOMAIN: optional,
 
-    // Signs session cookies (SR-AUTH-17) and encrypts OAuth tokens (SR-AUTH-16).
     BETTER_AUTH_SECRET: z.string().min(32),
 
-    // Social sign-in is enabled only when its variables are set.
     GOOGLE_CLIENT_ID: optional,
     GOOGLE_CLIENT_SECRET: optional,
     APPLE_CLIENT_ID: optional,
@@ -60,7 +56,6 @@ const EnvSchema = z
 
 export type Env = z.infer<typeof EnvSchema>;
 
-// Fails fast at startup, listing every invalid variable.
 export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const result = EnvSchema.safeParse(source);
   if (!result.success) {

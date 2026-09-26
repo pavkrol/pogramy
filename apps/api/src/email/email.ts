@@ -11,7 +11,6 @@ export interface EmailSender {
   send(email: Email): Promise<void>;
 }
 
-// Collects emails in memory, so tests can read the links they contain.
 export class MemoryEmailSender implements EmailSender {
   readonly sent: Email[] = [];
 
@@ -21,8 +20,7 @@ export class MemoryEmailSender implements EmailSender {
   }
 }
 
-// Development only: prints the email, links included, so sign-in works without a provider.
-// Never used in production, where it would put tokens in the logs (SR-DATA-02).
+// Logs links with tokens: development only (SR-DATA-02).
 class ConsoleEmailSender implements EmailSender {
   constructor(private readonly log: FastifyBaseLogger) {}
 
@@ -39,7 +37,6 @@ export function createEmailSender(env: Env, log: FastifyBaseLogger): EmailSender
     case "test":
       return new MemoryEmailSender();
     case "production":
-      // Resend comes with its API key (tech-stack.md, "Accounts to set up").
       throw new Error("No email provider is configured for production");
   }
 }

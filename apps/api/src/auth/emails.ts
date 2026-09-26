@@ -1,8 +1,6 @@
 import type { Email } from "../email/email.js";
 
-// Links point to the web app over https, so the same link opens the mobile app as a universal
-// link / App Link and never carries a token in a custom-scheme URL (SR-AUTH-09).
-// Copy is Polish-first; the English version comes with UI translations (tech-stack.md, "Open").
+// https links open the app as universal links; never a custom scheme with a token (SR-AUTH-09).
 
 export function authLink(webUrl: string, path: string, token: string): string {
   const url = new URL(path, webUrl);
