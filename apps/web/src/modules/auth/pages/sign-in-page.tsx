@@ -1,7 +1,7 @@
 import { Screen } from "@/shared/components/screen";
 import { TextLink } from "@/shared/components/text-link";
 
-import { SignInForm } from "./components/sign-in-form";
+import { SignInForm } from "../components/sign-in-form";
 
 export const SignInPage = () => (
   <Screen title="Zaloguj się">

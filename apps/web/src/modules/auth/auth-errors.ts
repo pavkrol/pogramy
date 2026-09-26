@@ -1,3 +1,5 @@
+import { AuthRequestError } from "@/shared/session/auth-request";
+
 export const INVALID_TOKEN_MESSAGE = "Link jest nieprawidłowy albo wygasł. Poproś o nowy.";
 
 const MESSAGES: Record<string, string> = {
@@ -13,15 +15,6 @@ const MESSAGES: Record<string, string> = {
 
 const TOO_MANY_REQUESTS = "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.";
 const GENERIC = "Coś poszło nie tak. Sprawdź połączenie i spróbuj ponownie.";
-
-export class AuthRequestError extends Error {
-  constructor(
-    readonly code: string | undefined,
-    readonly status: number | undefined,
-  ) {
-    super(code ?? "AUTH_REQUEST_FAILED");
-  }
-}
 
 export const authErrorMessage = (error: unknown) => {
   if (!(error instanceof AuthRequestError)) return GENERIC;

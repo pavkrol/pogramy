@@ -2,11 +2,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { type SignUpInput, signUpSchema } from "@pogramy/validation";
 import { useForm } from "react-hook-form";
 
-import { authErrorMessage } from "@/shared/auth/auth-errors";
-import { useSignUp } from "@/shared/auth/hooks";
 import { TextField } from "@/shared/components/text-field";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
+
+import { authErrorMessage } from "../auth-errors";
+import { useSignUp } from "../hooks";
 
 export const SignUpForm = () => {
   const signUp = useSignUp();

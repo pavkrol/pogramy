@@ -3,10 +3,11 @@ import { type MagicLinkInput, magicLinkSchema } from "@pogramy/validation";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 
-import { authErrorMessage } from "@/shared/auth/auth-errors";
 import { TextField } from "@/shared/components/text-field";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
+
+import { authErrorMessage } from "../auth-errors";
 
 interface EmailRequestFormProps {
   request: UseMutationResult<unknown, Error, MagicLinkInput>;

@@ -4,15 +4,20 @@ Vite SPA: React 19, TanStack Router + Query, shadcn/ui, Tailwind v4, React Hook 
 
 ## Structure
 
-- `src/routes/` — TanStack Router file-based routes only: path, `beforeLoad` guards, search params, and at most a small wrapper that passes route data (e.g. `token`) to the page. No UI or logic.
-- `src/pages/<page>/` — one folder per page (`sign-in`, `sign-up`, …), no extra grouping level. The page component is `<page>-page.tsx`; inside: `components/`, `hooks/`, `utils/`, `constants.ts`, `types.ts` — only what the page needs, only when it is used by this page alone.
-- `src/shared/` — everything used by more than one page:
-  - `ui/` — shadcn/ui components. They are our code: change variants here, not with one-off overrides at call sites.
-  - `components/`, `hooks/`, `lib/` — generic, domain-agnostic building blocks (`Screen`, `TextField`, `cn()`, query client, `useMediaQuery`).
-  - `<domain>/` (e.g. `auth/`) — domain logic and components shared by several pages (session, guards, auth hooks, the email request form).
-- A page never imports from another page; move the shared part to `src/shared/` instead.
+Dependencies go one way: `routes` → `modules` → `shared`. `eslint-plugin-boundaries` enforces it.
+
+- `src/routes/` — TanStack Router file-based routes only: path, `beforeLoad` guards, search params, and at most a small wrapper that passes route data (e.g. `token`) to a page. The only place that knows every module.
+- `src/modules/<domain>/` — one module per product domain, named after the glossary (`auth`, `week`; later `availability`, `invitations`, `profile`, …):
+  - `pages/<name>-page.tsx` — pages as flat files; a page gets its own folder (`pages/<name>/` with private `components/`) only when it has more than one or two private files,
+  - `components/`, `hooks.ts`, `constants.ts`, `types.ts` — shared by the module's pages, only when needed; a file becomes a folder when it grows.
+- **Modules never import from each other.** Something two modules need is either duplicated (small presentational code only) or moved to `src/shared/` (always for logic and business rules, so they cannot diverge). An exception is discussed first and then written as a commented lint exception.
+- `src/shared/` — everything used by more than one module; never imports from modules:
+  - `ui/` — shadcn/ui components. They are our code: change variants here, not with one-off overrides at call sites,
+  - `components/`, `hooks/`, `lib/` — generic building blocks (`Screen`, `TextField`, `cn()`, query client, `useMediaQuery`),
+  - `session/` — Better Auth client, session query, route guards, sign-out,
+  - `<domain>/` — domain pieces used by several modules (e.g. `players/player-card.tsx`).
 - File names in kebab-case. No `index.ts` barrel files — import from the file itself.
-- Import with the `@/` alias (`@/shared/…`, `@/pages/…`); relative paths only inside the same page or shared folder.
+- Import with the `@/` alias across folders (`@/shared/…`, `@/modules/…` from routes); relative paths only inside the same module or shared folder.
 
 ## Data
 

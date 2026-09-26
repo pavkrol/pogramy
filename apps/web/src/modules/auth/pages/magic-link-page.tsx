@@ -1,7 +1,8 @@
-import { EmailRequestForm } from "@/shared/auth/components/email-request-form";
-import { useRequestMagicLink } from "@/shared/auth/hooks";
 import { Screen } from "@/shared/components/screen";
 import { TextLink } from "@/shared/components/text-link";
+
+import { EmailRequestForm } from "../components/email-request-form";
+import { useRequestMagicLink } from "../hooks";
 
 export const MagicLinkPage = () => {
   const request = useRequestMagicLink();

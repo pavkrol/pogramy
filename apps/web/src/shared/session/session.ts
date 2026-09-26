@@ -1,6 +1,6 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
 
-import { authClient } from "@/shared/auth/auth-client";
+import { authClient } from "@/shared/session/auth-client";
 
 export const sessionQuery = queryOptions({
   queryKey: ["session"],

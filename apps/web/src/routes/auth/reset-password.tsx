@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ResetPasswordPage } from "@/pages/reset-password/reset-password-page";
-import { tokenSearchSchema } from "@/shared/auth/schemas";
+import { ResetPasswordPage } from "@/modules/auth/pages/reset-password-page";
+import { tokenSearchSchema } from "@/modules/auth/schemas";
 
 const ResetPasswordRoute = () => <ResetPasswordPage token={Route.useSearch().token} />;
 

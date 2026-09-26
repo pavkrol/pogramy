@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
-import { useSignOut } from "@/shared/auth/hooks";
-import { sessionQuery } from "@/shared/auth/session";
 import { Screen } from "@/shared/components/screen";
+import { sessionQuery } from "@/shared/session/session";
+import { useSignOut } from "@/shared/session/use-sign-out";
 import { Button } from "@/shared/ui/button";
 
-export const HomePage = () => {
+export const WeekPage = () => {
   const { data: session } = useQuery(sessionQuery);
   const signOut = useSignOut();
   const navigate = useNavigate();

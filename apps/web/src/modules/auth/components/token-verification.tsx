@@ -1,7 +1,8 @@
-import { INVALID_TOKEN_MESSAGE } from "@/shared/auth/auth-errors";
-import { useVerifyToken } from "@/shared/auth/hooks";
 import { TextLink } from "@/shared/components/text-link";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
+
+import { INVALID_TOKEN_MESSAGE } from "../auth-errors";
+import { useVerifyToken } from "../hooks";
 
 interface TokenVerificationProps {
   kind: "email" | "magic-link";

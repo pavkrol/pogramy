@@ -3,11 +3,12 @@ import { type SignInInput, signInSchema } from "@pogramy/validation";
 import { useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 
-import { authErrorMessage } from "@/shared/auth/auth-errors";
-import { useSignIn } from "@/shared/auth/hooks";
 import { TextField } from "@/shared/components/text-field";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
+
+import { authErrorMessage } from "../auth-errors";
+import { useSignIn } from "../hooks";
 
 export const SignInForm = () => {
   const signIn = useSignIn();

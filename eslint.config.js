@@ -6,6 +6,7 @@ import pluginRouter from "@tanstack/eslint-plugin-router";
 import vitest from "@vitest/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import prettier from "eslint-config-prettier/flat";
+import boundaries from "eslint-plugin-boundaries";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import preferArrowFunctions from "eslint-plugin-prefer-arrow-functions";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -97,6 +98,48 @@ export default defineConfig(
     rules: {
       "react-refresh/only-export-components": "off",
       "jsx-a11y/label-has-associated-control": "off",
+    },
+  },
+  {
+    // routes → modules → shared; modules never import each other (apps/web/CLAUDE.md, Structure).
+    files: ["apps/web/src/**/*.{ts,tsx}"],
+    plugins: { boundaries },
+    settings: {
+      "import/resolver": { typescript: { project: "apps/web/tsconfig.json" } },
+      "boundaries/elements": [
+        { type: "web-routes", pattern: "apps/web/src/routes" },
+        { type: "web-module", pattern: "apps/web/src/modules/*", capture: ["name"] },
+        { type: "web-shared", pattern: "apps/web/src/shared" },
+      ],
+    },
+    rules: {
+      "boundaries/dependencies": [
+        "error",
+        {
+          default: "allow",
+          policies: [
+            {
+              from: { element: { type: "web-module" } },
+              disallow: {
+                to: {
+                  element: {
+                    type: "web-module",
+                    captured: { name: "!{{ from.element.captured.name }}" },
+                  },
+                },
+              },
+            },
+            {
+              from: { element: { types: { anyOf: ["web-module", "web-shared"] } } },
+              disallow: { to: { element: { type: "web-routes" } } },
+            },
+            {
+              from: { element: { type: "web-shared" } },
+              disallow: { to: { element: { type: "web-module" } } },
+            },
+          ],
+        },
+      ],
     },
   },
   {

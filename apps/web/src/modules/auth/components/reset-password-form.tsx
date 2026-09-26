@@ -2,12 +2,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { type ResetPasswordInput, resetPasswordSchema } from "@pogramy/validation";
 import { useForm } from "react-hook-form";
 
-import { authErrorMessage } from "@/shared/auth/auth-errors";
-import { useResetPassword } from "@/shared/auth/hooks";
 import { TextField } from "@/shared/components/text-field";
 import { TextLink } from "@/shared/components/text-link";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
+
+import { authErrorMessage } from "../auth-errors";
+import { useResetPassword } from "../hooks";
 
 export const ResetPasswordForm = ({ token }: { token: string }) => {
   const reset = useResetPassword(token);

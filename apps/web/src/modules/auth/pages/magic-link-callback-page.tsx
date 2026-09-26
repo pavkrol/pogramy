@@ -1,5 +1,6 @@
-import { TokenVerification } from "@/shared/auth/components/token-verification";
 import { Screen } from "@/shared/components/screen";
+
+import { TokenVerification } from "../components/token-verification";
 
 export const MagicLinkCallbackPage = ({ token }: { token: string }) => (
   <Screen title="Logowanie">

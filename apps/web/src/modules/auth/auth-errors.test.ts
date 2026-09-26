@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { authErrorMessage, AuthRequestError } from "./auth-errors";
+import { AuthRequestError } from "@/shared/session/auth-request";
+
+import { authErrorMessage } from "./auth-errors";
 
 describe("authErrorMessage", () => {
   it("maps known Better Auth codes to Polish copy", () => {
