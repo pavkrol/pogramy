@@ -1,0 +1,30 @@
+export const INVALID_TOKEN_MESSAGE = "Link jest nieprawidłowy albo wygasł. Poproś o nowy.";
+
+const MESSAGES: Record<string, string> = {
+  INVALID_EMAIL_OR_PASSWORD: "Nieprawidłowy e-mail lub hasło.",
+  EMAIL_NOT_VERIFIED: "Potwierdź adres e-mail. Wysłaliśmy Ci nowy link.",
+  USER_ALREADY_EXISTS: "Konto z tym adresem już istnieje. Zaloguj się.",
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Konto z tym adresem już istnieje. Zaloguj się.",
+  PASSWORD_TOO_SHORT: "Hasło jest za krótkie.",
+  PASSWORD_TOO_LONG: "Hasło jest za długie.",
+  INVALID_TOKEN: INVALID_TOKEN_MESSAGE,
+  TOKEN_EXPIRED: "Link wygasł. Poproś o nowy.",
+};
+
+const TOO_MANY_REQUESTS = "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.";
+const GENERIC = "Coś poszło nie tak. Sprawdź połączenie i spróbuj ponownie.";
+
+export class AuthRequestError extends Error {
+  constructor(
+    readonly code: string | undefined,
+    readonly status: number | undefined,
+  ) {
+    super(code ?? "AUTH_REQUEST_FAILED");
+  }
+}
+
+export const authErrorMessage = (error: unknown) => {
+  if (!(error instanceof AuthRequestError)) return GENERIC;
+  if (error.status === 429) return TOO_MANY_REQUESTS;
+  return (error.code && MESSAGES[error.code]) ?? GENERIC;
+};

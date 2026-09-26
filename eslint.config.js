@@ -1,7 +1,15 @@
 // @ts-check
 import js from "@eslint/js";
-import prettier from "eslint-config-prettier/flat";
+import eslintReact from "@eslint-react/eslint-plugin";
+import pluginQuery from "@tanstack/eslint-plugin-query";
+import pluginRouter from "@tanstack/eslint-plugin-router";
+import vitest from "@vitest/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
+import prettier from "eslint-config-prettier/flat";
+import jsxA11y from "eslint-plugin-jsx-a11y";
+import reactHooks from "eslint-plugin-react-hooks";
+import reactRefresh from "eslint-plugin-react-refresh";
+import simpleImportSort from "eslint-plugin-simple-import-sort";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
@@ -12,6 +20,7 @@ export default defineConfig(
     "**/build/",
     "**/coverage/",
     "**/generated/",
+    "**/routeTree.gen.ts",
     "**/.expo/",
     ".yarn/",
   ]),
@@ -24,16 +33,73 @@ export default defineConfig(
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    plugins: { "simple-import-sort": simpleImportSort },
     rules: {
       "@typescript-eslint/consistent-type-imports": "error",
       "@typescript-eslint/no-unused-vars": [
         "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
+      "simple-import-sort/imports": "error",
+      "simple-import-sort/exports": "error",
     },
   },
   {
-    // Plain JS config files are not part of any tsconfig.
+    files: ["apps/web/src/**/*.{ts,tsx}"],
+    extends: [
+      eslintReact.configs["recommended-type-checked"],
+      reactHooks.configs.flat["recommended-latest"],
+      reactRefresh.configs.vite,
+      jsxA11y.flatConfigs.recommended,
+      pluginQuery.configs["flat/recommended"],
+      pluginRouter.configs["flat/recommended"],
+    ],
+    languageOptions: { globals: globals.browser },
+    rules: {
+      "@typescript-eslint/no-misused-promises": [
+        "error",
+        { checksVoidReturn: { attributes: false } },
+      ],
+      "@typescript-eslint/only-throw-error": [
+        "error",
+        {
+          allow: [
+            { from: "package", package: "@tanstack/router-core", name: "Redirect" },
+            { from: "package", package: "@tanstack/router-core", name: "NotFoundError" },
+          ],
+        },
+      ],
+      "react-refresh/only-export-components": ["error", { extraHOCs: ["createLink"] }],
+      "@eslint-react/dom-no-dangerously-set-innerhtml": "error", // SR-CLIENT-01
+      "@eslint-react/dom-no-script-url": "error",
+      "@eslint-react/dom-no-unsafe-target-blank": "error", // SR-CLIENT-02
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            { name: "cn", message: "Import cn from @/lib/utils: it knows the token type styles." },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Route files export `Route`; shadcn/ui files export variants and take htmlFor from callers.
+    files: ["apps/web/src/routes/**/*.tsx", "apps/web/src/components/ui/**/*.tsx"],
+    rules: {
+      "react-refresh/only-export-components": "off",
+      "jsx-a11y/label-has-associated-control": "off",
+    },
+  },
+  {
+    files: ["apps/web/src/lib/utils.ts"],
+    rules: { "no-restricted-imports": "off" },
+  },
+  {
+    files: ["**/*.test.{ts,tsx}"],
+    extends: [vitest.configs.recommended],
+  },
+  {
     files: ["**/*.{js,mjs,cjs}"],
     extends: [tseslint.configs.disableTypeChecked],
     languageOptions: { globals: globals.node },

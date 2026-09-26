@@ -6,6 +6,7 @@ import {
   type OperationDefinitionNode,
   type SelectionSetNode,
 } from "graphql";
+
 import type { GraphQLContext } from "./context.js";
 
 // Public per the contract; everything else needs a session (SR-AUTHZ-01).

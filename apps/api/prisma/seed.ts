@@ -1,5 +1,6 @@
 import { hashPassword } from "better-auth/crypto";
 import { config } from "dotenv";
+
 import { createDb, type Db } from "../src/db.js";
 import type { ExperienceRange, PreferredSide, Role } from "../src/generated/prisma/client.js";
 import { CLUBS } from "./clubs.js";

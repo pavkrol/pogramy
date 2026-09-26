@@ -1,0 +1,111 @@
+import { readFileSync, writeFileSync } from "node:fs";
+
+type Themed = { light: string; dark: string };
+interface Tokens {
+  color: { tokens: { name: string; value: Themed }[] };
+  type: {
+    families: { sans: string };
+    groups: { styles: TypeStyle[] }[];
+  };
+  spacing: { tokens: { name: string; value: string }[] };
+  radius: { tokens: { name: string; value: string }[] };
+  shadow: { tokens: { name: string; value: Themed }[] };
+  size: { tokens: { name: string; value: string }[] };
+}
+interface TypeStyle {
+  name: string;
+  fontSize: string;
+  lineHeight: string;
+  fontWeight: number;
+  letterSpacing?: string;
+}
+
+const LEGACY = /^(hero|glass|court-line|highlight)/;
+// shadcn/ui names without a token of their own.
+const SHADCN_ALIASES: Record<string, string> = {
+  popover: "card",
+  "popover-foreground": "card-foreground",
+  muted: "selected",
+  accent: "selected",
+  "accent-foreground": "foreground",
+};
+
+const tokens = JSON.parse(
+  readFileSync(new URL("../tokens.json", import.meta.url), "utf8"),
+) as Tokens;
+
+const colors = tokens.color.tokens.filter((token) => !LEGACY.test(token.name));
+const byName = new Map(colors.map((token) => [token.name, token.value]));
+
+function resolve(value: string, theme: keyof Themed): string {
+  const reference = /^\{(.+)\}$/.exec(value)?.[1];
+  if (!reference) return value;
+  const target = byName.get(reference);
+  if (!target) throw new Error(`Unknown token reference: ${value}`);
+  return resolve(target[theme], theme);
+}
+
+function themeVariables(theme: keyof Themed): string[] {
+  const names = [...colors.map((token) => token.name), ...Object.keys(SHADCN_ALIASES)];
+  return [
+    ...names.map((name) => {
+      const value = byName.get(name) ?? byName.get(SHADCN_ALIASES[name] ?? "");
+      if (!value) throw new Error(`No value for ${name}`);
+      return `  --${name}: ${resolve(value[theme], theme)};`;
+    }),
+    ...tokens.shadow.tokens.map(
+      (token) => `  --elevation-${token.name.replace("shadow-", "")}: ${token.value[theme]};`,
+    ),
+  ];
+}
+
+const themeInline = [
+  ...[...colors.map((token) => token.name), ...Object.keys(SHADCN_ALIASES)].map(
+    (name) => `  --color-${name}: var(--${name});`,
+  ),
+  ...tokens.shadow.tokens.map(
+    (token) => `  --${token.name}: var(--elevation-${token.name.replace("shadow-", "")});`,
+  ),
+  `  --font-sans: ${tokens.type.families.sans};`,
+  ...tokens.radius.tokens
+    .filter((token) => token.name !== "radius-full")
+    .map((token) => `  --${token.name}: ${token.value};`),
+  // Tailwind's default scale already has space-N = N × 4px; only other steps become utilities.
+  ...tokens.spacing.tokens
+    .filter((token) => token.value !== `${Number(token.name.replace("space-", "")) * 4}px`)
+    .map((token) => `  --spacing-${token.name.replace("space-", "")}: ${token.value};`),
+  ...tokens.size.tokens.map((token) => `  --spacing-${token.name}: ${token.value};`),
+  ...tokens.type.groups
+    .flatMap((group) => group.styles)
+    .flatMap((style) => [
+      `  --text-${style.name}: ${style.fontSize};`,
+      `  --text-${style.name}--line-height: ${style.lineHeight};`,
+      `  --text-${style.name}--font-weight: ${style.fontWeight};`,
+      ...(style.letterSpacing
+        ? [`  --text-${style.name}--letter-spacing: ${style.letterSpacing};`]
+        : []),
+    ]),
+];
+
+const css = `/* Generated from tokens.json by scripts/build.ts. Do not edit. */
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+:root {
+${themeVariables("light").join("\n")}
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+${themeVariables("dark")
+  .map((line) => `  ${line}`)
+  .join("\n")}
+  }
+}
+
+@theme inline {
+${themeInline.join("\n")}
+}
+`;
+
+writeFileSync(new URL("../theme.css", import.meta.url), css);

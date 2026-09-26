@@ -2,6 +2,7 @@ import { unwrapResolverError } from "@apollo/server/errors";
 import type { FastifyBaseLogger } from "fastify";
 import { GraphQLError, type GraphQLFormattedError } from "graphql";
 import type { ZodType } from "zod";
+
 import { Prisma } from "../generated/prisma/client.js";
 import type { ErrorCode } from "./generated/resolvers-types.js";
 

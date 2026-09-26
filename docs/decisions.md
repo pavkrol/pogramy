@@ -8,6 +8,21 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-056 · Web skeleton: React Compiler through Babel, generated theme, ESLint plugins
+
+- **Date:** 2026-09-26
+- **Status:** accepted
+- **Decision:**
+  - React Compiler 1.0 through Babel (`reactCompilerPreset` with `@rolldown/plugin-babel`); the native Rust port for Vite 8 is experimental, so it waits,
+  - `packages/tokens` holds a copy of the design system's `tokens.json`; `scripts/build.ts` generates `theme.css` (shadcn/ui variable names, Tailwind v4 `@theme`), and CI fails when the committed file is stale. Legacy tokens (`hero*`, `glass*`, `court-line`, `highlight*`) are not generated,
+  - the dark theme follows the system setting (`prefers-color-scheme`, D-015); there is no in-app switch yet,
+  - `cn` is created in `src/lib/utils.ts` with the token type styles as font sizes; importing `cn` directly is a lint error,
+  - auth rules shared by the API and the clients (password length, email) live in `packages/validation`,
+  - ESLint for the web: `@eslint-react`, `react-hooks` (includes the React Compiler rules), `react-refresh`, `jsx-a11y`, TanStack Query and Router plugins; `@vitest/eslint-plugin` for tests and `simple-import-sort` everywhere. Rules for raw HTML, `javascript:` URLs and unsafe `target="_blank"` are errors (SR-CLIENT-01, -02).
+- **Reason:** the compiler is cheapest to adopt before there is code written around manual memoisation; generating the theme keeps one source of truth for web and, later, mobile; the plugins catch mistakes TypeScript cannot (hooks, stale query keys, accessibility).
+- **Rejected options:** the experimental Rust React Compiler; the legacy `eslint-plugin-react` (no ESLint 10 support); `eslint-plugin-import` (slow, mostly covered by TypeScript); hand-copying token values into CSS.
+- **Consequences:** `eslint-plugin-jsx-a11y` declares support only up to ESLint 9; it works with ESLint 10 today, but an ESLint update may break it — the fallback is automated accessibility checks in Playwright (`@axe-core/playwright`).
+
 ## D-055 · Visual direction: „Oś tygodnia" (Week timeline), „Wino na piasku" (Wine on sand) palette
 
 - **Date:** 2026-09-26
@@ -18,9 +33,13 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
   - palette „Wino na piasku": a soft sand gradient only in the screen background (`#F7F2EA` → `#F1E9DE` → `#E6D9CA`); everything else in flat colours — cards `#FFFFFF`, text `#2B1F1B`, secondary text `#6B5C55`, wine accent `#541726` (text on it `#FFFFFF`), soft accent `#EEDCDA` / `#48131F`, free-hours bars `#D4ACAB`,
   - kept from D-017: the floating pill navigation with a separate round „Szukam gracza" ("Find a player") button, pill buttons and filters, attendance as a count,
   - all colours as semantic Tailwind tokens, so the palette can be swapped or A/B-tested later without touching components.
+  - the brand accent (`primary`) belongs only to primary buttons („Szukam gracza", the first „Zaproś" on a list and in a suggestion, „Przyjmij", „Zapisz dostępność"); labels, borders, icons, bars and timeline dots use neutral tokens,
+  - dark theme: background gradient `#1C1614` → `#211719` → `#2A1A1F`, cards `#2A2123`, text `#F4ECE6`, secondary text `#B8A8A0`; the accent is sand `#E3CDB4` with wine text `#3E0F1C`; everything else toned down (`#342B2B` / `#D9CBC1` for soft fills, `#A8968B` for the timeline dot and the searched slot, `#6B5A55` for the dashed border of a pending invitation),
+  - error and warning stay distinct from the wine accent: `error` is vermilion (`#C2451E` light, `#F08A6A` dark), always with an icon and text.
 - **Reason:** green, lime and navy are the default look of padel and tennis apps, including a competitor; wine on sand stands out while staying calm and readable. The timeline builds the screen around what Pogramy is about — slots and availability.
 - **Rejected options:** Riso, Tablica odjazdów, Gazeta klubowa, Metka (too loud, hard to read); flat single-colour palettes on the D-017 layout (too generic); Za szybą, Rozkład, Warstwy; the Morze o zmierzchu (petrol) palette — kept as the alternative.
-- **To clarify:** error and warning colours must be clearly different from the wine accent (e.g. a warmer vermilion, always with an icon and text); font (the mockups use Hanken Grotesk); renaming the start screen and its tab from „Dziś" ("Today") to „Twój tydzień" / „Tydzień" ("Your week" / "Week"); the dark theme palette; the Availability screen is still a draft. Mockups: page „Oś tygodnia — warianty kolorów" in the "Pogramy — widoki" artifact.
+- **Start screen:** „Twój tydzień" ("Your week") for now; UI copy will be refined later.
+- **To clarify:** font (the mockups and the design system use Hanken Grotesk); the tab label; the Availability screen is still a draft; the `hero*` tokens and detail screens from the previous direction need a review. Mockups: page „Oś tygodnia — warianty kolorów" in the "Pogramy — widoki" artifact; tokens and components: the "Pogramy — design system" artifact.
 
 ## D-054 · Minimum password length: 10 characters
 

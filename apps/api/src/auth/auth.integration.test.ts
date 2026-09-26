@@ -1,7 +1,8 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+
 import {
-  PASSWORD,
   isSignedIn,
+  PASSWORD,
   post,
   resetDatabase,
   sessionCookie,

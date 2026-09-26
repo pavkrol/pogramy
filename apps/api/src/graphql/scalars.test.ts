@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { DateScalar, DateTimeScalar, LocalTimeScalar } from "./scalars.js";
 
 describe("DateTime", () => {

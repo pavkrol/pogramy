@@ -1,4 +1,5 @@
 import "dotenv/config";
+
 import { defineConfig } from "prisma/config";
 
 // Prisma 7 keeps the connection URL here instead of schema.prisma.

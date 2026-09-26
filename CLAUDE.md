@@ -93,6 +93,9 @@ Node 24 (`.nvmrc`), Yarn 4 via Corepack (`corepack enable`).
 - `yarn format` / `yarn format:check` — Prettier
 - `yarn lint` / `yarn lint:fix` — ESLint (one flat config at the root)
 - `yarn typecheck` — `tsc` in every workspace that has a `typecheck` script
+- `yarn build` — builds every workspace with a `build` script (theme from tokens, then the web app)
+- `yarn workspace @pogramy/web dev` — web app on http://localhost:5173 (needs the API; copy `apps/web/.env.example` to `apps/web/.env`)
+- `yarn workspace @pogramy/tokens build` — regenerate `packages/tokens/theme.css` after changing `tokens.json`
 - `yarn test` — Vitest in every workspace that has a `test` script; API integration tests (`*.integration.test.ts`) start Postgres with Testcontainers, so Docker must be running
 - `yarn codegen` — GraphQL Code Generator (config in `packages/graphql-schema/codegen.ts`)
 - `docker compose up -d` — local Postgres on port 5433; then copy `apps/api/.env.example` to `apps/api/.env`, set `BETTER_AUTH_SECRET` (`openssl rand -base64 32`) and run `yarn workspace @pogramy/api prisma:migrate`

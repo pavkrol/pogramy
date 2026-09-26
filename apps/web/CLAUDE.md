@@ -23,7 +23,8 @@ Vite SPA: React 19, TanStack Router + Query, shadcn/ui, Tailwind v4, React Hook 
 - Build screens from `src/components/ui` and `src/components` before reaching for raw elements.
 - Colours, radii, spacing and type come from `@pogramy/tokens` through the Tailwind theme. No hex values and no arbitrary values (`bg-[#…]`, `p-[13px]`) unless a token is missing — then add the token.
 - Both themes (light and dark) must work for every screen (D-015).
-- Tailwind classes combined with `cn()`; inline `style` only for truly dynamic values.
+- Tailwind classes combined with `cn()` from `@/lib/utils` (it knows the token type styles; importing `cn` directly is a lint error); inline `style` only for truly dynamic values.
+- After `shadcn add`, adapt the component to the design system (tokens, sizes, pill shape) before using it.
 - Accessibility: real `<button>`, `<a href>`, labelled inputs; `aria-label` on icon-only buttons.
 
 ## Mobile-first RWD

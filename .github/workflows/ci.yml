@@ -31,6 +31,9 @@ jobs:
       - run: yarn lint
       - run: yarn typecheck
       - run: yarn test
+      - run: yarn build
+      - name: Theme is generated from tokens.json
+        run: git diff --exit-code -- packages/tokens/theme.css
 
   # Migrations apply to an empty database and match schema.prisma.
   migrations:

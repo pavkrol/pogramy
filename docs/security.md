@@ -123,12 +123,12 @@ GitHub settings live outside the code, so they are checked by hand: Settings →
 
 ## Clients (CLIENT)
 
-| ID           | Requirement                                                                                                          | Source       | Verified by                         | Status  |
-| ------------ | -------------------------------------------------------------------------------------------------------------------- | ------------ | ----------------------------------- | ------- |
-| SR-CLIENT-01 | Web: a Content Security Policy and security headers (Cloudflare `_headers`); user content is never rendered as HTML. | —            | Manual pre-release check; lint rule | planned |
-| SR-CLIENT-02 | Web: external links opened in a new tab use `rel="noopener noreferrer"`.                                             | CLAUDE.md    | Lint rule                           | planned |
-| SR-CLIENT-03 | Mobile: universal links (iOS) and App Links (Android) are verified for `pogramy.app` (AASA and `assetlinks.json`).   | D-014, D-045 | Manual check on devices             | planned |
-| SR-CLIENT-04 | Mobile and web bundles contain no secrets, only public configuration.                                                | —            | Manual review                       | planned |
+| ID           | Requirement                                                                                                          | Source       | Verified by                                                                                              | Status      |
+| ------------ | -------------------------------------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------- | ----------- |
+| SR-CLIENT-01 | Web: a Content Security Policy and security headers (Cloudflare `_headers`); user content is never rendered as HTML. | —            | Lint rule for raw HTML (`@eslint-react/dom-no-dangerously-set-innerhtml`); CSP: manual pre-release check | planned     |
+| SR-CLIENT-02 | Web: external links opened in a new tab use `rel="noopener noreferrer"`.                                             | CLAUDE.md    | Lint rule `@eslint-react/dom-no-unsafe-target-blank`                                                     | implemented |
+| SR-CLIENT-03 | Mobile: universal links (iOS) and App Links (Android) are verified for `pogramy.app` (AASA and `assetlinks.json`).   | D-014, D-045 | Manual check on devices                                                                                  | planned     |
+| SR-CLIENT-04 | Mobile and web bundles contain no secrets, only public configuration.                                                | —            | Manual review                                                                                            | planned     |
 
 ## Process (PROC)
 

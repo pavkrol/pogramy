@@ -1,4 +1,5 @@
 import type { FastifyBaseLogger } from "fastify";
+
 import type { Env } from "../env.js";
 
 export interface Email {

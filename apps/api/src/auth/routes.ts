@@ -1,7 +1,8 @@
 import { fromNodeHeaders } from "better-auth/node";
 import type { FastifyInstance } from "fastify";
+
 import type { Env } from "../env.js";
-import { AUTH_BASE_PATH, type Auth } from "./auth.js";
+import { type Auth, AUTH_BASE_PATH } from "./auth.js";
 
 interface AuthRoutesOptions {
   auth: Auth;

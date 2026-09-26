@@ -2,6 +2,7 @@ import type { FastifyBaseLogger } from "fastify";
 import { GraphQLError, type GraphQLFormattedError } from "graphql";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+
 import { Prisma } from "../generated/prisma/client.js";
 import { createFormatError, DomainError, parseInput } from "./errors.js";
 
@@ -32,16 +33,14 @@ describe("parseInput", () => {
   });
 
   it("throws VALIDATION_FAILED with the invalid fields", () => {
-    try {
-      parseInput(schema, { body: "too long" });
-      expect.unreachable();
-    } catch (error) {
-      expect(error).toBeInstanceOf(DomainError);
-      expect((error as DomainError).extensions).toMatchObject({
-        code: "VALIDATION_FAILED",
-        fields: [{ path: "body" }],
-      });
-    }
+    expect(() => parseInput(schema, { body: "too long" })).toThrow(
+      expect.objectContaining({
+        extensions: expect.objectContaining({
+          code: "VALIDATION_FAILED",
+          fields: [expect.objectContaining({ path: "body" })],
+        }) as unknown,
+      }) as unknown,
+    );
   });
 });
 

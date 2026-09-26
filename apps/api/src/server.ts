@@ -1,4 +1,5 @@
 import { config } from "dotenv";
+
 import { buildApp } from "./app.js";
 import { createDb } from "./db.js";
 import { parseEnv } from "./env.js";

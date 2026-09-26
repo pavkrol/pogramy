@@ -5,3 +5,5 @@
 **/coverage/
 **/.expo/
 yarn.lock
+**/routeTree.gen.ts
+packages/tokens/theme.css

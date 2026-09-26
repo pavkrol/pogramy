@@ -1,7 +1,8 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { inject } from "vitest";
-import { createDb, type Db } from "../db.js";
+
 import { resetDatabase } from "../../test/harness.js";
+import { createDb, type Db } from "../db.js";
 import { toDomainError } from "./errors.js";
 
 let db: Db;

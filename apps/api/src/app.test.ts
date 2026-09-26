@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { buildApp } from "./app.js";
 import type { Db } from "./db.js";
 import { parseEnv } from "./env.js";

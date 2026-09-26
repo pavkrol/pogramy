@@ -29,16 +29,16 @@ packages/
 
 ## Web (`apps/web`)
 
-| Area       | Technology                                                      |
-| ---------- | --------------------------------------------------------------- |
-| Build      | Vite 8 (Rolldown)                                               |
-| UI runtime | React 19                                                        |
-| Routing    | TanStack Router                                                 |
-| Data       | TanStack Query + typed documents from codegen (`client-preset`) |
-| Components | shadcn/ui (Base UI)                                             |
-| Styling    | Tailwind CSS v4                                                 |
-| Forms      | React Hook Form + `@hookform/resolvers` (zod)                   |
-| Hosting    | Cloudflare (static SPA)                                         |
+| Area       | Technology                                                                                                                                                     |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build      | Vite 8 (Rolldown)                                                                                                                                              |
+| UI runtime | React 19 + React Compiler (Babel preset through `@rolldown/plugin-babel`, D-056)                                                                               |
+| Routing    | TanStack Router (file-based)                                                                                                                                   |
+| Data       | TanStack Query + typed documents from codegen (`client-preset`)                                                                                                |
+| Components | shadcn/ui (Base UI)                                                                                                                                            |
+| Styling    | Tailwind CSS v4; theme generated from `packages/tokens/tokens.json` (design system), dark theme follows the system; Hanken Grotesk self-hosted (`@fontsource`) |
+| Forms      | React Hook Form + `@hookform/resolvers` (zod), schemas from `packages/validation`                                                                              |
+| Hosting    | Cloudflare (static SPA)                                                                                                                                        |
 
 Session: a cookie set by `api.<domain>` for the parent domain (same-site, also works on iOS).
 
@@ -121,15 +121,15 @@ Rules:
 
 ## Quality
 
-| Area                  | Technology                                                                                                                         |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Unit tests            | Vitest                                                                                                                             |
-| Component tests       | Testing Library (web), React Native Testing Library (mobile)                                                                       |
-| API mocks             | MSW                                                                                                                                |
-| API integration tests | Vitest + real Postgres (Testcontainers)                                                                                            |
-| Web E2E               | Playwright                                                                                                                         |
-| CI                    | GitHub Actions: lint, typecheck, tests, codegen check, migrations check (apply to an empty Postgres, diff against `schema.prisma`) |
-| Formatting / lint     | Prettier, ESLint                                                                                                                   |
+| Area                  | Technology                                                                                                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Unit tests            | Vitest                                                                                                                                                                                                 |
+| Component tests       | Testing Library (web), React Native Testing Library (mobile)                                                                                                                                           |
+| API mocks             | MSW                                                                                                                                                                                                    |
+| API integration tests | Vitest + real Postgres (Testcontainers)                                                                                                                                                                |
+| Web E2E               | Playwright                                                                                                                                                                                             |
+| CI                    | GitHub Actions: lint, typecheck, tests, codegen check, migrations check (apply to an empty Postgres, diff against `schema.prisma`)                                                                     |
+| Formatting / lint     | Prettier; ESLint with typescript-eslint (type-checked), simple-import-sort, @vitest/eslint-plugin; web: @eslint-react, react-hooks, react-refresh, jsx-a11y, TanStack Query and Router plugins (D-056) |
 
 ## Infrastructure and costs
 

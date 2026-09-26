@@ -1,7 +1,9 @@
 import { expo } from "@better-auth/expo";
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@pogramy/validation";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { magicLink } from "better-auth/plugins";
+
 import type { Db } from "../db.js";
 import type { EmailSender } from "../email/email.js";
 import type { Env } from "../env.js";
@@ -9,10 +11,6 @@ import { authLink, magicLinkEmail, resetPasswordEmail, verificationEmail } from 
 
 export const AUTH_BASE_PATH = "/api/auth";
 export const APP_SCHEME = "pogramy://";
-
-// Below NIST's 15 on purpose (D-054).
-export const MIN_PASSWORD_LENGTH = 10;
-export const MAX_PASSWORD_LENGTH = 128;
 
 export function createAuth(env: Env, db: Db, email: EmailSender) {
   const socialProviders = {
@@ -83,8 +81,8 @@ export function createAuth(env: Env, db: Db, email: EmailSender) {
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true, // SR-AUTH-03
-      minPasswordLength: MIN_PASSWORD_LENGTH,
-      maxPasswordLength: MAX_PASSWORD_LENGTH,
+      minPasswordLength: PASSWORD_MIN_LENGTH,
+      maxPasswordLength: PASSWORD_MAX_LENGTH,
       revokeSessionsOnPasswordReset: true, // SR-AUTH-12
       sendResetPassword: async ({ user, token }) => {
         await email.send(

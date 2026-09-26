@@ -3,6 +3,7 @@ import fastifyApollo, { fastifyApolloDrainPlugin } from "@as-integrations/fastif
 import cors from "@fastify/cors";
 import { fromNodeHeaders } from "better-auth/node";
 import Fastify, { type FastifyInstance } from "fastify";
+
 import { createAuth } from "./auth/auth.js";
 import { authRoutes } from "./auth/routes.js";
 import type { Db } from "./db.js";

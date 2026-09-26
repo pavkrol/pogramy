@@ -1,5 +1,6 @@
 import type { FastifyInstance, LightMyRequestResponse } from "fastify";
 import { inject } from "vitest";
+
 import { buildApp } from "../src/app.js";
 import { createDb, type Db } from "../src/db.js";
 import { MemoryEmailSender } from "../src/email/email.js";
