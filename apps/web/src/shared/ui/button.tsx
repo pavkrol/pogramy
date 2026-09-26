@@ -8,16 +8,16 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground hover:brightness-90",
-        secondary: "bg-secondary text-secondary-foreground hover:brightness-95",
+        primary: "bg-primary text-primary-foreground hover:brightness-92",
+        secondary: "bg-secondary text-secondary-foreground hover:brightness-92",
         ghost: "text-foreground hover:bg-selected",
-        destructive: "bg-destructive text-error-foreground hover:brightness-90",
+        destructive: "bg-destructive text-error-foreground hover:brightness-92",
         link: "text-foreground underline underline-offset-4",
       },
       size: {
-        sm: "h-control-sm px-4 text-body-sm",
-        md: "h-control-md px-5",
-        lg: "h-control-lg w-full px-6",
+        sm: "h-control-sm px-3.5 text-body-sm font-bold",
+        md: "h-control-md px-4.5",
+        lg: "h-control-lg w-full px-6 text-body font-bold",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },
