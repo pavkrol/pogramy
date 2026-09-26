@@ -17,22 +17,22 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
-async function codeOf(action: () => Promise<unknown>) {
+const codeOf = async (action: () => Promise<unknown>) => {
   try {
     await action();
   } catch (error) {
     return toDomainError(error)?.extensions.code ?? "UNMAPPED";
   }
   throw new Error("Expected the action to fail");
-}
+};
 
-async function twoPlayersAndAClub() {
+const twoPlayersAndAClub = async () => {
   const player = (email: string) =>
     db.player.create({ data: { email, displayName: email, termsAcceptedAt: new Date() } });
   const [inviter, invitee] = [await player("a@example.com"), await player("b@example.com")];
   const club = await db.club.create({ data: { name: "Klub", city: "Gdańsk" } });
   return { inviter, invitee, club };
-}
+};
 
 describe("database errors as ErrorCode", () => {
   it("maps two accepted overlapping invitations to SLOT_TAKEN (D-027)", async () => {

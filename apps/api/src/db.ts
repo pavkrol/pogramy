@@ -4,6 +4,5 @@ import { PrismaClient } from "./generated/prisma/client.js";
 
 export type Db = InstanceType<typeof PrismaClient>;
 
-export function createDb(databaseUrl: string): Db {
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
-}
+export const createDb = (databaseUrl: string): Db =>
+  new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });

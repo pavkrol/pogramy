@@ -1,19 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { Screen } from "@/components/screen";
-import { TextLink } from "@/components/text-link";
-import { redirectIfSignedIn } from "@/features/auth/guards";
-
-import { SignUpForm } from "./-components/sign-up-form";
-
-const SignUp = () => (
-  <Screen title="Załóż konto">
-    <SignUpForm />
-    <TextLink to="/sign-in">Masz już konto? Zaloguj się</TextLink>
-  </Screen>
-);
+import { SignUpPage } from "@/pages/sign-up/sign-up-page";
+import { redirectIfSignedIn } from "@/shared/auth/guards";
 
 export const Route = createFileRoute("/sign-up")({
   beforeLoad: ({ context }) => redirectIfSignedIn(context.queryClient),
-  component: SignUp,
+  component: SignUpPage,
 });

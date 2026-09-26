@@ -121,15 +121,15 @@ Rules:
 
 ## Quality
 
-| Area                  | Technology                                                                                                                                                                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Unit tests            | Vitest                                                                                                                                                                                                 |
-| Component tests       | Testing Library (web), React Native Testing Library (mobile)                                                                                                                                           |
-| API mocks             | MSW                                                                                                                                                                                                    |
-| API integration tests | Vitest + real Postgres (Testcontainers)                                                                                                                                                                |
-| Web E2E               | Playwright                                                                                                                                                                                             |
-| CI                    | GitHub Actions: lint, typecheck, tests, codegen check, migrations check (apply to an empty Postgres, diff against `schema.prisma`)                                                                     |
-| Formatting / lint     | Prettier; ESLint with typescript-eslint (type-checked), simple-import-sort, @vitest/eslint-plugin; web: @eslint-react, react-hooks, react-refresh, jsx-a11y, TanStack Query and Router plugins (D-056) |
+| Area                  | Technology                                                                                                                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Unit tests            | Vitest                                                                                                                                                                                                                         |
+| Component tests       | Testing Library (web), React Native Testing Library (mobile)                                                                                                                                                                   |
+| API mocks             | MSW                                                                                                                                                                                                                            |
+| API integration tests | Vitest + real Postgres (Testcontainers)                                                                                                                                                                                        |
+| Web E2E               | Playwright                                                                                                                                                                                                                     |
+| CI                    | GitHub Actions: lint, typecheck, tests, codegen check, migrations check (apply to an empty Postgres, diff against `schema.prisma`)                                                                                             |
+| Formatting / lint     | Prettier; ESLint with typescript-eslint (type-checked), simple-import-sort, prefer-arrow-functions, @vitest/eslint-plugin; web: @eslint-react, react-hooks, react-refresh, jsx-a11y, TanStack Query and Router plugins (D-056) |
 
 ## Infrastructure and costs
 

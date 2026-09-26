@@ -19,11 +19,11 @@ interface AppOptions {
   email?: EmailSender;
 }
 
-export async function buildApp(
+export const buildApp = async (
   env: Env,
   db: Db,
   options: AppOptions = {},
-): Promise<FastifyInstance> {
+): Promise<FastifyInstance> => {
   const app = Fastify({
     logger: {
       level: env.LOG_LEVEL,
@@ -79,4 +79,4 @@ export async function buildApp(
   });
 
   return app;
-}
+};

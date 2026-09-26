@@ -14,9 +14,8 @@ const env = parseEnv({
   BETTER_AUTH_SECRET: "test-secret-with-at-least-32-characters",
 });
 
-function fakeDb(queryRaw: () => Promise<unknown>): Db {
-  return { $queryRaw: vi.fn(queryRaw), $disconnect: vi.fn() } as unknown as Db;
-}
+const fakeDb = (queryRaw: () => Promise<unknown>): Db =>
+  ({ $queryRaw: vi.fn(queryRaw), $disconnect: vi.fn() }) as unknown as Db;
 
 let app: FastifyInstance | undefined;
 afterEach(async () => {
@@ -105,7 +104,7 @@ describe("/api/auth", () => {
 });
 
 describe("CORS (SR-API-05)", () => {
-  async function preflight(origin: string) {
+  const preflight = async (origin: string) => {
     app = await buildApp(
       env,
       fakeDb(() => Promise.resolve([])),
@@ -115,7 +114,7 @@ describe("CORS (SR-API-05)", () => {
       url: "/graphql",
       headers: { origin, "access-control-request-method": "POST" },
     });
-  }
+  };
 
   it("allows the web app with credentials", async () => {
     const response = await preflight("http://localhost:5173");

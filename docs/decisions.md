@@ -39,7 +39,8 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 - **Reason:** green, lime and navy are the default look of padel and tennis apps, including a competitor; wine on sand stands out while staying calm and readable. The timeline builds the screen around what Pogramy is about — slots and availability.
 - **Rejected options:** Riso, Tablica odjazdów, Gazeta klubowa, Metka (too loud, hard to read); flat single-colour palettes on the D-017 layout (too generic); Za szybą, Rozkład, Warstwy; the Morze o zmierzchu (petrol) palette — kept as the alternative.
 - **Start screen:** „Twój tydzień" ("Your week") for now; UI copy will be refined later.
-- **To clarify:** font (the mockups and the design system use Hanken Grotesk); the tab label; the Availability screen is still a draft; the `hero*` tokens and detail screens from the previous direction need a review. Mockups: page „Oś tygodnia — warianty kolorów" in the "Pogramy — widoki" artifact; tokens and components: the "Pogramy — design system" artifact.
+- **Font:** Hanken Grotesk (Google Fonts, OFL), weights 400–800, `expo-font` on mobile. Its digits are tabular by default, so times and counts line up without extra settings. Rejected: Figtree (rounder and more common in apps; proportional digits by default), Manrope (tied to the previous direction), Instrument Sans, Onest, the system font (different look on each platform).
+- **To clarify:** the tab label; the Availability screen is still a draft; the `hero*` tokens and detail screens from the previous direction need a review. Mockups: page „Oś tygodnia — warianty kolorów" in the "Pogramy — widoki" artifact; tokens and components: the "Pogramy — design system" artifact.
 
 ## D-054 · Minimum password length: 10 characters
 
@@ -464,7 +465,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
   - progress and counters as bars and ticks (e.g. attendance 14/14).
 - **Reason:** a calm, clear, unobtrusive interface the author likes (Sequel); one accent instead of several.
 - **Rejected options:** 4 tabs with "Available players" in the navigation; a lime „Zaproś" button on every card.
-- **To clarify:** font — Manrope or system (SF Pro / Roboto); glass effect on iOS 26.
+- **To clarify:** ~~font — Manrope or system (SF Pro / Roboto)~~ — resolved in D-055 (Hanken Grotesk); glass effect on iOS 26.
 
 ## D-016 · No "match" object: a game invitation with a slot
 
@@ -485,7 +486,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-015 · Visual direction: „Kort nocą" (Court at night) with a "ball" accent
 
 - **Date:** 2026-09-17
-- **Status:** colours superseded by D-055; the two themes (light and dark) still apply; font still open; complemented by D-017
+- **Status:** colours and font superseded by D-055; the two themes (light and dark) still apply; complemented by D-017
 - **Decision:** dark court green as the brand colour (`primary`, `hero`), "ball" lime as the only action accent (`highlight`), Manrope font, both themes (light and dark, switchable). Statuses: success, info, warning, error, neutral. Design system: the "Pogramy — design system" artifact.
 - **Reason:** a serious, "premium" feel without garishness; green and the ball evoke padel; one clear accent brings a calm base to life.
 - **Rejected options:** Grafit (monochrome, no identity), Granat i mosiądz — navy and brass (the serif is less dynamic); Miedź — copper accent (too close to warnings) and Lazur — azure accent (clashes with info).

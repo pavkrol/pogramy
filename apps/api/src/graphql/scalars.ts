@@ -2,29 +2,28 @@ import { GraphQLError, GraphQLScalarType, Kind, type ValueNode } from "graphql";
 
 // Internal values: DateTime → Date, Date → "YYYY-MM-DD", LocalTime → minutes 0–1440.
 
-function invalid(scalar: string, value: unknown): GraphQLError {
-  return new GraphQLError(`Invalid ${scalar}: ${JSON.stringify(value)}`, {
+const invalid = (scalar: string, value: unknown): GraphQLError =>
+  new GraphQLError(`Invalid ${scalar}: ${JSON.stringify(value)}`, {
     extensions: { code: "VALIDATION_FAILED" },
   });
-}
 
-function stringLiteral(scalar: string, ast: ValueNode): string {
+const stringLiteral = (scalar: string, ast: ValueNode): string => {
   if (ast.kind !== Kind.STRING) throw invalid(scalar, ast.kind);
   return ast.value;
-}
+};
 
 const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 
-function parseDateTime(value: unknown): Date {
+const parseDateTime = (value: unknown): Date => {
   if (typeof value !== "string" || !ISO_DATE_TIME.test(value)) throw invalid("DateTime", value);
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) throw invalid("DateTime", value);
   return date;
-}
+};
 
 export const DateTimeScalar = new GraphQLScalarType<Date, string>({
   name: "DateTime",
-  serialize(value) {
+  serialize: (value) => {
     if (!(value instanceof Date) || Number.isNaN(value.getTime())) throw invalid("DateTime", value);
     return value.toISOString();
   },
@@ -34,7 +33,7 @@ export const DateTimeScalar = new GraphQLScalarType<Date, string>({
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-function parseDate(value: unknown): string {
+const parseDate = (value: unknown): string => {
   if (typeof value !== "string") throw invalid("Date", value);
   const match = ISO_DATE.exec(value);
   if (!match) throw invalid("Date", value);
@@ -43,7 +42,7 @@ function parseDate(value: unknown): string {
   const date = new Date(Date.UTC(year, month - 1, day));
   if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) throw invalid("Date", value);
   return value;
-}
+};
 
 export const DateScalar = new GraphQLScalarType<string, string>({
   name: "Date",
@@ -55,7 +54,7 @@ export const DateScalar = new GraphQLScalarType<string, string>({
 const MINUTES_PER_DAY = 24 * 60;
 const LOCAL_TIME = /^(\d{2}):(\d{2})$/;
 
-function parseLocalTime(value: unknown): number {
+const parseLocalTime = (value: unknown): number => {
   if (typeof value !== "string") throw invalid("LocalTime", value);
   const match = LOCAL_TIME.exec(value);
   if (!match) throw invalid("LocalTime", value);
@@ -64,9 +63,9 @@ function parseLocalTime(value: unknown): number {
   const total = hours * 60 + minutes;
   if (total > MINUTES_PER_DAY) throw invalid("LocalTime", value);
   return total;
-}
+};
 
-function serializeLocalTime(value: unknown): string {
+const serializeLocalTime = (value: unknown): string => {
   if (
     typeof value !== "number" ||
     !Number.isInteger(value) ||
@@ -78,7 +77,7 @@ function serializeLocalTime(value: unknown): string {
   const hours = String(Math.floor(value / 60)).padStart(2, "0");
   const minutes = String(value % 60).padStart(2, "0");
   return `${hours}:${minutes}`;
-}
+};
 
 export const LocalTimeScalar = new GraphQLScalarType<number, string>({
   name: "LocalTime",

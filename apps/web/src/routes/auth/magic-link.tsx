@@ -1,20 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
 
-import { Screen } from "@/components/screen";
+import { MagicLinkCallbackPage } from "@/pages/magic-link-callback/magic-link-callback-page";
+import { tokenSearchSchema } from "@/shared/auth/schemas";
 
-import { TokenVerification } from "../-components/token-verification";
-
-const MagicLinkCallback = () => {
-  const { token } = Route.useSearch();
-  return (
-    <Screen title="Logowanie">
-      <TokenVerification kind="magic-link" token={token} successMessage="Logowanie udane." />
-    </Screen>
-  );
-};
+const MagicLinkCallbackRoute = () => <MagicLinkCallbackPage token={Route.useSearch().token} />;
 
 export const Route = createFileRoute("/auth/magic-link")({
-  validateSearch: z.object({ token: z.string().catch("") }),
-  component: MagicLinkCallback,
+  validateSearch: tokenSearchSchema,
+  component: MagicLinkCallbackRoute,
 });

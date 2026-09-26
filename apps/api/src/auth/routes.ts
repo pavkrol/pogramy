@@ -10,7 +10,10 @@ interface AuthRoutesOptions {
 }
 
 // Own plugin, so the raw body parser applies only to auth routes.
-export function authRoutes(app: FastifyInstance, { auth, env }: AuthRoutesOptions): Promise<void> {
+export const authRoutes = (
+  app: FastifyInstance,
+  { auth, env }: AuthRoutesOptions,
+): Promise<void> => {
   // Better Auth parses bodies itself (Sign in with Apple posts a form).
   app.removeAllContentTypeParsers();
   app.addContentTypeParser("*", { parseAs: "string" }, (_request, body, done) => {
@@ -45,4 +48,4 @@ export function authRoutes(app: FastifyInstance, { auth, env }: AuthRoutesOption
   });
 
   return Promise.resolve();
-}
+};

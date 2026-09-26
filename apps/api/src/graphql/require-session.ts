@@ -16,11 +16,11 @@ const PUBLIC_ROOT_FIELDS: Readonly<Record<string, ReadonlySet<string>>> = {
   subscription: new Set(),
 };
 
-function rootFieldNames(
+const rootFieldNames = (
   selectionSet: SelectionSetNode,
   fragments: ReadonlyMap<string, FragmentDefinitionNode>,
   names = new Set<string>(),
-): Set<string> {
+): Set<string> => {
   for (const selection of selectionSet.selections) {
     if (selection.kind === Kind.FIELD) {
       names.add(selection.name.value);
@@ -32,20 +32,20 @@ function rootFieldNames(
     }
   }
   return names;
-}
+};
 
-export function isPublicOperation(
+export const isPublicOperation = (
   operation: OperationDefinitionNode,
   fragments: ReadonlyMap<string, FragmentDefinitionNode>,
-): boolean {
+): boolean => {
   const allowed = PUBLIC_ROOT_FIELDS[operation.operation] ?? new Set<string>();
   return [...rootFieldNames(operation.selectionSet, fragments)].every((name) => allowed.has(name));
-}
+};
 
 export const requireSession: ApolloServerPlugin<GraphQLContext> = {
-  requestDidStart() {
-    return Promise.resolve({
-      didResolveOperation({ contextValue, operation, document }) {
+  requestDidStart: () =>
+    Promise.resolve({
+      didResolveOperation: ({ contextValue, operation, document }) => {
         if (contextValue.viewerId) return Promise.resolve();
         const fragments = new Map(
           document.definitions
@@ -57,6 +57,5 @@ export const requireSession: ApolloServerPlugin<GraphQLContext> = {
           extensions: { code: "UNAUTHENTICATED", http: { status: 401 } },
         });
       },
-    });
-  },
+    }),
 };

@@ -12,18 +12,17 @@ const internal: GraphQLFormattedError = {
   extensions: { code: "INTERNAL_SERVER_ERROR", stacktrace: ["TypeError: …"] },
 };
 
-function formatter(production: boolean) {
+const formatter = (production: boolean) => {
   const log = { error: vi.fn() };
   return { format: createFormatError(production, log as unknown as FastifyBaseLogger), log };
-}
+};
 
-function prismaError(code: string, meta: Record<string, unknown> = {}) {
-  return new Prisma.PrismaClientKnownRequestError("prisma message", {
+const prismaError = (code: string, meta: Record<string, unknown> = {}) =>
+  new Prisma.PrismaClientKnownRequestError("prisma message", {
     code,
     clientVersion: "test",
     meta,
   });
-}
 
 describe("parseInput", () => {
   const schema = z.object({ body: z.string().max(5) });

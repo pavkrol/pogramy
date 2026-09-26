@@ -132,25 +132,25 @@ const FOLLOWS: [string, string][] = [
 const PENDING_FRIEND_REQUESTS: [string, string][] = [["tomek", "marta"]];
 const BLOCKS: [string, string][] = [["zosia", "bartek"]];
 
-function required(ids: Map<string, string>, key: string): string {
+const required = (ids: Map<string, string>, key: string): string => {
   const id = ids.get(key);
   if (!id) throw new Error(`Unknown seed reference: ${key}`);
   return id;
-}
+};
 
-function minutes(time: string): number {
+const minutes = (time: string): number => {
   const [hours = 0, mins = 0] = time.split(":").map(Number);
   return hours * 60 + mins;
-}
+};
 
-function nextSaturday(): Date {
+const nextSaturday = (): Date => {
   const today = new Date();
   const date = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
   date.setUTCDate(date.getUTCDate() + ((6 - date.getUTCDay() + 7) % 7 || 7));
   return date;
-}
+};
 
-async function seedClubs(db: Db): Promise<Map<string, string>> {
+const seedClubs = async (db: Db): Promise<Map<string, string>> => {
   const ids = new Map<string, string>();
   for (const club of CLUBS) {
     const { id } = await db.club.upsert({
@@ -161,9 +161,9 @@ async function seedClubs(db: Db): Promise<Map<string, string>> {
     ids.set(club.name, id);
   }
   return ids;
-}
+};
 
-async function seedPlayers(db: Db, clubIds: Map<string, string>): Promise<Map<string, string>> {
+const seedPlayers = async (db: Db, clubIds: Map<string, string>): Promise<Map<string, string>> => {
   const password = await hashPassword(DEV_PASSWORD);
   const ids = new Map<string, string>();
 
@@ -202,9 +202,9 @@ async function seedPlayers(db: Db, clubIds: Map<string, string>): Promise<Map<st
     });
   }
   return ids;
-}
+};
 
-async function seedRelationships(db: Db, ids: Map<string, string>): Promise<void> {
+const seedRelationships = async (db: Db, ids: Map<string, string>): Promise<void> => {
   const id = (key: string) => required(ids, key);
 
   await db.friendship.createMany({
@@ -246,9 +246,9 @@ async function seedRelationships(db: Db, ids: Map<string, string>): Promise<void
       endMinute: minutes("12:00"),
     },
   });
-}
+};
 
-async function main(): Promise<void> {
+const main = async (): Promise<void> => {
   if (process.env.NODE_ENV === "production")
     throw new Error("The dev seed never runs in production");
   const url = process.env.DATABASE_URL;
@@ -265,6 +265,6 @@ async function main(): Promise<void> {
   } finally {
     await db.$disconnect();
   }
-}
+};
 
 await main();

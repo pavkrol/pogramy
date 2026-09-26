@@ -31,7 +31,7 @@ class ConsoleEmailSender implements EmailSender {
   }
 }
 
-export function createEmailSender(env: Env, log: FastifyBaseLogger): EmailSender {
+export const createEmailSender = (env: Env, log: FastifyBaseLogger): EmailSender => {
   switch (env.NODE_ENV) {
     case "development":
       return new ConsoleEmailSender(log);
@@ -40,4 +40,4 @@ export function createEmailSender(env: Env, log: FastifyBaseLogger): EmailSender
     case "production":
       throw new Error("No email provider is configured for production");
   }
-}
+};

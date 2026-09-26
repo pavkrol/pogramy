@@ -9,7 +9,7 @@ declare module "vitest" {
   }
 }
 
-export default async function setup(project: TestProject) {
+const setup = async (project: TestProject) => {
   const container = await new PostgreSqlContainer("postgres:18").start();
   const databaseUrl = container.getConnectionUri();
   execFileSync("yarn", ["prisma", "migrate", "deploy"], {
@@ -21,4 +21,6 @@ export default async function setup(project: TestProject) {
   return async () => {
     await container.stop();
   };
-}
+};
+
+export default setup;

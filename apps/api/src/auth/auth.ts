@@ -12,7 +12,7 @@ import { authLink, magicLinkEmail, resetPasswordEmail, verificationEmail } from 
 export const AUTH_BASE_PATH = "/api/auth";
 export const APP_SCHEME = "pogramy://";
 
-export function createAuth(env: Env, db: Db, email: EmailSender) {
+export const createAuth = (env: Env, db: Db, email: EmailSender) => {
   const socialProviders = {
     ...(env.GOOGLE_CLIENT_ID &&
       env.GOOGLE_CLIENT_SECRET && {
@@ -136,6 +136,6 @@ export function createAuth(env: Env, db: Db, email: EmailSender) {
       expo(),
     ],
   });
-}
+};
 
 export type Auth = ReturnType<typeof createAuth>;

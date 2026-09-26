@@ -24,16 +24,15 @@ interface PostgresCause {
   constraint?: { index?: string };
 }
 
-function postgresCause(error: Prisma.PrismaClientKnownRequestError): PostgresCause | undefined {
+const postgresCause = (error: Prisma.PrismaClientKnownRequestError): PostgresCause | undefined => {
   const adapterError = error.meta?.driverAdapterError as { cause?: PostgresCause } | undefined;
   return adapterError?.cause;
-}
+};
 
-function constraintName(cause: PostgresCause): string | undefined {
-  return cause.constraint?.index ?? /constraint "([^"]+)"/.exec(cause.originalMessage ?? "")?.[1];
-}
+const constraintName = (cause: PostgresCause): string | undefined =>
+  cause.constraint?.index ?? /constraint "([^"]+)"/.exec(cause.originalMessage ?? "")?.[1];
 
-export function toDomainError(error: unknown): DomainError | undefined {
+export const toDomainError = (error: unknown): DomainError | undefined => {
   if (error instanceof DomainError) return error;
   if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return undefined;
   if (error.code === "P2025") return new DomainError("NOT_FOUND");
@@ -44,9 +43,9 @@ export function toDomainError(error: unknown): DomainError | undefined {
   if (mapped) return new DomainError(mapped);
   if (cause.originalCode === CHECK_VIOLATION) return new DomainError("VALIDATION_FAILED");
   return undefined;
-}
+};
 
-export function parseInput<T>(schema: ZodType<T>, input: unknown): T {
+export const parseInput = <T>(schema: ZodType<T>, input: unknown): T => {
   const result = schema.safeParse(input);
   if (result.success) return result.data;
   throw new DomainError("VALIDATION_FAILED", "Invalid input", {
@@ -55,10 +54,10 @@ export function parseInput<T>(schema: ZodType<T>, input: unknown): T {
       message: issue.message,
     })),
   });
-}
+};
 
 // Postgres error details carry row values (ids, emails), so they never reach logs (SR-DATA-02).
-function loggable(error: unknown): Record<string, unknown> {
+const loggable = (error: unknown): Record<string, unknown> => {
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     const cause = postgresCause(error);
     return {
@@ -72,10 +71,11 @@ function loggable(error: unknown): Record<string, unknown> {
   if (error instanceof Error)
     return { name: error.name, message: error.message, stack: error.stack };
   return { value: String(error) };
-}
+};
 
-export function createFormatError(production: boolean, log: FastifyBaseLogger) {
-  return (formatted: GraphQLFormattedError, error: unknown): GraphQLFormattedError => {
+export const createFormatError =
+  (production: boolean, log: FastifyBaseLogger) =>
+  (formatted: GraphQLFormattedError, error: unknown): GraphQLFormattedError => {
     const original = unwrapResolverError(error);
     if (original instanceof DomainError) return formatted;
 
@@ -94,4 +94,3 @@ export function createFormatError(production: boolean, log: FastifyBaseLogger) {
         }
       : formatted;
   };
-}

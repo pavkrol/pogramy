@@ -37,15 +37,15 @@ const tokens = JSON.parse(
 const colors = tokens.color.tokens.filter((token) => !LEGACY.test(token.name));
 const byName = new Map(colors.map((token) => [token.name, token.value]));
 
-function resolve(value: string, theme: keyof Themed): string {
+const resolve = (value: string, theme: keyof Themed): string => {
   const reference = /^\{(.+)\}$/.exec(value)?.[1];
   if (!reference) return value;
   const target = byName.get(reference);
   if (!target) throw new Error(`Unknown token reference: ${value}`);
   return resolve(target[theme], theme);
-}
+};
 
-function themeVariables(theme: keyof Themed): string[] {
+const themeVariables = (theme: keyof Themed): string[] => {
   const names = [...colors.map((token) => token.name), ...Object.keys(SHADCN_ALIASES)];
   return [
     ...names.map((name) => {
@@ -57,7 +57,7 @@ function themeVariables(theme: keyof Themed): string[] {
       (token) => `  --elevation-${token.name.replace("shadow-", "")}: ${token.value[theme]};`,
     ),
   ];
-}
+};
 
 const themeInline = [
   ...[...colors.map((token) => token.name), ...Object.keys(SHADCN_ALIASES)].map(

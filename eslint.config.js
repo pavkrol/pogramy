@@ -7,6 +7,7 @@ import vitest from "@vitest/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import prettier from "eslint-config-prettier/flat";
 import jsxA11y from "eslint-plugin-jsx-a11y";
+import preferArrowFunctions from "eslint-plugin-prefer-arrow-functions";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
@@ -33,7 +34,10 @@ export default defineConfig(
         tsconfigRootDir: import.meta.dirname,
       },
     },
-    plugins: { "simple-import-sort": simpleImportSort },
+    plugins: {
+      "simple-import-sort": simpleImportSort,
+      "prefer-arrow-functions": preferArrowFunctions,
+    },
     rules: {
       "@typescript-eslint/consistent-type-imports": "error",
       "@typescript-eslint/no-unused-vars": [
@@ -42,6 +46,7 @@ export default defineConfig(
       ],
       "simple-import-sort/imports": "error",
       "simple-import-sort/exports": "error",
+      "prefer-arrow-functions/prefer-arrow-functions": ["error", { returnStyle: "unchanged" }],
     },
   },
   {
@@ -77,7 +82,10 @@ export default defineConfig(
         "error",
         {
           paths: [
-            { name: "cn", message: "Import cn from @/lib/utils: it knows the token type styles." },
+            {
+              name: "cn",
+              message: "Import cn from @/shared/lib/utils: it knows the token type styles.",
+            },
           ],
         },
       ],
@@ -85,14 +93,14 @@ export default defineConfig(
   },
   {
     // Route files export `Route`; shadcn/ui files export variants and take htmlFor from callers.
-    files: ["apps/web/src/routes/**/*.tsx", "apps/web/src/components/ui/**/*.tsx"],
+    files: ["apps/web/src/routes/**/*.tsx", "apps/web/src/shared/ui/**/*.tsx"],
     rules: {
       "react-refresh/only-export-components": "off",
       "jsx-a11y/label-has-associated-control": "off",
     },
   },
   {
-    files: ["apps/web/src/lib/utils.ts"],
+    files: ["apps/web/src/shared/lib/utils.ts"],
     rules: { "no-restricted-imports": "off" },
   },
   {

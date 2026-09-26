@@ -4,12 +4,15 @@ Vite SPA: React 19, TanStack Router + Query, shadcn/ui, Tailwind v4, React Hook 
 
 ## Structure
 
-- `src/routes/` — TanStack Router file-based routes. Route-only UI goes in a `-components/` folder next to the route (the `-` prefix keeps it out of route generation).
-- `src/features/<feature>/` — flows reused by several routes (e.g. sending an invitation from available players and from a profile).
-- `src/components/ui/` — shadcn/ui components. They are our code: change variants here, not with one-off overrides at call sites.
-- `src/components/` — shared app primitives built on `ui/` (layout chrome, empty states, floating tab bar). Nothing tied to one route or feature.
-- `src/lib/` — framework glue: GraphQL fetcher, query client, `cn()`, `useMediaQuery`.
-- Import with the `@/` alias (`@/components/…`, `@/features/…`); relative paths only inside the same folder.
+- `src/routes/` — TanStack Router file-based routes only: path, `beforeLoad` guards, search params, and at most a small wrapper that passes route data (e.g. `token`) to the page. No UI or logic.
+- `src/pages/<page>/` — one folder per page (`sign-in`, `sign-up`, …), no extra grouping level. The page component is `<page>-page.tsx`; inside: `components/`, `hooks/`, `utils/`, `constants.ts`, `types.ts` — only what the page needs, only when it is used by this page alone.
+- `src/shared/` — everything used by more than one page:
+  - `ui/` — shadcn/ui components. They are our code: change variants here, not with one-off overrides at call sites.
+  - `components/`, `hooks/`, `lib/` — generic, domain-agnostic building blocks (`Screen`, `TextField`, `cn()`, query client, `useMediaQuery`).
+  - `<domain>/` (e.g. `auth/`) — domain logic and components shared by several pages (session, guards, auth hooks, the email request form).
+- A page never imports from another page; move the shared part to `src/shared/` instead.
+- File names in kebab-case. No `index.ts` barrel files — import from the file itself.
+- Import with the `@/` alias (`@/shared/…`, `@/pages/…`); relative paths only inside the same page or shared folder.
 
 ## Data
 
@@ -20,7 +23,7 @@ Vite SPA: React 19, TanStack Router + Query, shadcn/ui, Tailwind v4, React Hook 
 
 ## UI and styling
 
-- Build screens from `src/components/ui` and `src/components` before reaching for raw elements.
+- Build screens from `src/shared/ui` and `src/shared/components` before reaching for raw elements.
 - Colours, radii, spacing and type come from `@pogramy/tokens` through the Tailwind theme. No hex values and no arbitrary values (`bg-[#…]`, `p-[13px]`) unless a token is missing — then add the token.
 - Both themes (light and dark) must work for every screen (D-015).
 - Tailwind classes combined with `cn()` from `@/lib/utils` (it knows the token type styles; importing `cn` directly is a lint error); inline `style` only for truly dynamic values.
@@ -30,7 +33,7 @@ Vite SPA: React 19, TanStack Router + Query, shadcn/ui, Tailwind v4, React Hook 
 ## Mobile-first RWD
 
 - Unprefixed classes target phones; `md:` (≥768 px) adds tablet, `lg:` (≥1024 px) adds desktop. Design and check the phone layout first.
-- Prefer CSS for show/hide and layout changes. Use `useMediaQuery` from `src/lib` (same breakpoints) only when logic must react to width.
+- Prefer CSS for show/hide and layout changes. Use `useMediaQuery` from `src/shared/hooks` (same breakpoints) only when logic must react to width.
 
 ## Keep it portable to React Native (D-041)
 
@@ -42,7 +45,7 @@ The mobile app will reuse these screens and flows with RN Reusables, so:
 
 ## React
 
-- Function components as named arrow exports: `export const InvitationCard = (…) => …`. Destructure props in the signature.
+- Function components as named arrow exports: `export const InvitationCard = (…) => …`. Destructure props in the signature. Arrow functions everywhere (lint: `prefer-arrow-functions`).
 - Forms: React Hook Form with the zod resolver and schemas from `@pogramy/validation`.
 - No array index as `key` for lists that can change. No wrapper elements that add nothing.
 - Split a component when it grows past one clear responsibility.
