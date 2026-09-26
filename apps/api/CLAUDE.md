@@ -16,7 +16,9 @@ Fastify 5 + Apollo Server 5 (`@as-integrations/fastify`), Prisma 7 on PostgreSQL
 ## GraphQL
 
 - `packages/graphql-schema/schema.graphql` is the source of truth; resolver types come from codegen. Change the schema first, then the resolvers.
-- Business-rule violations throw a `GraphQLError` with `extensions.code` from `ErrorCode`. No other error shapes.
+- Business-rule violations throw `DomainError(code)` from `src/graphql/errors.ts` (`extensions.code` from `ErrorCode`). No other error shapes.
+- Validate mutation input with `parseInput(schema, input)`; it throws `VALIDATION_FAILED` with the invalid fields.
+- A database constraint that means a business rule (e.g. the invitation overlap exclusion → `SLOT_TAKEN`) is mapped in `CONSTRAINT_CODES` in `errors.ts`, not caught in resolvers.
 - Authorization in every resolver: the viewer must be a party to the invitation, the owner of the record, or an admin. Suspended and deleted players are treated as absent.
 
 ## Database

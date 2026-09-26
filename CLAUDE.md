@@ -97,5 +97,6 @@ Node 24 (`.nvmrc`), Yarn 4 via Corepack (`corepack enable`).
 - `yarn codegen` — GraphQL Code Generator (config in `packages/graphql-schema/codegen.ts`)
 - `docker compose up -d` — local Postgres on port 5433; then copy `apps/api/.env.example` to `apps/api/.env`, set `BETTER_AUTH_SECRET` (`openssl rand -base64 32`) and run `yarn workspace @pogramy/api prisma:migrate`
 - `yarn workspace @pogramy/api dev` — API with reload on http://localhost:4000 (`/graphql`, `/health`, `/api/auth/*`); in development, auth emails (verification, magic link, password reset) are printed to the console
+- `yarn workspace @pogramy/api prisma:seed` — development data: real padel clubs in Warszawa and Trójmiasto, dev players (`ola@example.com` … , password `pogramy-dev-password`) with clubs, availability and relationships; refuses to run in production
 - `yarn workspace @pogramy/api prisma:migrate` — create and apply migrations locally (`--create-only` to hand-edit SQL first); `prisma:deploy` applies them in production
 - `yarn workspace @pogramy/api prisma:generate` / `prisma:validate` — Prisma client (also generated on install) / schema check

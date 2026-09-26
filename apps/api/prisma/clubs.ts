@@ -1,0 +1,46 @@
+// Public directories (instytutpadla.pl, club websites), September 2026; verify before a production import.
+export const CLUBS = [
+  { name: "Interpadel", city: "Warszawa", address: "ul. Bokserska 66a, 02-690 Warszawa" },
+  { name: "Propadel", city: "Warszawa", address: "ul. Jutrzenki 12, 02-233 Warszawa" },
+  { name: "Warsaw Padel Club", city: "Warszawa", address: "ul. Annopol 3, 03-236 Warszawa" },
+  { name: "Loba Padel", city: "Warszawa", address: "ul. Smugowa 44, 03-032 Warszawa" },
+  { name: "Toro Padel", city: "Warszawa", address: "ul. Kazubów 14, 01-466 Warszawa" },
+  {
+    name: "PadelCity Westfield Arkadia",
+    city: "Warszawa",
+    address: "al. Jana Pawła II 82, 00-175 Warszawa",
+  },
+  { name: "Klub Miedzeszyn", city: "Warszawa", address: "ul. Bielika 17, 04-989 Warszawa" },
+  {
+    name: "Rakiety Aerosquash",
+    city: "Warszawa",
+    address: "ul. Wał Miedzeszyński 646, 03-994 Warszawa",
+  },
+  {
+    name: "Rakiety PGE Narodowy",
+    city: "Warszawa",
+    address: "al. Księcia Józefa Poniatowskiego 1, 03-901 Warszawa",
+  },
+  { name: "Sinus Sport Klub", city: "Warszawa", address: "ul. Wał Zawadowski 99, 02-986 Warszawa" },
+  { name: "DeSki", city: "Warszawa", address: "ul. Zaruskiego 8, 00-468 Warszawa" },
+  { name: "SanPadel", city: "Piaseczno", address: "ul. Przedsiębiorców 1, 05-500 Piaseczno" },
+  { name: "RQT Spot", city: "Mościska", address: "ul. Estrady 13k, 05-080 Mościska" },
+  {
+    name: "Spektrum Sportu",
+    city: "Legionowo",
+    address: "ul. Gabriela Narutowicza 96, 05-120 Legionowo",
+  },
+  { name: "Kortownia", city: "Gdańsk", address: "ul. Rurarzy 1, 80-864 Gdańsk" },
+  { name: "Zatoka Padla", city: "Gdańsk", address: "ul. Bysewska 30, 80-298 Gdańsk" },
+  { name: "Padbox Stadion", city: "Gdańsk", address: "ul. Pokoleń Lechii Gdańsk 1, 80-560 Gdańsk" },
+  { name: "Padbox Kartuska", city: "Gdańsk", address: "ul. Szczęśliwa 1, 80-176 Gdańsk" },
+  {
+    name: "Padel Park",
+    city: "Pruszcz Gdański",
+    address: "ul. Batalionów Chłopskich 10, 83-000 Pruszcz Gdański",
+  },
+  { name: "Leo Padel", city: "Trąbki Wielkie", address: "ul. Sportowa 4, 83-034 Trąbki Wielkie" },
+  { name: "Gdynia Padel Club", city: "Gdynia", address: "ul. Ludwika Zamenhofa 17, 81-218 Gdynia" },
+  { name: "Baltic Padel Club", city: "Gdynia", address: "ul. Hutnicza 5, 81-061 Gdynia" },
+  { name: "Baza Sport", city: "Suchy Dwór", address: "ul. Szkolna 34, 81-198 Suchy Dwór" },
+] as const;

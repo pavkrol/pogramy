@@ -9,6 +9,7 @@ import type { Db } from "./db.js";
 import { createEmailSender, type EmailSender } from "./email/email.js";
 import type { Env } from "./env.js";
 import type { GraphQLContext } from "./graphql/context.js";
+import { createFormatError } from "./graphql/errors.js";
 import { requireSession } from "./graphql/require-session.js";
 import { resolvers } from "./graphql/resolvers.js";
 import { typeDefs } from "./graphql/type-defs.js";
@@ -58,6 +59,7 @@ export async function buildApp(
     typeDefs,
     resolvers,
     plugins: [fastifyApolloDrainPlugin(app), requireSession],
+    formatError: createFormatError(env.NODE_ENV === "production", app.log),
   });
   await apollo.start();
 

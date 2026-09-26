@@ -8,6 +8,20 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-055 · Visual direction: „Oś tygodnia" (Week timeline), „Wino na piasku" (Wine on sand) palette
+
+- **Date:** 2026-09-26
+- **Status:** accepted; supersedes the colours of D-015 and the lime accent of D-017
+- **Decision:**
+  - layout „Oś tygodnia": the start screen shows the coming days on a vertical timeline (arranged games as solid cards, pending game invitations as dashed cards, availability windows as chips, the forgotten partner reminder on the day it applies),
+  - on the available players list each player has a bar with their free hours and the searched slot marked on the same scale,
+  - palette „Wino na piasku": a soft sand gradient only in the screen background (`#F7F2EA` → `#F1E9DE` → `#E6D9CA`); everything else in flat colours — cards `#FFFFFF`, text `#2B1F1B`, secondary text `#6B5C55`, wine accent `#541726` (text on it `#FFFFFF`), soft accent `#EEDCDA` / `#48131F`, free-hours bars `#D4ACAB`,
+  - kept from D-017: the floating pill navigation with a separate round „Szukam gracza" ("Find a player") button, pill buttons and filters, attendance as a count,
+  - all colours as semantic Tailwind tokens, so the palette can be swapped or A/B-tested later without touching components.
+- **Reason:** green, lime and navy are the default look of padel and tennis apps, including a competitor; wine on sand stands out while staying calm and readable. The timeline builds the screen around what Pogramy is about — slots and availability.
+- **Rejected options:** Riso, Tablica odjazdów, Gazeta klubowa, Metka (too loud, hard to read); flat single-colour palettes on the D-017 layout (too generic); Za szybą, Rozkład, Warstwy; the Morze o zmierzchu (petrol) palette — kept as the alternative.
+- **To clarify:** error and warning colours must be clearly different from the wine accent (e.g. a warmer vermilion, always with an icon and text); font (the mockups use Hanken Grotesk); renaming the start screen and its tab from „Dziś" ("Today") to „Twój tydzień" / „Tydzień" ("Your week" / "Week"); the dark theme palette; the Availability screen is still a draft. Mockups: page „Oś tygodnia — warianty kolorów" in the "Pogramy — widoki" artifact.
+
 ## D-054 · Minimum password length: 10 characters
 
 - **Date:** 2026-09-26
@@ -421,7 +435,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-017 · Interface style: calmer, inspired by Sequel
 
 - **Date:** 2026-09-22
-- **Status:** accepted
+- **Status:** accepted; the lime accent superseded by D-055
 - **Decision:** complements D-015 in the design system:
   - borderless cards (lighter card background, 24–28 px radius), darker screen background in the dark theme,
   - a large left-aligned title and round icon buttons instead of a navigation bar,
@@ -452,7 +466,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-015 · Visual direction: „Kort nocą" (Court at night) with a "ball" accent
 
 - **Date:** 2026-09-17
-- **Status:** accepted; accent conditional; complemented by D-017
+- **Status:** colours superseded by D-055; the two themes (light and dark) still apply; font still open; complemented by D-017
 - **Decision:** dark court green as the brand colour (`primary`, `hero`), "ball" lime as the only action accent (`highlight`), Manrope font, both themes (light and dark, switchable). Statuses: success, info, warning, error, neutral. Design system: the "Pogramy — design system" artifact.
 - **Reason:** a serious, "premium" feel without garishness; green and the ball evoke padel; one clear accent brings a calm base to life.
 - **Rejected options:** Grafit (monochrome, no identity), Granat i mosiądz — navy and brass (the serif is less dynamic); Miedź — copper accent (too close to warnings) and Lazur — azure accent (clashes with info).
