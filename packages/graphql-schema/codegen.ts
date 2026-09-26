@@ -1,7 +1,6 @@
 import type { CodegenConfig } from "@graphql-codegen/cli";
 
-// One codegen config for every consumer of the contract. Output paths are relative to this package.
-// The web and mobile operations (client preset) are added here once packages/graphql-client exists.
+// Output paths are relative to this package.
 const config: CodegenConfig = {
   schema: "schema.graphql",
   emitLegacyCommonJSImports: false,
@@ -30,7 +29,7 @@ const config: CodegenConfig = {
           ClubSuggestion: "../../generated/prisma/client.js#ClubSuggestion",
           Report: "../../generated/prisma/client.js#Report",
         },
-        // Internal representations; the scalar implementations live in apps/api/src/graphql/scalars.ts.
+        // Implemented in apps/api/src/graphql/scalars.ts.
         scalars: {
           DateTime: "Date",
           Date: "string",

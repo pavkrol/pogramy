@@ -9,8 +9,7 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    // process.env instead of env(): `prisma generate` needs no database, so it must not fail
-    // when DATABASE_URL is unset (CI, fresh install). Commands that connect still require it.
+    // process.env, not env(): `prisma generate` must work without DATABASE_URL.
     url: process.env.DATABASE_URL,
   },
 });

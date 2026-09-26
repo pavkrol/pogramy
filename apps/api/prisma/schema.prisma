@@ -1,16 +1,4 @@
-// Pogramy — physical data model (Prisma 7).
-// Conceptual model and rules: docs/domain-model.md, docs/state-diagrams.md, docs/decisions.md.
-//
-// Conventions
-// - Models and fields in camelCase/PascalCase; tables and columns in snake_case (@@map / @map),
-//   so raw SQL (e.g. the available players query) needs no quoting.
-// - Enum values in UPPER_SNAKE_CASE, shared 1:1 with schema.graphql.
-// - All timestamps are timestamptz in UTC. Availability windows are local wall-clock time
-//   (Europe/Warsaw) stored as minutes from midnight, so "Tuesday 18:00" survives DST changes.
-// - Players are never hard-deleted: deletion anonymises the row (D-019), so relations to
-//   Player default to Restrict. Rows owned by a player (windows, devices, identities) cascade.
-//
-// Constraints Prisma cannot express are listed at the bottom and go into a SQL migration.
+// Players are never deleted (D-019): relations to Player restrict; rows a player owns cascade.
 
 generator client {
   provider = "prisma-client"
@@ -69,8 +57,7 @@ enum InvitationStatus {
   EXPIRED
 }
 
-/// DECLINED: BY_INVITEE, SLOT_TAKEN. CANCELLED: BY_INVITER, BY_INVITEE, SLOT_FILLED,
-/// RESCHEDULED, BLOCKED, ACCOUNT_CLOSED. See docs/state-diagrams.md.
+/// Valid reasons per status: docs/state-diagrams.md.
 enum InvitationReason {
   BY_INVITEE
   SLOT_TAKEN
@@ -128,12 +115,7 @@ enum NotificationType {
 }
 
 // ─── Account ──────────────────────────────────────────────────────────────────
-//
-// Authentication is Better Auth (D-045). Its tables map onto ours: user → Player
-// (name → displayName, image → avatarUrl), account → AuthIdentity, session → Session,
-// verification → Verification, rateLimit → RateLimit. Better Auth passes no ids
-// (`generateId: false`), so Prisma generates them. Field names Better Auth relies on must not be
-// renamed without updating the mapping in the auth config.
+// Better Auth tables (D-045); renaming a field needs the mapping in src/auth/auth.ts updated.
 
 /// Better Auth's user.
 model Player {
@@ -141,7 +123,7 @@ model Player {
   /// Stored lowercased (Better Auth normalises it).
   email                     String             @unique
   emailVerified             Boolean            @default(false) @map("email_verified")
-  /// Set on every sign-up: each sign-up method is shown together with the terms (ACC-01).
+  /// Set on every sign-up (SR-DATA-03).
   termsAcceptedAt           DateTime           @map("terms_accepted_at") @db.Timestamptz(3)
   role                      Role               @default(PLAYER)
   displayName               String             @map("display_name")
@@ -151,8 +133,7 @@ model Player {
   experience                ExperienceRange?
   hasTournamentExperience   Boolean?           @map("has_tournament_experience")
   availabilityPausedUntil   DateTime?          @map("availability_paused_until") @db.Date
-  /// Types the player turned off; empty = everything on, so new types start on (D-052).
-  /// RATING_REQUEST and MARKED_ABSENT are never allowed here (D-053; CHECK in SQL).
+  /// Turned-off types; empty = all on. Never RATING_REQUEST or MARKED_ABSENT (D-053).
   disabledNotificationTypes NotificationType[] @default([]) @map("disabled_notification_types")
   onboardedAt               DateTime?          @map("onboarded_at") @db.Timestamptz(3)
   suspendedAt               DateTime?          @map("suspended_at") @db.Timestamptz(3)
@@ -189,9 +170,7 @@ model Player {
   @@map("players")
 }
 
-/// Better Auth's account: one way a player signs in. `provider` is "credential" (email +
-/// password; `providerUserId` is then the player id), "google" or "apple" (CHECK in SQL).
-/// Magic link has no row: it signs in through Player.email.
+/// Better Auth's account; provider is "credential" (email + password), "google" or "apple".
 model AuthIdentity {
   id                    String    @id @default(uuid(7)) @db.Uuid
   playerId              String    @map("player_id") @db.Uuid
@@ -216,7 +195,7 @@ model AuthIdentity {
   @@map("auth_identities")
 }
 
-/// Better Auth's session. Deleted when it expires (D-048), on sign-out, suspension and deletion.
+/// Better Auth's session; expired rows are deleted daily (D-048).
 model Session {
   id        String   @id @default(uuid(7)) @db.Uuid
   playerId  String   @map("player_id") @db.Uuid
@@ -234,8 +213,7 @@ model Session {
   @@map("sessions")
 }
 
-/// Better Auth's verification: magic link, email verification and password reset tokens.
-/// Single-use and short-lived; expired rows are deleted daily (D-048).
+/// Better Auth's tokens for magic link, email verification and password reset.
 model Verification {
   id         String   @id @default(uuid(7)) @db.Uuid
   identifier String
@@ -249,8 +227,7 @@ model Verification {
   @@map("verifications")
 }
 
-/// Better Auth's rate limit counters, stored in the database so a deploy does not reset them
-/// (SR-AUTH-06).
+/// Better Auth's rate limit counters (SR-AUTH-06).
 model RateLimit {
   id          String @id @default(uuid(7)) @db.Uuid
   key         String @unique
@@ -392,7 +369,6 @@ model Friendship {
   @@map("friendships")
 }
 
-/// One-way follow (D-012).
 model Follow {
   followerId String   @map("follower_id") @db.Uuid
   followedId String   @map("followed_id") @db.Uuid
@@ -531,8 +507,7 @@ model Report {
   invitationId      String?      @map("invitation_id") @db.Uuid
   /// The disputed rating (NO_SHOW_DISPUTE).
   attendanceCheckId String?      @map("attendance_check_id") @db.Uuid
-  /// Copy of the thread at the time of the report (messages: author id, body, sent at), so
-  /// moderation does not depend on messages deleted by retention (D-048).
+  /// Copy of the thread at report time, independent of message retention (D-048).
   threadSnapshot    Json?        @map("thread_snapshot")
   createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   resolvedAt        DateTime?    @map("resolved_at") @db.Timestamptz(3)
@@ -547,27 +522,4 @@ model Report {
   @@map("reports")
 }
 
-// ─── Constraints for a hand-written SQL migration ─────────────────────────────
-//
-// Implemented in migrations/20260925121707_constraints. Prisma ignores them when diffing,
-// so new constraints of this kind go into a new hand-written migration.
-//
-// CHECK
-//   recurring_windows.weekday BETWEEN 1 AND 7
-//   auth_identities.provider IN ('credential', 'google', 'apple')
-//   recurring_windows / one_off_windows: 0 <= start_minute < end_minute <= 1440
-//   invitations: slot_start < slot_end; inviter_id <> invitee_id
-//   invitations: cancellation_sticker IS NULL unless status = 'CANCELLED' AND reason IN ('BY_INVITER', 'BY_INVITEE')
-//   players: disabled_notification_types does not contain RATING_REQUEST or MARKED_ABSENT (D-053)
-//   friendships: player_a_id < player_b_id
-//   friend_requests, follows, blocks: the two player ids differ
-//   attendance_checks: attended IS NULL unless kind = 'INVITER_RATES_INVITEE'
-//
-// PARTIAL UNIQUE
-//   friend_requests (least(sender_id, receiver_id), greatest(sender_id, receiver_id))
-//     WHERE status = 'PENDING'                      -- at most one pending request per pair
-//
-// EXCLUSION (btree_gist) — the accept transaction checks it too (D-027), but only the constraint
-//   holds under concurrent accepts; its violation maps to SLOT_TAKEN
-//   invitations: no two ACCEPTED rows for the same invitee with overlapping
-//     tstzrange(slot_start, slot_end)
+// CHECK, partial unique and exclusion constraints live in hand-written migrations.

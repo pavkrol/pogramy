@@ -22,7 +22,7 @@ Fastify 5 + Apollo Server 5 (`@as-integrations/fastify`), Prisma 7 on PostgreSQL
 ## Database
 
 - After changing `schema.prisma`: `prisma migrate dev --name <change>` and `prisma:generate`.
-- Constraints Prisma cannot express (listed at the bottom of `schema.prisma`) go into the migration SQL by hand.
+- Constraints Prisma cannot express (CHECK, partial unique, exclusion) go into the migration SQL by hand, in a new migration marked "Hand-written". Never edit an applied migration: Prisma checks its checksum.
 - All timestamps in UTC; availability windows are local minutes from midnight (Europe/Warsaw).
 - Never hard-delete players: account deletion anonymises the row (D-019).
 

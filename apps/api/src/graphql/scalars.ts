@@ -1,9 +1,6 @@
 import { GraphQLError, GraphQLScalarType, Kind, type ValueNode } from "graphql";
 
-// Internal representations (see codegen.ts in @pogramy/graphql-schema):
-// - DateTime: JS Date (UTC instant) ↔ ISO 8601 string
-// - Date: "YYYY-MM-DD" local calendar date (Europe/Warsaw) ↔ the same string
-// - LocalTime: minutes from midnight (0–1440) ↔ "HH:mm"; "24:00" is the end of the day
+// Internal values: DateTime → Date, Date → "YYYY-MM-DD", LocalTime → minutes 0–1440.
 
 function invalid(scalar: string, value: unknown): GraphQLError {
   return new GraphQLError(`Invalid ${scalar}: ${JSON.stringify(value)}`, {
@@ -15,8 +12,6 @@ function stringLiteral(scalar: string, ast: ValueNode): string {
   if (ast.kind !== Kind.STRING) throw invalid(scalar, ast.kind);
   return ast.value;
 }
-
-// ─── DateTime ─────────────────────────────────────────────────────────────────
 
 const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 
@@ -37,8 +32,6 @@ export const DateTimeScalar = new GraphQLScalarType<Date, string>({
   parseLiteral: (ast) => parseDateTime(stringLiteral("DateTime", ast)),
 });
 
-// ─── Date ─────────────────────────────────────────────────────────────────────
-
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 function parseDate(value: unknown): string {
@@ -58,8 +51,6 @@ export const DateScalar = new GraphQLScalarType<string, string>({
   parseValue: parseDate,
   parseLiteral: (ast) => parseDate(stringLiteral("Date", ast)),
 });
-
-// ─── LocalTime ────────────────────────────────────────────────────────────────
 
 const MINUTES_PER_DAY = 24 * 60;
 const LOCAL_TIME = /^(\d{2}):(\d{2})$/;

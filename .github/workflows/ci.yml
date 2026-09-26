@@ -32,8 +32,7 @@ jobs:
       - run: yarn typecheck
       - run: yarn test
 
-  # Migrations apply cleanly to an empty database (as in production) and match schema.prisma.
-  # Hand-written constraints are invisible to the diff, so they cause no false alarms.
+  # Migrations apply to an empty database and match schema.prisma.
   migrations:
     runs-on: ubuntu-latest
     services:
