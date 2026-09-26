@@ -8,6 +8,15 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-054 · Minimum password length: 10 characters
+
+- **Date:** 2026-09-26
+- **Status:** accepted
+- **Decision:** passwords are 10–128 characters long, with no composition rules (no required digits or symbols).
+- **Reason:** a reasonable length for a consumer app to arrange games; most players are expected to sign in with magic link, Google or Apple anyway. Rate limits and scrypt hashing slow down guessing.
+- **Rejected options:** 15 characters as NIST SP 800-63B-4 sets for a single-factor password (too much friction for this app); 8 characters (the common minimum, but weaker).
+- **Consequences:** a deliberate deviation from NIST, recorded under "Accepted risks" in `security.md`.
+
 ## D-053 · Rating request and "marked as absent" notifications cannot be turned off
 
 - **Date:** 2026-09-26

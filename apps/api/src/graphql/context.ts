@@ -2,6 +2,6 @@ import type { Db } from "../db.js";
 
 export interface GraphQLContext {
   db: Db;
-  // Id of the signed-in player; null until authentication is implemented (tech-stack.md, "Open").
+  // Id of the signed-in player; null without a valid session (Better Auth, D-045).
   viewerId: string | null;
 }
