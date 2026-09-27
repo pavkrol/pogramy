@@ -14,6 +14,7 @@ import { createFormatError } from "./graphql/errors.js";
 import { requireSession } from "./graphql/require-session.js";
 import { resolvers } from "./graphql/resolvers.js";
 import { typeDefs } from "./graphql/type-defs.js";
+import { serializeRequest } from "./logging.js";
 
 interface AppOptions {
   email?: EmailSender;
@@ -30,6 +31,7 @@ export const buildApp = async (
       ...(env.NODE_ENV === "development" && { transport: { target: "pino-pretty" } }),
       // Never log credentials (SR-DATA-02).
       redact: ["req.headers.authorization", "req.headers.cookie", 'res.headers["set-cookie"]'],
+      serializers: { req: serializeRequest },
     },
     // Same as a numeric trustProxy, which Fastify's types reject.
     trustProxy: (_address: string, hop: number) => hop < env.TRUST_PROXY_HOPS,
