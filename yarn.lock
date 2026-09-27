@@ -1938,10 +1938,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource/hanken-grotesk@npm:^5.3.0":
+"@fontsource-variable/hanken-grotesk@npm:5.3.0":
   version: 5.3.0
-  resolution: "@fontsource/hanken-grotesk@npm:5.3.0"
-  checksum: 10c0/4c009c37017a5d5288ae393f393b8ef400813d9dd932647ed4bf34efe0c6cefeceaf69f7ae975a30523a3507d26d1793cfb6a89bcd971aed2c8c940e3c7d0c5e
+  resolution: "@fontsource-variable/hanken-grotesk@npm:5.3.0"
+  checksum: 10c0/b513e1fe799b66ed77b4c71433a82be47031b3eb9cc947bd9ca471532ba7bc924149c194dcafc1ffc6cb12316a177e16a93e9f25d514842314e27ae4bde77647
   languageName: node
   linkType: hard
 
@@ -3546,7 +3546,7 @@ __metadata:
   dependencies:
     "@babel/core": "npm:^8.0.6"
     "@base-ui/react": "npm:^1.8.0"
-    "@fontsource/hanken-grotesk": "npm:^5.3.0"
+    "@fontsource-variable/hanken-grotesk": "npm:5.3.0"
     "@hookform/resolvers": "npm:^5.9.1"
     "@pogramy/tokens": "workspace:*"
     "@pogramy/validation": "workspace:*"

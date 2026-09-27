@@ -4,7 +4,33 @@ import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
+
+// Starts the main font download with the HTML instead of after the CSS is parsed.
+const preloadFont = (pattern: RegExp): Plugin => ({
+  name: "preload-font",
+  apply: "build",
+  transformIndexHtml: {
+    order: "post",
+    handler: (_html, context) => {
+      const file = Object.keys(context.bundle ?? {}).find((name) => pattern.test(name));
+      if (!file) throw new Error(`No bundled font matches ${String(pattern)}`);
+      return [
+        {
+          tag: "link",
+          attrs: {
+            rel: "preload",
+            href: `/${file}`,
+            as: "font",
+            type: "font/woff2",
+            crossorigin: "",
+          },
+          injectTo: "head",
+        },
+      ];
+    },
+  },
+});
 
 export default defineConfig({
   plugins: [
@@ -12,6 +38,7 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),
+    preloadFont(/hanken-grotesk-latin-wght-normal-[\w-]+\.woff2$/),
   ],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
