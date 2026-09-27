@@ -10,6 +10,8 @@ beforeAll(async () => {
     API_URL: "https://api.example.test",
     WEB_URL: "https://example.test",
     TRUST_PROXY_HOPS: "1",
+    RESEND_API_KEY: "re_unused_in_this_test",
+    EMAIL_FROM: "Pogramy <no-reply@mail.pogramy.app>",
   });
   await resetDatabase(t.db);
 });

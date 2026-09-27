@@ -24,6 +24,11 @@ const EnvSchema = z
 
     BETTER_AUTH_SECRET: z.string().min(32),
 
+    RESEND_API_KEY: optional,
+    // e.g. "Pogramy <no-reply@mail.pogramy.app>"; the domain must be verified in Resend.
+    EMAIL_FROM: optional,
+    EMAIL_REPLY_TO: optional,
+
     GOOGLE_CLIENT_ID: optional,
     GOOGLE_CLIENT_SECRET: optional,
     APPLE_CLIENT_ID: optional,
@@ -35,6 +40,11 @@ const EnvSchema = z
       for (const key of ["API_URL", "WEB_URL"] as const) {
         if (!env[key].startsWith("https://")) {
           ctx.addIssue({ code: "custom", path: [key], message: "Must be https in production" });
+        }
+      }
+      for (const key of ["RESEND_API_KEY", "EMAIL_FROM"] as const) {
+        if (!env[key]) {
+          ctx.addIssue({ code: "custom", path: [key], message: "Required in production" });
         }
       }
     }

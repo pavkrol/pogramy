@@ -17,4 +17,8 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   server: { port: 5173, strictPort: true },
+  build: {
+    // Fonts as files, never data: URIs, which the Content-Security-Policy blocks (font-src 'self').
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+  },
 });

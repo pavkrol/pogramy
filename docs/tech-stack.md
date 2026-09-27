@@ -146,6 +146,21 @@ Rules:
 
 The API runs in a Docker container, so moving to a VPS (e.g. Hetzner + Dokploy) stays easy.
 
+### Deployment
+
+**API on Railway** — one service built from the repository root with `apps/api/Dockerfile`:
+
+- Config as code: `apps/api/railway.json` (Dockerfile build, `prisma migrate deploy` as the pre-deploy command, health check on `/health`). In the service settings the Railway config file path is `/apps/api/railway.json` (it does not follow a root directory setting).
+- Region EU; deploy from `main` only after CI passes; custom domain `api.pogramy.app` (CNAME in Cloudflare, DNS only).
+- Variables: `DATABASE_URL` (reference to the Postgres service, private network), `NODE_ENV=production`, `TRUST_PROXY_HOPS=1` (check after the first deploy that the logged client IP is the real one), `API_URL=https://api.pogramy.app`, `WEB_URL=https://pogramy.app`, `COOKIE_DOMAIN=pogramy.app`, `BETTER_AUTH_SECRET` (new, `openssl rand -base64 32`), `RESEND_API_KEY`, `EMAIL_FROM=Pogramy <no-reply@mail.pogramy.app>`, `EMAIL_REPLY_TO=kontakt@pogramy.app`. `PORT` is set by Railway.
+- The image runs as the unprivileged `node` user with read-only application files; the API refuses to start with missing or invalid variables.
+
+**Web on Cloudflare Workers** (static assets, no Worker script) — `apps/web/wrangler.jsonc`:
+
+- Build from the repository root: `yarn workspace @pogramy/web build` with `VITE_API_URL=https://api.pogramy.app`; deploy: `yarn workspace @pogramy/web deploy`.
+- Custom domain `pogramy.app`; `www.pogramy.app` redirects to it.
+- Security headers (CSP, HSTS, `X-Frame-Options`, …) come from `apps/web/public/_headers`; `connect-src` in the CSP must match the API URL.
+
 ### Accounts to set up
 
 Domain: `pogramy.app` (Cloudflare Registrar and DNS). These need no code but take time to verify, so they start before the first deployment, which follows the web sign-in screens.

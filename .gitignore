@@ -38,3 +38,6 @@ test-results/
 .DS_Store
 *.log
 .idea/
+
+# Wrangler (Cloudflare) local state
+.wrangler/

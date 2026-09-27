@@ -24,6 +24,7 @@ export default defineConfig(
     "**/generated/",
     "**/routeTree.gen.ts",
     "**/.expo/",
+    "**/.wrangler/",
     ".yarn/",
   ]),
   js.configs.recommended,

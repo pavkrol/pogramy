@@ -31,6 +31,39 @@ class ConsoleEmailSender implements EmailSender {
   }
 }
 
+interface ResendConfig {
+  apiKey: string;
+  from: string;
+  replyTo?: string;
+}
+
+export class ResendEmailSender implements EmailSender {
+  constructor(
+    private readonly config: ResendConfig,
+    private readonly fetchFn: typeof fetch = fetch,
+  ) {}
+
+  async send(email: Email): Promise<void> {
+    const response = await this.fetchFn("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${this.config.apiKey}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        from: this.config.from,
+        to: [email.to],
+        subject: email.subject,
+        text: email.text,
+        ...(this.config.replyTo && { reply_to: this.config.replyTo }),
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    // The status only: the body may echo the recipient (SR-DATA-02).
+    if (!response.ok) throw new Error(`Resend rejected the email: HTTP ${response.status}`);
+  }
+}
+
 export const createEmailSender = (env: Env, log: FastifyBaseLogger): EmailSender => {
   switch (env.NODE_ENV) {
     case "development":
@@ -38,6 +71,11 @@ export const createEmailSender = (env: Env, log: FastifyBaseLogger): EmailSender
     case "test":
       return new MemoryEmailSender();
     case "production":
-      throw new Error("No email provider is configured for production");
+      if (!env.RESEND_API_KEY || !env.EMAIL_FROM) throw new Error("Resend is not configured");
+      return new ResendEmailSender({
+        apiKey: env.RESEND_API_KEY,
+        from: env.EMAIL_FROM,
+        ...(env.EMAIL_REPLY_TO && { replyTo: env.EMAIL_REPLY_TO }),
+      });
   }
 };
