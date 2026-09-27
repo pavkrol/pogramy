@@ -166,10 +166,14 @@ The API runs in a Docker container, so moving to a VPS (e.g. Hetzner + Dokploy) 
 Domain: `pogramy.app` (Cloudflare Registrar and DNS). These need no code but take time to verify, so they start before the first deployment, which follows the web sign-in screens.
 
 - [x] **Resend:** account; sending domain `mail.pogramy.app` verified (DNS records added in Cloudflare).
-- [ ] **Resend:** API key (sending access only) into the Railway environment variables — at deployment.
+- [x] **Resend:** API key (sending access only) in the Railway environment variables.
+- [x] **First deployment** (2026-09-27): API on `api.pogramy.app` (Railway), web on `pogramy.app` (Cloudflare Workers), `www` redirects to it; sign-up, email verification and magic link work in production.
+- [ ] **After the first deployment:** log the client IP resolved by Fastify and confirm `TRUST_PROXY_HOPS=1` gives the real one (SR-AUTH-06); an error screen when the API is unreachable; Railway `watchPatterns`, so web-only changes do not redeploy the API; decide how the web deploy waits for green CI (Cloudflare builds do not wait today).
+- [ ] **Before the public launch:** consider proxying `api.pogramy.app` through Cloudflare (DDoS protection, WAF); needs a new `TRUST_PROXY_HOPS` value and a rate-limit check.
 - [x] **Cloudflare Email Routing:** `kontakt@pogramy.app` forwarded to the owner's mailbox (contact address for replies, `SECURITY.md` and the privacy policy).
 - [ ] **Replies from `kontakt@pogramy.app`:** before the public launch, set up Gmail "Send mail as" through Resend SMTP (verify `pogramy.app` in Resend, a separate API key for Gmail), so replies to players do not reveal the owner's private address.
 - [x] **DMARC** on `pogramy.app` with `p=none`; reports collected by Cloudflare DMARC Management.
+- [x] **Deliverability** (2026-09-27): the verification email lands in the Gmail inbox; SPF, DKIM and DMARC all pass.
 - [ ] **DMARC:** 2–4 weeks after the app starts sending email, review the reports; if legitimate mail (Resend, forwarding) passes, move to `p=quarantine`, then `p=reject`.
 - [ ] **Apple Developer Program** (Individual, USD 99/year):
   - enrolment; trader status for the EU (Digital Services Act) declared in App Store Connect,
