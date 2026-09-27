@@ -89,18 +89,16 @@ const themeInline = [
 
 const css = `/* Generated from tokens.json by scripts/build.ts. Do not edit. */
 
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
+  color-scheme: light;
 ${themeVariables("light").join("\n")}
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-${themeVariables("dark")
-  .map((line) => `  ${line}`)
-  .join("\n")}
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+${themeVariables("dark").join("\n")}
 }
 
 @theme inline {

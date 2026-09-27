@@ -60,6 +60,7 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 
 - `import type` for type-only imports (`verbatimModuleSyntax` enforces it).
 - Functions as arrow functions (`const parseEnv = () => …`), never `function` declarations; enforced by `prefer-arrow-functions`. Imports are sorted by `simple-import-sort` (autofix).
+- Every `if` / `else` body is a braced block, even a single `return` (`curly: all`); no one-line `if (x) return …`.
 - No `any`: use `unknown` and narrow. Prefer type guards to casts.
 - Prefer string-literal unions and generated enums to bare `string`.
 - `noUncheckedIndexedAccess` is on: handle `undefined` from index access instead of asserting it away.

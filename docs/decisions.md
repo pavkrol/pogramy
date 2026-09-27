@@ -8,6 +8,14 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-059 · Theme: light by default, switched in the app
+
+- **Date:** 2026-09-27
+- **Status:** accepted; replaces the "dark theme follows the system setting" point of D-056
+- **Decision:** the web app starts in the light theme regardless of the system setting; a sun/moon button (welcome screen, auth screens, „Twój tydzień") switches to dark, and the choice is kept in the browser (`localStorage`). The generated theme puts the dark tokens under `[data-theme="dark"]`; a small `/theme.js` applies the saved choice before the first render (an inline script would break the CSP).
+- **Reason:** the light palette is the primary design; players who prefer dark can still choose it.
+- **Rejected options:** following `prefers-color-scheme` (dark by surprise for many phones); a three-way light/dark/system switch (more UI for little gain in v1).
+
 ## D-058 · Web auth screens: a sheet over the welcome screen; error screens for a failed session check
 
 - **Date:** 2026-09-27
@@ -42,7 +50,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 - **Decision:**
   - React Compiler 1.0 through Babel (`reactCompilerPreset` with `@rolldown/plugin-babel`); the native Rust port for Vite 8 is experimental, so it waits,
   - `packages/tokens` holds a copy of the design system's `tokens.json`; `scripts/build.ts` generates `theme.css` (shadcn/ui variable names, Tailwind v4 `@theme`), and CI fails when the committed file is stale. Legacy tokens (`hero*`, `glass*`, `court-line`, `highlight*`) are not generated,
-  - the dark theme follows the system setting (`prefers-color-scheme`, D-015); there is no in-app switch yet,
+  - the dark theme follows the system setting (`prefers-color-scheme`, D-015); there is no in-app switch yet (superseded by D-059),
   - `cn` is created in `src/lib/utils.ts` with the token type styles as font sizes; importing `cn` directly is a lint error,
   - auth rules shared by the API and the clients (password length, email) live in `packages/validation`,
   - ESLint for the web: `@eslint-react`, `react-hooks` (includes the React Compiler rules), `react-refresh`, `jsx-a11y`, TanStack Query and Router plugins; `@vitest/eslint-plugin` for tests and `simple-import-sort` everywhere. Rules for raw HTML, `javascript:` URLs and unsafe `target="_blank"` are errors (SR-CLIENT-01, -02).

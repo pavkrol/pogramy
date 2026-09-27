@@ -46,6 +46,7 @@ export default defineConfig(
         "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
+      curly: ["error", "all"],
       "simple-import-sort/imports": "error",
       "simple-import-sort/exports": "error",
       "prefer-arrow-functions/prefer-arrow-functions": ["error", { returnStyle: "unchanged" }],

@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { ThemeToggle } from "@/shared/components/theme-toggle";
 import { Wordmark } from "@/shared/components/wordmark";
 import { useIsDesktop } from "@/shared/hooks/use-media-query";
 import { Button } from "@/shared/ui/button";
@@ -14,7 +15,10 @@ import { WelcomeScreen } from "./welcome-screen";
 const DesktopLayout = ({ children }: { children: ReactNode }) => (
   <div className="flex min-h-dvh items-center justify-between gap-12 bg-app px-22">
     <div className="sticky top-0 flex h-dvh w-130 shrink-0 flex-col justify-between pt-10 pb-12">
-      <Wordmark />
+      <header className="-mt-2.5 flex items-center justify-between">
+        <Wordmark />
+        <ThemeToggle />
+      </header>
       <div className="flex flex-col gap-9">
         <div className="flex flex-col gap-3.5">
           <p className="text-display">{HEADLINE}</p>
