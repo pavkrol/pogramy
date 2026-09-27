@@ -10,6 +10,7 @@ export const buttonVariants = cva(
       variant: {
         primary: "bg-primary text-primary-foreground hover:brightness-92",
         secondary: "bg-secondary text-secondary-foreground hover:brightness-92",
+        outline: "border-2 border-neutral-border bg-card text-foreground hover:bg-selected",
         ghost: "text-foreground hover:bg-selected",
         destructive: "bg-destructive text-error-foreground hover:brightness-92",
         link: "text-foreground underline underline-offset-4",
@@ -18,6 +19,7 @@ export const buttonVariants = cva(
         sm: "h-control-sm px-3.5 text-body-sm font-bold",
         md: "h-control-md px-4.5",
         lg: "h-control-lg w-full px-6 text-body font-bold",
+        icon: "size-control-md",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

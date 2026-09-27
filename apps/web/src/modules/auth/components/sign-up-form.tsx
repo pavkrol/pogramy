@@ -1,31 +1,24 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type SignUpInput, signUpSchema } from "@pogramy/validation";
+import type { UseMutationResult } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 
+import { PasswordField } from "@/shared/components/password-field";
 import { TextField } from "@/shared/components/text-field";
-import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
+import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
 import { authErrorMessage } from "../auth-errors";
-import { useSignUp } from "../hooks";
 
-export const SignUpForm = () => {
-  const signUp = useSignUp();
-  const { register, handleSubmit, formState, getValues } = useForm<SignUpInput>({
+export const SignUpForm = ({
+  signUp,
+}: {
+  signUp: UseMutationResult<unknown, Error, SignUpInput>;
+}) => {
+  const { register, handleSubmit, formState } = useForm<SignUpInput>({
     resolver: zodResolver(signUpSchema),
     mode: "onBlur",
   });
-
-  if (signUp.isSuccess) {
-    return (
-      <Alert tone="success">
-        <AlertTitle>Sprawdź skrzynkę</AlertTitle>
-        <AlertDescription>
-          Wysłaliśmy link na {getValues("email")}. Kliknij go, żeby potwierdzić adres.
-        </AlertDescription>
-      </Alert>
-    );
-  }
 
   return (
     <form
@@ -42,6 +35,7 @@ export const SignUpForm = () => {
         id="displayName"
         label="Imię lub pseudonim"
         autoComplete="nickname"
+        description="Tak zobaczą Cię inni gracze."
         error={formState.errors.displayName}
         {...register("displayName")}
       />
@@ -50,14 +44,15 @@ export const SignUpForm = () => {
         label="E-mail"
         type="email"
         autoComplete="email"
+        placeholder="ty@example.com"
         error={formState.errors.email}
         {...register("email")}
       />
-      <TextField
+      <PasswordField
         id="password"
-        label="Hasło (co najmniej 10 znaków)"
-        type="password"
+        label="Hasło"
         autoComplete="new-password"
+        placeholder="Co najmniej 10 znaków"
         error={formState.errors.password}
         {...register("password")}
       />

@@ -84,6 +84,7 @@ export const createAuth = (env: Env, db: Db, email: EmailSender) => {
       minPasswordLength: PASSWORD_MIN_LENGTH,
       maxPasswordLength: PASSWORD_MAX_LENGTH,
       revokeSessionsOnPasswordReset: true, // SR-AUTH-12
+      resetPasswordTokenExpiresIn: 60 * 60, // SR-AUTH-10
       sendResetPassword: async ({ user, token }) => {
         await email.send(
           resetPasswordEmail(user.email, authLink(env.WEB_URL, "/auth/reset-password", token)),
@@ -94,6 +95,7 @@ export const createAuth = (env: Env, db: Db, email: EmailSender) => {
       sendOnSignUp: true,
       sendOnSignIn: true,
       autoSignInAfterVerification: true,
+      expiresIn: 60 * 60 * 24, // SR-AUTH-10; the sign-up screen says 24 hours
       sendVerificationEmail: async ({ user, token }) => {
         await email.send(
           verificationEmail(user.email, authLink(env.WEB_URL, "/auth/verify-email", token)),

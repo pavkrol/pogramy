@@ -1,20 +1,11 @@
-import { Screen } from "@/shared/components/screen";
-import { TextLink } from "@/shared/components/text-link";
-
-import { EmailRequestForm } from "../components/email-request-form";
+import { EmailLinkFlow } from "../components/email-link-flow";
 import { useRequestPasswordReset } from "../hooks";
 
-export const ForgotPasswordPage = () => {
-  const request = useRequestPasswordReset();
-
-  return (
-    <Screen title="Nowe hasło">
-      <EmailRequestForm
-        request={request}
-        submitLabel="Wyślij link"
-        sentMessage="Jeśli masz konto w Pogramach, za chwilę dostaniesz link do ustawienia nowego hasła."
-      />
-      <TextLink to="/sign-in">Wróć do logowania</TextLink>
-    </Screen>
-  );
-};
+export const ForgotPasswordPage = () => (
+  <EmailLinkFlow
+    title="Nie pamiętasz hasła?"
+    description="Podaj e-mail konta. Wyślemy link do ustawienia nowego hasła."
+    sentDescription="Jeśli masz konto, za chwilę dostaniesz link do ustawienia nowego hasła."
+    request={useRequestPasswordReset()}
+  />
+);

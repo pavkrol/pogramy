@@ -1,0 +1,65 @@
+import type { MagicLinkInput } from "@pogramy/validation";
+import type { UseMutationResult } from "@tanstack/react-query";
+import { MailCheck } from "lucide-react";
+import { useState } from "react";
+
+import { Alert, AlertTitle } from "@/shared/ui/alert";
+import { Button } from "@/shared/ui/button";
+
+import { authErrorMessage } from "../auth-errors";
+import { AuthHeader } from "./auth-header";
+import { BackToSignIn } from "./auth-links";
+import { AuthResult } from "./auth-result";
+import { EmailRequestForm } from "./email-request-form";
+
+interface EmailLinkFlowProps {
+  title: string;
+  description: string;
+  sentDescription: string;
+  request: UseMutationResult<unknown, Error, MagicLinkInput>;
+}
+
+// The answer is the same whether or not the account exists (SR-AUTH-15).
+export const EmailLinkFlow = ({
+  title,
+  description,
+  sentDescription,
+  request,
+}: EmailLinkFlowProps) => {
+  const [sentTo, setSentTo] = useState<MagicLinkInput | null>(null);
+  const send = (input: MagicLinkInput) =>
+    request.mutate(input, { onSuccess: () => setSentTo(input) });
+
+  return (
+    <div className="flex flex-col gap-7">
+      {sentTo ? (
+        <AuthResult
+          icon={MailCheck}
+          tone="info"
+          title="Sprawdź skrzynkę"
+          description={sentDescription}
+        >
+          {request.isError && (
+            <Alert tone="error">
+              <AlertTitle>{authErrorMessage(request.error)}</AlertTitle>
+            </Alert>
+          )}
+          <Button
+            variant="outline"
+            className="w-full"
+            disabled={request.isPending}
+            onClick={() => send(sentTo)}
+          >
+            Wyślij ponownie
+          </Button>
+        </AuthResult>
+      ) : (
+        <>
+          <AuthHeader title={title} description={description} />
+          <EmailRequestForm onSubmit={send} pending={request.isPending} error={request.error} />
+        </>
+      )}
+      <BackToSignIn />
+    </div>
+  );
+};

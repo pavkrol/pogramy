@@ -8,6 +8,20 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-058 · Web auth screens: a sheet over the welcome screen; error screens for a failed session check
+
+- **Date:** 2026-09-27
+- **Status:** accepted; refines the auth screens of D-055
+- **Decision:**
+  - `/` shows the welcome screen when signed out and „Twój tydzień" ("Your week") when signed in,
+  - on phones, sign-in, sign-up and the email-link screens open as a near full-height bottom sheet (Base UI Drawer) over the welcome screen; on desktop (≥1024 px) the welcome content is the left column and the form a card on the right,
+  - every screen keeps its own URL (`/sign-in`, `/sign-up`, …), so back and refresh work; closing the sheet (button, backdrop, Esc) returns to `/`; no swipe-to-dismiss,
+  - Google and Apple buttons are shown but disabled until the providers are configured,
+  - a failed session check (offline, server unreachable, 5xx) shows an error screen with a retry instead of treating the player as signed out; unknown addresses show a 404 screen,
+  - link lifetimes: email verification 24 hours, password reset 1 hour, magic link 5 minutes.
+- **Reason:** the sheet keeps the welcome context on phones and one layout serves every auth state; URLs per screen keep email links and browser navigation simple. Treating a failed check as "signed out" would send signed-in players to the sign-in form when the network drops.
+- **Rejected options:** full-page auth screens on phones (loses the welcome context); one route with the sheet state in component state (back and refresh would not work); swipe-to-dismiss (conflicts with scrolling a long form).
+
 ## D-057 · Database backups: our own encrypted dumps in Cloudflare R2
 
 - **Date:** 2026-09-27

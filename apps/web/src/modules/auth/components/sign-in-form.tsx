@@ -3,7 +3,9 @@ import { type SignInInput, signInSchema } from "@pogramy/validation";
 import { useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 
+import { PasswordField } from "@/shared/components/password-field";
 import { TextField } from "@/shared/components/text-field";
+import { TextLink } from "@/shared/components/text-link";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
@@ -34,14 +36,19 @@ export const SignInForm = () => {
         label="E-mail"
         type="email"
         autoComplete="email"
+        placeholder="ty@example.com"
         error={formState.errors.email}
         {...register("email")}
       />
-      <TextField
+      <PasswordField
         id="password"
         label="Hasło"
-        type="password"
         autoComplete="current-password"
+        labelAside={
+          <TextLink to="/forgot-password" className="text-caption font-bold">
+            Nie pamiętasz hasła?
+          </TextLink>
+        }
         error={formState.errors.password}
         {...register("password")}
       />

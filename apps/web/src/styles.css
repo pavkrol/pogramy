@@ -29,6 +29,15 @@
     U+A720-A7FF;
 }
 
+@utility bg-app {
+  background-image: linear-gradient(
+    to bottom,
+    var(--bg-gradient-top),
+    var(--bg-gradient-mid) 55%,
+    var(--bg-gradient-bottom)
+  );
+}
+
 @layer base {
   * {
     @apply border-border outline-ring;

@@ -5,7 +5,7 @@ import { tokenSearchSchema } from "@/modules/auth/schemas";
 
 const MagicLinkCallbackRoute = () => <MagicLinkCallbackPage token={Route.useSearch().token} />;
 
-export const Route = createFileRoute("/auth/magic-link")({
+export const Route = createFileRoute("/_auth/auth/magic-link")({
   validateSearch: tokenSearchSchema,
   component: MagicLinkCallbackRoute,
 });

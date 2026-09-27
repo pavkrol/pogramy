@@ -13,12 +13,12 @@ One concept = one name in the UI, in the docs and in the code. The UI is Polish-
 
 ## Relationships
 
-| Term (EN)               | UI (PL)                             | In code         | Definition                                                                                                                                                                                                      |
-| ----------------------- | ----------------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Friend                  | Znajomy                             | `Friendship`    | A mutual relationship created when a friend request is accepted. A friend is shown among available players regardless of club (D-012).                                                                          |
-| Friend request          | Zaproszenie do znajomych            | `FriendRequest` | A request to become friends; requires the other party's acceptance.                                                                                                                                             |
-| Followed player         | Obserwowany                         | `Follow`        | A one-way relationship, without the other party's consent. A followed player appears among the follower's available players when available. Visibility without the commitment of friendship.                    |
-| Invite link _(working)_ | Zaproszenie do Pogramów _(robocze)_ | `Referral`      | A single-use link for a specific person, inviting them to create an account. Consumed at sign-up. Creates no relationship — at the end of sign-up the new player can send the inviter a friend request (D-014). |
+| Term (EN)               | UI (PL)                              | In code         | Definition                                                                                                                                                                                                      |
+| ----------------------- | ------------------------------------ | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Friend                  | Znajomy                              | `Friendship`    | A mutual relationship created when a friend request is accepted. A friend is shown among available players regardless of club (D-012).                                                                          |
+| Friend request          | Zaproszenie do znajomych             | `FriendRequest` | A request to become friends; requires the other party's acceptance.                                                                                                                                             |
+| Followed player         | Obserwowany                          | `Follow`        | A one-way relationship, without the other party's consent. A followed player appears among the follower's available players when available. Visibility without the commitment of friendship.                    |
+| Invite link _(working)_ | Zaproszenie do aplikacji _(robocze)_ | `Referral`      | A single-use link for a specific person, inviting them to create an account. Consumed at sign-up. Creates no relationship — at the end of sign-up the new player can send the inviter a friend request (D-014). |
 
 ## Profile
 

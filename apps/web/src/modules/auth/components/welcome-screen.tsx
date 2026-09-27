@@ -1,0 +1,29 @@
+import { Link } from "@tanstack/react-router";
+
+import { Wordmark } from "@/shared/components/wordmark";
+import { buttonVariants } from "@/shared/ui/button";
+
+import { HEADLINE, PITCH } from "../constants";
+import { WeekPreview } from "./week-preview";
+
+// Phone layout; on desktop the same content is the left column of AuthLayout.
+export const WelcomeScreen = () => (
+  <div className="flex h-dvh min-h-150 flex-col overflow-hidden bg-app px-5 pt-14 pb-8">
+    <Wordmark />
+    <main className="flex min-h-0 flex-1 flex-col">
+      <div className="flex flex-col gap-3 pt-10">
+        <h1 className="text-title-1">{HEADLINE}</h1>
+        <p className="text-muted-foreground">{PITCH}</p>
+      </div>
+      <WeekPreview className="mt-8 min-h-0 flex-1 overflow-hidden" />
+      <div className="flex flex-col gap-2.5 pt-6">
+        <Link to="/sign-up" className={buttonVariants({ size: "lg" })}>
+          Załóż konto
+        </Link>
+        <Link to="/sign-in" className={buttonVariants({ variant: "outline", size: "lg" })}>
+          Mam już konto
+        </Link>
+      </div>
+    </main>
+  </div>
+);

@@ -1,11 +1,14 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
 
-import { authClient } from "@/shared/session/auth-client";
+import { authClient } from "./auth-client";
+import { AuthRequestError } from "./auth-request";
 
 export const sessionQuery = queryOptions({
   queryKey: ["session"],
   queryFn: async () => {
-    const { data } = await authClient.getSession();
+    // A failed check is an error, not "signed out": the router shows the error screen.
+    const { data, error } = await authClient.getSession();
+    if (error) throw new AuthRequestError(error.code, error.status);
     return data;
   },
 });

@@ -5,7 +5,7 @@ import { tokenSearchSchema } from "@/modules/auth/schemas";
 
 const VerifyEmailRoute = () => <VerifyEmailPage token={Route.useSearch().token} />;
 
-export const Route = createFileRoute("/auth/verify-email")({
+export const Route = createFileRoute("/_auth/auth/verify-email")({
   validateSearch: tokenSearchSchema,
   component: VerifyEmailRoute,
 });

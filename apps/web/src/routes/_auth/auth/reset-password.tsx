@@ -5,7 +5,7 @@ import { tokenSearchSchema } from "@/modules/auth/schemas";
 
 const ResetPasswordRoute = () => <ResetPasswordPage token={Route.useSearch().token} />;
 
-export const Route = createFileRoute("/auth/reset-password")({
+export const Route = createFileRoute("/_auth/auth/reset-password")({
   validateSearch: tokenSearchSchema,
   component: ResetPasswordRoute,
 });

@@ -1,33 +1,23 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type ResetPasswordInput, resetPasswordSchema } from "@pogramy/validation";
+import type { UseMutationResult } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 
-import { TextField } from "@/shared/components/text-field";
-import { TextLink } from "@/shared/components/text-link";
-import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
+import { PasswordField } from "@/shared/components/password-field";
+import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
 import { authErrorMessage } from "../auth-errors";
-import { useResetPassword } from "../hooks";
 
-export const ResetPasswordForm = ({ token }: { token: string }) => {
-  const reset = useResetPassword(token);
+export const ResetPasswordForm = ({
+  reset,
+}: {
+  reset: UseMutationResult<unknown, Error, ResetPasswordInput>;
+}) => {
   const { register, handleSubmit, formState } = useForm<ResetPasswordInput>({
     resolver: zodResolver(resetPasswordSchema),
     mode: "onBlur",
   });
-
-  if (reset.isSuccess) {
-    return (
-      <>
-        <Alert tone="success">
-          <AlertTitle>Hasło zmienione</AlertTitle>
-          <AlertDescription>Zaloguj się nowym hasłem.</AlertDescription>
-        </Alert>
-        <TextLink to="/sign-in">Zaloguj się</TextLink>
-      </>
-    );
-  }
 
   return (
     <form
@@ -40,11 +30,12 @@ export const ResetPasswordForm = ({ token }: { token: string }) => {
           <AlertTitle>{authErrorMessage(reset.error)}</AlertTitle>
         </Alert>
       )}
-      <TextField
+      <PasswordField
         id="password"
-        label="Nowe hasło (co najmniej 10 znaków)"
-        type="password"
+        label="Nowe hasło"
         autoComplete="new-password"
+        placeholder="Co najmniej 10 znaków"
+        description="Co najmniej 10 znaków. Najlepiej kilka słów."
         error={formState.errors.password}
         {...register("password")}
       />

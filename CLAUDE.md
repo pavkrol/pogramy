@@ -30,6 +30,7 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 
 - Everything in the repository is in English: code, identifiers, comments, docs, commit messages.
 - The UI is Polish-first with an English version. UI copy quoted in docs is Polish with an English gloss.
+- Never inflect the name „Pogramy” in Polish. It is a verb ("let's play"), not a plural noun: no „w Pogramach”, „z Pogramami”, „do Pogramów”. Rephrase instead („Jeśli masz konto…”, „Nie możemy połączyć się z serwerem”).
 
 ## Conventions
 

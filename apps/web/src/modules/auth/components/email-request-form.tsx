@@ -1,45 +1,30 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type MagicLinkInput, magicLinkSchema } from "@pogramy/validation";
-import type { UseMutationResult } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 
 import { TextField } from "@/shared/components/text-field";
-import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
+import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
 import { authErrorMessage } from "../auth-errors";
 
 interface EmailRequestFormProps {
-  request: UseMutationResult<unknown, Error, MagicLinkInput>;
-  submitLabel: string;
-  sentMessage: string;
+  onSubmit: (input: MagicLinkInput) => void;
+  pending: boolean;
+  error: Error | null;
 }
 
-// The answer is the same whether or not the account exists (SR-AUTH-15).
-export const EmailRequestForm = ({ request, submitLabel, sentMessage }: EmailRequestFormProps) => {
+export const EmailRequestForm = ({ onSubmit, pending, error }: EmailRequestFormProps) => {
   const { register, handleSubmit, formState } = useForm<MagicLinkInput>({
     resolver: zodResolver(magicLinkSchema),
     mode: "onBlur",
   });
 
-  if (request.isSuccess) {
-    return (
-      <Alert tone="success">
-        <AlertTitle>Sprawdź skrzynkę</AlertTitle>
-        <AlertDescription>{sentMessage}</AlertDescription>
-      </Alert>
-    );
-  }
-
   return (
-    <form
-      className="flex flex-col gap-4"
-      onSubmit={handleSubmit((input) => request.mutate(input))}
-      noValidate
-    >
-      {request.isError && (
+    <form className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)} noValidate>
+      {error && (
         <Alert tone="error">
-          <AlertTitle>{authErrorMessage(request.error)}</AlertTitle>
+          <AlertTitle>{authErrorMessage(error)}</AlertTitle>
         </Alert>
       )}
       <TextField
@@ -47,11 +32,12 @@ export const EmailRequestForm = ({ request, submitLabel, sentMessage }: EmailReq
         label="E-mail"
         type="email"
         autoComplete="email"
+        placeholder="ty@example.com"
         error={formState.errors.email}
         {...register("email")}
       />
-      <Button type="submit" size="lg" disabled={request.isPending}>
-        {submitLabel}
+      <Button type="submit" size="lg" disabled={pending}>
+        Wyślij link
       </Button>
     </form>
   );

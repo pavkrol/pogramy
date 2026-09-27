@@ -1,20 +1,11 @@
-import { Screen } from "@/shared/components/screen";
-import { TextLink } from "@/shared/components/text-link";
-
-import { EmailRequestForm } from "../components/email-request-form";
+import { EmailLinkFlow } from "../components/email-link-flow";
 import { useRequestMagicLink } from "../hooks";
 
-export const MagicLinkPage = () => {
-  const request = useRequestMagicLink();
-
-  return (
-    <Screen title="Zaloguj się linkiem">
-      <EmailRequestForm
-        request={request}
-        submitLabel="Wyślij link"
-        sentMessage="Jeśli masz konto w Pogramach, za chwilę dostaniesz link do logowania. Działa 5 minut."
-      />
-      <TextLink to="/sign-in">Wróć do logowania</TextLink>
-    </Screen>
-  );
-};
+export const MagicLinkPage = () => (
+  <EmailLinkFlow
+    title="Zaloguj się linkiem"
+    description="Wyślemy Ci link. Klikasz i jesteś zalogowany, bez hasła."
+    sentDescription="Jeśli masz konto, za chwilę dostaniesz link do logowania. Działa 5 minut."
+    request={useRequestMagicLink()}
+  />
+);
