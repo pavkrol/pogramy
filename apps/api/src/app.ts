@@ -37,6 +37,24 @@ export const buildApp = async (
     trustProxy: (_address: string, hop: number) => hop < env.TRUST_PROXY_HOPS,
   });
 
+  // TEMPORARY: diagnose the proxy chain for client IPs; remove after the check.
+  app.addHook("onRequest", (request, _reply, done) => {
+    if (!request.url.includes("ipdiag=")) {
+      done();
+      return;
+    }
+    request.log.info(
+      {
+        forwardedFor: request.headers["x-forwarded-for"],
+        realIp: request.headers["x-real-ip"],
+        socket: request.socket.remoteAddress,
+        resolvedIp: request.ip,
+      },
+      "ip diagnostics",
+    );
+    done();
+  });
+
   const auth = createAuth(env, db, options.email ?? createEmailSender(env, app.log));
 
   await app.register(cors, {
