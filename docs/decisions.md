@@ -8,6 +8,19 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-057 · Database backups: our own encrypted dumps in Cloudflare R2
+
+- **Date:** 2026-09-27
+- **Status:** accepted; implemented before the first real users
+- **Decision:**
+  - a small service in the same Railway project runs `pg_dump` on a schedule (daily) over the private network, so the database stays unreachable from the internet (SR-INFRA-03),
+  - each dump is encrypted with a public key (e.g. `age`) before upload; the private key is kept in the password manager, never in Railway,
+  - dumps go to Cloudflare R2; an R2 lifecycle rule deletes them after 30 days, so deleted data leaves backups within that period (D-048, SR-DATA-08),
+  - a restore (download, decrypt, restore into a local database) is tested once before release (SR-INFRA-04).
+- **Reason:** Railway offers backups and point-in-time recovery only on the Pro plan, which costs several times the rest of the infrastructure. R2 has a free tier and no egress fees, and the Cloudflare account already exists.
+- **Rejected options:** the Railway Pro plan (cost); dumps from GitHub Actions (the database would have to be reachable from outside or through a tunnel with a token in CI).
+- **To check at implementation:** whether an existing Railway template for Postgres-to-S3 backups can be used (and whether it encrypts), or a small custom container is simpler.
+
 ## D-056 · Web skeleton: React Compiler through Babel, generated theme, ESLint plugins
 
 - **Date:** 2026-09-26

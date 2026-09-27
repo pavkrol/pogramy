@@ -133,15 +133,16 @@ Rules:
 
 ## Infrastructure and costs
 
-| Item                  | Service                                 | Cost                                                                  |
-| --------------------- | --------------------------------------- | --------------------------------------------------------------------- |
-| API + background jobs | Railway (EU region), spending limit set | Hobby USD 5/month with USD 5 usage included, realistically ~USD 10–15 |
-| PostgreSQL            | Railway (same private network)          | within usage                                                          |
-| Web                   | Cloudflare (static)                     | 0                                                                     |
-| Email                 | Resend                                  | 0 up to 3,000/month and 100/day                                       |
-| Push                  | Expo Push Service                       | 0                                                                     |
-| App Store             | Apple Developer Program                 | USD 99/year                                                           |
-| Google Play           | developer account                       | USD 25 one-off                                                        |
+| Item                  | Service                                          | Cost                                                                  |
+| --------------------- | ------------------------------------------------ | --------------------------------------------------------------------- |
+| API + background jobs | Railway (EU region), spending limit set          | Hobby USD 5/month with USD 5 usage included, realistically ~USD 10–15 |
+| PostgreSQL            | Railway (same private network)                   | within usage                                                          |
+| Database backups      | own encrypted `pg_dump` to Cloudflare R2 (D-057) | 0 within the R2 free tier                                             |
+| Web                   | Cloudflare (static)                              | 0                                                                     |
+| Email                 | Resend                                           | 0 up to 3,000/month and 100/day                                       |
+| Push                  | Expo Push Service                                | 0                                                                     |
+| App Store             | Apple Developer Program                          | USD 99/year                                                           |
+| Google Play           | developer account                                | USD 25 one-off                                                        |
 
 The API runs in a Docker container, so moving to a VPS (e.g. Hetzner + Dokploy) stays easy.
 
@@ -149,7 +150,12 @@ The API runs in a Docker container, so moving to a VPS (e.g. Hetzner + Dokploy) 
 
 Domain: `pogramy.app` (Cloudflare Registrar and DNS). These need no code but take time to verify, so they start before the first deployment, which follows the web sign-in screens.
 
-- [ ] **Resend:** account; add `pogramy.app` and its DNS records in Cloudflare (SPF, DKIM, DMARC); API key into the Railway environment variables.
+- [x] **Resend:** account; sending domain `mail.pogramy.app` verified (DNS records added in Cloudflare).
+- [ ] **Resend:** API key (sending access only) into the Railway environment variables — at deployment.
+- [x] **Cloudflare Email Routing:** `kontakt@pogramy.app` forwarded to the owner's mailbox (contact address for replies, `SECURITY.md` and the privacy policy).
+- [ ] **Replies from `kontakt@pogramy.app`:** before the public launch, set up Gmail "Send mail as" through Resend SMTP (verify `pogramy.app` in Resend, a separate API key for Gmail), so replies to players do not reveal the owner's private address.
+- [x] **DMARC** on `pogramy.app` with `p=none`; reports collected by Cloudflare DMARC Management.
+- [ ] **DMARC:** 2–4 weeks after the app starts sending email, review the reports; if legitimate mail (Resend, forwarding) passes, move to `p=quarantine`, then `p=reject`.
 - [ ] **Apple Developer Program** (Individual, USD 99/year):
   - enrolment; trader status for the EU (Digital Services Act) declared in App Store Connect,
   - Sign in with Apple: App ID, Services ID for the web, a key for the client secret JWT and for token revocation (SR-AUTH-14),
