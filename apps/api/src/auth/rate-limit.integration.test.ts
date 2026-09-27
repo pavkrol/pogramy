@@ -9,7 +9,7 @@ beforeAll(async () => {
     NODE_ENV: "production",
     API_URL: "https://api.example.test",
     WEB_URL: "https://example.test",
-    TRUST_PROXY_HOPS: "1",
+    TRUST_PROXY_HOPS: "2",
     RESEND_API_KEY: "re_unused_in_this_test",
     EMAIL_FROM: "Pogramy <no-reply@mail.pogramy.app>",
   });
@@ -28,23 +28,31 @@ const attempt = (forwardedFor: string) =>
     { origin: "https://example.test", "x-forwarded-for": forwardedFor },
   );
 
+// Chains as seen on Railway: "client, CDN edge", with the internal proxy as the socket peer.
 describe("rate limiting (SR-AUTH-06)", () => {
   it("limits sign-in attempts per client IP and stores the counters in the database", async () => {
     const statuses = [];
-    for (let i = 0; i < 4; i++) statuses.push((await attempt("203.0.113.7")).statusCode);
+    for (let i = 0; i < 4; i++) {
+      statuses.push((await attempt("203.0.113.7, 152.233.43.33")).statusCode);
+    }
 
     expect(statuses.slice(0, 3)).not.toContain(429);
     expect(statuses[3]).toBe(429);
     expect(await t.db.rateLimit.count()).toBeGreaterThan(0);
   });
 
-  it("cannot be bypassed by a client-supplied X-Forwarded-For chain", async () => {
-    const response = await attempt("198.51.100.99, 203.0.113.7");
-    expect(response.statusCode).toBe(429);
+  it("keys on the client, not on the CDN node", async () => {
+    expect((await attempt("203.0.113.7, 152.233.43.34")).statusCode).toBe(429);
+    expect((await attempt("203.0.113.7")).statusCode).toBe(429);
   });
 
-  it("counts other clients separately", async () => {
-    const response = await attempt("203.0.113.8");
+  it("counts other clients behind the same CDN node separately", async () => {
+    const response = await attempt("203.0.113.8, 152.233.43.33");
     expect(response.statusCode).not.toBe(429);
+  });
+
+  it("ignores extra addresses in front of the client", async () => {
+    const response = await attempt("198.51.100.99, 203.0.113.7, 152.233.43.33");
+    expect(response.statusCode).toBe(429);
   });
 });

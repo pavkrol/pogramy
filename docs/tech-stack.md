@@ -152,7 +152,7 @@ The API runs in a Docker container, so moving to a VPS (e.g. Hetzner + Dokploy) 
 
 - Config as code: `apps/api/railway.json` (Dockerfile build, `prisma migrate deploy` as the pre-deploy command, health check on `/health`). In the service settings the Railway config file path is `/apps/api/railway.json` (it does not follow a root directory setting).
 - Region EU; deploy from `main` only after CI passes; custom domain `api.pogramy.app` (CNAME in Cloudflare, DNS only).
-- Variables: `DATABASE_URL` (reference to the Postgres service, private network), `NODE_ENV=production`, `TRUST_PROXY_HOPS=1` (check after the first deploy that the logged client IP is the real one), `API_URL=https://api.pogramy.app`, `WEB_URL=https://pogramy.app`, `COOKIE_DOMAIN=pogramy.app`, `BETTER_AUTH_SECRET` (new, `openssl rand -base64 32`), `RESEND_API_KEY`, `EMAIL_FROM=Pogramy <no-reply@mail.pogramy.app>`, `EMAIL_REPLY_TO=kontakt@pogramy.app`. `PORT` is set by Railway.
+- Variables: `DATABASE_URL` (reference to the Postgres service, private network), `NODE_ENV=production`, `TRUST_PROXY_HOPS=2` (Railway routes traffic through a CDN edge and an internal proxy and strips client-sent `X-Forwarded-For`; checked on 2026-09-27; the logged `clientIp` must stay the real client, not `152.233.…` or `100.64.…`), `API_URL=https://api.pogramy.app`, `WEB_URL=https://pogramy.app`, `COOKIE_DOMAIN=pogramy.app`, `BETTER_AUTH_SECRET` (new, `openssl rand -base64 32`), `RESEND_API_KEY`, `EMAIL_FROM=Pogramy <no-reply@mail.pogramy.app>`, `EMAIL_REPLY_TO=kontakt@pogramy.app`. `PORT` is set by Railway.
 - The image runs as the unprivileged `node` user with read-only application files; the API refuses to start with missing or invalid variables.
 
 **Web on Cloudflare Workers** (static assets, no Worker script) — `apps/web/wrangler.jsonc`:
@@ -168,7 +168,8 @@ Domain: `pogramy.app` (Cloudflare Registrar and DNS). These need no code but tak
 - [x] **Resend:** account; sending domain `mail.pogramy.app` verified (DNS records added in Cloudflare).
 - [x] **Resend:** API key (sending access only) in the Railway environment variables.
 - [x] **First deployment** (2026-09-27): API on `api.pogramy.app` (Railway), web on `pogramy.app` (Cloudflare Workers), `www` redirects to it; sign-up, email verification and magic link work in production.
-- [ ] **After the first deployment:** log the client IP resolved by Fastify and confirm `TRUST_PROXY_HOPS=1` gives the real one (SR-AUTH-06); an error screen when the API is unreachable; Railway `watchPatterns`, so web-only changes do not redeploy the API; decide how the web deploy waits for green CI (Cloudflare builds do not wait today).
+- [x] **Client IP behind Railway** (2026-09-27): the chain is "client, CDN edge" with client-sent headers stripped; `TRUST_PROXY_HOPS=2`; request logs keep a truncated `clientIp` to watch it.
+- [ ] **After the first deployment:** an error screen when the API is unreachable; Railway `watchPatterns`, so web-only changes do not redeploy the API; decide how the web deploy waits for green CI (Cloudflare builds do not wait today).
 - [ ] **Before the public launch:** consider proxying `api.pogramy.app` through Cloudflare (DDoS protection, WAF); needs a new `TRUST_PROXY_HOPS` value and a rate-limit check.
 - [x] **Cloudflare Email Routing:** `kontakt@pogramy.app` forwarded to the owner's mailbox (contact address for replies, `SECURITY.md` and the privacy policy).
 - [ ] **Replies from `kontakt@pogramy.app`:** before the public launch, set up Gmail "Send mail as" through Resend SMTP (verify `pogramy.app` in Resend, a separate API key for Gmail), so replies to players do not reveal the owner's private address.

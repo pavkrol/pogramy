@@ -14,7 +14,7 @@ const EnvSchema = z
       .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
       .default("info"),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-    // Proxies in front of the API (Railway: 1); rate limits key on the resolved IP (SR-AUTH-06).
+    // Railway: 2 (CDN edge + internal proxy; it strips client-sent X-Forwarded-For). SR-AUTH-06.
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 
     API_URL: z.url({ protocol: /^https?$/ }),
