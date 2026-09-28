@@ -8,6 +8,14 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-061 · Web deploy from GitHub Actions after CI passes
+
+- **Date:** 2026-09-28
+- **Status:** accepted
+- **Decision:** the web app is deployed by a `deploy-web` job in `.github/workflows/ci.yml` that runs on pushes to `main` after `check` and `migrations` pass: it builds with `VITE_API_URL=https://api.pogramy.app` and runs `wrangler deploy` with a Cloudflare API token limited to editing Workers. Automatic Workers Builds in Cloudflare are off.
+- **Reason:** Workers Builds deploy on every push and cannot wait for GitHub Actions, so a red commit reached production.
+- **Rejected options:** Workers Builds with its own build checks (duplicates CI); a separate deploy workflow triggered by `workflow_run` (harder to follow than one job with `needs`).
+
 ## D-060 · Screen background fixed to the viewport; content scrolls over it
 
 - **Date:** 2026-09-28
