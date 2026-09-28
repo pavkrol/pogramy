@@ -3,7 +3,6 @@ import { useState } from "react";
 
 import { ThemeToggle } from "@/shared/components/theme-toggle";
 import { Wordmark } from "@/shared/components/wordmark";
-import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
 import { Avatar } from "./avatar";
@@ -35,12 +34,9 @@ export const Sidebar = ({ name, email, onSignOut }: SidebarProps) => {
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
           <Button
             key={id}
-            variant="ghost"
+            variant="nav"
             aria-current={id === active ? "page" : undefined}
-            className={cn(
-              "justify-start",
-              id === active ? "bg-selected" : "font-semibold text-muted-foreground",
-            )}
+            className={id === active ? "bg-selected" : "font-semibold text-muted-foreground"}
             onClick={() => setActive(id)}
           >
             <Icon className="size-4.5" aria-hidden />
@@ -57,7 +53,7 @@ export const Sidebar = ({ name, email, onSignOut }: SidebarProps) => {
           </span>
         </div>
         <ThemeToggle labelled />
-        <Button variant="ghost" className="justify-start" onClick={onSignOut}>
+        <Button variant="nav" onClick={onSignOut}>
           <LogOut className="size-4.5" aria-hidden />
           Wyloguj się
         </Button>

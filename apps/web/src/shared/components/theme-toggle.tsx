@@ -22,10 +22,10 @@ export const ThemeToggle = ({ labelled = false, className }: ThemeToggleProps) =
 
   return (
     <Button
-      variant="ghost"
+      variant={labelled ? "nav" : "ghost"}
       size={labelled ? "md" : "icon"}
       aria-label={labelled ? undefined : label}
-      className={cn(labelled ? "justify-start" : "text-muted-foreground", className)}
+      className={cn(!labelled && "text-muted-foreground", className)}
       onClick={toggle}
     >
       <ThemeIcon theme={theme} className={labelled ? "size-4.5" : "size-5"} />

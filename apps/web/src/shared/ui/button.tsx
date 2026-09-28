@@ -12,6 +12,7 @@ export const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground hover:brightness-92",
         outline: "border-2 border-neutral-border bg-card text-foreground hover:bg-selected",
         ghost: "text-foreground hover:bg-selected",
+        nav: "justify-start rounded-md text-foreground hover:bg-selected",
         destructive: "bg-destructive text-error-foreground hover:brightness-92",
         link: "text-foreground underline underline-offset-4",
       },
