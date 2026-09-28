@@ -17,7 +17,7 @@ export const StatusScreen = ({
   children,
   action,
 }: StatusScreenProps) => (
-  <div className="flex min-h-dvh flex-col bg-app px-5 pt-14 pb-8 lg:px-22 lg:pt-10 lg:pb-10">
+  <div className="flex min-h-dvh flex-col px-5 pt-14 pb-8 lg:px-22 lg:pt-10 lg:pb-10">
     <Wordmark />
     <main className="flex flex-1 flex-col justify-between gap-10 pt-40 lg:items-center lg:justify-center lg:pt-0">
       <div className="flex w-full flex-col gap-5 lg:max-w-110">

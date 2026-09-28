@@ -13,7 +13,7 @@ import { WeekPreview } from "./week-preview";
 import { WelcomeScreen } from "./welcome-screen";
 
 const DesktopLayout = ({ children }: { children: ReactNode }) => (
-  <div className="flex min-h-dvh items-center justify-between gap-12 bg-app px-22">
+  <div className="flex min-h-dvh items-center justify-between gap-12 px-22">
     <div className="sticky top-0 flex h-dvh w-130 shrink-0 flex-col justify-between pt-10 pb-12">
       <header className="-mt-2.5 flex items-center justify-between">
         <Wordmark />

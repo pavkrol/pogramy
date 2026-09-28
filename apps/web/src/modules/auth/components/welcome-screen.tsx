@@ -9,7 +9,7 @@ import { WeekPreview } from "./week-preview";
 
 // Phone layout; on desktop the same content is the left column of AuthLayout.
 export const WelcomeScreen = () => (
-  <div className="flex h-dvh min-h-150 flex-col overflow-hidden bg-app px-5 pt-14 pb-8">
+  <div className="flex h-dvh min-h-150 flex-col overflow-hidden px-5 pt-14 pb-8">
     <header className="-mt-2.5 flex items-center justify-between">
       <Wordmark />
       <ThemeToggle className="-mr-3" />

@@ -8,6 +8,17 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-060 · Screen background fixed to the viewport; content scrolls over it
+
+- **Date:** 2026-09-28
+- **Status:** accepted; refines the single background gradient of D-055
+- **Decision:**
+  - the background gradient is one layer fixed to the screen (`body::before`, `position: fixed`, `100lvh`); page containers are transparent, so cards, fields and buttons scroll over a gradient that stays still,
+  - `html` takes the gradient's bottom colour, so overscroll and the area under the browser's bars continue the background,
+  - two thin fixed strips at the top and bottom edges (gradient top and bottom colours) tint iOS 26 Safari's bars, which sample solid fixed elements, not gradients or `theme-color`.
+- **Reason:** the mockups assume a still background under floating content; with the gradient on the scrolling container it stretched over the whole page and was barely visible, and Safari showed a flat, lighter band under its toolbar.
+- **Rejected options:** `background-attachment: fixed` (ignored by iOS Safari); `theme-color` alone (not reliably honoured by Safari 26); height `100dvh` for the layer (the gradient re-stretches when Safari hides its bars).
+
 ## D-059 · Theme: light by default, switched in the app
 
 - **Date:** 2026-09-27

@@ -29,23 +29,30 @@
     U+A720-A7FF;
 }
 
-@utility bg-app {
-  background-image: linear-gradient(
-    to bottom,
-    var(--bg-gradient-top),
-    var(--bg-gradient-mid) 55%,
-    var(--bg-gradient-bottom)
-  );
-}
-
 @layer base {
   * {
     @apply border-border outline-ring;
   }
+  /* Overscroll and the area under Safari's bars continue the gradient's bottom colour. */
   html {
-    @apply font-sans;
+    @apply bg-bg-gradient-bottom font-sans;
   }
   body {
-    @apply bg-background text-foreground text-body antialiased;
+    @apply text-foreground text-body antialiased;
+  }
+  /* One background fixed to the screen; content scrolls over it (lvh: no jump when Safari hides its bars). */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 100lvh;
+    pointer-events: none;
+    background-image: linear-gradient(
+      to bottom,
+      var(--bg-gradient-top),
+      var(--bg-gradient-mid) 55%,
+      var(--bg-gradient-bottom)
+    );
   }
 }

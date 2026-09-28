@@ -28,7 +28,7 @@ export const WeekPage = () => {
     signOut.mutate(undefined, { onSuccess: () => void navigate({ to: "/" }) });
 
   return (
-    <div className="min-h-dvh bg-app lg:flex lg:h-dvh lg:gap-14 lg:p-4">
+    <div className="min-h-dvh lg:flex lg:h-dvh lg:gap-14 lg:p-4">
       <div className="hidden lg:flex">
         <Sidebar name={name} email={session?.user.email ?? ""} onSignOut={onSignOut} />
       </div>
