@@ -47,7 +47,9 @@ const Invalid = ({ kind }: Pick<TokenVerificationProps, "kind">) => (
 export const TokenVerification = ({ kind, token }: TokenVerificationProps) => {
   const verification = useVerifyToken(kind, token);
 
-  if (!token || verification.isError) return <Invalid kind={kind} />;
+  if (!token || verification.isError) {
+    return <Invalid kind={kind} />;
+  }
 
   if (verification.isPending) {
     return (
@@ -67,7 +69,9 @@ export const TokenVerification = ({ kind, token }: TokenVerificationProps) => {
     );
   }
 
-  if (kind === "magic-link") return <Navigate to="/" replace />;
+  if (kind === "magic-link") {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <AuthResult

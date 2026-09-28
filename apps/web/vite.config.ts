@@ -14,7 +14,9 @@ const preloadFont = (pattern: RegExp): Plugin => ({
     order: "post",
     handler: (_html, context) => {
       const file = Object.keys(context.bundle ?? {}).find((name) => pattern.test(name));
-      if (!file) throw new Error(`No bundled font matches ${String(pattern)}`);
+      if (!file) {
+        throw new Error(`No bundled font matches ${String(pattern)}`);
+      }
       return [
         {
           tag: "link",

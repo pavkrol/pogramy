@@ -33,21 +33,35 @@ const constraintName = (cause: PostgresCause): string | undefined =>
   cause.constraint?.index ?? /constraint "([^"]+)"/.exec(cause.originalMessage ?? "")?.[1];
 
 export const toDomainError = (error: unknown): DomainError | undefined => {
-  if (error instanceof DomainError) return error;
-  if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return undefined;
-  if (error.code === "P2025") return new DomainError("NOT_FOUND");
+  if (error instanceof DomainError) {
+    return error;
+  }
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError)) {
+    return undefined;
+  }
+  if (error.code === "P2025") {
+    return new DomainError("NOT_FOUND");
+  }
 
   const cause = postgresCause(error);
-  if (!cause) return undefined;
+  if (!cause) {
+    return undefined;
+  }
   const mapped = CONSTRAINT_CODES[constraintName(cause) ?? ""];
-  if (mapped) return new DomainError(mapped);
-  if (cause.originalCode === CHECK_VIOLATION) return new DomainError("VALIDATION_FAILED");
+  if (mapped) {
+    return new DomainError(mapped);
+  }
+  if (cause.originalCode === CHECK_VIOLATION) {
+    return new DomainError("VALIDATION_FAILED");
+  }
   return undefined;
 };
 
 export const parseInput = <T>(schema: ZodType<T>, input: unknown): T => {
   const result = schema.safeParse(input);
-  if (result.success) return result.data;
+  if (result.success) {
+    return result.data;
+  }
   throw new DomainError("VALIDATION_FAILED", "Invalid input", {
     fields: result.error.issues.map((issue) => ({
       path: issue.path.join("."),
@@ -68,8 +82,9 @@ const loggable = (error: unknown): Record<string, unknown> => {
       constraint: cause && constraintName(cause),
     };
   }
-  if (error instanceof Error)
+  if (error instanceof Error) {
     return { name: error.name, message: error.message, stack: error.stack };
+  }
   return { value: String(error) };
 };
 
@@ -77,13 +92,17 @@ export const createFormatError =
   (production: boolean, log: FastifyBaseLogger) =>
   (formatted: GraphQLFormattedError, error: unknown): GraphQLFormattedError => {
     const original = unwrapResolverError(error);
-    if (original instanceof DomainError) return formatted;
+    if (original instanceof DomainError) {
+      return formatted;
+    }
 
     const domain = toDomainError(original);
     if (domain) {
       return { message: domain.message, path: formatted.path, extensions: domain.extensions };
     }
-    if (formatted.extensions?.code !== "INTERNAL_SERVER_ERROR") return formatted;
+    if (formatted.extensions?.code !== "INTERNAL_SERVER_ERROR") {
+      return formatted;
+    }
 
     log.error({ error: loggable(original) }, "unexpected GraphQL error");
     return production

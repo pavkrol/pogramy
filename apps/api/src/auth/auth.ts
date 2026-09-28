@@ -113,7 +113,9 @@ export const createAuth = (env: Env, db: Db, email: EmailSender) => {
               where: { id: session.userId },
               select: { suspendedAt: true, deletedAt: true },
             });
-            if (!player || player.suspendedAt || player.deletedAt) return false;
+            if (!player || player.suspendedAt || player.deletedAt) {
+              return false;
+            }
             return { data: session };
           },
         },
@@ -131,7 +133,9 @@ export const createAuth = (env: Env, db: Db, email: EmailSender) => {
             where: { email: to.toLowerCase() },
             select: { deletedAt: true, suspendedAt: true },
           });
-          if (!player || player.deletedAt || player.suspendedAt) return;
+          if (!player || player.deletedAt || player.suspendedAt) {
+            return;
+          }
           await email.send(magicLinkEmail(to, authLink(env.WEB_URL, "/auth/magic-link", token)));
         },
       }),

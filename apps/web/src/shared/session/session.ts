@@ -8,7 +8,9 @@ export const sessionQuery = queryOptions({
   queryFn: async () => {
     // A failed check is an error, not "signed out": the router shows the error screen.
     const { data, error } = await authClient.getSession();
-    if (error) throw new AuthRequestError(error.code, error.status);
+    if (error) {
+      throw new AuthRequestError(error.code, error.status);
+    }
     return data;
   },
 });

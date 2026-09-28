@@ -134,7 +134,9 @@ const BLOCKS: [string, string][] = [["zosia", "bartek"]];
 
 const required = (ids: Map<string, string>, key: string): string => {
   const id = ids.get(key);
-  if (!id) throw new Error(`Unknown seed reference: ${key}`);
+  if (!id) {
+    throw new Error(`Unknown seed reference: ${key}`);
+  }
   return id;
 };
 
@@ -249,10 +251,13 @@ const seedRelationships = async (db: Db, ids: Map<string, string>): Promise<void
 };
 
 const main = async (): Promise<void> => {
-  if (process.env.NODE_ENV === "production")
+  if (process.env.NODE_ENV === "production") {
     throw new Error("The dev seed never runs in production");
+  }
   const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL is not set");
+  if (!url) {
+    throw new Error("DATABASE_URL is not set");
+  }
 
   const db = createDb(url);
   try {

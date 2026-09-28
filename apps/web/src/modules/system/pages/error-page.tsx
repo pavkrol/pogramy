@@ -29,7 +29,9 @@ export const ErrorPage = ({ error }: { error: unknown }) => {
   };
 
   useEffect(() => {
-    if (failure.kind !== "offline") return;
+    if (failure.kind !== "offline") {
+      return;
+    }
     const onOnline = () => void router.invalidate();
     window.addEventListener("online", onOnline);
     return () => window.removeEventListener("online", onOnline);

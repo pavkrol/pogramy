@@ -46,7 +46,6 @@ export default defineConfig(
         "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
-      curly: ["error", "all"],
       "simple-import-sort/imports": "error",
       "simple-import-sort/exports": "error",
       "prefer-arrow-functions/prefer-arrow-functions": ["error", { returnStyle: "unchanged" }],
@@ -158,4 +157,6 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
   prettier,
+  // After prettier, which turns curly off; "all" does not conflict with formatting.
+  { rules: { curly: ["error", "all"] } },
 );

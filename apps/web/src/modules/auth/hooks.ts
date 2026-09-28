@@ -46,8 +46,11 @@ export const useVerifyToken = (kind: "email" | "magic-link", token: string) =>
   useQuery({
     queryKey: ["verify", kind, token],
     queryFn: async () => {
-      if (kind === "email") await unwrap(authClient.verifyEmail({ query: { token } }));
-      else await unwrap(authClient.magicLink.verify({ query: { token } }));
+      if (kind === "email") {
+        await unwrap(authClient.verifyEmail({ query: { token } }));
+      } else {
+        await unwrap(authClient.magicLink.verify({ query: { token } }));
+      }
       await refreshSession(queryClient);
       return true;
     },

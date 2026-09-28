@@ -5,7 +5,9 @@ export type RequestFailure =
 
 export const classifyFailure = (error: unknown, online = navigator.onLine): RequestFailure => {
   const status = error instanceof AuthRequestError ? error.status : undefined;
-  if (status) return { kind: "server", status };
+  if (status) {
+    return { kind: "server", status };
+  }
   // fetch() rejects with a TypeError when no response arrives.
   if (error instanceof TypeError || error instanceof AuthRequestError) {
     return online ? { kind: "unreachable" } : { kind: "offline" };

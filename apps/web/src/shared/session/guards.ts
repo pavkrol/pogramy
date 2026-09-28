@@ -8,11 +8,15 @@ export const loadSession = (queryClient: QueryClient) => queryClient.ensureQuery
 
 export const requireSession = async (queryClient: QueryClient) => {
   const session = await loadSession(queryClient);
-  if (!session) throw redirect({ to: "/sign-in" });
+  if (!session) {
+    throw redirect({ to: "/sign-in" });
+  }
   return session;
 };
 
 export const redirectIfSignedIn = async (queryClient: QueryClient) => {
   const session = await loadSession(queryClient);
-  if (session) throw redirect({ to: "/" });
+  if (session) {
+    throw redirect({ to: "/" });
+  }
 };

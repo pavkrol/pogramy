@@ -8,23 +8,31 @@ const invalid = (scalar: string, value: unknown): GraphQLError =>
   });
 
 const stringLiteral = (scalar: string, ast: ValueNode): string => {
-  if (ast.kind !== Kind.STRING) throw invalid(scalar, ast.kind);
+  if (ast.kind !== Kind.STRING) {
+    throw invalid(scalar, ast.kind);
+  }
   return ast.value;
 };
 
 const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
 
 const parseDateTime = (value: unknown): Date => {
-  if (typeof value !== "string" || !ISO_DATE_TIME.test(value)) throw invalid("DateTime", value);
+  if (typeof value !== "string" || !ISO_DATE_TIME.test(value)) {
+    throw invalid("DateTime", value);
+  }
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) throw invalid("DateTime", value);
+  if (Number.isNaN(date.getTime())) {
+    throw invalid("DateTime", value);
+  }
   return date;
 };
 
 export const DateTimeScalar = new GraphQLScalarType<Date, string>({
   name: "DateTime",
   serialize: (value) => {
-    if (!(value instanceof Date) || Number.isNaN(value.getTime())) throw invalid("DateTime", value);
+    if (!(value instanceof Date) || Number.isNaN(value.getTime())) {
+      throw invalid("DateTime", value);
+    }
     return value.toISOString();
   },
   parseValue: parseDateTime,
@@ -34,13 +42,19 @@ export const DateTimeScalar = new GraphQLScalarType<Date, string>({
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 const parseDate = (value: unknown): string => {
-  if (typeof value !== "string") throw invalid("Date", value);
+  if (typeof value !== "string") {
+    throw invalid("Date", value);
+  }
   const match = ISO_DATE.exec(value);
-  if (!match) throw invalid("Date", value);
+  if (!match) {
+    throw invalid("Date", value);
+  }
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
   // Rejects dates such as 2026-02-30 that Date would silently roll over.
   const date = new Date(Date.UTC(year, month - 1, day));
-  if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) throw invalid("Date", value);
+  if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+    throw invalid("Date", value);
+  }
   return value;
 };
 
@@ -55,13 +69,21 @@ const MINUTES_PER_DAY = 24 * 60;
 const LOCAL_TIME = /^(\d{2}):(\d{2})$/;
 
 const parseLocalTime = (value: unknown): number => {
-  if (typeof value !== "string") throw invalid("LocalTime", value);
+  if (typeof value !== "string") {
+    throw invalid("LocalTime", value);
+  }
   const match = LOCAL_TIME.exec(value);
-  if (!match) throw invalid("LocalTime", value);
+  if (!match) {
+    throw invalid("LocalTime", value);
+  }
   const [hours, minutes] = [Number(match[1]), Number(match[2])];
-  if (minutes > 59) throw invalid("LocalTime", value);
+  if (minutes > 59) {
+    throw invalid("LocalTime", value);
+  }
   const total = hours * 60 + minutes;
-  if (total > MINUTES_PER_DAY) throw invalid("LocalTime", value);
+  if (total > MINUTES_PER_DAY) {
+    throw invalid("LocalTime", value);
+  }
   return total;
 };
 

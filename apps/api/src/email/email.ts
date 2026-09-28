@@ -60,7 +60,9 @@ export class ResendEmailSender implements EmailSender {
       signal: AbortSignal.timeout(10_000),
     });
     // The status only: the body may echo the recipient (SR-DATA-02).
-    if (!response.ok) throw new Error(`Resend rejected the email: HTTP ${response.status}`);
+    if (!response.ok) {
+      throw new Error(`Resend rejected the email: HTTP ${response.status}`);
+    }
   }
 }
 
@@ -71,7 +73,9 @@ export const createEmailSender = (env: Env, log: FastifyBaseLogger): EmailSender
     case "test":
       return new MemoryEmailSender();
     case "production":
-      if (!env.RESEND_API_KEY || !env.EMAIL_FROM) throw new Error("Resend is not configured");
+      if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
+        throw new Error("Resend is not configured");
+      }
       return new ResendEmailSender({
         apiKey: env.RESEND_API_KEY,
         from: env.EMAIL_FROM,

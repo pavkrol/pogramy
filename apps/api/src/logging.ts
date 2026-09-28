@@ -3,8 +3,12 @@ import type { FastifyRequest } from "fastify";
 // Enough to tell a client from a proxy, not enough to identify a person (SR-DATA-02).
 export const truncateIp = (ip: string): string => {
   const ipv4 = /^(?:::ffff:)?(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}$/.exec(ip);
-  if (ipv4) return `${ipv4[1]}.0`;
-  if (ip.includes(":")) return `${ip.split(":").slice(0, 4).join(":")}::`;
+  if (ipv4) {
+    return `${ipv4[1]}.0`;
+  }
+  if (ip.includes(":")) {
+    return `${ip.split(":").slice(0, 4).join(":")}::`;
+  }
   return "unknown";
 };
 

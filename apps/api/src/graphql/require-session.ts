@@ -28,7 +28,9 @@ const rootFieldNames = (
       rootFieldNames(selection.selectionSet, fragments, names);
     } else {
       const fragment = fragments.get(selection.name.value);
-      if (fragment) rootFieldNames(fragment.selectionSet, fragments, names);
+      if (fragment) {
+        rootFieldNames(fragment.selectionSet, fragments, names);
+      }
     }
   }
   return names;
@@ -46,13 +48,17 @@ export const requireSession: ApolloServerPlugin<GraphQLContext> = {
   requestDidStart: () =>
     Promise.resolve({
       didResolveOperation: ({ contextValue, operation, document }) => {
-        if (contextValue.viewerId) return Promise.resolve();
+        if (contextValue.viewerId) {
+          return Promise.resolve();
+        }
         const fragments = new Map(
           document.definitions
             .filter((definition) => definition.kind === Kind.FRAGMENT_DEFINITION)
             .map((fragment) => [fragment.name.value, fragment]),
         );
-        if (operation && isPublicOperation(operation, fragments)) return Promise.resolve();
+        if (operation && isPublicOperation(operation, fragments)) {
+          return Promise.resolve();
+        }
         throw new GraphQLError("Sign in required", {
           extensions: { code: "UNAUTHENTICATED", http: { status: 401 } },
         });

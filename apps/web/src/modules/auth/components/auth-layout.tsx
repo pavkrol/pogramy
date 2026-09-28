@@ -44,7 +44,9 @@ const MobileSheet = ({ children }: { children: ReactNode }) => {
         open={open}
         onOpenChange={setOpen}
         onOpenChangeComplete={(isOpen) => {
-          if (!isOpen) void navigate({ to: "/" });
+          if (!isOpen) {
+            void navigate({ to: "/" });
+          }
         }}
       >
         <Drawer.VirtualKeyboardProvider>

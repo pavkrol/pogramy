@@ -25,7 +25,9 @@ const Pill = ({ children }: { children: ReactNode }) => (
 // Decorative sample week on the welcome screen; hidden from assistive technology.
 export const WeekPreview = ({ className }: { className?: string }) => {
   const [today, tomorrow, dayAfter, , fourthDay] = nextDays(5);
-  if (!today || !tomorrow || !dayAfter || !fourthDay) return null;
+  if (!today || !tomorrow || !dayAfter || !fourthDay) {
+    return null;
+  }
 
   return (
     <div aria-hidden className={cn("pointer-events-none select-none", className)}>

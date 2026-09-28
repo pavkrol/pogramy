@@ -17,7 +17,11 @@ const TOO_MANY_REQUESTS = "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponowni
 const GENERIC = "Coś poszło nie tak. Sprawdź połączenie i spróbuj ponownie.";
 
 export const authErrorMessage = (error: unknown) => {
-  if (!(error instanceof AuthRequestError)) return GENERIC;
-  if (error.status === 429) return TOO_MANY_REQUESTS;
+  if (!(error instanceof AuthRequestError)) {
+    return GENERIC;
+  }
+  if (error.status === 429) {
+    return TOO_MANY_REQUESTS;
+  }
   return (error.code && MESSAGES[error.code]) ?? GENERIC;
 };

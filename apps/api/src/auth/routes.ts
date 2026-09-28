@@ -39,10 +39,14 @@ export const authRoutes = (
 
       reply.status(response.status);
       response.headers.forEach((value, name) => {
-        if (name !== "set-cookie") void reply.header(name, value);
+        if (name !== "set-cookie") {
+          void reply.header(name, value);
+        }
       });
       const cookies = response.headers.getSetCookie();
-      if (cookies.length > 0) void reply.header("set-cookie", cookies);
+      if (cookies.length > 0) {
+        void reply.header("set-cookie", cookies);
+      }
       return reply.send(response.body ? await response.text() : null);
     },
   });

@@ -42,13 +42,17 @@ export const resetDatabase = async (db: Db): Promise<void> => {
 export const tokenFromLastEmail = (email: MemoryEmailSender, path: string): string => {
   const sent = email.sent.at(-1);
   const match = sent?.text.match(new RegExp(`${path}\\?token=([^\\s]+)`));
-  if (!match?.[1]) throw new Error(`No ${path} link in the last email`);
+  if (!match?.[1]) {
+    throw new Error(`No ${path} link in the last email`);
+  }
   return decodeURIComponent(match[1]);
 };
 
 export const sessionCookie = (response: LightMyRequestResponse): string => {
   const cookie = response.cookies.find((c) => c.name.endsWith("session_token"));
-  if (!cookie) throw new Error("No session cookie in the response");
+  if (!cookie) {
+    throw new Error("No session cookie in the response");
+  }
   return `${cookie.name}=${cookie.value}`;
 };
 

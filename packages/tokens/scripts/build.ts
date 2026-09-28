@@ -39,9 +39,13 @@ const byName = new Map(colors.map((token) => [token.name, token.value]));
 
 const resolve = (value: string, theme: keyof Themed): string => {
   const reference = /^\{(.+)\}$/.exec(value)?.[1];
-  if (!reference) return value;
+  if (!reference) {
+    return value;
+  }
   const target = byName.get(reference);
-  if (!target) throw new Error(`Unknown token reference: ${value}`);
+  if (!target) {
+    throw new Error(`Unknown token reference: ${value}`);
+  }
   return resolve(target[theme], theme);
 };
 
@@ -50,7 +54,9 @@ const themeVariables = (theme: keyof Themed): string[] => {
   return [
     ...names.map((name) => {
       const value = byName.get(name) ?? byName.get(SHADCN_ALIASES[name] ?? "");
-      if (!value) throw new Error(`No value for ${name}`);
+      if (!value) {
+        throw new Error(`No value for ${name}`);
+      }
       return `  --${name}: ${resolve(value[theme], theme)};`;
     }),
     ...tokens.shadow.tokens.map(
