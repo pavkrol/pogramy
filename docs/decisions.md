@@ -8,6 +8,14 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-063 · Tablets get the phone layout, widened
+
+- **Date:** 2026-09-28
+- **Status:** accepted; refines the breakpoints of D-041
+- **Decision:** on tablets (Tailwind `md:`, 768–1023 px) the web app uses the phone layout and interactions (tap, bottom sheets, account menu under the avatar), with content in a centred column of limited width instead of stretching across the screen. The desktop layout (sidebar, two columns) starts at `lg:` (1024 px). Every new screen is checked at phone, tablet and desktop widths.
+- **Reason:** tablets are used by touch like phones, and the mobile app will reuse the phone screens (D-041); a separate tablet layout would be a third design to maintain alone.
+- **Rejected options:** tablet as a narrow desktop (sidebar collapsed to icons; mouse-oriented layout on a touch screen); phone layout stretched to full width (today's state; forms and cards look broken on tablets).
+
 ## D-062 · Theme switch next to sign-out; a neutral avatar instead of initials
 
 - **Date:** 2026-09-28

@@ -37,7 +37,8 @@ Dependencies go one way: `routes` → `modules` → `shared`. `eslint-plugin-bou
 
 ## Mobile-first RWD
 
-- Unprefixed classes target phones; `md:` (≥768 px) adds tablet, `lg:` (≥1024 px) adds desktop. Design and check the phone layout first.
+- Unprefixed classes target phones; `md:` (≥768 px) adds tablet, `lg:` (≥1024 px) adds desktop. Design and check the phone layout first, then tablet and desktop.
+- Tablets use the phone layout and interactions, with content in a centred column of limited width (D-063); the sidebar and two-column layouts start at `lg:`.
 - Prefer CSS for show/hide and layout changes. Use `useMediaQuery` from `src/shared/hooks` (same breakpoints) only when logic must react to width.
 
 ## Keep it portable to React Native (D-041)
