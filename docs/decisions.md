@@ -8,6 +8,14 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-062 · Theme switch next to sign-out; a neutral avatar instead of initials
+
+- **Date:** 2026-09-28
+- **Status:** accepted; refines where D-059 puts the theme switch
+- **Decision:** on desktop (≥1024 px) the theme switch is a labelled item at the bottom of the sidebar, under the avatar and name, next to „Wyloguj się" ("Sign out"); on phones it is an item in the avatar menu, above „Wyloguj się”. The screen header no longer has a theme button. The player's avatar is a neutral silhouette until profile photos exist.
+- **Reason:** the sidebar and the avatar menu already hold account-level actions, and one setting belongs in one place. A single initial (e.g. „O" for Ola) looked odd.
+- **Rejected options:** the header button on desktop too (two places for one setting); a separate header button on phones (clutters the header); two-letter initials (most players give only a first name).
+
 ## D-061 · Web deploy from GitHub Actions after CI passes
 
 - **Date:** 2026-09-28

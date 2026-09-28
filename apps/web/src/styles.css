@@ -40,6 +40,12 @@
   body {
     @apply text-foreground text-body antialiased;
   }
+  /* Tailwind v4 resets buttons to cursor: default. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
   /* One background fixed to the screen; content scrolls over it (lvh: no jump when Safari hides its bars). */
   body::before {
     content: "";

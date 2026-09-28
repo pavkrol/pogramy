@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CalendarClock } from "lucide-react";
 
-import { ThemeToggle } from "@/shared/components/theme-toggle";
 import { EmptyDay, Timeline, TimelineDay } from "@/shared/components/timeline";
 import { formatDayWithDate, nextDays } from "@/shared/lib/dates";
 import { sessionQuery } from "@/shared/session/session";
@@ -44,10 +43,7 @@ export const WeekPage = () => {
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-1">
-              <ThemeToggle />
-              <AccountMenu name={name} onSignOut={onSignOut} className="lg:hidden" />
-            </div>
+            <AccountMenu onSignOut={onSignOut} className="lg:hidden" />
           </header>
           <section className="flex flex-col gap-3.5 rounded-lg bg-card p-5 shadow-card">
             <div className="flex items-center gap-3">

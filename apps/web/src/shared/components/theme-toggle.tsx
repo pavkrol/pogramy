@@ -1,26 +1,35 @@
 import { Moon, Sun } from "lucide-react";
-import { useState } from "react";
 
-import { applyTheme, currentTheme } from "@/shared/lib/theme";
+import { useTheme } from "@/shared/hooks/use-theme";
+import type { Theme } from "@/shared/lib/theme";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 
-export const ThemeToggle = ({ className }: { className?: string }) => {
-  const [theme, setTheme] = useState(currentTheme);
-  const next = theme === "dark" ? "light" : "dark";
+export const ThemeIcon = ({ theme, className }: { theme: Theme; className?: string }) =>
+  theme === "dark" ? (
+    <Sun className={className} aria-hidden />
+  ) : (
+    <Moon className={className} aria-hidden />
+  );
+
+interface ThemeToggleProps {
+  labelled?: boolean;
+  className?: string;
+}
+
+export const ThemeToggle = ({ labelled = false, className }: ThemeToggleProps) => {
+  const { theme, label, toggle } = useTheme();
 
   return (
     <Button
       variant="ghost"
-      size="icon"
-      aria-label={next === "dark" ? "Włącz ciemny motyw" : "Włącz jasny motyw"}
-      className={cn("text-muted-foreground", className)}
-      onClick={() => {
-        applyTheme(next);
-        setTheme(next);
-      }}
+      size={labelled ? "md" : "icon"}
+      aria-label={labelled ? undefined : label}
+      className={cn(labelled ? "justify-start" : "text-muted-foreground", className)}
+      onClick={toggle}
     >
-      {theme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
+      <ThemeIcon theme={theme} className={labelled ? "size-4.5" : "size-5"} />
+      {labelled && label}
     </Button>
   );
 };
