@@ -86,7 +86,7 @@ describe("POST /graphql", () => {
       payload: { query: "{ clubs { id } }" },
     });
     const body = response.json<{ errors?: { extensions: { code: string } }[] }>();
-    // No resolver yet, so it fails later, but not for lack of a session.
+    // The fake database has no clubs table, so it fails later, but not for lack of a session.
     expect(body.errors?.[0]?.extensions.code).not.toBe("UNAUTHENTICATED");
   });
 });

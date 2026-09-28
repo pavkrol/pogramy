@@ -40,7 +40,7 @@ Inviter and Invitee are roles of the same account, not separate users.
 
 | ID     | Use case                | Actor  | Notes                                                                                                                                                                                        |
 | ------ | ----------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PRO-01 | Complete onboarding     | Player | Required: profile basics and at least one club. Availability suggested, can be skipped (D-024).                                                                                              |
+| PRO-01 | Complete onboarding     | Player | Required: profile basics and at least one club (at most 10, active only). Completed once; later changes go through PRO-02 and AVL-01. Availability suggested, can be skipped (D-024, D-064). |
 | PRO-02 | Edit profile            | Player | Side, experience (ranges), tournament experience (yes/no) (D-039).                                                                                                                           |
 | PRO-03 | View a player's profile | Player | Attendance, game history, „Zwykle odwołuje z dużym wyprzedzeniem" ("Usually cancels well in advance") when it applies (D-049). Actions: follow, add friend, invite to a game, block, report. |
 

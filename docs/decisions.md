@@ -8,6 +8,14 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-064 · Onboarding rules: once, at most 10 active clubs
+
+- **Date:** 2026-09-28
+- **Status:** accepted; refines D-024
+- **Decision:** `completeOnboarding` saves the profile basics and clubs in one transaction and works once; a second call fails with `INVALID_STATE` (later changes: `updateProfile`, `setMyClubs`). A player declares 1–10 clubs, each active and listed once; an unknown or inactive club fails with `VALIDATION_FAILED` on `clubIds`. The name from sign-up is prefilled and can be changed.
+- **Reason:** one clear entry point keeps the "onboarding completed" state simple; a limit on clubs bounds the input (SR-API-07) while staying far above what one player needs.
+- **Rejected options:** onboarding as a repeatable "save profile" (two ways to edit the same data); no limit on clubs.
+
 ## D-063 · Tablets get the phone layout, widened
 
 - **Date:** 2026-09-28

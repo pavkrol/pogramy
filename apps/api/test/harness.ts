@@ -70,14 +70,32 @@ export const signUpVerified = async (t: TestApp, email: string): Promise<void> =
   await t.app.inject({ method: "GET", url: `/api/auth/verify-email?token=${token}` });
 };
 
-export const isSignedIn = async (app: FastifyInstance, cookie: string): Promise<boolean> => {
+export const signInCookie = async (t: TestApp, email: string): Promise<string> => {
+  await signUpVerified(t, email);
+  return sessionCookie(await post(t.app, "/api/auth/sign-in/email", { email, password: PASSWORD }));
+};
+
+export interface GraphQLResponse<T> {
+  data?: T;
+  errors?: { message: string; extensions: { code: string; fields?: { path: string }[] } }[];
+}
+
+export const graphql = async <T>(
+  app: FastifyInstance,
+  query: string,
+  variables: Record<string, unknown> = {},
+  cookie?: string,
+): Promise<GraphQLResponse<T>> => {
   const response = await app.inject({
     method: "POST",
     url: "/graphql",
-    headers: { cookie },
-    payload: { query: "{ me { id } }" },
+    headers: cookie ? { cookie } : {},
+    payload: { query, variables },
   });
-  const body = response.json<{ errors?: { extensions: { code: string } }[] }>();
-  // `me` has no resolver yet: any error other than UNAUTHENTICATED means the session was accepted.
-  return body.errors?.[0]?.extensions.code !== "UNAUTHENTICATED";
+  return response.json<GraphQLResponse<T>>();
+};
+
+export const isSignedIn = async (app: FastifyInstance, cookie: string): Promise<boolean> => {
+  const body = await graphql<{ me: { id: string } }>(app, "{ me { id } }", {}, cookie);
+  return Boolean(body.data?.me.id);
 };
