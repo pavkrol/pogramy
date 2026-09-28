@@ -10,7 +10,6 @@ export interface TextFieldProps extends ComponentProps<typeof Input> {
   label: string;
   error?: FormError;
   description?: string;
-  labelAside?: ReactNode;
   endAdornment?: ReactNode;
 }
 
@@ -19,7 +18,6 @@ export const TextField = ({
   label,
   error,
   description,
-  labelAside,
   endAdornment,
   className,
   ...inputProps
@@ -30,10 +28,7 @@ export const TextField = ({
 
   return (
     <Field>
-      <div className="flex items-baseline justify-between gap-3">
-        <FieldLabel htmlFor={id}>{label}</FieldLabel>
-        {labelAside}
-      </div>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <div className="relative">
         <Input
           id={id}

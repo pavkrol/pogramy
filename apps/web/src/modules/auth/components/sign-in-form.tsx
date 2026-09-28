@@ -40,18 +40,18 @@ export const SignInForm = () => {
         error={formState.errors.email}
         {...register("email")}
       />
-      <PasswordField
-        id="password"
-        label="Hasło"
-        autoComplete="current-password"
-        labelAside={
-          <TextLink to="/forgot-password" className="text-caption font-bold">
-            Nie pamiętasz hasła?
-          </TextLink>
-        }
-        error={formState.errors.password}
-        {...register("password")}
-      />
+      <div className="flex flex-col gap-2">
+        <PasswordField
+          id="password"
+          label="Hasło"
+          autoComplete="current-password"
+          error={formState.errors.password}
+          {...register("password")}
+        />
+        <TextLink to="/forgot-password" className="self-end text-caption font-bold">
+          Nie pamiętasz hasła?
+        </TextLink>
+      </div>
       <Button type="submit" size="lg" disabled={signIn.isPending}>
         Zaloguj się
       </Button>
