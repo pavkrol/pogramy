@@ -158,7 +158,7 @@ The API runs in a Docker container, so moving to a VPS (e.g. Hetzner + Dokploy) 
 
 **Web on Cloudflare Workers** (static assets, no Worker script) — `apps/web/wrangler.jsonc`:
 
-- Deployed by the `deploy-web` job in `.github/workflows/ci.yml` on pushes to `main` after CI passes (D-061): `yarn workspace @pogramy/web build` with `VITE_API_URL=https://api.pogramy.app`, then `yarn workspace @pogramy/web deploy`. GitHub secrets: `CLOUDFLARE_API_TOKEN` (Workers edit only) and `CLOUDFLARE_ACCOUNT_ID`. Automatic Workers Builds are off.
+- Deployed by the `deploy-web` job in `.github/workflows/ci.yml` on pushes to `main` after CI passes (D-061): `yarn workspace @pogramy/web build` with `VITE_API_URL=https://api.pogramy.app`, then `yarn workspace @pogramy/web deploy` with the commit subject as the version message and the short SHA as its tag. GitHub secrets: `CLOUDFLARE_API_TOKEN` (Workers edit only) and `CLOUDFLARE_ACCOUNT_ID`. Automatic Workers Builds are off.
 - Custom domain `pogramy.app`; `www.pogramy.app` redirects to it.
 - Security headers (CSP, HSTS, `X-Frame-Options`, …) come from `apps/web/public/_headers`; `connect-src` in the CSP must match the API URL.
 
