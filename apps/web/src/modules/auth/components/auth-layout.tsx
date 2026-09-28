@@ -13,22 +13,22 @@ import { WeekPreview } from "./week-preview";
 import { WelcomeScreen } from "./welcome-screen";
 
 const DesktopLayout = ({ children }: { children: ReactNode }) => (
-  <div className="flex min-h-dvh items-center justify-between gap-12 px-22">
-    <div className="sticky top-0 flex h-dvh w-130 shrink-0 flex-col justify-between pt-10 pb-12">
-      <header className="-mt-2.5 flex items-center justify-between">
-        <Wordmark />
-        <ThemeToggle />
-      </header>
-      <div className="flex flex-col gap-9">
+  <div className="flex min-h-dvh flex-col px-10 pt-7.5 pb-12 xl:px-22">
+    <header className="flex items-center justify-between">
+      <Wordmark />
+      <ThemeToggle className="-mr-3" />
+    </header>
+    <div className="flex flex-1 items-center justify-between gap-12 py-10">
+      <div className="flex max-w-130 min-w-0 flex-1 flex-col gap-9">
         <div className="flex flex-col gap-3.5">
           <p className="text-display">{HEADLINE}</p>
           <p className="max-w-115 text-body-lg font-medium text-muted-foreground">{PITCH}</p>
         </div>
-        <WeekPreview className="w-110" />
+        <WeekPreview className="max-w-110" />
       </div>
-      <span className="text-caption text-muted-foreground">pogramy.app</span>
+      <main className="w-115 shrink-0 rounded-xl bg-card p-10 shadow-float">{children}</main>
     </div>
-    <main className="my-10 w-115 shrink-0 rounded-xl bg-card p-10 shadow-float">{children}</main>
+    <footer className="text-caption text-muted-foreground">pogramy.app</footer>
   </div>
 );
 
