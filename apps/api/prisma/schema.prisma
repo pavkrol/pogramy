@@ -23,12 +23,19 @@ enum PreferredSide {
   BOTH
 }
 
-/// Ranges are provisional; final values are set with the profile screen (D-039).
-enum ExperienceRange {
-  LESS_THAN_1_YEAR
-  ONE_TO_THREE_YEARS
-  THREE_TO_FIVE_YEARS
-  MORE_THAN_5_YEARS
+/// Declared by the player, lowest to highest (D-065).
+enum PlayerLevel {
+  D
+  C3_C2
+  C1_B3
+  B2_B1
+  A
+}
+
+enum TournamentExperience {
+  NEVER
+  A_FEW_TIMES
+  REGULARLY
 }
 
 enum DevicePlatform {
@@ -119,27 +126,29 @@ enum NotificationType {
 
 /// Better Auth's user.
 model Player {
-  id                        String             @id @default(uuid(7)) @db.Uuid
+  id                        String                @id @default(uuid(7)) @db.Uuid
   /// Stored lowercased (Better Auth normalises it).
-  email                     String             @unique
-  emailVerified             Boolean            @default(false) @map("email_verified")
+  email                     String                @unique
+  emailVerified             Boolean               @default(false) @map("email_verified")
   /// Set on every sign-up (SR-DATA-03).
-  termsAcceptedAt           DateTime           @map("terms_accepted_at") @db.Timestamptz(3)
-  role                      Role               @default(PLAYER)
-  displayName               String             @map("display_name")
-  avatarUrl                 String?            @map("avatar_url")
+  termsAcceptedAt           DateTime              @map("terms_accepted_at") @db.Timestamptz(3)
+  role                      Role                  @default(PLAYER)
+  displayName               String                @map("display_name")
+  avatarUrl                 String?               @map("avatar_url")
   /// Profile fields are optional until onboarding is completed (D-024).
-  preferredSide             PreferredSide?     @map("preferred_side")
-  experience                ExperienceRange?
-  hasTournamentExperience   Boolean?           @map("has_tournament_experience")
-  availabilityPausedUntil   DateTime?          @map("availability_paused_until") @db.Date
+  preferredSide             PreferredSide?        @map("preferred_side")
+  level                     PlayerLevel?
+  /// First day of the month the player started playing (D-065).
+  playingSince              DateTime?             @map("playing_since") @db.Date
+  tournamentExperience      TournamentExperience? @map("tournament_experience")
+  availabilityPausedUntil   DateTime?             @map("availability_paused_until") @db.Date
   /// Turned-off types; empty = all on. Never RATING_REQUEST or MARKED_ABSENT (D-053).
-  disabledNotificationTypes NotificationType[] @default([]) @map("disabled_notification_types")
-  onboardedAt               DateTime?          @map("onboarded_at") @db.Timestamptz(3)
-  suspendedAt               DateTime?          @map("suspended_at") @db.Timestamptz(3)
-  deletedAt                 DateTime?          @map("deleted_at") @db.Timestamptz(3)
-  createdAt                 DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt                 DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  disabledNotificationTypes NotificationType[]    @default([]) @map("disabled_notification_types")
+  onboardedAt               DateTime?             @map("onboarded_at") @db.Timestamptz(3)
+  suspendedAt               DateTime?             @map("suspended_at") @db.Timestamptz(3)
+  deletedAt                 DateTime?             @map("deleted_at") @db.Timestamptz(3)
+  createdAt                 DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   authIdentities   AuthIdentity[]
   sessions         Session[]

@@ -8,6 +8,27 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-066 · No gender on the profile in v1
+
+- **Date:** 2026-10-05
+- **Status:** accepted; to be revisited when players ask for it
+- **Decision:** the profile has no gender field and the available players list has no gender filter. Players see names (and photos, once they exist) and choose whom to invite themselves.
+- **Reason:** with few players per club every filter mostly produces empty lists (as with swipe, D-025). A "show women" filter in an app where anyone can invite a stranger invites harassment. Collecting the data without a use breaks data minimisation. Leaving it out fits the relaxed, inclusive tone of the app.
+- **Rejected options:** an optional gender field with a filter on the available players list; collecting gender only for gendered Polish UI copy (neutral phrasing works).
+- **Revisit:** when clubs have enough players for long lists, or when players (especially women) ask for it. Then consider a visibility setting the player controls (e.g. „pokazuj mnie tylko kobietom”, "show me to women only") rather than a filter for the searcher.
+
+## D-065 · Declared level, playing since, tournament experience
+
+- **Date:** 2026-10-05
+- **Status:** accepted; supersedes D-039, refines D-004
+- **Decision:**
+  - a player declares their level on a five-band scale known from americano and mexicano sign-ups: `D`, `C3_C2`, `C1_B3`, `B2_B1`, `A` (lowest to highest). In onboarding each band is a card with a short title and descriptions of what the player does on court and where they play (events, leagues, PZP tournaments); the player picks the card that fits best, and is told to pick the lower one when unsure. The level changes only when the player edits it (PRO-02),
+  - „Zgodność poziomu” ("Level match") after a game refers to this declared level,
+  - instead of an experience range the player gives the month and year they started playing (`playingSince`, stored as the first day of that month); the profile shows it as „gra od 03.2023” ("plays since 03.2023"),
+  - tournament experience has three answers: never, a few times, regularly (`NEVER`, `A_FEW_TIMES`, `REGULARLY`). It stays separate from the level: a player can be B2/B1 without ever playing a tournament.
+- **Reason:** „poziom zgodny z deklarowanym” needed something declared; side, experience and a yes/no on tournaments said too little. Bands players already know from events need no explaining. A start date does not go stale like a range picked once, and has no overlapping boundaries.
+- **Rejected options:** a computed rating that changes with results (D-004); a questionnaire that scores the level behind the scenes (opaque, and the pattern of a competing app); a finer scale such as A1…C3 + D (self-assessment cannot tell neighbouring steps apart); experience ranges (D-039: overlapping and stale); dropping the tournament question (the level descriptions only help pick a band, they do not say whether the player plays tournaments).
+
 ## D-064 · Onboarding rules: once, at most 10 active clubs
 
 - **Date:** 2026-09-28
@@ -293,7 +314,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-039 · Experience as ranges, tournament experience as yes/no
 
 - **Date:** 2026-09-24
-- **Status:** accepted; range values to be set with the profile screen
+- **Status:** superseded by D-065
 - **Decision:** experience (how long the player has played padel) is chosen from ranges (enum). Tournament experience is yes/no — whether the player has ever taken part in tournaments.
 - **Reason:** ranges are easy to show and filter; the level of tournaments is not needed to decide whether to invite someone.
 - **Rejected options:** number of years; free text; tournament level.
@@ -657,7 +678,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-004 · Attendance instead of a skill rating
 
 - **Date:** 2026-09-16
-- **Status:** accepted
+- **Status:** accepted; refined by D-065 (declared level)
 - **Decision:** we do not rate playing level on a scale. After the slot we collect two bits: showed up / didn't, and level consistent with what was declared (collection details: D-016).
 - **Reason:** the main fear about playing with a stranger is "they won't show up", not "they'll be weaker". A rating is a race that cannot be won (Playtomic, PADLR/OpenSkill).
 - **Rejected options:** ELO / OpenSkill rating, statistics and achievements.

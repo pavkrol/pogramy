@@ -45,7 +45,7 @@ The whole app is one loop. The profile is not a separate feature — it is a pre
 
 ```mermaid
 flowchart LR
-    A[Availability<br/>clubs + time windows] --> B[Profile<br/>side, experience]
+    A[Availability<br/>clubs + time windows] --> B[Profile<br/>side, level]
     B --> C[Find a player<br/>slot + club]
     C --> D[Game invitation<br/>with a slot]
     D --> E[Accepted<br/>slot leaves availability]
@@ -72,7 +72,7 @@ Nothing here needs an algorithm — the hardest technical parts are push notific
 | After the slot                 | Inviter: showed up / didn't, level consistent with what was declared. Invitee: inviter's level consistent with what was declared (D-031). Option: follow / add friend                                                                                                                                                                                                                                                                                                                                 | Feeds the profile and relationships, zero effort                                              |
 | Availability (Dostępność)      | Clubs you play at + time windows shared across those clubs: recurring (e.g. "Tuesdays 18–21") and one-off (a specific day) (D-036). Club missing from the list → „Nie widzisz swojego klubu? Daj nam znać" ("Can't see your club? Let us know"). Pause availability until a date; pending invitations in that period: decline all or go to invitations (D-026, D-029)                                                                                                                                 | Source data for search — works without the player being in the app                            |
 | Club players (Gracze w klubie) | Players from my clubs without a time filter                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Discovering players and finding a regular partner: open a profile, follow, add friend (D-025) |
-| Profile                        | Side (right/left), experience (ranges), tournament experience (yes/no) (D-039), attendance, „Zwykle odwołuje z dużym wyprzedzeniem" ("Usually cancels well in advance") when it applies (D-049). Actions: follow, add friend, invite to a game. Short game clip — after MVP                                                                                                                                                                                                                           | Proof of level instead of a number nobody trusts                                              |
+| Profile                        | Side (right/left), declared level (D–A), playing since, tournament experience (never / a few times / regularly) (D-065), attendance, „Zwykle odwołuje z dużym wyprzedzeniem" ("Usually cancels well in advance") when it applies (D-049). Actions: follow, add friend, invite to a game. Short game clip — after MVP                                                                                                                                                                                  | Proof of level instead of a number nobody trusts                                              |
 
 **Onboarding** — when creating a profile: profile basics and at least one club required, availability suggested, can be skipped (D-024).
 
@@ -106,7 +106,7 @@ Nothing here needs an algorithm — the hardest technical parts are push notific
 
 ## Attendance instead of level
 
-**We do not rate skill.** Playtomic has a data advantage there and still didn't get it right; PADLR launches with an OpenSkill rating. It is a race that cannot be won.
+**We do not compute a skill rating.** Playtomic has a data advantage there and still didn't get it right; PADLR launches with an OpenSkill rating. It is a race that cannot be won. Players declare their level on bands known from americano and mexicano events (D-065), and other players check it after a game.
 
 The real fear about playing with a stranger is not "what if they're weaker", but **"what if they don't show up"**. Nobody measures that.
 
@@ -126,7 +126,7 @@ Terminology note: Playtomic already uses the word _reliability_, but for them it
 | Slot marketplace / resale                      | Needs access to the club's inventory. Playtomic sells last-minute alerts in Premium                                                                          |
 | Americano / Mexicano                           | Planeta Padla does it better and imports sign-ups from Playtomic and kluby.org                                                                               |
 | Statistics and achievements                    | Needs reliable match results, which we don't have. Nobody installs an app for badges                                                                         |
-| Skill rating                                   | See the section on attendance — a race that cannot be won                                                                                                    |
+| Skill rating computed from results             | See the section on attendance — a race that cannot be won. Players declare their level instead (D-065)                                                       |
 | Game clips                                     | Storage, uploads and file limits — after MVP                                                                                                                 |
 | Chat with friends                              | Duplicates WhatsApp; would need a conversation list and real-time messaging. Conversation only in the game invitation thread (D-021)                         |
 | Post-game reactions ("thanks for the game")    | Don't feed attendance; counted on a profile they would become badges. After MVP (D-021)                                                                      |
@@ -136,6 +136,7 @@ Terminology note: Playtomic already uses the word _reliability_, but for them it
 | Availability per club                          | No booking system, so it adds nothing; players agree on the club themselves (D-036)                                                                          |
 | Swipe and regular-partner matching             | With few players it runs out after a few cards; needs a matching order algorithm and duplicates relationships. Comes back when clubs have more users (D-025) |
 | Searching players by name and outside my clubs | "Club players", profiles and links are enough to start (D-023, D-025)                                                                                        |
+| Gender on the profile and a gender filter      | Empty lists with few players, a filter that invites harassment, data without a use. Back when players ask for it (D-066)                                     |
 | Permanent player invite link                   | Would circulate online and in groups (D-014)                                                                                                                 |
 
 ## Technical decisions

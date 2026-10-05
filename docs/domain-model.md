@@ -53,8 +53,9 @@ erDiagram
         string displayName
         string avatarUrl "optional"
         enum preferredSide "left | right | both"
-        enum experience "ranges, D-039"
-        bool hasTournamentExperience "D-039"
+        enum level "D | c3C2 | c1B3 | b2B1 | A, D-065"
+        date playingSince "first day of the month, D-065"
+        enum tournamentExperience "never | aFewTimes | regularly, D-065"
         date availabilityPausedUntil "optional, D-026"
         enum[] disabledNotificationTypes "D-052"
         datetime onboardedAt "optional, D-024"
@@ -234,5 +235,4 @@ A player matches a search for a slot and a club when they declared that club (or
 ## Open
 
 1. **`Referral` expiry** (D-014), **messages of a deleted player** (D-019), **report categories** and **whether a suspended player sees the reason** (D-020) — fields marked as open.
-2. **Experience range values** (D-039) — to be set with the profile screen.
-3. **Grouping clubs by area** (later) — `Club.city` holds the real locality, so clubs just outside a city (e.g. Pruszcz Gdański for Gdańsk, Piaseczno for Warszawa) do not show up under it. Candidates: an area (agglomeration) on `Club`, and approximate club coordinates to list clubs by distance from the city the player picks in a filter — not from the player's own location.
+2. **Grouping clubs by area** (later) — `Club.city` holds the real locality, so clubs just outside a city (e.g. Pruszcz Gdański for Gdańsk, Piaseczno for Warszawa) do not show up under it. Candidates: an area (agglomeration) on `Club`, and approximate club coordinates to list clubs by distance from the city the player picks in a filter — not from the player's own location.

@@ -33,6 +33,7 @@ export const resolvers: Resolvers = {
   },
 
   Player: {
+    playingSince: (player) => player.playingSince?.toISOString().slice(0, 10) ?? null,
     clubs: (player, _args, { db }) => playerClubs(db, player.id),
   },
 };

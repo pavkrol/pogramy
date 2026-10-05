@@ -2,7 +2,12 @@ import { hashPassword } from "better-auth/crypto";
 import { config } from "dotenv";
 
 import { createDb, type Db } from "../src/db.js";
-import type { ExperienceRange, PreferredSide, Role } from "../src/generated/prisma/client.js";
+import type {
+  PlayerLevel,
+  PreferredSide,
+  Role,
+  TournamentExperience,
+} from "../src/generated/prisma/client.js";
 import { CLUBS } from "./clubs.js";
 
 config({ quiet: true });
@@ -16,8 +21,9 @@ interface DevPlayer {
   displayName: string;
   role?: Role;
   preferredSide: PreferredSide;
-  experience: ExperienceRange;
-  hasTournamentExperience: boolean;
+  level: PlayerLevel;
+  playingSince: Date;
+  tournamentExperience: TournamentExperience;
   clubs: ClubName[];
   windows: { weekday: number; from: string; to: string }[];
 }
@@ -28,8 +34,9 @@ const PLAYERS: DevPlayer[] = [
     displayName: "Admin",
     role: "ADMIN",
     preferredSide: "BOTH",
-    experience: "MORE_THAN_5_YEARS",
-    hasTournamentExperience: true,
+    level: "A",
+    playingSince: new Date("2018-04-01"),
+    tournamentExperience: "REGULARLY",
     clubs: ["Gdynia Padel Club"],
     windows: [],
   },
@@ -37,8 +44,9 @@ const PLAYERS: DevPlayer[] = [
     email: "ola@example.com",
     displayName: "Ola",
     preferredSide: "LEFT",
-    experience: "ONE_TO_THREE_YEARS",
-    hasTournamentExperience: false,
+    level: "C3_C2",
+    playingSince: new Date("2024-05-01"),
+    tournamentExperience: "NEVER",
     clubs: ["Gdynia Padel Club", "Baltic Padel Club"],
     windows: [
       { weekday: 2, from: "18:00", to: "21:00" },
@@ -49,8 +57,9 @@ const PLAYERS: DevPlayer[] = [
     email: "kuba@example.com",
     displayName: "Kuba",
     preferredSide: "RIGHT",
-    experience: "THREE_TO_FIVE_YEARS",
-    hasTournamentExperience: true,
+    level: "C1_B3",
+    playingSince: new Date("2022-09-01"),
+    tournamentExperience: "A_FEW_TIMES",
     clubs: ["Gdynia Padel Club", "Padbox Stadion"],
     windows: [
       { weekday: 2, from: "19:00", to: "22:00" },
@@ -61,8 +70,9 @@ const PLAYERS: DevPlayer[] = [
     email: "marta@example.com",
     displayName: "Marta",
     preferredSide: "BOTH",
-    experience: "LESS_THAN_1_YEAR",
-    hasTournamentExperience: false,
+    level: "D",
+    playingSince: new Date("2026-03-01"),
+    tournamentExperience: "NEVER",
     clubs: ["Padbox Stadion", "Kortownia"],
     windows: [{ weekday: 3, from: "07:00", to: "09:00" }],
   },
@@ -70,8 +80,9 @@ const PLAYERS: DevPlayer[] = [
     email: "tomek@example.com",
     displayName: "Tomek",
     preferredSide: "RIGHT",
-    experience: "MORE_THAN_5_YEARS",
-    hasTournamentExperience: true,
+    level: "B2_B1",
+    playingSince: new Date("2019-06-01"),
+    tournamentExperience: "REGULARLY",
     clubs: ["Kortownia", "Padel Park"],
     windows: [
       { weekday: 1, from: "20:00", to: "23:00" },
@@ -82,8 +93,9 @@ const PLAYERS: DevPlayer[] = [
     email: "ania@example.com",
     displayName: "Ania",
     preferredSide: "LEFT",
-    experience: "ONE_TO_THREE_YEARS",
-    hasTournamentExperience: false,
+    level: "C1_B3",
+    playingSince: new Date("2023-10-01"),
+    tournamentExperience: "NEVER",
     clubs: ["Baltic Padel Club"],
     windows: [{ weekday: 2, from: "18:30", to: "20:30" }],
   },
@@ -91,8 +103,9 @@ const PLAYERS: DevPlayer[] = [
     email: "piotr@example.com",
     displayName: "Piotr",
     preferredSide: "LEFT",
-    experience: "THREE_TO_FIVE_YEARS",
-    hasTournamentExperience: true,
+    level: "B2_B1",
+    playingSince: new Date("2021-05-01"),
+    tournamentExperience: "A_FEW_TIMES",
     clubs: ["Loba Padel", "Toro Padel"],
     windows: [
       { weekday: 1, from: "18:00", to: "22:00" },
@@ -103,8 +116,9 @@ const PLAYERS: DevPlayer[] = [
     email: "zosia@example.com",
     displayName: "Zosia",
     preferredSide: "RIGHT",
-    experience: "ONE_TO_THREE_YEARS",
-    hasTournamentExperience: false,
+    level: "C3_C2",
+    playingSince: new Date("2025-03-01"),
+    tournamentExperience: "A_FEW_TIMES",
     clubs: ["Loba Padel", "SanPadel"],
     windows: [{ weekday: 1, from: "19:00", to: "21:00" }],
   },
@@ -112,8 +126,9 @@ const PLAYERS: DevPlayer[] = [
     email: "bartek@example.com",
     displayName: "Bartek",
     preferredSide: "BOTH",
-    experience: "LESS_THAN_1_YEAR",
-    hasTournamentExperience: false,
+    level: "D",
+    playingSince: new Date("2026-06-01"),
+    tournamentExperience: "NEVER",
     clubs: ["Toro Padel"],
     windows: [{ weekday: 5, from: "18:00", to: "21:00" }],
   },

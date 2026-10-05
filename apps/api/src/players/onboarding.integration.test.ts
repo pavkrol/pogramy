@@ -24,7 +24,7 @@ afterAll(async () => {
 const ME = `{
   me {
     onboardingCompleted
-    profile { displayName preferredSide experience hasTournamentExperience clubs { name } }
+    profile { displayName preferredSide level playingSince tournamentExperience clubs { name } }
   }
 }`;
 
@@ -37,8 +37,9 @@ interface MeData {
   profile: {
     displayName: string;
     preferredSide: string | null;
-    experience: string | null;
-    hasTournamentExperience: boolean | null;
+    level: string | null;
+    playingSince: string | null;
+    tournamentExperience: string | null;
     clubs: { name: string }[];
   };
 }
@@ -49,8 +50,9 @@ const club = (name: string, city = "Gdynia", active = true) =>
 const validInput = (clubIds: string[]) => ({
   displayName: "Ola",
   preferredSide: "LEFT",
-  experience: "ONE_TO_THREE_YEARS",
-  hasTournamentExperience: false,
+  level: "C1_B3",
+  playingSince: "2023-03-01",
+  tournamentExperience: "A_FEW_TIMES",
   clubIds,
 });
 
@@ -93,8 +95,9 @@ describe("completeOnboarding (PRO-01, D-024)", () => {
       profile: {
         displayName: "Gracz",
         preferredSide: null,
-        experience: null,
-        hasTournamentExperience: null,
+        level: null,
+        playingSince: null,
+        tournamentExperience: null,
         clubs: [],
       },
     });
@@ -113,8 +116,9 @@ describe("completeOnboarding (PRO-01, D-024)", () => {
       profile: {
         displayName: "Ola",
         preferredSide: "LEFT",
-        experience: "ONE_TO_THREE_YEARS",
-        hasTournamentExperience: false,
+        level: "C1_B3",
+        playingSince: "2023-03-01",
+        tournamentExperience: "A_FEW_TIMES",
         clubs: [{ name: "Baltic Padel Club" }, { name: "Gdynia Padel Club" }],
       },
     });
@@ -158,6 +162,12 @@ describe("completeOnboarding (PRO-01, D-024)", () => {
     ],
     ["a repeated club", { clubIds: [crypto.randomUUID()].flatMap((id) => [id, id]) }, "clubIds"],
     ["a one-letter name", { displayName: " O " }, "displayName"],
+    [
+      "a playing start that is not the first of a month",
+      { playingSince: "2023-03-15" },
+      "playingSince",
+    ],
+    ["a playing start in the future", { playingSince: "2999-01-01" }, "playingSince"],
   ])("rejects %s (SR-API-07)", async (_case, override, path) => {
     const cookie = await signInCookie(t, "ola@example.com");
     const gdynia = await club("Gdynia Padel Club");

@@ -22,13 +22,14 @@ One concept = one name in the UI, in the docs and in the code. The UI is Polish-
 
 ## Profile
 
-| Term (EN)             | UI (PL)                  | In code                                     | Definition                                                                            |
-| --------------------- | ------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Profile               | Profil                   | `Profile`                                   | Information about a player that helps others decide whether to invite them.           |
-| Side                  | Pozycja                  | `preferredSide` (`left` / `right` / `both`) | Preferred side of the court.                                                          |
-| Experience            | Staż                     | `experience`                                | How long the player has been playing padel, as a range (D-039).                       |
-| Tournament experience | Doświadczenie turniejowe | `hasTournamentExperience`                   | Whether the player has ever taken part in tournaments (yes/no, D-039).                |
-| Clip                  | Klip                     | `clip`                                      | A short video of the player's game, as proof of level instead of a number. After MVP. |
+| Term (EN)             | UI (PL)                  | In code                                                      | Definition                                                                                                                                |
+| --------------------- | ------------------------ | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Profile               | Profil                   | `Profile`                                                    | Information about a player that helps others decide whether to invite them.                                                               |
+| Side                  | Pozycja                  | `preferredSide` (`left` / `right` / `both`)                  | Preferred side of the court.                                                                                                              |
+| Level                 | Poziom                   | `level` (`D` / `c3C2` / `c1B3` / `b2B1` / `A`)               | The player's own declaration on bands known from americano and mexicano events, D lowest, A highest. Never computed from results (D-065). |
+| Playing since         | Gra od                   | `playingSince`                                               | Month and year the player started playing padel (D-065).                                                                                  |
+| Tournament experience | Doświadczenie turniejowe | `tournamentExperience` (`never` / `aFewTimes` / `regularly`) | How often the player takes part in tournaments (D-065).                                                                                   |
+| Clip                  | Klip                     | `clip`                                                       | A short video of the player's game, as proof of level instead of a number. After MVP.                                                     |
 
 ## The loop
 
@@ -78,7 +79,7 @@ One concept = one name in the UI, in the docs and in the code. The UI is Polish-
 
 | Avoid                                                     | Why                                                       | Use instead                                    |
 | --------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------- |
-| rating, ranking, ELO, level (as a number)                 | We do not rate skill (D-004)                              | profile, level match                           |
+| rating, ranking, ELO, level computed from results         | We do not compute a skill rating (D-004, D-065)           | level (declared), level match                  |
 | achievements, badges                                      | Deliberately out of scope                                 | game history                                   |
 | booking, reservation                                      | We do not book courts (D-005)                             | game, slot                                     |
 | match, line-up (as objects in the app)                    | We do not manage matches or line-ups (D-016)              | game invitation, arranged game, slot           |

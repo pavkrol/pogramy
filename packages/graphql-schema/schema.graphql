@@ -37,12 +37,19 @@ enum PreferredSide {
   BOTH
 }
 
-"Provisional ranges (D-039)."
-enum ExperienceRange {
-  LESS_THAN_1_YEAR
-  ONE_TO_THREE_YEARS
-  THREE_TO_FIVE_YEARS
-  MORE_THAN_5_YEARS
+"Declared by the player, lowest to highest (D-065)."
+enum PlayerLevel {
+  D
+  C3_C2
+  C1_B3
+  B2_B1
+  A
+}
+
+enum TournamentExperience {
+  NEVER
+  A_FEW_TIMES
+  REGULARLY
 }
 
 enum DevicePlatform {
@@ -192,8 +199,10 @@ type Player {
   displayName: String!
   avatarUrl: String
   preferredSide: PreferredSide
-  experience: ExperienceRange
-  hasTournamentExperience: Boolean
+  level: PlayerLevel
+  "First day of the month the player started playing (D-065)."
+  playingSince: Date
+  tournamentExperience: TournamentExperience
   clubs: [Club!]!
   "Aggregate only; individual ratings are never exposed (D-031)."
   attendance: AttendanceSummary!
@@ -576,8 +585,10 @@ type Mutation {
 input CompleteOnboardingInput {
   displayName: String!
   preferredSide: PreferredSide!
-  experience: ExperienceRange!
-  hasTournamentExperience: Boolean!
+  level: PlayerLevel!
+  "First day of a month, not in the future."
+  playingSince: Date!
+  tournamentExperience: TournamentExperience!
   clubIds: [ID!]!
 }
 
@@ -585,8 +596,9 @@ input UpdateProfileInput {
   displayName: String
   avatarUrl: String
   preferredSide: PreferredSide
-  experience: ExperienceRange
-  hasTournamentExperience: Boolean
+  level: PlayerLevel
+  playingSince: Date
+  tournamentExperience: TournamentExperience
 }
 
 input RegisterPushDeviceInput {

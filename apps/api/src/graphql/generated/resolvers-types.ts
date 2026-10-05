@@ -121,9 +121,11 @@ export type ClubSuggestionStatus =
 export type CompleteOnboardingInput = {
   clubIds: Array<Scalars['ID']['input']>;
   displayName: Scalars['String']['input'];
-  experience: ExperienceRange;
-  hasTournamentExperience: Scalars['Boolean']['input'];
+  level: PlayerLevel;
+  /** First day of a month, not in the future. */
+  playingSince: Scalars['Date']['input'];
   preferredSide: PreferredSide;
+  tournamentExperience: TournamentExperience;
 };
 
 export type DevicePlatform =
@@ -156,13 +158,6 @@ export type ErrorCode =
   | 'SLOT_TAKEN'
   | 'UNAUTHENTICATED'
   | 'VALIDATION_FAILED';
-
-/** Provisional ranges (D-039). */
-export type ExperienceRange =
-  | 'LESS_THAN_1_YEAR'
-  | 'MORE_THAN_5_YEARS'
-  | 'ONE_TO_THREE_YEARS'
-  | 'THREE_TO_FIVE_YEARS';
 
 export type FriendRequest = {
   __typename?: 'FriendRequest';
@@ -645,20 +640,30 @@ export type Player = {
   avatarUrl?: Maybe<Scalars['String']['output']>;
   clubs: Array<Club>;
   displayName: Scalars['String']['output'];
-  experience?: Maybe<ExperienceRange>;
   /** Whether the viewer follows this player. */
   followedByMe: Scalars['Boolean']['output'];
   /** Number of past games the viewer played with this player (game history). */
   gamesWithMe: Scalars['Int']['output'];
-  hasTournamentExperience?: Maybe<Scalars['Boolean']['output']>;
   id: Scalars['ID']['output'];
+  level?: Maybe<PlayerLevel>;
   levelMatch: LevelMatchSummary;
+  /** First day of the month the player started playing (D-065). */
+  playingSince?: Maybe<Scalars['Date']['output']>;
   preferredSide?: Maybe<PreferredSide>;
   /** Relationship between the viewer and this player. Null when the player is the viewer. */
   relationship?: Maybe<Relationship>;
+  tournamentExperience?: Maybe<TournamentExperience>;
   /** „Zwykle odwołuje z dużym wyprzedzeniem": at least 3 cancelled accepted invitations in the last 90 days, most of them 12 h or more before the slot (D-049). */
   usuallyCancelsEarly: Scalars['Boolean']['output'];
 };
+
+/** Declared by the player, lowest to highest (D-065). */
+export type PlayerLevel =
+  | 'A'
+  | 'B2_B1'
+  | 'C1_B3'
+  | 'C3_C2'
+  | 'D';
 
 export type PlayerPage = {
   __typename?: 'PlayerPage';
@@ -877,12 +882,18 @@ export type Today = {
   pendingRatings: Array<AttendanceCheck>;
 };
 
+export type TournamentExperience =
+  | 'A_FEW_TIMES'
+  | 'NEVER'
+  | 'REGULARLY';
+
 export type UpdateProfileInput = {
   avatarUrl?: InputMaybe<Scalars['String']['input']>;
   displayName?: InputMaybe<Scalars['String']['input']>;
-  experience?: InputMaybe<ExperienceRange>;
-  hasTournamentExperience?: InputMaybe<Scalars['Boolean']['input']>;
+  level?: InputMaybe<PlayerLevel>;
+  playingSince?: InputMaybe<Scalars['Date']['input']>;
   preferredSide?: InputMaybe<PreferredSide>;
+  tournamentExperience?: InputMaybe<TournamentExperience>;
 };
 
 
@@ -976,7 +987,6 @@ export type ResolversTypes = {
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
   DevicePlatform: DevicePlatform;
   ErrorCode: ErrorCode;
-  ExperienceRange: ExperienceRange;
   FriendRequest: ResolverTypeWrapper<FriendRequestModel>;
   FriendRequestStatus: FriendRequestStatus;
   FriendRequests: ResolverTypeWrapper<Omit<FriendRequests, 'incoming' | 'outgoing'> & { incoming: Array<ResolversTypes['FriendRequest']>, outgoing: Array<ResolversTypes['FriendRequest']> }>;
@@ -999,6 +1009,7 @@ export type ResolversTypes = {
   OneOffWindow: ResolverTypeWrapper<OneOffWindowModel>;
   OneOffWindowInput: OneOffWindowInput;
   Player: ResolverTypeWrapper<PlayerModel>;
+  PlayerLevel: PlayerLevel;
   PlayerPage: ResolverTypeWrapper<Omit<PlayerPage, 'players'> & { players: Array<ResolversTypes['Player']> }>;
   PreferredSide: PreferredSide;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
@@ -1018,6 +1029,7 @@ export type ResolversTypes = {
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   SuggestClubInput: SuggestClubInput;
   Today: ResolverTypeWrapper<Omit<Today, 'arrangedGames' | 'awaitingMyResponse' | 'awaitingTheirResponse' | 'pendingRatings'> & { arrangedGames: Array<ResolversTypes['Invitation']>, awaitingMyResponse: Array<ResolversTypes['Invitation']>, awaitingTheirResponse: Array<ResolversTypes['Invitation']>, pendingRatings: Array<ResolversTypes['AttendanceCheck']> }>;
+  TournamentExperience: TournamentExperience;
   UpdateProfileInput: UpdateProfileInput;
 };
 
@@ -1267,14 +1279,15 @@ export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends Res
   avatarUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   clubs?: Resolver<Array<ResolversTypes['Club']>, ParentType, ContextType>;
   displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  experience?: Resolver<Maybe<ResolversTypes['ExperienceRange']>, ParentType, ContextType>;
   followedByMe?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   gamesWithMe?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  hasTournamentExperience?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  level?: Resolver<Maybe<ResolversTypes['PlayerLevel']>, ParentType, ContextType>;
   levelMatch?: Resolver<ResolversTypes['LevelMatchSummary'], ParentType, ContextType>;
+  playingSince?: Resolver<Maybe<ResolversTypes['Date']>, ParentType, ContextType>;
   preferredSide?: Resolver<Maybe<ResolversTypes['PreferredSide']>, ParentType, ContextType>;
   relationship?: Resolver<Maybe<ResolversTypes['Relationship']>, ParentType, ContextType>;
+  tournamentExperience?: Resolver<Maybe<ResolversTypes['TournamentExperience']>, ParentType, ContextType>;
   usuallyCancelsEarly?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
 };
 
