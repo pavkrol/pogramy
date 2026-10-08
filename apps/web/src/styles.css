@@ -33,9 +33,9 @@
   * {
     @apply border-border outline-ring;
   }
-  /* Overscroll and the area under Safari's bars continue the gradient's bottom colour. */
+  /* iOS 26 Safari fills the area under the status bar with this colour; the top of the gradient hides the seam. */
   html {
-    @apply bg-bg-gradient-bottom font-sans;
+    @apply bg-bg-gradient-top font-sans;
   }
   body {
     @apply text-foreground text-body antialiased;
