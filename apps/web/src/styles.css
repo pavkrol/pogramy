@@ -46,6 +46,15 @@
   [role="menuitem"]:not([aria-disabled="true"]) {
     cursor: pointer;
   }
+  /* Only iOS Safari reads it; elsewhere it would just block clicks along the bottom edge. */
+  .safari-bottom-tint {
+    display: none;
+  }
+  @supports (-webkit-touch-callout: none) {
+    .safari-bottom-tint {
+      display: block;
+    }
+  }
   /* One background fixed to the screen; content scrolls over it (lvh: no jump when Safari hides its bars). */
   body::before {
     content: "";

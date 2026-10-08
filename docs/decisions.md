@@ -64,11 +64,12 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-060 · Screen background fixed to the viewport; content scrolls over it
 
 - **Date:** 2026-09-28
-- **Status:** accepted; refines the single background gradient of D-055. The two tint strips are removed for a device check on 2026-10-08 (the bottom bar looked solid on every screen, and the avatar seemed to sit above the top bar while scrolling); keep or drop them after that check. For the same check `html` takes the gradient's top colour, which Safari shows under the status bar
+- **Status:** accepted; refines the single background gradient of D-055. The bar tinting was corrected on 2026-10-08 after a device check (see the last bullet); confirm on the device, then fold it into the decision
 - **Decision:**
   - the background gradient is one layer fixed to the screen (`body::before`, `position: fixed`, `100lvh`); page containers are transparent, so cards, fields and buttons scroll over a gradient that stays still,
   - `html` takes the gradient's bottom colour, so overscroll and the area under the browser's bars continue the background,
   - two thin fixed strips at the top and bottom edges (gradient top and bottom colours) tint iOS 26 Safari's bars, which sample solid fixed elements, not gradients or `theme-color`.
+  - correction (2026-10-08): iOS 26 Safari hit-tests a point 8px inside each edge, takes the first `position: fixed`/`sticky` element with a plain `background-color` there, and otherwise fills the strip behind the bar with the `html` background colour. The two 4px/3px strips with `pointer-events: none` and a negative z-index were never hit, so both bars showed the `html` colour. Now `html` takes the gradient's top colour (status bar) and an iOS-only fixed strip at the bottom edge (12px, 10% opacity, above the content) carries the bottom colour. Anything sticky touching the bottom edge takes over the bar, so the floating onboarding button stays 20px above it.
 - **Reason:** the mockups assume a still background under floating content; with the gradient on the scrolling container it stretched over the whole page and was barely visible, and Safari showed a flat, lighter band under its toolbar.
 - **Rejected options:** `background-attachment: fixed` (ignored by iOS Safari); `theme-color` alone (not reliably honoured by Safari 26); height `100dvh` for the layer (the gradient re-stretches when Safari hides its bars).
 
