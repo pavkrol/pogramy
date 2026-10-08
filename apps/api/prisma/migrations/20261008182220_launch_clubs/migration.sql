@@ -1,0 +1,26 @@
+-- Hand-written: the launch list of clubs (D-018), the same as prisma/clubs.ts; existing clubs are kept.
+INSERT INTO "clubs" ("id", "name", "city", "address", "updated_at") VALUES
+  (gen_random_uuid(), 'Interpadel', 'Warszawa', 'ul. Bokserska 66a, 02-690 Warszawa', now()),
+  (gen_random_uuid(), 'Propadel', 'Warszawa', 'ul. Jutrzenki 12, 02-233 Warszawa', now()),
+  (gen_random_uuid(), 'Warsaw Padel Club', 'Warszawa', 'ul. Annopol 3, 03-236 Warszawa', now()),
+  (gen_random_uuid(), 'Loba Padel', 'Warszawa', 'ul. Smugowa 44, 03-032 Warszawa', now()),
+  (gen_random_uuid(), 'Toro Padel', 'Warszawa', 'ul. Kazubów 14, 01-466 Warszawa', now()),
+  (gen_random_uuid(), 'PadelCity Westfield Arkadia', 'Warszawa', 'al. Jana Pawła II 82, 00-175 Warszawa', now()),
+  (gen_random_uuid(), 'Klub Miedzeszyn', 'Warszawa', 'ul. Bielika 17, 04-989 Warszawa', now()),
+  (gen_random_uuid(), 'Rakiety Aerosquash', 'Warszawa', 'ul. Wał Miedzeszyński 646, 03-994 Warszawa', now()),
+  (gen_random_uuid(), 'Rakiety PGE Narodowy', 'Warszawa', 'al. Księcia Józefa Poniatowskiego 1, 03-901 Warszawa', now()),
+  (gen_random_uuid(), 'Sinus Sport Klub', 'Warszawa', 'ul. Wał Zawadowski 99, 02-986 Warszawa', now()),
+  (gen_random_uuid(), 'DeSki', 'Warszawa', 'ul. Zaruskiego 8, 00-468 Warszawa', now()),
+  (gen_random_uuid(), 'SanPadel', 'Piaseczno', 'ul. Przedsiębiorców 1, 05-500 Piaseczno', now()),
+  (gen_random_uuid(), 'RQT Spot', 'Mościska', 'ul. Estrady 13k, 05-080 Mościska', now()),
+  (gen_random_uuid(), 'Spektrum Sportu', 'Legionowo', 'ul. Gabriela Narutowicza 96, 05-120 Legionowo', now()),
+  (gen_random_uuid(), 'Kortownia', 'Gdańsk', 'ul. Rurarzy 1, 80-864 Gdańsk', now()),
+  (gen_random_uuid(), 'Zatoka Padla', 'Gdańsk', 'ul. Bysewska 30, 80-298 Gdańsk', now()),
+  (gen_random_uuid(), 'Padbox Stadion', 'Gdańsk', 'ul. Pokoleń Lechii Gdańsk 1, 80-560 Gdańsk', now()),
+  (gen_random_uuid(), 'Padbox Kartuska', 'Gdańsk', 'ul. Szczęśliwa 1, 80-176 Gdańsk', now()),
+  (gen_random_uuid(), 'Padel Park', 'Pruszcz Gdański', 'ul. Batalionów Chłopskich 10, 83-000 Pruszcz Gdański', now()),
+  (gen_random_uuid(), 'Leo Padel', 'Trąbki Wielkie', 'ul. Sportowa 4, 83-034 Trąbki Wielkie', now()),
+  (gen_random_uuid(), 'Gdynia Padel Club', 'Gdynia', 'ul. Ludwika Zamenhofa 17, 81-218 Gdynia', now()),
+  (gen_random_uuid(), 'Baltic Padel Club', 'Gdynia', 'ul. Hutnicza 5, 81-061 Gdynia', now()),
+  (gen_random_uuid(), 'Baza Sport', 'Suchy Dwór', 'ul. Szkolna 34, 81-198 Suchy Dwór', now())
+ON CONFLICT ("name", "city") DO NOTHING;

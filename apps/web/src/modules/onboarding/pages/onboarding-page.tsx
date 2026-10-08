@@ -19,8 +19,10 @@ import { Button } from "@/shared/ui/button";
 import { AboutStep } from "../components/about-step";
 import { ClubsStep } from "../components/clubs-step";
 import { DoneScreen } from "../components/done-screen";
+import { IntroScreen } from "../components/intro-screen";
 import { LevelStep } from "../components/level-step";
 import { StepList, StepProgress } from "../components/step-progress";
+import { clearDraft, loadDraft, saveDraft } from "../draft";
 import { clubsQuery, useCompleteOnboarding } from "../hooks";
 import {
   isOnboardingField,
@@ -49,14 +51,22 @@ const NEXT_LABEL: Record<Step, string> = { 1: "Dalej", 2: "Dalej", 3: "No to pog
 
 const SAVE_FAILED = "Nie udało się zapisać profilu. Sprawdź połączenie i spróbuj ponownie.";
 
-const useSignOutToStart = () => {
+const useSignOutToStart = (playerId: string) => {
   const signOut = useSignOut();
   const navigate = useNavigate();
-  return () => signOut.mutate(undefined, { onSuccess: () => void navigate({ to: "/" }) });
+  return () => {
+    clearDraft(playerId);
+    signOut.mutate(undefined, { onSuccess: () => void navigate({ to: "/" }) });
+  };
 };
 
-const DesktopShell = ({ step, children }: { step?: Step; children: ReactNode }) => {
-  const onSignOut = useSignOutToStart();
+interface ShellProps {
+  playerId: string;
+  children: ReactNode;
+}
+
+const DesktopShell = ({ playerId, step, children }: ShellProps & { step?: Step }) => {
+  const onSignOut = useSignOutToStart(playerId);
 
   return (
     <div className="flex min-h-dvh flex-col px-10 pt-7.5 pb-16 xl:px-22">
@@ -96,11 +106,11 @@ const DesktopShell = ({ step, children }: { step?: Step; children: ReactNode }) 
   );
 };
 
-const MobileShell = ({ header, children }: { header?: ReactNode; children: ReactNode }) => {
-  const onSignOut = useSignOutToStart();
+const MobileShell = ({ playerId, header, children }: ShellProps & { header?: ReactNode }) => {
+  const onSignOut = useSignOutToStart(playerId);
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-140 flex-col px-5 pt-6 md:px-0">
+    <div className="mx-auto flex min-h-dvh w-full max-w-140 flex-col px-5 pt-14 md:px-0">
       <header className="flex h-16 items-center gap-5">
         <div className="flex flex-1 items-center gap-3">{header}</div>
         <AccountMenu onSignOut={onSignOut} className="size-11" />
@@ -116,14 +126,36 @@ export const OnboardingPage = ({ playerId }: { playerId: string }) => {
   const { data: me } = useSuspenseQuery(meQuery(playerId));
   const { data: clubs } = useSuspenseQuery(clubsQuery);
   const complete = useCompleteOnboarding(playerId);
-  const [step, setStep] = useState<Step>(1);
+  const [draft] = useState(() => loadDraft(playerId));
+  const [started, setStarted] = useState(draft !== undefined);
+  const [step, setStep] = useState<Step>(draft?.step ?? 1);
   const [completed, setCompleted] = useState<OnboardingValues>();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const form = useForm<OnboardingValues>({
     resolver: zodResolver(completeOnboardingSchema),
     mode: "onBlur",
-    defaultValues: { displayName: me.profile.displayName, playingSince: "", clubIds: [] },
+    defaultValues: {
+      displayName: me.profile.displayName,
+      playingSince: "",
+      clubIds: [],
+      ...draft?.values,
+    },
   });
+
+  // A reload in the middle of onboarding comes back to the same step with the same answers.
+  useEffect(() => {
+    if (started) {
+      saveDraft(playerId, { step, values: form.getValues() });
+    }
+    return form.subscribe({
+      formState: { values: true },
+      callback: ({ values }) => {
+        if (started) {
+          saveDraft(playerId, { step, values });
+        }
+      },
+    });
+  }, [form, playerId, started, step]);
 
   // Errors appear when leaving a step; once shown, each one clears as soon as its field is fixed.
   useEffect(
@@ -143,34 +175,48 @@ export const OnboardingPage = ({ playerId }: { playerId: string }) => {
   useEffect(() => {
     window.scrollTo({ top: 0 });
     titleRef.current?.focus({ preventScroll: true });
-  }, [step]);
+  }, [step, started]);
+
+  // The message may be off screen, e.g. under the level cards; without it "Dalej" seems to do nothing.
+  const showFirstError = () =>
+    requestAnimationFrame(() =>
+      document
+        .querySelector("[data-slot=field-error]")
+        ?.scrollIntoView({ block: "center", behavior: "smooth" }),
+    );
 
   const goTo = (next: Step) => {
     complete.reset();
     setStep(next);
   };
 
-  const submit = form.handleSubmit((values) =>
-    complete.mutate(values, {
-      onSuccess: () => setCompleted(values),
-      onError: (error) => {
-        if (error instanceof GraphQLRequestError && error.code === "INVALID_STATE") {
-          void navigate({ to: "/" });
-          return;
-        }
-        if (error instanceof GraphQLRequestError && error.fields.length > 0) {
-          for (const { path, message } of error.fields) {
-            if (isOnboardingField(path)) {
-              form.setError(path, { message });
+  const submit = form.handleSubmit(
+    (values) =>
+      complete.mutate(values, {
+        onSuccess: () => {
+          clearDraft(playerId);
+          setCompleted(values);
+        },
+        onError: (error) => {
+          if (error instanceof GraphQLRequestError && error.code === "INVALID_STATE") {
+            clearDraft(playerId);
+            void navigate({ to: "/" });
+            return;
+          }
+          if (error instanceof GraphQLRequestError && error.fields.length > 0) {
+            for (const { path, message } of error.fields) {
+              if (isOnboardingField(path)) {
+                form.setError(path, { message });
+              }
+            }
+            const first = error.fields[0];
+            if (first) {
+              goTo(stepOfField(first.path));
             }
           }
-          const first = error.fields[0];
-          if (first) {
-            goTo(stepOfField(first.path));
-          }
-        }
-      },
-    }),
+        },
+      }),
+    showFirstError,
   );
 
   const next = async () => {
@@ -178,8 +224,10 @@ export const OnboardingPage = ({ playerId }: { playerId: string }) => {
       await submit();
       return;
     }
-    if (await form.trigger(STEP_FIELDS[step], { shouldFocus: true })) {
+    if (await form.trigger(STEP_FIELDS[step])) {
       goTo(step === 1 ? 2 : 3);
+    } else {
+      showFirstError();
     }
   };
 
@@ -188,10 +236,21 @@ export const OnboardingPage = ({ playerId }: { playerId: string }) => {
   if (completed) {
     const done = <DoneScreen values={completed} clubs={clubs} />;
     return isDesktop ? (
-      <DesktopShell>{done}</DesktopShell>
+      <DesktopShell playerId={playerId}>{done}</DesktopShell>
     ) : (
-      <MobileShell>
+      <MobileShell playerId={playerId}>
         <div className="flex flex-1 flex-col pt-6 pb-5 md:pt-0">{done}</div>
+      </MobileShell>
+    );
+  }
+
+  if (!started) {
+    const intro = <IntroScreen name={me.profile.displayName} onStart={() => setStarted(true)} />;
+    return isDesktop ? (
+      <DesktopShell playerId={playerId}>{intro}</DesktopShell>
+    ) : (
+      <MobileShell playerId={playerId}>
+        <div className="flex flex-1 flex-col pt-6 pb-5 md:pt-0">{intro}</div>
       </MobileShell>
     );
   }
@@ -238,7 +297,7 @@ export const OnboardingPage = ({ playerId }: { playerId: string }) => {
   };
 
   return isDesktop ? (
-    <DesktopShell step={step}>
+    <DesktopShell playerId={playerId} step={step}>
       <form className="contents" onSubmit={onSubmit} noValidate>
         {content}
         <div className="flex items-center justify-between gap-3 border-t border-border pt-6">
@@ -256,6 +315,7 @@ export const OnboardingPage = ({ playerId }: { playerId: string }) => {
     </DesktopShell>
   ) : (
     <MobileShell
+      playerId={playerId}
       header={
         <>
           {step > 1 && (

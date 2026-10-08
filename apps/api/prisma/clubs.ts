@@ -1,4 +1,4 @@
-// Public directories (instytutpadla.pl, club websites), September 2026; verify before a production import.
+// Public directories (instytutpadla.pl, club websites), September 2026. Production gets them from the launch_clubs migration.
 export const CLUBS = [
   { name: "Interpadel", city: "Warszawa", address: "ul. Bokserska 66a, 02-690 Warszawa" },
   { name: "Propadel", city: "Warszawa", address: "ul. Jutrzenki 12, 02-233 Warszawa" },

@@ -16,6 +16,7 @@ export const LevelStep = ({ form }: { form: UseFormReturn<OnboardingValues> }) =
         wydarzeniach? Patrz tylko na grę. Wahasz się? Wybierz niższy, po pierwszej grze partner
         powie, czy pasuje.
       </p>
+      <FieldError id="level-error" errors={[error]} />
       <fieldset
         className="flex flex-col gap-3"
         aria-describedby={error ? "level-error" : undefined}
@@ -62,7 +63,6 @@ export const LevelStep = ({ form }: { form: UseFormReturn<OnboardingValues> }) =
           </label>
         ))}
       </fieldset>
-      <FieldError id="level-error" errors={[error]} />
     </div>
   );
 };
