@@ -9,6 +9,9 @@
   "scripts": {
     "typecheck": "tsc"
   },
+  "dependencies": {
+    "@graphql-typed-document-node/core": "^3.2.0"
+  },
   "devDependencies": {
     "typescript": "~6.0.3"
   }

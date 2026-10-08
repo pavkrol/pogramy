@@ -1,0 +1,15 @@
+query Clubs {
+  clubs {
+    id
+    name
+    city
+    address
+  }
+}
+
+mutation CompleteOnboarding($input: CompleteOnboardingInput!) {
+  completeOnboarding(input: $input) {
+    id
+    onboardingCompleted
+  }
+}

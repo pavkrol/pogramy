@@ -1,11 +1,10 @@
 import { CalendarClock, CalendarDays, LogOut, Search, UserRoundPlus, Users } from "lucide-react";
 import { useState } from "react";
 
+import { Avatar } from "@/shared/components/avatar";
 import { ThemeToggle } from "@/shared/components/theme-toggle";
 import { Wordmark } from "@/shared/components/wordmark";
 import { Button } from "@/shared/ui/button";
-
-import { Avatar } from "./avatar";
 
 // Placeholders until the screens exist: they only switch the highlighted item.
 const NAV_ITEMS = [

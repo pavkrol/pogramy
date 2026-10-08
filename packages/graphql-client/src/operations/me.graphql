@@ -1,0 +1,10 @@
+query Me {
+  me {
+    id
+    onboardingCompleted
+    profile {
+      id
+      displayName
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { redirect } from "@tanstack/react-router";
 
+import { meQuery } from "./me";
 import { sessionQuery } from "./session";
 
 // Throws when the check fails (offline, server down): the router then shows the error screen.
@@ -12,6 +13,14 @@ export const requireSession = async (queryClient: QueryClient) => {
     throw redirect({ to: "/sign-in" });
   }
   return session;
+};
+
+// D-024: a signed-in player without a completed onboarding sees only the onboarding screen.
+export const requireOnboarding = async (queryClient: QueryClient, playerId: string) => {
+  const me = await queryClient.ensureQueryData(meQuery(playerId));
+  if (!me.onboardingCompleted) {
+    throw redirect({ to: "/onboarding" });
+  }
 };
 
 export const redirectIfSignedIn = async (queryClient: QueryClient) => {

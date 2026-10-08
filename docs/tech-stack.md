@@ -34,7 +34,7 @@ packages/
 | Build      | Vite 8 (Rolldown)                                                                                                                                              |
 | UI runtime | React 19 + React Compiler (Babel preset through `@rolldown/plugin-babel`, D-056)                                                                               |
 | Routing    | TanStack Router (file-based)                                                                                                                                   |
-| Data       | TanStack Query + typed documents from codegen (`client-preset`)                                                                                                |
+| Data       | TanStack Query + typed documents from codegen (`client-preset`, plain strings) sent with a small `fetch` wrapper                                               |
 | Components | shadcn/ui (Base UI)                                                                                                                                            |
 | Styling    | Tailwind CSS v4; theme generated from `packages/tokens/tokens.json` (design system), dark theme follows the system; Hanken Grotesk self-hosted (`@fontsource`) |
 | Forms      | React Hook Form + `@hookform/resolvers` (zod), schemas from `packages/validation`                                                                              |
@@ -194,7 +194,6 @@ Domain: `pogramy.app` (Cloudflare Registrar and DNS). These need no code but tak
 
 ## Open
 
-- GraphQL fetcher: `graphql-request` or a custom `fetch`.
 - Mobile builds: locally on a Mac or EAS Build.
 - Mobile E2E (e.g. Maestro) — whether in MVP.
 - Icons: Lucide (adopted in the design system; default in shadcn/ui and RN Reusables).

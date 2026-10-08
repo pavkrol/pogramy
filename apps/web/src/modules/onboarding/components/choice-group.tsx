@@ -1,0 +1,49 @@
+import { Check } from "lucide-react";
+import type { ReactNode } from "react";
+import type { FieldError as FormError, UseFormRegisterReturn } from "react-hook-form";
+
+import { FieldDescription, FieldError } from "@/shared/ui/field";
+
+import type { Choice } from "../constants";
+
+interface ChoiceGroupProps<T extends string> {
+  id: string;
+  legend: string;
+  description?: ReactNode;
+  choices: Choice<T>[];
+  error?: FormError;
+  registration: UseFormRegisterReturn;
+}
+
+export const ChoiceGroup = <T extends string>({
+  id,
+  legend,
+  description,
+  choices,
+  error,
+  registration,
+}: ChoiceGroupProps<T>) => (
+  <fieldset
+    className="flex flex-col gap-2"
+    aria-describedby={error ? `${id}-error` : undefined}
+    aria-invalid={Boolean(error)}
+  >
+    <legend className="mb-2 text-body-sm font-bold">{legend}</legend>
+    {description != null && (
+      <FieldDescription className="-mt-1 mb-1">{description}</FieldDescription>
+    )}
+    <div className="flex gap-2">
+      {choices.map((choice) => (
+        <label
+          key={choice.value}
+          className="group relative flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md border border-input bg-card px-4 text-body-sm font-bold whitespace-nowrap transition has-checked:border-2 has-checked:border-secondary-foreground has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background"
+        >
+          <input type="radio" value={choice.value} className="sr-only" {...registration} />
+          <Check aria-hidden className="hidden size-4 group-has-checked:block" strokeWidth={2.6} />
+          {choice.label}
+        </label>
+      ))}
+    </div>
+    <FieldError id={`${id}-error`} errors={[error]} />
+  </fieldset>
+);

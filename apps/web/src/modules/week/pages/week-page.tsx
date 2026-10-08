@@ -2,13 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CalendarClock } from "lucide-react";
 
+import { AccountMenu } from "@/shared/components/account-menu";
 import { EmptyDay, Timeline, TimelineDay } from "@/shared/components/timeline";
 import { formatDayWithDate, nextDays } from "@/shared/lib/dates";
 import { sessionQuery } from "@/shared/session/session";
 import { useSignOut } from "@/shared/session/use-sign-out";
 import { Button } from "@/shared/ui/button";
 
-import { AccountMenu } from "../components/account-menu";
 import { HowItWorks } from "../components/how-it-works";
 import { Sidebar } from "../components/sidebar";
 

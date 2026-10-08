@@ -38,6 +38,23 @@ const config: CodegenConfig = {
         strictScalars: true,
       },
     },
+    "../graphql-client/src/generated/": {
+      documents: "../graphql-client/src/operations/*.graphql",
+      preset: "client",
+      presetConfig: { fragmentMasking: false },
+      config: {
+        useTypeImports: true,
+        enumsAsTypes: true,
+        // Documents as plain strings: clients send them with fetch, without the graphql runtime.
+        documentMode: "string",
+        scalars: {
+          DateTime: "string",
+          Date: "string",
+          LocalTime: "string",
+        },
+        strictScalars: true,
+      },
+    },
   },
 };
 
