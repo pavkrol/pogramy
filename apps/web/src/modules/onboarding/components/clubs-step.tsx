@@ -1,6 +1,6 @@
 import { MAX_CLUBS } from "@pogramy/validation";
 import { Check, Search, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useController, type UseFormReturn } from "react-hook-form";
 
 import { FieldError } from "@/shared/ui/field";
@@ -21,6 +21,13 @@ export const ClubsStep = ({ form, clubs }: ClubsStepProps) => {
   const limitReached = selected.length >= MAX_CLUBS;
   const groups = groupByCity(clubs.filter((club) => matchesSearch(club, search)));
   const selectedClubs = selected.flatMap((id) => clubs.filter((club) => club.id === id));
+
+  const chipsRef = useRef<HTMLUListElement>(null);
+
+  // A newly picked club is added at the end of the row; keep it in view.
+  useEffect(() => {
+    chipsRef.current?.scrollTo({ left: chipsRef.current.scrollWidth, behavior: "smooth" });
+  }, [selected.length]);
 
   const toggle = (id: string) =>
     field.onChange(
@@ -45,33 +52,43 @@ export const ClubsStep = ({ form, clubs }: ClubsStepProps) => {
           onChange={(event) => setSearch(event.target.value)}
         />
       </div>
-      {selectedClubs.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <span className="text-caption font-bold text-muted-foreground">
-            Wybrane: {selectedClubs.length}
-            {limitReached && ` (najwyżej ${MAX_CLUBS})`}
-          </span>
-          <ul className="flex flex-wrap gap-2">
-            {selectedClubs.map((club) => (
-              <li
-                key={club.id}
-                className="flex h-9 items-center gap-1 rounded-full bg-secondary pr-1.5 pl-3.5 text-body-sm font-bold text-secondary-foreground"
-              >
-                {club.name}
-                <button
-                  type="button"
-                  aria-label={`Usuń ${club.name}`}
-                  className="flex size-7 items-center justify-center rounded-full outline-none hover:bg-card/50 focus-visible:ring-2 focus-visible:ring-ring"
-                  onClick={() => toggle(club.id)}
+      <div className="flex flex-col gap-2">
+        <span className="text-caption font-bold text-muted-foreground">
+          {selectedClubs.length > 0 ? `Wybrane: ${selectedClubs.length}` : "Wybrane"}
+          {limitReached && ` (najwyżej ${MAX_CLUBS})`}
+        </span>
+        {/* One row of fixed height: picking a club never pushes the list down. */}
+        <div className="flex h-9 items-center">
+          {selectedClubs.length > 0 ? (
+            <ul ref={chipsRef} className="flex min-w-0 flex-1 gap-2 overflow-x-auto">
+              {selectedClubs.map((club) => (
+                <li
+                  key={club.id}
+                  className="flex h-9 shrink-0 items-center gap-1 rounded-full bg-secondary pr-1.5 pl-3.5 text-body-sm font-bold text-secondary-foreground"
                 >
-                  <X aria-hidden className="size-4" strokeWidth={2.4} />
-                </button>
-              </li>
-            ))}
-          </ul>
+                  {club.name}
+                  <button
+                    type="button"
+                    aria-label={`Usuń ${club.name}`}
+                    className="flex size-7 items-center justify-center rounded-full outline-none hover:bg-card/50 focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={() => toggle(club.id)}
+                  >
+                    <X aria-hidden className="size-4" strokeWidth={2.4} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            !fieldState.error && (
+              <span className="text-body-sm text-muted-foreground">Nic jeszcze nie wybrano</span>
+            )
+          )}
+          {selectedClubs.length === 0 && (
+            <FieldError id="clubIds-error" errors={[fieldState.error]} />
+          )}
         </div>
-      )}
-      <FieldError id="clubIds-error" errors={[fieldState.error]} />
+        {selectedClubs.length > 0 && <FieldError id="clubIds-error" errors={[fieldState.error]} />}
+      </div>
       {groups.length === 0 && (
         <p className="py-4 text-center text-body-sm text-muted-foreground">
           Nie znaleźliśmy takiego klubu.

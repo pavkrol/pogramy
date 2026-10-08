@@ -101,9 +101,9 @@ const MobileShell = ({ header, children }: { header?: ReactNode; children: React
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-140 flex-col px-5 pt-6 md:px-0">
-      <header className="flex h-16 items-center gap-2">
-        <div className="flex flex-1 items-center gap-2">{header}</div>
-        <AccountMenu onSignOut={onSignOut} />
+      <header className="flex h-16 items-center gap-5">
+        <div className="flex flex-1 items-center gap-3">{header}</div>
+        <AccountMenu onSignOut={onSignOut} className="size-11" />
       </header>
       {children}
     </div>
@@ -275,7 +275,7 @@ export const OnboardingPage = ({ playerId }: { playerId: string }) => {
       }
     >
       <form className="contents" onSubmit={onSubmit} noValidate>
-        <div className="flex flex-col gap-6 pt-3 pb-2">{content}</div>
+        <div className="flex flex-col gap-6 pt-7 pb-2">{content}</div>
         <div className="sticky bottom-0 mt-auto pt-4 pb-5 md:mt-2">{nextButton}</div>
       </form>
     </MobileShell>

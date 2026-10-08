@@ -39,6 +39,13 @@ export const PlayingSinceField = ({ control }: { control: Control<OnboardingValu
   );
   const invalid = Boolean(fieldState.error);
 
+  // Picking the month first must not flag the still-empty year; "Dalej" reports an incomplete date.
+  const onBlur = () => {
+    if (year && month) {
+      field.onBlur();
+    }
+  };
+
   const update = (nextYear: string, nextMonth: string) => {
     setYear(nextYear);
     setMonth(nextMonth);
@@ -57,7 +64,7 @@ export const PlayingSinceField = ({ control }: { control: Control<OnboardingValu
           aria-invalid={invalid}
           value={month}
           onChange={(event) => update(year, event.target.value)}
-          onBlur={field.onBlur}
+          onBlur={onBlur}
         >
           <option value="" disabled>
             miesiąc
@@ -73,7 +80,7 @@ export const PlayingSinceField = ({ control }: { control: Control<OnboardingValu
           aria-invalid={invalid}
           value={year}
           onChange={(event) => update(event.target.value, month)}
-          onBlur={field.onBlur}
+          onBlur={onBlur}
         >
           <option value="" disabled>
             rok

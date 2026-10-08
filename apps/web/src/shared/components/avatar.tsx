@@ -4,7 +4,7 @@ export const Avatar = ({ className }: { className?: string }) => (
   <span
     aria-hidden
     className={cn(
-      "flex shrink-0 overflow-hidden rounded-full bg-neutral-subtle text-neutral-border",
+      "flex shrink-0 overflow-hidden rounded-full bg-secondary text-secondary-foreground",
       className,
     )}
   >
