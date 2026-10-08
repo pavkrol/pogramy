@@ -336,7 +336,8 @@ export const OnboardingPage = ({ playerId }: { playerId: string }) => {
     >
       <form className="contents" onSubmit={onSubmit} noValidate>
         <div className="flex flex-col gap-6 pt-7 pb-2">{content}</div>
-        <div className="sticky bottom-0 mt-auto pt-4 pb-5 md:mt-2">{nextButton}</div>
+        {/* Off the screen edge: iOS 26 Safari turns its bar solid for anything stuck to the edge. */}
+        <div className="sticky bottom-5 mt-auto mb-5 pt-4 md:mt-2">{nextButton}</div>
       </form>
     </MobileShell>
   );
