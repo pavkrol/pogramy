@@ -92,7 +92,7 @@ When asked to review:
 
 Node 24 (`.nvmrc`), Yarn 4 via Corepack (`corepack enable`).
 
-- `yarn install` — install dependencies and the pre-commit hook (lint-staged)
+- `yarn install` — install dependencies and the git hooks: pre-commit (lint-staged), pre-push (`yarn typecheck && yarn test`, needs Docker for the API integration tests)
 - `yarn format` / `yarn format:check` — Prettier
 - `yarn lint` / `yarn lint:fix` — ESLint (one flat config at the root)
 - `yarn typecheck` — `tsc` in every workspace that has a `typecheck` script

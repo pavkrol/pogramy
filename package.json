@@ -22,7 +22,8 @@
     "test": "yarn workspaces foreach --all --exclude pogramy --parallel --topological --verbose run test"
   },
   "simple-git-hooks": {
-    "pre-commit": "yarn lint-staged"
+    "pre-commit": "yarn lint-staged",
+    "pre-push": "yarn typecheck && yarn test"
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "^5.20.8",
