@@ -64,7 +64,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-060 · Screen background fixed to the viewport; content scrolls over it
 
 - **Date:** 2026-09-28
-- **Status:** accepted; refines the single background gradient of D-055
+- **Status:** accepted; refines the single background gradient of D-055. The two tint strips are removed for a device check on 2026-10-08 (the bottom bar looked solid on every screen, and the avatar seemed to sit above the top bar while scrolling); keep or drop them after that check
 - **Decision:**
   - the background gradient is one layer fixed to the screen (`body::before`, `position: fixed`, `100lvh`); page containers are transparent, so cards, fields and buttons scroll over a gradient that stays still,
   - `html` takes the gradient's bottom colour, so overscroll and the area under the browser's bars continue the background,

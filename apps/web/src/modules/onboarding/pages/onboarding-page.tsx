@@ -110,7 +110,7 @@ const MobileShell = ({ playerId, header, children }: ShellProps & { header?: Rea
   const onSignOut = useSignOutToStart(playerId);
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-140 flex-col px-5 pt-14 md:px-0">
+    <div className="mx-auto flex min-h-dvh w-full max-w-140 flex-col px-5 pt-6 md:px-0">
       <header className="flex h-16 items-center gap-5">
         <div className="flex flex-1 items-center gap-3">{header}</div>
         <AccountMenu onSignOut={onSignOut} className="size-11" />
