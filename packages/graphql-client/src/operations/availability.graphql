@@ -1,0 +1,59 @@
+fragment AvailabilityFields on Availability {
+  clubs {
+    id
+    name
+    city
+    address
+  }
+  recurringWindows {
+    id
+    weekday
+    start
+    end
+  }
+  oneOffWindows {
+    id
+    date
+    start
+    end
+  }
+}
+
+query MyAvailability {
+  me {
+    id
+    availability {
+      ...AvailabilityFields
+    }
+  }
+}
+
+mutation SaveRecurringWindows($input: SaveRecurringWindowsInput!) {
+  saveRecurringWindows(input: $input) {
+    ...AvailabilityFields
+  }
+}
+
+mutation DeleteRecurringWindows($ids: [ID!]!) {
+  deleteRecurringWindows(ids: $ids) {
+    ...AvailabilityFields
+  }
+}
+
+mutation SaveOneOffWindow($input: SaveOneOffWindowInput!) {
+  saveOneOffWindow(input: $input) {
+    ...AvailabilityFields
+  }
+}
+
+mutation DeleteOneOffWindow($id: ID!) {
+  deleteOneOffWindow(id: $id) {
+    ...AvailabilityFields
+  }
+}
+
+mutation SetMyClubs($clubIds: [ID!]!) {
+  setMyClubs(clubIds: $clubIds) {
+    ...AvailabilityFields
+  }
+}

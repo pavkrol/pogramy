@@ -27,10 +27,69 @@ export type PreferredSide =
   | 'LEFT'
   | 'RIGHT';
 
+/** Times as in SaveRecurringWindowsInput. */
+export type SaveOneOffWindowInput = {
+  date: string;
+  end: string;
+  replaceWindowId?: string | number | null | undefined;
+  start: string;
+};
+
+/** Times between 06:00 and 24:00 in 30-minute steps, at least an hour long (D-068). */
+export type SaveRecurringWindowsInput = {
+  end: string;
+  replaceWindowIds?: Array<string | number> | null | undefined;
+  start: string;
+  /** ISO weekdays: 1 = Monday … 7 = Sunday. */
+  weekdays: Array<number>;
+};
+
 export type TournamentExperience =
   | 'A_FEW_TIMES'
   | 'NEVER'
   | 'REGULARLY';
+
+export type AvailabilityFieldsFragment = { clubs: Array<{ id: string, name: string, city: string, address: string | null }>, recurringWindows: Array<{ id: string, weekday: number, start: string, end: string }>, oneOffWindows: Array<{ id: string, date: string, start: string, end: string }> };
+
+export type MyAvailabilityQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MyAvailabilityQuery = { me: { id: string, availability: { clubs: Array<{ id: string, name: string, city: string, address: string | null }>, recurringWindows: Array<{ id: string, weekday: number, start: string, end: string }>, oneOffWindows: Array<{ id: string, date: string, start: string, end: string }> } } };
+
+export type SaveRecurringWindowsMutationVariables = Exact<{
+  input: SaveRecurringWindowsInput;
+}>;
+
+
+export type SaveRecurringWindowsMutation = { saveRecurringWindows: { clubs: Array<{ id: string, name: string, city: string, address: string | null }>, recurringWindows: Array<{ id: string, weekday: number, start: string, end: string }>, oneOffWindows: Array<{ id: string, date: string, start: string, end: string }> } };
+
+export type DeleteRecurringWindowsMutationVariables = Exact<{
+  ids: Array<string | number> | string | number;
+}>;
+
+
+export type DeleteRecurringWindowsMutation = { deleteRecurringWindows: { clubs: Array<{ id: string, name: string, city: string, address: string | null }>, recurringWindows: Array<{ id: string, weekday: number, start: string, end: string }>, oneOffWindows: Array<{ id: string, date: string, start: string, end: string }> } };
+
+export type SaveOneOffWindowMutationVariables = Exact<{
+  input: SaveOneOffWindowInput;
+}>;
+
+
+export type SaveOneOffWindowMutation = { saveOneOffWindow: { clubs: Array<{ id: string, name: string, city: string, address: string | null }>, recurringWindows: Array<{ id: string, weekday: number, start: string, end: string }>, oneOffWindows: Array<{ id: string, date: string, start: string, end: string }> } };
+
+export type DeleteOneOffWindowMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type DeleteOneOffWindowMutation = { deleteOneOffWindow: { clubs: Array<{ id: string, name: string, city: string, address: string | null }>, recurringWindows: Array<{ id: string, weekday: number, start: string, end: string }>, oneOffWindows: Array<{ id: string, date: string, start: string, end: string }> } };
+
+export type SetMyClubsMutationVariables = Exact<{
+  clubIds: Array<string | number> | string | number;
+}>;
+
+
+export type SetMyClubsMutation = { setMyClubs: { clubs: Array<{ id: string, name: string, city: string, address: string | null }>, recurringWindows: Array<{ id: string, weekday: number, start: string, end: string }>, oneOffWindows: Array<{ id: string, date: string, start: string, end: string }> } };
 
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -67,7 +126,187 @@ export class TypedDocumentString<TResult, TVariables>
     return this.value;
   }
 }
-
+export const AvailabilityFieldsFragmentDoc = new TypedDocumentString(`
+    fragment AvailabilityFields on Availability {
+  clubs {
+    id
+    name
+    city
+    address
+  }
+  recurringWindows {
+    id
+    weekday
+    start
+    end
+  }
+  oneOffWindows {
+    id
+    date
+    start
+    end
+  }
+}
+    `, {"fragmentName":"AvailabilityFields"}) as unknown as TypedDocumentString<AvailabilityFieldsFragment, unknown>;
+export const MyAvailabilityDocument = new TypedDocumentString(`
+    query MyAvailability {
+  me {
+    id
+    availability {
+      ...AvailabilityFields
+    }
+  }
+}
+    fragment AvailabilityFields on Availability {
+  clubs {
+    id
+    name
+    city
+    address
+  }
+  recurringWindows {
+    id
+    weekday
+    start
+    end
+  }
+  oneOffWindows {
+    id
+    date
+    start
+    end
+  }
+}`) as unknown as TypedDocumentString<MyAvailabilityQuery, MyAvailabilityQueryVariables>;
+export const SaveRecurringWindowsDocument = new TypedDocumentString(`
+    mutation SaveRecurringWindows($input: SaveRecurringWindowsInput!) {
+  saveRecurringWindows(input: $input) {
+    ...AvailabilityFields
+  }
+}
+    fragment AvailabilityFields on Availability {
+  clubs {
+    id
+    name
+    city
+    address
+  }
+  recurringWindows {
+    id
+    weekday
+    start
+    end
+  }
+  oneOffWindows {
+    id
+    date
+    start
+    end
+  }
+}`) as unknown as TypedDocumentString<SaveRecurringWindowsMutation, SaveRecurringWindowsMutationVariables>;
+export const DeleteRecurringWindowsDocument = new TypedDocumentString(`
+    mutation DeleteRecurringWindows($ids: [ID!]!) {
+  deleteRecurringWindows(ids: $ids) {
+    ...AvailabilityFields
+  }
+}
+    fragment AvailabilityFields on Availability {
+  clubs {
+    id
+    name
+    city
+    address
+  }
+  recurringWindows {
+    id
+    weekday
+    start
+    end
+  }
+  oneOffWindows {
+    id
+    date
+    start
+    end
+  }
+}`) as unknown as TypedDocumentString<DeleteRecurringWindowsMutation, DeleteRecurringWindowsMutationVariables>;
+export const SaveOneOffWindowDocument = new TypedDocumentString(`
+    mutation SaveOneOffWindow($input: SaveOneOffWindowInput!) {
+  saveOneOffWindow(input: $input) {
+    ...AvailabilityFields
+  }
+}
+    fragment AvailabilityFields on Availability {
+  clubs {
+    id
+    name
+    city
+    address
+  }
+  recurringWindows {
+    id
+    weekday
+    start
+    end
+  }
+  oneOffWindows {
+    id
+    date
+    start
+    end
+  }
+}`) as unknown as TypedDocumentString<SaveOneOffWindowMutation, SaveOneOffWindowMutationVariables>;
+export const DeleteOneOffWindowDocument = new TypedDocumentString(`
+    mutation DeleteOneOffWindow($id: ID!) {
+  deleteOneOffWindow(id: $id) {
+    ...AvailabilityFields
+  }
+}
+    fragment AvailabilityFields on Availability {
+  clubs {
+    id
+    name
+    city
+    address
+  }
+  recurringWindows {
+    id
+    weekday
+    start
+    end
+  }
+  oneOffWindows {
+    id
+    date
+    start
+    end
+  }
+}`) as unknown as TypedDocumentString<DeleteOneOffWindowMutation, DeleteOneOffWindowMutationVariables>;
+export const SetMyClubsDocument = new TypedDocumentString(`
+    mutation SetMyClubs($clubIds: [ID!]!) {
+  setMyClubs(clubIds: $clubIds) {
+    ...AvailabilityFields
+  }
+}
+    fragment AvailabilityFields on Availability {
+  clubs {
+    id
+    name
+    city
+    address
+  }
+  recurringWindows {
+    id
+    weekday
+    start
+    end
+  }
+  oneOffWindows {
+    id
+    date
+    start
+    end
+  }
+}`) as unknown as TypedDocumentString<SetMyClubsMutation, SetMyClubsMutationVariables>;
 export const MeDocument = new TypedDocumentString(`
     query Me {
   me {
