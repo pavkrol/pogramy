@@ -8,10 +8,37 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-069 · „Terminarz" instead of „Twój tydzień", with week navigation
+
+- **Date:** 2026-10-09
+- **Status:** accepted; renames the GAME-09 screen of D-055
+- **Decision:**
+  - the start screen for signed-in players is „Terminarz" ("Schedule"); the navigation item „Tydzień" becomes „Terminarz",
+  - it shows one calendar week, Monday to Sunday, with arrows to the next and previous week and the range („5–11 października", "ten tydzień"). It goes back no further than the current week and at most 8 weeks ahead,
+  - every day has one bar for 6:00–24:00 with a legend shown once: „Możesz grać" ("You can play": recurring and one-off windows), „Umówiona gra" ("Arranged game"), „Zaproszenie" ("Invitation", outlined). Cards for games and invitations sit under the bar. A day with nothing on it is an empty bar, without text; past days of the current week are dimmed,
+  - the desktop layout drops the separate „Twoja dostępność" card, which repeated the bars; a „Zmień terminy" ("Change times") link leads to availability.
+- **Reason:** „Nic zaplanowanego" repeated on every empty day read badly, „Masz wolne 18–21" suggested the other days were taken, and the screen could not show the following weeks. „Terminarz" matches the word „termin" used for availability (D-068) and does not suggest booking courts.
+- **Rejected options:** „Kalendarz" (reads like a calendar or booking app); „Twój tydzień" with arrows (odd for a week three weeks ahead); collapsing empty days into one thin row or one „pn–śr" line (breaks the regular rhythm of the week).
+
+## D-068 · Availability terms: groups of days, merging, limits
+
+- **Date:** 2026-10-09
+- **Status:** accepted; details AVL-03 and AVL-04 (D-013, D-036)
+- **Decision:**
+  - the UI calls availability windows „terminy" ("times"): „Dodaj termin", „Zmień termin", „Usuń termin"; „okno" stays in code and technical docs,
+  - the availability screen („Kiedy możesz pograć?") lists recurring windows grouped by identical hours („Wtorki i czwartki · 18:00–21:00") and one-off windows from today on. One „Dodaj termin" dialog switches between „Co tydzień" (days + hours) and „Jednorazowo" (date + hours),
+  - the API stores one recurring window per weekday; saving a group writes the same hours to several weekdays at once and, when editing, replaces the group's windows in the same transaction,
+  - windows on the same day that overlap or touch are merged into one (18–20 + 19–21 → 18–21),
+  - times between 6:00 and 24:00 in 30-minute steps, at least 60 minutes long; a one-off window is today or later, at most a year ahead,
+  - first-time quick start: „Wieczory w tygodniu" (Mon–Fri 18:00–22:00) and „Weekendowe przedpołudnia" (Sat–Sun 9:00–13:00), saved as one group each,
+  - availability changes need a completed onboarding (`ONBOARDING_REQUIRED`).
+- **Reason:** a per-day list with a „+" on every day was slow to fill and hard to scan; most players repeat the same evening on several days. Merging spares the player an error for an overlap that means the same thing. Shorter windows than an hour cannot fit a game.
+- **Rejected options:** a grid of hours with draggable bars (hard to tap precisely on a phone, poor for screen readers); rejecting overlapping windows with an error; groups stored as their own entity (more schema for what the UI can derive from identical hours); a free choice of minutes.
+
 ## D-067 · Background gradient with one colour at both edges
 
 - **Date:** 2026-10-09
-- **Status:** accepted; supersedes the gradient direction of D-055 and the bar tinting of D-060; to be confirmed on an iPhone
+- **Status:** accepted; supersedes the gradient direction of D-055 and the bar tinting of D-060; confirmed on an iPhone on 2026-10-09 (both bars see-through and in the same shade)
 - **Decision:** the screen background runs edge colour → lighter centre (about 45% of the height) → edge colour: light `#E6D9CA` → `#F7F2EA` → `#E6D9CA`, dark `#2A1A1F` → `#1C1614` → `#2A1A1F` (tokens `bg-gradient-edge`, `bg-gradient-center`). `html` takes the edge colour. Nothing is fixed to the screen edges to tint Safari's bars, and floating elements keep a gap from the bottom edge.
 - **Reason:** iOS 26 Safari hit-tests a point 8px inside each screen edge. A `position: fixed`/`sticky` element with a plain `background-color` there turns that bar solid in its colour; otherwise Safari fills the strip behind the bar with the `html` background colour and keeps it see-through. One `html` colour cannot match both ends of a top-to-bottom gradient, so one bar always showed a seam. With equal edges both bars blend in. Checked on 2026-10-08: the D-060 strips were never hit (4px/3px tall, `pointer-events: none`, negative z-index); a 12px strip at the bottom edge was hit but made the bar opaque.
 - **Rejected options:** a fixed strip per edge (opaque bar); the top-to-bottom gradient with `html` in its top or bottom colour (seam at the other bar); a radial gradient (on a phone hardly different from the chosen one); bands at the edges that fall back to the middle colour (a visible lightening at the bottom). Compared in „Pogramy — widoki”, page „Tło”.
@@ -145,7 +172,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
   - error and warning stay distinct from the wine accent: `error` is vermilion (`#C2451E` light, `#F08A6A` dark), always with an icon and text.
 - **Reason:** green, lime and navy are the default look of padel and tennis apps, including a competitor; wine on sand stands out while staying calm and readable. The timeline builds the screen around what Pogramy is about — slots and availability.
 - **Rejected options:** Riso, Tablica odjazdów, Gazeta klubowa, Metka (too loud, hard to read); flat single-colour palettes on the D-017 layout (too generic); Za szybą, Rozkład, Warstwy; the Morze o zmierzchu (petrol) palette — kept as the alternative.
-- **Start screen:** „Twój tydzień" ("Your week") for now; UI copy will be refined later.
+- **Start screen:** „Twój tydzień" ("Your week") for now; UI copy will be refined later (renamed to „Terminarz" by D-069).
 - **Font:** Hanken Grotesk (Google Fonts, OFL), weights 400–800, `expo-font` on mobile. Its digits are tabular by default, so times and counts line up without extra settings. Rejected: Figtree (rounder and more common in apps; proportional digits by default), Manrope (tied to the previous direction), Instrument Sans, Onest, the system font (different look on each platform).
 - **To clarify:** the tab label; the Availability screen is still a draft; the `hero*` tokens and detail screens from the previous direction need a review. Mockups: page „Oś tygodnia — warianty kolorów" in the "Pogramy — widoki" artifact; tokens and components: the "Pogramy — design system" artifact.
 

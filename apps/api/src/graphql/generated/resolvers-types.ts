@@ -66,9 +66,11 @@ export type AttendanceSummary = {
 export type Availability = {
   __typename?: 'Availability';
   clubs: Array<Club>;
+  /** Today and later, by date and start (D-068). */
   oneOffWindows: Array<OneOffWindow>;
   /** Paused until this date, inclusive (D-026). Null when not paused. */
   pausedUntil?: Maybe<Scalars['Date']['output']>;
+  /** By weekday and start. */
   recurringWindows: Array<RecurringWindow>;
 };
 
@@ -289,10 +291,6 @@ export type Mutation = {
   acceptInvitation: Invitation;
   /** REF-04. Signed-in player opens a link: sends a friend request to its creator. */
   acceptReferralAsFriend: FriendRequest;
-  /** AVL-04. */
-  addOneOffWindow: OneOffWindow;
-  /** AVL-03. */
-  addRecurringWindow: RecurringWindow;
   /** SEC-01. Cancels pending and accepted invitations between the two (D-037). */
   block: Scalars['Boolean']['output'];
   cancelFriendRequest: FriendRequest;
@@ -310,10 +308,12 @@ export type Mutation = {
   declineInvitation: Invitation;
   /** ACC-06. Anonymises the account and cancels its invitations (D-019, D-037). */
   deleteAccount: Scalars['Boolean']['output'];
-  deleteOneOffWindow: Scalars['Boolean']['output'];
+  /** AVL-04. */
+  deleteOneOffWindow: Availability;
   /** ADM-05. */
   deletePlayer: Scalars['Boolean']['output'];
-  deleteRecurringWindow: Scalars['Boolean']['output'];
+  /** AVL-03. Deletes a group of recurring windows. */
+  deleteRecurringWindows: Availability;
   /** GAME-13. Creates a NO_SHOW_DISPUTE report (D-032). */
   disputeNoShow: Scalars['Boolean']['output'];
   /** REL-04. */
@@ -342,13 +342,20 @@ export type Mutation = {
   resumeAvailability: Availability;
   /** REF-02. */
   revokeReferral: Referral;
+  /** AVL-04. A window on one day, today or later; with replaceWindowId that window is replaced. Overlaps are merged (D-068). */
+  saveOneOffWindow: Availability;
+  /**
+   * AVL-03. The same hours on one or more weekdays; with replaceWindowIds those windows are replaced
+   * (editing a group of days). Overlapping or touching windows on a day are merged (D-068).
+   */
+  saveRecurringWindows: Availability;
   /** REL-01. */
   sendFriendRequest: FriendRequest;
   /** GAME-03. */
   sendInvitation: Invitation;
   /** GAME-08. */
   sendMessage: Message;
-  /** Replaces the declared clubs (AVL-01). */
+  /** AVL-01. Replaces the declared clubs: 1–10 active clubs (D-064). */
   setMyClubs: Availability;
   /** ACC-08. Applies to push and the email fallback (D-052). RATING_REQUEST and MARKED_ABSENT fail with VALIDATION_FAILED (D-053). */
   setNotificationEnabled: Array<NotificationSetting>;
@@ -360,10 +367,8 @@ export type Mutation = {
   unfollow: Player;
   unregisterPushDevice: Scalars['Boolean']['output'];
   updateClub: Club;
-  updateOneOffWindow: OneOffWindow;
   /** PRO-02. */
   updateProfile: Me;
-  updateRecurringWindow: RecurringWindow;
 };
 
 
@@ -374,16 +379,6 @@ export type MutationAcceptInvitationArgs = {
 
 export type MutationAcceptReferralAsFriendArgs = {
   token: Scalars['String']['input'];
-};
-
-
-export type MutationAddOneOffWindowArgs = {
-  input: OneOffWindowInput;
-};
-
-
-export type MutationAddRecurringWindowArgs = {
-  input: RecurringWindowInput;
 };
 
 
@@ -433,8 +428,8 @@ export type MutationDeletePlayerArgs = {
 };
 
 
-export type MutationDeleteRecurringWindowArgs = {
-  id: Scalars['ID']['input'];
+export type MutationDeleteRecurringWindowsArgs = {
+  ids: Array<Scalars['ID']['input']>;
 };
 
 
@@ -519,6 +514,16 @@ export type MutationRevokeReferralArgs = {
 };
 
 
+export type MutationSaveOneOffWindowArgs = {
+  input: SaveOneOffWindowInput;
+};
+
+
+export type MutationSaveRecurringWindowsArgs = {
+  input: SaveRecurringWindowsInput;
+};
+
+
 export type MutationSendFriendRequestArgs = {
   playerId: Scalars['ID']['input'];
 };
@@ -578,20 +583,8 @@ export type MutationUpdateClubArgs = {
 };
 
 
-export type MutationUpdateOneOffWindowArgs = {
-  id: Scalars['ID']['input'];
-  input: OneOffWindowInput;
-};
-
-
 export type MutationUpdateProfileArgs = {
   input: UpdateProfileInput;
-};
-
-
-export type MutationUpdateRecurringWindowArgs = {
-  id: Scalars['ID']['input'];
-  input: RecurringWindowInput;
 };
 
 export type NotificationSetting = {
@@ -624,12 +617,6 @@ export type OneOffWindow = {
   end: Scalars['LocalTime']['output'];
   id: Scalars['ID']['output'];
   start: Scalars['LocalTime']['output'];
-};
-
-export type OneOffWindowInput = {
-  date: Scalars['Date']['input'];
-  end: Scalars['LocalTime']['input'];
-  start: Scalars['LocalTime']['input'];
 };
 
 /** Public profile of a player, as other players see it (PRO-03). */
@@ -773,12 +760,6 @@ export type RecurringWindow = {
   weekday: Scalars['Int']['output'];
 };
 
-export type RecurringWindowInput = {
-  end: Scalars['LocalTime']['input'];
-  start: Scalars['LocalTime']['input'];
-  weekday: Scalars['Int']['input'];
-};
-
 export type Referral = {
   __typename?: 'Referral';
   createdAt: Scalars['DateTime']['output'];
@@ -854,6 +835,23 @@ export type RescheduleInvitationInput = {
 export type Role =
   | 'ADMIN'
   | 'PLAYER';
+
+/** Times as in SaveRecurringWindowsInput. */
+export type SaveOneOffWindowInput = {
+  date: Scalars['Date']['input'];
+  end: Scalars['LocalTime']['input'];
+  replaceWindowId?: InputMaybe<Scalars['ID']['input']>;
+  start: Scalars['LocalTime']['input'];
+};
+
+/** Times between 06:00 and 24:00 in 30-minute steps, at least an hour long (D-068). */
+export type SaveRecurringWindowsInput = {
+  end: Scalars['LocalTime']['input'];
+  replaceWindowIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  start: Scalars['LocalTime']['input'];
+  /** ISO weekdays: 1 = Monday … 7 = Sunday. */
+  weekdays: Array<Scalars['Int']['input']>;
+};
 
 export type SendInvitationInput = {
   clubId: Scalars['ID']['input'];
@@ -1007,14 +1005,12 @@ export type ResolversTypes = {
   NotificationSetting: ResolverTypeWrapper<NotificationSetting>;
   NotificationType: NotificationType;
   OneOffWindow: ResolverTypeWrapper<OneOffWindowModel>;
-  OneOffWindowInput: OneOffWindowInput;
   Player: ResolverTypeWrapper<PlayerModel>;
   PlayerLevel: PlayerLevel;
   PlayerPage: ResolverTypeWrapper<Omit<PlayerPage, 'players'> & { players: Array<ResolversTypes['Player']> }>;
   PreferredSide: PreferredSide;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   RecurringWindow: ResolverTypeWrapper<RecurringWindowModel>;
-  RecurringWindowInput: RecurringWindowInput;
   Referral: ResolverTypeWrapper<ReferralModel>;
   ReferralPreview: ResolverTypeWrapper<Omit<ReferralPreview, 'creator'> & { creator?: Maybe<ResolversTypes['Player']> }>;
   RegisterPushDeviceInput: RegisterPushDeviceInput;
@@ -1025,6 +1021,8 @@ export type ResolversTypes = {
   ReportType: ReportType;
   RescheduleInvitationInput: RescheduleInvitationInput;
   Role: Role;
+  SaveOneOffWindowInput: SaveOneOffWindowInput;
+  SaveRecurringWindowsInput: SaveRecurringWindowsInput;
   SendInvitationInput: SendInvitationInput;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   SuggestClubInput: SuggestClubInput;
@@ -1061,18 +1059,18 @@ export type ResolversParentTypes = {
   Mutation: Record<PropertyKey, never>;
   NotificationSetting: NotificationSetting;
   OneOffWindow: OneOffWindowModel;
-  OneOffWindowInput: OneOffWindowInput;
   Player: PlayerModel;
   PlayerPage: Omit<PlayerPage, 'players'> & { players: Array<ResolversParentTypes['Player']> };
   Query: Record<PropertyKey, never>;
   RecurringWindow: RecurringWindowModel;
-  RecurringWindowInput: RecurringWindowInput;
   Referral: ReferralModel;
   ReferralPreview: Omit<ReferralPreview, 'creator'> & { creator?: Maybe<ResolversParentTypes['Player']> };
   RegisterPushDeviceInput: RegisterPushDeviceInput;
   Report: ReportModel;
   ReportPlayerInput: ReportPlayerInput;
   RescheduleInvitationInput: RescheduleInvitationInput;
+  SaveOneOffWindowInput: SaveOneOffWindowInput;
+  SaveRecurringWindowsInput: SaveRecurringWindowsInput;
   SendInvitationInput: SendInvitationInput;
   String: Scalars['String']['output'];
   SuggestClubInput: SuggestClubInput;
@@ -1217,8 +1215,6 @@ export type MessageResolvers<ContextType = GraphQLContext, ParentType extends Re
 export type MutationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
   acceptInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationAcceptInvitationArgs, 'id'>>;
   acceptReferralAsFriend?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationAcceptReferralAsFriendArgs, 'token'>>;
-  addOneOffWindow?: Resolver<ResolversTypes['OneOffWindow'], ParentType, ContextType, RequireFields<MutationAddOneOffWindowArgs, 'input'>>;
-  addRecurringWindow?: Resolver<ResolversTypes['RecurringWindow'], ParentType, ContextType, RequireFields<MutationAddRecurringWindowArgs, 'input'>>;
   block?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationBlockArgs, 'playerId'>>;
   cancelFriendRequest?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationCancelFriendRequestArgs, 'id'>>;
   cancelInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationCancelInvitationArgs, 'id'>>;
@@ -1228,9 +1224,9 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   createReferral?: Resolver<ResolversTypes['Referral'], ParentType, ContextType>;
   declineInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationDeclineInvitationArgs, 'id'>>;
   deleteAccount?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  deleteOneOffWindow?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteOneOffWindowArgs, 'id'>>;
+  deleteOneOffWindow?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationDeleteOneOffWindowArgs, 'id'>>;
   deletePlayer?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeletePlayerArgs, 'id'>>;
-  deleteRecurringWindow?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteRecurringWindowArgs, 'id'>>;
+  deleteRecurringWindows?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationDeleteRecurringWindowsArgs, 'ids'>>;
   disputeNoShow?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDisputeNoShowArgs, 'attendanceCheckId'>>;
   follow?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationFollowArgs, 'playerId'>>;
   pauseAvailability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationPauseAvailabilityArgs, 'declinePending' | 'until'>>;
@@ -1246,6 +1242,8 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   restorePlayer?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType, RequireFields<MutationRestorePlayerArgs, 'id'>>;
   resumeAvailability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType>;
   revokeReferral?: Resolver<ResolversTypes['Referral'], ParentType, ContextType, RequireFields<MutationRevokeReferralArgs, 'id'>>;
+  saveOneOffWindow?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationSaveOneOffWindowArgs, 'input'>>;
+  saveRecurringWindows?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationSaveRecurringWindowsArgs, 'input'>>;
   sendFriendRequest?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationSendFriendRequestArgs, 'playerId'>>;
   sendInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationSendInvitationArgs, 'input'>>;
   sendMessage?: Resolver<ResolversTypes['Message'], ParentType, ContextType, RequireFields<MutationSendMessageArgs, 'body' | 'invitationId'>>;
@@ -1257,9 +1255,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   unfollow?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationUnfollowArgs, 'playerId'>>;
   unregisterPushDevice?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnregisterPushDeviceArgs, 'expoPushToken'>>;
   updateClub?: Resolver<ResolversTypes['Club'], ParentType, ContextType, RequireFields<MutationUpdateClubArgs, 'id' | 'input'>>;
-  updateOneOffWindow?: Resolver<ResolversTypes['OneOffWindow'], ParentType, ContextType, RequireFields<MutationUpdateOneOffWindowArgs, 'id' | 'input'>>;
   updateProfile?: Resolver<ResolversTypes['Me'], ParentType, ContextType, RequireFields<MutationUpdateProfileArgs, 'input'>>;
-  updateRecurringWindow?: Resolver<ResolversTypes['RecurringWindow'], ParentType, ContextType, RequireFields<MutationUpdateRecurringWindowArgs, 'id' | 'input'>>;
 };
 
 export type NotificationSettingResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['NotificationSetting'] = ResolversParentTypes['NotificationSetting']> = {

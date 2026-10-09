@@ -1,5 +1,6 @@
 import type { CompleteOnboardingInput } from "@pogramy/validation";
 
+import { ensureActiveClubs } from "../clubs/service.js";
 import type { Db } from "../db.js";
 import { DomainError } from "../graphql/errors.js";
 
@@ -20,12 +21,7 @@ export const completeOnboarding = (db: Db, playerId: string, input: CompleteOnbo
       throw new DomainError("INVALID_STATE", "Onboarding already completed");
     }
 
-    const activeCount = await tx.club.count({ where: { id: { in: clubIds }, active: true } });
-    if (activeCount !== clubIds.length) {
-      throw new DomainError("VALIDATION_FAILED", "Invalid input", {
-        fields: [{ path: "clubIds", message: "Wybierz klub z listy" }],
-      });
-    }
+    await ensureActiveClubs(tx, clubIds);
 
     await tx.playerClub.createMany({
       data: clubIds.map((clubId) => ({ playerId, clubId })),

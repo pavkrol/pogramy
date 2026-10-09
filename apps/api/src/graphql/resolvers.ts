@@ -1,5 +1,20 @@
-import { completeOnboardingSchema } from "@pogramy/validation";
+import {
+  clubIdsSchema,
+  completeOnboardingSchema,
+  saveOneOffWindowSchema,
+  saveRecurringWindowsSchema,
+  windowIdsSchema,
+} from "@pogramy/validation";
+import { z } from "zod";
 
+import {
+  deleteOneOffWindow,
+  deleteRecurringWindows,
+  loadAvailability,
+  saveOneOffWindow,
+  saveRecurringWindows,
+  setMyClubs,
+} from "../availability/service.js";
 import { activeClubs, playerClubs } from "../clubs/service.js";
 import { completeOnboarding } from "../players/onboarding.js";
 import { viewerIdOf } from "./context.js";
@@ -25,11 +40,49 @@ export const resolvers: Resolvers = {
         viewerIdOf(context),
         parseInput(completeOnboardingSchema, input),
       ),
+    setMyClubs: (_parent, args, context) =>
+      setMyClubs(
+        context.db,
+        viewerIdOf(context),
+        parseInput(z.object({ clubIds: clubIdsSchema }), args).clubIds,
+      ),
+    saveRecurringWindows: (_parent, { input }, context) =>
+      saveRecurringWindows(
+        context.db,
+        viewerIdOf(context),
+        parseInput(saveRecurringWindowsSchema, input),
+      ),
+    deleteRecurringWindows: (_parent, args, context) =>
+      deleteRecurringWindows(
+        context.db,
+        viewerIdOf(context),
+        parseInput(z.object({ ids: windowIdsSchema }), args).ids,
+      ),
+    saveOneOffWindow: (_parent, { input }, context) =>
+      saveOneOffWindow(context.db, viewerIdOf(context), parseInput(saveOneOffWindowSchema, input)),
+    deleteOneOffWindow: (_parent, args, context) =>
+      deleteOneOffWindow(
+        context.db,
+        viewerIdOf(context),
+        parseInput(z.object({ id: z.uuid() }), args).id,
+      ),
   },
 
   Me: {
     onboardingCompleted: (me) => me.onboardedAt !== null,
     profile: (me) => me,
+    availability: (me, _args, { db }) => loadAvailability(db, me.id),
+  },
+
+  RecurringWindow: {
+    start: (window) => window.startMinute,
+    end: (window) => window.endMinute,
+  },
+
+  OneOffWindow: {
+    date: (window) => window.date.toISOString().slice(0, 10),
+    start: (window) => window.startMinute,
+    end: (window) => window.endMinute,
   },
 
   Player: {

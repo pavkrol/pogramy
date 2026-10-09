@@ -1,0 +1,65 @@
+import { z } from "zod";
+
+// D-068: availability windows in local time (Europe/Warsaw), as minutes from midnight.
+export const WINDOW_STEP_MINUTES = 30;
+export const WINDOW_MIN_MINUTES = 60;
+export const DAY_FIRST_MINUTE = 6 * 60;
+export const DAY_LAST_MINUTE = 24 * 60;
+export const ONE_OFF_MAX_DAYS_AHEAD = 365;
+
+const minuteSchema = z
+  .number()
+  .int()
+  .multipleOf(WINDOW_STEP_MINUTES, "Wybierz pełną godzinę albo wpół do")
+  .min(DAY_FIRST_MINUTE, "Najwcześniej 6:00")
+  .max(DAY_LAST_MINUTE, "Najpóźniej 24:00");
+
+const windowTimes = { start: minuteSchema, end: minuteSchema };
+
+const longEnough = (window: { start: number; end: number }) =>
+  window.end - window.start >= WINDOW_MIN_MINUTES;
+const LONG_ENOUGH = { message: "Termin musi trwać co najmniej godzinę", path: ["end"] };
+
+const isoDate = (date: Date) => date.toISOString().slice(0, 10);
+
+export const warsawDate = (now = new Date()) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw" }).format(now);
+
+const addDays = (date: string, days: number) => {
+  const day = new Date(`${date}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + days);
+  return isoDate(day);
+};
+
+export const saveRecurringWindowsSchema = z
+  .object({
+    weekdays: z
+      .array(z.number().int().min(1).max(7))
+      .min(1, "Wybierz co najmniej jeden dzień")
+      .max(7)
+      .refine((days) => new Set(days).size === days.length, "Dzień powtarza się na liście"),
+    ...windowTimes,
+    replaceWindowIds: z.array(z.uuid()).max(7).nullish(),
+  })
+  .refine(longEnough, LONG_ENOUGH);
+
+// D-068: a one-off window is today or later, within a year.
+export const saveOneOffWindowSchema = z
+  .object({
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Wybierz dzień")
+      .refine((date) => date >= warsawDate(), "Ten dzień już minął")
+      .refine(
+        (date) => date <= addDays(warsawDate(), ONE_OFF_MAX_DAYS_AHEAD),
+        "Najwyżej rok do przodu",
+      ),
+    ...windowTimes,
+    replaceWindowId: z.uuid().nullish(),
+  })
+  .refine(longEnough, LONG_ENOUGH);
+
+export const windowIdsSchema = z.array(z.uuid()).min(1).max(7);
+
+export type SaveRecurringWindowsInput = z.infer<typeof saveRecurringWindowsSchema>;
+export type SaveOneOffWindowInput = z.infer<typeof saveOneOffWindowSchema>;

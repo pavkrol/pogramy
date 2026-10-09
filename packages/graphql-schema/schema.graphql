@@ -264,7 +264,9 @@ type Club {
 "Clubs and time windows. Windows apply to all of the player's clubs (D-036)."
 type Availability {
   clubs: [Club!]!
+  "By weekday and start."
   recurringWindows: [RecurringWindow!]!
+  "Today and later, by date and start (D-068)."
   oneOffWindows: [OneOffWindow!]!
   "Paused until this date, inclusive (D-026). Null when not paused."
   pausedUntil: Date
@@ -500,18 +502,21 @@ type Mutation {
   setNotificationEnabled(type: NotificationType!, enabled: Boolean!): [NotificationSetting!]!
 
   # Availability
-  "Replaces the declared clubs (AVL-01)."
+  "AVL-01. Replaces the declared clubs: 1–10 active clubs (D-064)."
   setMyClubs(clubIds: [ID!]!): Availability!
   "AVL-02."
   suggestClub(input: SuggestClubInput!): ClubSuggestion!
-  "AVL-03."
-  addRecurringWindow(input: RecurringWindowInput!): RecurringWindow!
-  updateRecurringWindow(id: ID!, input: RecurringWindowInput!): RecurringWindow!
-  deleteRecurringWindow(id: ID!): Boolean!
+  """
+  AVL-03. The same hours on one or more weekdays; with replaceWindowIds those windows are replaced
+  (editing a group of days). Overlapping or touching windows on a day are merged (D-068).
+  """
+  saveRecurringWindows(input: SaveRecurringWindowsInput!): Availability!
+  "AVL-03. Deletes a group of recurring windows."
+  deleteRecurringWindows(ids: [ID!]!): Availability!
+  "AVL-04. A window on one day, today or later; with replaceWindowId that window is replaced. Overlaps are merged (D-068)."
+  saveOneOffWindow(input: SaveOneOffWindowInput!): Availability!
   "AVL-04."
-  addOneOffWindow(input: OneOffWindowInput!): OneOffWindow!
-  updateOneOffWindow(id: ID!, input: OneOffWindowInput!): OneOffWindow!
-  deleteOneOffWindow(id: ID!): Boolean!
+  deleteOneOffWindow(id: ID!): Availability!
   "AVL-05. With declinePending, pending invitations in the period are declined (D-029)."
   pauseAvailability(until: Date!, declinePending: Boolean! = false): Availability!
   resumeAvailability: Availability!
@@ -611,16 +616,21 @@ input SuggestClubInput {
   city: String!
 }
 
-input RecurringWindowInput {
-  weekday: Int!
+"Times between 06:00 and 24:00 in 30-minute steps, at least an hour long (D-068)."
+input SaveRecurringWindowsInput {
+  "ISO weekdays: 1 = Monday … 7 = Sunday."
+  weekdays: [Int!]!
   start: LocalTime!
   end: LocalTime!
+  replaceWindowIds: [ID!]
 }
 
-input OneOffWindowInput {
+"Times as in SaveRecurringWindowsInput."
+input SaveOneOffWindowInput {
   date: Date!
   start: LocalTime!
   end: LocalTime!
+  replaceWindowId: ID
 }
 
 input SendInvitationInput {
