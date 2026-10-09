@@ -8,6 +8,14 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-067 · Background gradient with one colour at both edges
+
+- **Date:** 2026-10-09
+- **Status:** accepted; supersedes the gradient direction of D-055 and the bar tinting of D-060; to be confirmed on an iPhone
+- **Decision:** the screen background runs edge colour → lighter centre (about 45% of the height) → edge colour: light `#E6D9CA` → `#F7F2EA` → `#E6D9CA`, dark `#2A1A1F` → `#1C1614` → `#2A1A1F` (tokens `bg-gradient-edge`, `bg-gradient-center`). `html` takes the edge colour. Nothing is fixed to the screen edges to tint Safari's bars, and floating elements keep a gap from the bottom edge.
+- **Reason:** iOS 26 Safari hit-tests a point 8px inside each screen edge. A `position: fixed`/`sticky` element with a plain `background-color` there turns that bar solid in its colour; otherwise Safari fills the strip behind the bar with the `html` background colour and keeps it see-through. One `html` colour cannot match both ends of a top-to-bottom gradient, so one bar always showed a seam. With equal edges both bars blend in. Checked on 2026-10-08: the D-060 strips were never hit (4px/3px tall, `pointer-events: none`, negative z-index); a 12px strip at the bottom edge was hit but made the bar opaque.
+- **Rejected options:** a fixed strip per edge (opaque bar); the top-to-bottom gradient with `html` in its top or bottom colour (seam at the other bar); a radial gradient (on a phone hardly different from the chosen one); bands at the edges that fall back to the middle colour (a visible lightening at the bottom). Compared in „Pogramy — widoki”, page „Tło”.
+
 ## D-066 · No gender on the profile in v1
 
 - **Date:** 2026-10-05
@@ -64,12 +72,11 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-060 · Screen background fixed to the viewport; content scrolls over it
 
 - **Date:** 2026-09-28
-- **Status:** accepted; refines the single background gradient of D-055. The bar tinting was corrected on 2026-10-08 after a device check (see the last bullet); confirm on the device, then fold it into the decision
+- **Status:** accepted; refines the single background gradient of D-055; the `html` colour and the bar tinting are superseded by D-067
 - **Decision:**
   - the background gradient is one layer fixed to the screen (`body::before`, `position: fixed`, `100lvh`); page containers are transparent, so cards, fields and buttons scroll over a gradient that stays still,
   - `html` takes the gradient's bottom colour, so overscroll and the area under the browser's bars continue the background,
   - two thin fixed strips at the top and bottom edges (gradient top and bottom colours) tint iOS 26 Safari's bars, which sample solid fixed elements, not gradients or `theme-color`.
-  - correction (2026-10-08): iOS 26 Safari hit-tests a point 8px inside each edge, takes the first `position: fixed`/`sticky` element with a plain `background-color` there, and otherwise fills the strip behind the bar with the `html` background colour. The two 4px/3px strips with `pointer-events: none` and a negative z-index were never hit, so both bars showed the `html` colour. Now `html` takes the gradient's top colour (status bar) and an iOS-only fixed strip at the bottom edge (12px, 10% opacity, above the content) carries the bottom colour. Anything sticky touching the bottom edge takes over the bar, so the floating onboarding button stays 20px above it.
 - **Reason:** the mockups assume a still background under floating content; with the gradient on the scrolling container it stretched over the whole page and was barely visible, and Safari showed a flat, lighter band under its toolbar.
 - **Rejected options:** `background-attachment: fixed` (ignored by iOS Safari); `theme-color` alone (not reliably honoured by Safari 26); height `100dvh` for the layer (the gradient re-stretches when Safari hides its bars).
 
@@ -130,7 +137,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 - **Decision:**
   - layout „Oś tygodnia": the start screen shows the coming days on a vertical timeline (arranged games as solid cards, pending game invitations as dashed cards, availability windows as chips, the forgotten partner reminder on the day it applies),
   - on the available players list each player has a bar with their free hours and the searched slot marked on the same scale,
-  - palette „Wino na piasku": a soft sand gradient only in the screen background (`#F7F2EA` → `#F1E9DE` → `#E6D9CA`); everything else in flat colours — cards `#FFFFFF`, text `#2B1F1B`, secondary text `#6B5C55`, wine accent `#541726` (text on it `#FFFFFF`), soft accent `#EEDCDA` / `#48131F`, free-hours bars `#D4ACAB`,
+  - palette „Wino na piasku": a soft sand gradient only in the screen background (`#F7F2EA` → `#F1E9DE` → `#E6D9CA`; edges and centre changed by D-067); everything else in flat colours — cards `#FFFFFF`, text `#2B1F1B`, secondary text `#6B5C55`, wine accent `#541726` (text on it `#FFFFFF`), soft accent `#EEDCDA` / `#48131F`, free-hours bars `#D4ACAB`,
   - kept from D-017: the floating pill navigation with a separate round „Szukam gracza" ("Find a player") button, pill buttons and filters, attendance as a count,
   - all colours as semantic Tailwind tokens, so the palette can be swapped or A/B-tested later without touching components.
   - the brand accent (`primary`) belongs only to primary buttons („Szukam gracza", the first „Zaproś" on a list and in a suggestion, „Przyjmij", „Zapisz dostępność"); labels, borders, icons, bars and timeline dots use neutral tokens,

@@ -44,9 +44,8 @@
   --neutral-subtle: #f1ece6;
   --neutral-border: #d8ccc2;
   --destructive: #c2451e;
-  --bg-gradient-top: #f7f2ea;
-  --bg-gradient-mid: #f1e9de;
-  --bg-gradient-bottom: #e6d9ca;
+  --bg-gradient-edge: #e6d9ca;
+  --bg-gradient-center: #f7f2ea;
   --timeline-axis: #dccdbf;
   --timeline-dot: #541726;
   --pending-border: #541726;
@@ -104,9 +103,8 @@
   --neutral-subtle: #342b2b;
   --neutral-border: #4a3e3a;
   --destructive: #f08a6a;
-  --bg-gradient-top: #1c1614;
-  --bg-gradient-mid: #211719;
-  --bg-gradient-bottom: #2a1a1f;
+  --bg-gradient-edge: #2a1a1f;
+  --bg-gradient-center: #1c1614;
   --timeline-axis: #4a3b3d;
   --timeline-dot: #a8968b;
   --pending-border: #6b5a55;
@@ -163,9 +161,8 @@
   --color-neutral-subtle: var(--neutral-subtle);
   --color-neutral-border: var(--neutral-border);
   --color-destructive: var(--destructive);
-  --color-bg-gradient-top: var(--bg-gradient-top);
-  --color-bg-gradient-mid: var(--bg-gradient-mid);
-  --color-bg-gradient-bottom: var(--bg-gradient-bottom);
+  --color-bg-gradient-edge: var(--bg-gradient-edge);
+  --color-bg-gradient-center: var(--bg-gradient-center);
   --color-timeline-axis: var(--timeline-axis);
   --color-timeline-dot: var(--timeline-dot);
   --color-pending-border: var(--pending-border);
