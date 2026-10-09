@@ -7,10 +7,10 @@
     "./schema.graphql": "./schema.graphql"
   },
   "devDependencies": {
-    "@graphql-codegen/cli": "^7.4.3",
-    "@graphql-codegen/client-preset": "^6.2.1",
-    "@graphql-codegen/typescript": "^6.1.0",
-    "@graphql-codegen/typescript-resolvers": "^6.1.0",
+    "@graphql-codegen/cli": "^7.4.6",
+    "@graphql-codegen/client-preset": "^6.2.3",
+    "@graphql-codegen/typescript": "^6.1.2",
+    "@graphql-codegen/typescript-resolvers": "^6.1.1",
     "@types/node": "^24",
     "graphql": "^16.11.0",
     "typescript": "~6.0.3"
