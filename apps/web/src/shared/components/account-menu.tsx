@@ -30,7 +30,7 @@ export const AccountMenu = ({ onSignOut, className }: AccountMenuProps) => {
         <Avatar className="size-full" />
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Positioner align="end" sideOffset={8}>
+        <Menu.Positioner align="end" sideOffset={8} className="z-40">
           <Menu.Popup className="min-w-48 rounded-lg bg-popover p-1.5 text-popover-foreground shadow-float outline-none">
             <Menu.Item onClick={toggle} className={ITEM_CLASS_NAME}>
               <ThemeIcon theme={theme} className="size-4.5" />
@@ -46,3 +46,12 @@ export const AccountMenu = ({ onSignOut, className }: AccountMenuProps) => {
     </Menu.Root>
   );
 };
+
+// Phones and tablets: the menu stays at the top while the page scrolls under it.
+export const PinnedAccountMenu = ({ onSignOut, className }: AccountMenuProps) => (
+  <div className="pointer-events-none fixed inset-x-0 top-0 z-30">
+    <div className={cn("mx-auto flex w-full max-w-140 justify-end px-5 md:px-0", className)}>
+      <AccountMenu onSignOut={onSignOut} className="pointer-events-auto size-11" />
+    </div>
+  </div>
+);

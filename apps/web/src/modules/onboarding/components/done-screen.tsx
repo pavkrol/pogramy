@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarClock, Check, User } from "lucide-react";
 
+import type { Club } from "@/shared/clubs/clubs";
 import { buttonVariants } from "@/shared/ui/button";
 
-import type { Club } from "../clubs";
 import { LEVELS } from "../constants";
 import type { OnboardingValues } from "../onboarding-form";
 
@@ -78,8 +78,7 @@ export const DoneScreen = ({ values, clubs }: DoneScreenProps) => {
         </div>
       </div>
       <div className="flex flex-col items-center gap-3.5">
-        {/* The availability screen does not exist yet; the week page leads to it. */}
-        <Link to="/" className={buttonVariants({ size: "lg" })}>
+        <Link to="/availability" className={buttonVariants({ size: "lg" })}>
           <CalendarClock className="size-5" aria-hidden />
           Ustaw, kiedy grasz
         </Link>

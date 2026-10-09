@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+
+import { dayTerms, freeHours, weekDays, weekOffsetLabel, weekRange } from "./schedule";
+
+const friday = new Date(Date.UTC(2026, 9, 9));
+
+describe("weekDays (D-069)", () => {
+  it("runs Monday to Sunday and marks today and past days", () => {
+    const days = weekDays(0, friday);
+    expect(days.map((day) => day.iso)).toEqual([
+      "2026-10-05",
+      "2026-10-06",
+      "2026-10-07",
+      "2026-10-08",
+      "2026-10-09",
+      "2026-10-10",
+      "2026-10-11",
+    ]);
+    expect(days.filter((day) => day.past).length).toBe(4);
+    expect(days.find((day) => day.today)?.iso).toBe("2026-10-09");
+  });
+
+  it("names the range, also across months", () => {
+    expect(weekRange(weekDays(0, friday))).toBe("5–11 października");
+    expect(weekRange(weekDays(3, friday))).toBe("26 października – 1 listopada");
+  });
+
+  it.each([
+    [0, "ten tydzień"],
+    [1, "przyszły tydzień"],
+    [3, "za 3 tygodnie"],
+    [6, "za 6 tygodni"],
+  ])("labels offset %i as %s", (offset, label) => {
+    expect(weekOffsetLabel(offset)).toBe(label);
+  });
+});
+
+describe("freeHours", () => {
+  it("joins recurring and one-off windows of the day", () => {
+    const saturday = weekDays(0, friday)[5];
+    if (!saturday) {
+      throw new Error("no Saturday");
+    }
+    const hours = freeHours(saturday, {
+      clubs: [],
+      recurringWindows: [
+        { id: "a", weekday: 6, start: "09:00", end: "13:00" },
+        { id: "b", weekday: 2, start: "18:00", end: "21:00" },
+      ],
+      oneOffWindows: [
+        { id: "c", date: "2026-10-10", start: "12:00", end: "14:00" },
+        { id: "d", date: "2026-10-10", start: "18:00", end: "20:00" },
+      ],
+    });
+    expect(hours).toEqual([
+      { start: 540, end: 840 },
+      { start: 1080, end: 1200 },
+    ]);
+  });
+});
+
+describe("dayTerms", () => {
+  it("lists the day's weekly and one-off terms separately, by start", () => {
+    const saturday = weekDays(0, friday)[5];
+    if (!saturday) {
+      throw new Error("no Saturday");
+    }
+    expect(
+      dayTerms(saturday, {
+        clubs: [],
+        recurringWindows: [{ id: "a", weekday: 6, start: "09:00", end: "13:00" }],
+        oneOffWindows: [{ id: "c", date: "2026-10-10", start: "08:00", end: "09:00" }],
+      }),
+    ).toEqual([
+      { start: 480, end: 540, kind: "once" },
+      { start: 540, end: 780, kind: "weekly" },
+    ]);
+  });
+});

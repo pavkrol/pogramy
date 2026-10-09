@@ -6,7 +6,8 @@ import { ChevronLeft, LogOut } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { AccountMenu } from "@/shared/components/account-menu";
+import { clubsQuery } from "@/shared/clubs/clubs-query";
+import { PinnedAccountMenu } from "@/shared/components/account-menu";
 import { ThemeToggle } from "@/shared/components/theme-toggle";
 import { Wordmark } from "@/shared/components/wordmark";
 import { useIsDesktop } from "@/shared/hooks/use-media-query";
@@ -23,7 +24,7 @@ import { IntroScreen } from "../components/intro-screen";
 import { LevelStep } from "../components/level-step";
 import { StepList, StepProgress } from "../components/step-progress";
 import { clearDraft, loadDraft, saveDraft } from "../draft";
-import { clubsQuery, useCompleteOnboarding } from "../hooks";
+import { useCompleteOnboarding } from "../hooks";
 import {
   isOnboardingField,
   type OnboardingValues,
@@ -111,10 +112,8 @@ const MobileShell = ({ playerId, header, children }: ShellProps & { header?: Rea
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-140 flex-col px-5 pt-6 md:px-0">
-      <header className="flex h-16 items-center gap-5">
-        <div className="flex flex-1 items-center gap-3">{header}</div>
-        <AccountMenu onSignOut={onSignOut} className="size-11" />
-      </header>
+      <PinnedAccountMenu onSignOut={onSignOut} className="pt-8.5" />
+      <header className="flex h-16 items-center gap-3 pr-16">{header}</header>
       {children}
     </div>
   );

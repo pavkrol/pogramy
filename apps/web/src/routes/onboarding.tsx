@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { clubsQuery } from "@/modules/onboarding/hooks";
 import { OnboardingPage } from "@/modules/onboarding/pages/onboarding-page";
+import { clubsQuery } from "@/shared/clubs/clubs-query";
 import { requireSession } from "@/shared/session/guards";
 import { meQuery } from "@/shared/session/me";
 
