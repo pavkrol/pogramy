@@ -1,5 +1,7 @@
 import { completeOnboardingSchema } from "@pogramy/validation";
 
+import { readStoredJson, removeStored, writeStoredJson } from "@/shared/lib/browser-storage";
+
 import { isOnboardingField, type OnboardingValues, type Step } from "./onboarding-form";
 
 export interface Draft {
@@ -32,34 +34,15 @@ const validValues = (raw: unknown): Partial<OnboardingValues> => {
 
 // sessionStorage: the draft survives a reload but not closing the tab, and never reaches the server.
 export const loadDraft = (playerId: string): Draft | undefined => {
-  try {
-    const stored = sessionStorage.getItem(keyOf(playerId));
-    if (!stored) {
-      return undefined;
-    }
-    const parsed: unknown = JSON.parse(stored);
-    if (typeof parsed !== "object" || parsed === null || !("step" in parsed)) {
-      return undefined;
-    }
-    const step = isStep(parsed.step) ? parsed.step : 1;
-    return { step, values: validValues("values" in parsed ? parsed.values : undefined) };
-  } catch {
+  const stored = readStoredJson("session", keyOf(playerId));
+  if (typeof stored !== "object" || stored === null || !("step" in stored)) {
     return undefined;
   }
+  const step = isStep(stored.step) ? stored.step : 1;
+  return { step, values: validValues("values" in stored ? stored.values : undefined) };
 };
 
-export const saveDraft = (playerId: string, draft: Draft) => {
-  try {
-    sessionStorage.setItem(keyOf(playerId), JSON.stringify(draft));
-  } catch {
-    // Private mode or blocked storage: the form still works, it just does not survive a reload.
-  }
-};
+export const saveDraft = (playerId: string, draft: Draft) =>
+  writeStoredJson("session", keyOf(playerId), draft);
 
-export const clearDraft = (playerId: string) => {
-  try {
-    sessionStorage.removeItem(keyOf(playerId));
-  } catch {
-    // Nothing was stored.
-  }
-};
+export const clearDraft = (playerId: string) => removeStored("session", keyOf(playerId));

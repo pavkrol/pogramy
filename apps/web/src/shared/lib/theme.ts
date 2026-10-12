@@ -1,3 +1,5 @@
+import { writeStored } from "./browser-storage";
+
 export type Theme = "light" | "dark";
 
 const STORAGE_KEY = "theme";
@@ -7,9 +9,6 @@ export const currentTheme = (): Theme =>
 
 export const applyTheme = (theme: Theme) => {
   document.documentElement.dataset.theme = theme;
-  try {
-    localStorage.setItem(STORAGE_KEY, theme);
-  } catch {
-    // Private mode or blocked storage: the choice lasts until reload.
-  }
+  // Plain text: public/theme.js reads it before the app loads.
+  writeStored("local", STORAGE_KEY, theme);
 };
