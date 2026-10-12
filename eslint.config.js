@@ -15,6 +15,24 @@ import simpleImportSort from "eslint-plugin-simple-import-sort";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
+const CN_IMPORT = {
+  name: "cn",
+  message: "Import cn from @/shared/lib/utils: it knows the token type styles.",
+};
+
+// Only src/api talks to GraphQL (apps/web/CLAUDE.md, Data).
+const API_ONLY_IMPORTS = [
+  {
+    name: "@pogramy/graphql-client",
+    message: "Use the queries and mutations from @/api/<domain>.",
+  },
+  {
+    name: "@/api/client",
+    importNames: ["graphqlRequest"],
+    message: "Add the request to @/api/<domain>/queries.ts or mutations.ts.",
+  },
+];
+
 export default defineConfig(
   globalIgnores([
     "**/node_modules/",
@@ -80,17 +98,7 @@ export default defineConfig(
       "@eslint-react/dom-no-dangerously-set-innerhtml": "error", // SR-CLIENT-01
       "@eslint-react/dom-no-script-url": "error",
       "@eslint-react/dom-no-unsafe-target-blank": "error", // SR-CLIENT-02
-      "no-restricted-imports": [
-        "error",
-        {
-          paths: [
-            {
-              name: "cn",
-              message: "Import cn from @/shared/lib/utils: it knows the token type styles.",
-            },
-          ],
-        },
-      ],
+      "no-restricted-imports": ["error", { paths: [CN_IMPORT, ...API_ONLY_IMPORTS] }],
     },
   },
   {
@@ -102,7 +110,7 @@ export default defineConfig(
     },
   },
   {
-    // routes → modules → shared; modules never import each other (apps/web/CLAUDE.md, Structure).
+    // routes → modules → shared → api → shared/lib; modules never import each other (apps/web/CLAUDE.md).
     files: ["apps/web/src/**/*.{ts,tsx}"],
     plugins: { boundaries },
     settings: {
@@ -110,6 +118,8 @@ export default defineConfig(
       "boundaries/elements": [
         { type: "web-routes", pattern: "apps/web/src/routes" },
         { type: "web-module", pattern: "apps/web/src/modules/*", capture: ["name"] },
+        { type: "web-api", pattern: "apps/web/src/api" },
+        { type: "web-shared-lib", pattern: "apps/web/src/shared/lib" },
         { type: "web-shared", pattern: "apps/web/src/shared" },
       ],
     },
@@ -138,6 +148,22 @@ export default defineConfig(
               from: { element: { type: "web-shared" } },
               disallow: { to: { element: { type: "web-module" } } },
             },
+            {
+              from: { element: { type: "web-api" } },
+              disallow: {
+                to: { element: { types: { anyOf: ["web-routes", "web-module", "web-shared"] } } },
+              },
+            },
+            {
+              from: { element: { type: "web-shared-lib" } },
+              disallow: {
+                to: {
+                  element: {
+                    types: { anyOf: ["web-routes", "web-module", "web-api", "web-shared"] },
+                  },
+                },
+              },
+            },
           ],
         },
       ],
@@ -146,6 +172,10 @@ export default defineConfig(
   {
     files: ["apps/web/src/shared/lib/utils.ts"],
     rules: { "no-restricted-imports": "off" },
+  },
+  {
+    files: ["apps/web/src/api/**/*.ts"],
+    rules: { "no-restricted-imports": ["error", { paths: [CN_IMPORT] }] },
   },
   {
     files: ["**/*.test.{ts,tsx}"],

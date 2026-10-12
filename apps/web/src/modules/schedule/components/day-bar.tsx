@@ -1,4 +1,4 @@
-import { formatRange } from "@/shared/availability/time";
+import { formatRange } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
 
 import { BAR_FROM, BAR_TO, type Interval } from "../schedule";

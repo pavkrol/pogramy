@@ -1,7 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { redirect } from "@tanstack/react-router";
 
-import { meQuery } from "./me";
+import { meQuery } from "@/api/me/queries";
+
 import { sessionQuery } from "./session";
 
 // Throws when the check fails (offline, server down): the router then shows the error screen.

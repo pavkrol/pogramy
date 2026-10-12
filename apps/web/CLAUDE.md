@@ -4,24 +4,24 @@ Vite SPA: React 19, TanStack Router + Query, shadcn/ui, Tailwind v4, React Hook 
 
 ## Structure
 
-Dependencies go one way: `routes` → `modules` → `shared`. `eslint-plugin-boundaries` enforces it.
+Dependencies go one way: `routes` → `modules` → `shared` → `api` → `shared/lib`. `eslint-plugin-boundaries` enforces it.
 
 - `src/routes/` — TanStack Router file-based routes only: path, `beforeLoad` guards, search params, and at most a small wrapper that passes route data (e.g. `token`) to a page. The only place that knows every module.
 - `src/modules/<domain>/` — one module per product domain, named after the glossary (`auth`, `onboarding`, `schedule`, `availability`; later `invitations`, `profile`, …); `system` holds app-wide screens (404, errors):
   - `pages/<name>-page.tsx` — pages as flat files; a page gets its own folder (`pages/<name>/` with private `components/`) only when it has more than one or two private files,
   - `components/`, `hooks.ts`, `constants.ts`, `types.ts` — shared by the module's pages, only when needed; a file becomes a folder when it grows.
 - **Modules never import from each other.** Something two modules need is either duplicated (small presentational code only) or moved to `src/shared/` (always for logic and business rules, so they cannot diverge). An exception is discussed first and then written as a commented lint exception.
-- `src/shared/` — everything used by more than one module; never imports from modules:
+- `src/api/` — the only place that talks to GraphQL. One folder per domain, matching `packages/graphql-client/src/operations/<domain>.graphql`, always with `queries.ts` (query options with their keys) and/or `mutations.ts` (one hook per mutation, updating the cache it affects); `client.ts` sends requests. Every query and mutation lives here, also one used by a single module. Imports only `shared/lib`; only `src/api` imports `@pogramy/graphql-client` and `graphqlRequest` (lint).
+- `src/shared/` — everything used by more than one module; never imports from modules. Only these folders, no others:
   - `ui/` — shadcn/ui components. They are our code: change variants here, not with one-off overrides at call sites,
-  - `components/`, `hooks/`, `lib/` — generic building blocks (`TextField`, `PasswordField`, `Timeline`, `cn()`, query client, `useMediaQuery`),
-  - `session/` — Better Auth client, session query, route guards, sign-out,
-  - `<domain>/` — domain pieces used by several modules (e.g. `players/player-card.tsx`).
+  - `components/`, `hooks/`, `lib/` — building blocks (`TextField`, `ClubPicker`, `Timeline`, `cn()`, query client, `useMediaQuery`); `lib/` is plain functions only and imports nothing above it,
+  - `session/` — Better Auth client, session query, route guards, sign-out.
 - File names in kebab-case. No `index.ts` barrel files — import from the file itself.
 - Import with the `@/` alias across folders (`@/shared/…`, `@/modules/…` from routes); relative paths only inside the same module or shared folder.
 
 ## Data
 
-- GraphQL documents and types come from `@pogramy/graphql-client` (codegen typed documents) and run through TanStack Query. No hand-written response types.
+- GraphQL documents and types come from `@pogramy/graphql-client` (codegen typed documents) and run through TanStack Query, always via `src/api/<domain>/queries.ts` or `mutations.ts`; modules and routes import those, never the documents. No hand-written response types: `api` re-exports the types modules need (e.g. `Club`).
 - Requests use `credentials: 'include'` (session cookie from `api.<domain>`).
 - After sign-in, sign-out or onboarding, invalidate the `me` query so guards never see stale data.
 - Business errors arrive as `extensions.code` (`ErrorCode`). Map codes to user-facing messages in one place; do not show raw server messages. Normalise unknown errors with `e instanceof Error ? e.message : …`.

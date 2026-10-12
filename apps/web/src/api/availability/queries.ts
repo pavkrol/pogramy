@@ -1,7 +1,9 @@
-import { MyAvailabilityDocument } from "@pogramy/graphql-client";
+import { type AvailabilityFieldsFragment, MyAvailabilityDocument } from "@pogramy/graphql-client";
 import { queryOptions } from "@tanstack/react-query";
 
-import { graphqlRequest } from "@/shared/lib/graphql";
+import { graphqlRequest } from "../client";
+
+export type Availability = AvailabilityFieldsFragment;
 
 export const availabilityQuery = (playerId: string) =>
   queryOptions({

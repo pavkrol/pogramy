@@ -1,6 +1,6 @@
 import type { TypedDocumentString } from "@pogramy/graphql-client";
 
-import { env } from "./env";
+import { env } from "@/shared/lib/env";
 
 export interface FieldIssue {
   path: string;

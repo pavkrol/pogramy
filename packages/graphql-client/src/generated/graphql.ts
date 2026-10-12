@@ -91,15 +91,15 @@ export type SetMyClubsMutationVariables = Exact<{
 
 export type SetMyClubsMutation = { setMyClubs: { clubs: Array<{ id: string, name: string, city: string, address: string | null }>, recurringWindows: Array<{ id: string, weekday: number, start: string, end: string }>, oneOffWindows: Array<{ id: string, date: string, start: string, end: string }> } };
 
-export type MeQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type MeQuery = { me: { id: string, onboardingCompleted: boolean, profile: { id: string, displayName: string } } };
-
 export type ClubsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type ClubsQuery = { clubs: Array<{ id: string, name: string, city: string, address: string | null }> };
+
+export type MeQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MeQuery = { me: { id: string, onboardingCompleted: boolean, profile: { id: string, displayName: string } } };
 
 export type CompleteOnboardingMutationVariables = Exact<{
   input: CompleteOnboardingInput;
@@ -307,6 +307,16 @@ export const SetMyClubsDocument = new TypedDocumentString(`
     end
   }
 }`) as unknown as TypedDocumentString<SetMyClubsMutation, SetMyClubsMutationVariables>;
+export const ClubsDocument = new TypedDocumentString(`
+    query Clubs {
+  clubs {
+    id
+    name
+    city
+    address
+  }
+}
+    `) as unknown as TypedDocumentString<ClubsQuery, ClubsQueryVariables>;
 export const MeDocument = new TypedDocumentString(`
     query Me {
   me {
@@ -319,16 +329,6 @@ export const MeDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<MeQuery, MeQueryVariables>;
-export const ClubsDocument = new TypedDocumentString(`
-    query Clubs {
-  clubs {
-    id
-    name
-    city
-    address
-  }
-}
-    `) as unknown as TypedDocumentString<ClubsQuery, ClubsQueryVariables>;
 export const CompleteOnboardingDocument = new TypedDocumentString(`
     mutation CompleteOnboarding($input: CompleteOnboardingInput!) {
   completeOnboarding(input: $input) {

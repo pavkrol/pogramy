@@ -1,7 +1,6 @@
-import type { AvailabilityFieldsFragment } from "@pogramy/graphql-client";
-
-import { toMinutes } from "@/shared/availability/time";
+import type { Availability } from "@/api/availability/queries";
 import { warsawToday } from "@/shared/lib/dates";
+import { toMinutes } from "@/shared/lib/time";
 
 export const MAX_WEEKS_AHEAD = 8;
 export const BAR_FROM = 6 * 60;
@@ -81,7 +80,7 @@ const merge = (intervals: Interval[]) =>
     }, []);
 
 // Recurring windows of the weekday plus one-off windows on the date, as one set of free hours.
-export const freeHours = (day: ScheduleDay, availability: AvailabilityFieldsFragment) =>
+export const freeHours = (day: ScheduleDay, availability: Availability) =>
   merge(
     [
       ...availability.recurringWindows.filter((window) => window.weekday === day.weekday),
@@ -94,7 +93,7 @@ export interface DayTerm extends Interval {
 }
 
 // The separate terms behind a day's bar, for its details.
-export const dayTerms = (day: ScheduleDay, availability: AvailabilityFieldsFragment): DayTerm[] =>
+export const dayTerms = (day: ScheduleDay, availability: Availability): DayTerm[] =>
   [
     ...availability.recurringWindows
       .filter((window) => window.weekday === day.weekday)

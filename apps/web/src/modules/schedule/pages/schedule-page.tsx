@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { CalendarClock } from "lucide-react";
 import { useState } from "react";
 
-import { availabilityQuery } from "@/shared/availability/availability-query";
+import { availabilityQuery } from "@/api/availability/queries";
 import { AppShell } from "@/shared/components/app-shell";
 import { cn } from "@/shared/lib/utils";
 import { sessionQuery } from "@/shared/session/session";

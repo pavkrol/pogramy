@@ -1,8 +1,5 @@
-import type { AvailabilityFieldsFragment } from "@pogramy/graphql-client";
-
-import { toMinutes } from "@/shared/availability/time";
-
-export type Availability = AvailabilityFieldsFragment;
+import type { Availability } from "@/api/availability/queries";
+import { toMinutes } from "@/shared/lib/time";
 
 export interface RecurringGroup {
   ids: string[];

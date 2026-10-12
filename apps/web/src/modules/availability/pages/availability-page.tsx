@@ -2,8 +2,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
-import { availabilityQuery } from "@/shared/availability/availability-query";
-import { clubsQuery } from "@/shared/clubs/clubs-query";
+import { availabilityQuery } from "@/api/availability/queries";
+import { clubsQuery } from "@/api/clubs/queries";
 import { AppShell } from "@/shared/components/app-shell";
 import { Button } from "@/shared/ui/button";
 
@@ -12,21 +12,19 @@ import { DeleteTermDialog } from "../components/delete-term-dialog";
 import { QuickStart } from "../components/quick-start";
 import { TermDialog, type TermTarget } from "../components/term-dialog";
 import { type SavedTerm, TermsList } from "../components/terms-list";
-import { useAvailabilityMutations } from "../hooks";
 import { groupRecurring, oneOffTerms } from "../terms";
 
 export const AvailabilityPage = ({ playerId }: { playerId: string }) => {
   const { data: availability } = useSuspenseQuery(availabilityQuery(playerId));
   const { data: clubs } = useSuspenseQuery(clubsQuery);
-  const mutations = useAvailabilityMutations(playerId);
   const [target, setTarget] = useState<TermTarget | null>(null);
   const [deleting, setDeleting] = useState<SavedTerm | null>(null);
   const groups = groupRecurring(availability.recurringWindows);
   const oneOffs = oneOffTerms(availability.oneOffWindows);
   const firstVisit = groups.length === 0 && oneOffs.length === 0;
 
-  const quickStart = firstVisit && <QuickStart mutations={mutations} />;
-  const clubsCard = <ClubsCard declared={availability.clubs} clubs={clubs} mutations={mutations} />;
+  const quickStart = firstVisit && <QuickStart playerId={playerId} />;
+  const clubsCard = <ClubsCard declared={availability.clubs} clubs={clubs} playerId={playerId} />;
 
   return (
     <AppShell active="availability">
@@ -54,8 +52,8 @@ export const AvailabilityPage = ({ playerId }: { playerId: string }) => {
           {clubsCard}
         </aside>
       </div>
-      <TermDialog target={target} mutations={mutations} onClose={() => setTarget(null)} />
-      <DeleteTermDialog term={deleting} mutations={mutations} onClose={() => setDeleting(null)} />
+      <TermDialog target={target} playerId={playerId} onClose={() => setTarget(null)} />
+      <DeleteTermDialog term={deleting} playerId={playerId} onClose={() => setDeleting(null)} />
     </AppShell>
   );
 };

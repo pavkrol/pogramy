@@ -1,13 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CompleteOnboardingDocument, type CompleteOnboardingInput } from "@pogramy/graphql-client";
 import { completeOnboardingSchema } from "@pogramy/validation";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
-import { graphqlRequest, GraphQLRequestError } from "@/shared/lib/graphql";
-import { meQuery } from "@/shared/session/me";
+import { GraphQLRequestError } from "@/api/client";
+import { meQuery } from "@/api/me/queries";
+import { useCompleteOnboarding } from "@/api/onboarding/mutations";
 import { useSignOut } from "@/shared/session/use-sign-out";
 
 import { clearDraft, loadDraft, saveDraft } from "./draft";
@@ -18,21 +18,6 @@ import {
   STEP_FIELDS,
   stepOfField,
 } from "./onboarding-form";
-
-export const useCompleteOnboarding = (playerId: string) => {
-  const queryClient = useQueryClient();
-  const { queryKey } = meQuery(playerId);
-
-  return useMutation({
-    mutationFn: (input: CompleteOnboardingInput) =>
-      graphqlRequest(CompleteOnboardingDocument, { input }),
-    // The route guards read the cached profile, so it must say "completed" before the next navigation.
-    onSuccess: () => {
-      queryClient.setQueryData(queryKey, (me) => me && { ...me, onboardingCompleted: true });
-      return queryClient.invalidateQueries({ queryKey });
-    },
-  });
-};
 
 export const useSignOutToStart = (playerId: string) => {
   const signOut = useSignOut();

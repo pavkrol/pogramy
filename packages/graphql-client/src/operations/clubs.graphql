@@ -1,0 +1,8 @@
+query Clubs {
+  clubs {
+    id
+    name
+    city
+    address
+  }
+}

@@ -1,7 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { formatRange } from "@/shared/availability/time";
+import { formatRange } from "@/shared/lib/time";
 import { Button } from "@/shared/ui/button";
 
 import { formatOneOffDate, type OneOffTerm, type RecurringGroup, weekdaysLabel } from "../terms";

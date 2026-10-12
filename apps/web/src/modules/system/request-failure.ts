@@ -1,4 +1,4 @@
-import { GraphQLRequestError } from "@/shared/lib/graphql";
+import { GraphQLRequestError } from "@/api/client";
 import { AuthRequestError } from "@/shared/session/auth-request";
 
 export type RequestFailure =

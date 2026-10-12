@@ -1,9 +1,9 @@
-import { formatRange } from "@/shared/availability/time";
+import { useDeleteOneOffWindow, useDeleteRecurringWindows } from "@/api/availability/mutations";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
+import { formatRange } from "@/shared/lib/time";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
-import type { AvailabilityMutations } from "../hooks";
 import { formatOneOffDate, weekdaysLabel } from "../terms";
 import type { SavedTerm } from "./terms-list";
 
@@ -14,19 +14,21 @@ const describe = (term: SavedTerm) =>
 
 interface DeleteTermDialogProps {
   term: SavedTerm | null;
-  mutations: AvailabilityMutations;
+  playerId: string;
   onClose: () => void;
 }
 
-export const DeleteTermDialog = ({ term, mutations, onClose }: DeleteTermDialogProps) => {
-  const pending = mutations.deleteRecurring.isPending || mutations.deleteOneOff.isPending;
-  const failed = mutations.deleteRecurring.isError || mutations.deleteOneOff.isError;
+export const DeleteTermDialog = ({ term, playerId, onClose }: DeleteTermDialogProps) => {
+  const deleteRecurring = useDeleteRecurringWindows(playerId);
+  const deleteOneOff = useDeleteOneOffWindow(playerId);
+  const pending = deleteRecurring.isPending || deleteOneOff.isPending;
+  const failed = deleteRecurring.isError || deleteOneOff.isError;
 
   const remove = () => {
     if (term?.kind === "recurring") {
-      mutations.deleteRecurring.mutate(term.group.ids, { onSuccess: onClose });
+      deleteRecurring.mutate(term.group.ids, { onSuccess: onClose });
     } else if (term?.kind === "one-off") {
-      mutations.deleteOneOff.mutate(term.term.id, { onSuccess: onClose });
+      deleteOneOff.mutate(term.term.id, { onSuccess: onClose });
     }
   };
 
@@ -35,8 +37,8 @@ export const DeleteTermDialog = ({ term, mutations, onClose }: DeleteTermDialogP
       open={term !== null}
       onOpenChange={(open) => {
         if (!open) {
-          mutations.deleteRecurring.reset();
-          mutations.deleteOneOff.reset();
+          deleteRecurring.reset();
+          deleteOneOff.reset();
           onClose();
         }
       }}

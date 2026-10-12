@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { availabilityQuery } from "@/api/availability/queries";
+import { clubsQuery } from "@/api/clubs/queries";
 import { AvailabilityPage } from "@/modules/availability/pages/availability-page";
-import { availabilityQuery } from "@/shared/availability/availability-query";
-import { clubsQuery } from "@/shared/clubs/clubs-query";
 import { requireOnboarding, requireSession } from "@/shared/session/guards";
 
 const AvailabilityRoute = () => <AvailabilityPage playerId={Route.useRouteContext().playerId} />;

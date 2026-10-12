@@ -1,35 +1,39 @@
-import { formatRange } from "@/shared/availability/time";
+import { useSaveRecurringWindows } from "@/api/availability/mutations";
+import { formatRange } from "@/shared/lib/time";
 import { Button } from "@/shared/ui/button";
 
-import type { AvailabilityMutations } from "../hooks";
 import { QUICK_STARTS } from "../terms";
 import { DayPills } from "./day-pills";
 
-export const QuickStart = ({ mutations }: { mutations: AvailabilityMutations }) => (
-  <section className="flex flex-col gap-3 rounded-lg bg-card p-4 shadow-card lg:shadow-none">
-    <h2 className="text-title-3">Szybki start</h2>
-    <p className="text-body-sm text-muted-foreground">
-      Wybierz jeden z poniższych terminów albo dodaj własny.
-    </p>
-    {QUICK_STARTS.map(({ title, weekdays, start, end, description }) => (
-      <div key={title} className="flex flex-col gap-2.5 rounded-md border-2 border-border p-3.5">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="text-body font-extrabold">{title}</h3>
-          <Button
-            variant="secondary"
-            aria-label={`Dodaj: ${title}`}
-            disabled={mutations.saveRecurring.isPending}
-            onClick={() => mutations.saveRecurring.mutate({ weekdays, start, end })}
-          >
-            Dodaj
-          </Button>
+export const QuickStart = ({ playerId }: { playerId: string }) => {
+  const saveRecurring = useSaveRecurringWindows(playerId);
+
+  return (
+    <section className="flex flex-col gap-3 rounded-lg bg-card p-4 shadow-card lg:shadow-none">
+      <h2 className="text-title-3">Szybki start</h2>
+      <p className="text-body-sm text-muted-foreground">
+        Wybierz jeden z poniższych terminów albo dodaj własny.
+      </p>
+      {QUICK_STARTS.map(({ title, weekdays, start, end, description }) => (
+        <div key={title} className="flex flex-col gap-2.5 rounded-md border-2 border-border p-3.5">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-body font-extrabold">{title}</h3>
+            <Button
+              variant="secondary"
+              aria-label={`Dodaj: ${title}`}
+              disabled={saveRecurring.isPending}
+              onClick={() => saveRecurring.mutate({ weekdays, start, end })}
+            >
+              Dodaj
+            </Button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <DayPills weekdays={weekdays} />
+            <span className="text-body font-bold tabular-nums">{formatRange(start, end)}</span>
+          </div>
+          <p className="text-caption text-muted-foreground">{description}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <DayPills weekdays={weekdays} />
-          <span className="text-body font-bold tabular-nums">{formatRange(start, end)}</span>
-        </div>
-        <p className="text-caption text-muted-foreground">{description}</p>
-      </div>
-    ))}
-  </section>
-);
+      ))}
+    </section>
+  );
+};

@@ -1,9 +1,9 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
+import { clubsQuery } from "@/api/clubs/queries";
+import { meQuery } from "@/api/me/queries";
 import { OnboardingPage } from "@/modules/onboarding/pages/onboarding-page";
-import { clubsQuery } from "@/shared/clubs/clubs-query";
 import { requireSession } from "@/shared/session/guards";
-import { meQuery } from "@/shared/session/me";
 
 const OnboardingRoute = () => <OnboardingPage playerId={Route.useRouteContext().playerId} />;
 

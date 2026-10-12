@@ -3,10 +3,10 @@ import { Check, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { FieldError as FormError } from "react-hook-form";
 
+import type { Club } from "@/api/clubs/queries";
+import { groupByCity, matchesSearch } from "@/shared/lib/clubs";
 import { FieldError } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
-
-import { type Club, groupByCity, matchesSearch } from "./clubs";
 
 interface ClubPickerProps {
   clubs: Club[];

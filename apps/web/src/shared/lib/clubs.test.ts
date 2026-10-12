@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { type Club, groupByCity, matchesSearch } from "./clubs";
+import { groupByCity, matchesSearch } from "./clubs";
 
-const club = (name: string, city: string): Club => ({ id: name, name, city, address: null });
+const club = (name: string, city: string) => ({ id: name, name, city });
 
 describe("matchesSearch", () => {
   it("ignores case and Polish diacritics, including ł", () => {

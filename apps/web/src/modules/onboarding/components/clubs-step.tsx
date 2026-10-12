@@ -1,7 +1,7 @@
 import { useController, type UseFormReturn } from "react-hook-form";
 
-import { ClubPicker } from "@/shared/clubs/club-picker";
-import type { Club } from "@/shared/clubs/clubs";
+import type { Club } from "@/api/clubs/queries";
+import { ClubPicker } from "@/shared/components/club-picker";
 
 import type { OnboardingValues } from "../onboarding-form";
 

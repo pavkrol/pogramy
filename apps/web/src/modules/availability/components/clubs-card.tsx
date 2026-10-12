@@ -1,21 +1,21 @@
 import { clubIdsSchema } from "@pogramy/validation";
 import { useState } from "react";
 
-import { ClubPicker } from "@/shared/clubs/club-picker";
-import type { Club } from "@/shared/clubs/clubs";
+import { useSetMyClubs } from "@/api/availability/mutations";
+import type { Club } from "@/api/clubs/queries";
+import { ClubPicker } from "@/shared/components/club-picker";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
-import type { AvailabilityMutations } from "../hooks";
-
 interface ClubsCardProps {
   declared: Club[];
   clubs: Club[];
-  mutations: AvailabilityMutations;
+  playerId: string;
 }
 
-export const ClubsCard = ({ declared, clubs, mutations }: ClubsCardProps) => {
+export const ClubsCard = ({ declared, clubs, playerId }: ClubsCardProps) => {
+  const setClubs = useSetMyClubs(playerId);
   const [editing, setEditing] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState<string>();
@@ -23,7 +23,7 @@ export const ClubsCard = ({ declared, clubs, mutations }: ClubsCardProps) => {
   const open = () => {
     setSelected(declared.map((club) => club.id));
     setError(undefined);
-    mutations.setClubs.reset();
+    setClubs.reset();
     setEditing(true);
   };
 
@@ -33,7 +33,7 @@ export const ClubsCard = ({ declared, clubs, mutations }: ClubsCardProps) => {
       setError(parsed.error.issues[0]?.message);
       return;
     }
-    mutations.setClubs.mutate(parsed.data, { onSuccess: () => setEditing(false) });
+    setClubs.mutate(parsed.data, { onSuccess: () => setEditing(false) });
   };
 
   return (
@@ -65,18 +65,13 @@ export const ClubsCard = ({ declared, clubs, mutations }: ClubsCardProps) => {
             }}
             error={error ? { type: "validate", message: error } : undefined}
           />
-          {mutations.setClubs.isError && (
+          {setClubs.isError && (
             <Alert tone="error">
               <AlertTitle>Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.</AlertTitle>
             </Alert>
           )}
           <div className="sticky bottom-0 pt-2">
-            <Button
-              size="lg"
-              className="shadow-float"
-              disabled={mutations.setClubs.isPending}
-              onClick={save}
-            >
+            <Button size="lg" className="shadow-float" disabled={setClubs.isPending} onClick={save}>
               Zapisz kluby
             </Button>
           </div>

@@ -18,16 +18,16 @@ import {
   type UseFormReturn,
 } from "react-hook-form";
 
-import { formatTime, TIME_OPTIONS } from "@/shared/availability/time";
+import { useSaveOneOffWindow, useSaveRecurringWindows } from "@/api/availability/mutations";
+import { GraphQLRequestError } from "@/api/client";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
-import { GraphQLRequestError } from "@/shared/lib/graphql";
+import { formatTime, TIME_OPTIONS } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Calendar } from "@/shared/ui/calendar";
 import { FieldDescription, FieldError } from "@/shared/ui/field";
 
-import type { AvailabilityMutations } from "../hooks";
 import { type OneOffTerm, type RecurringGroup, SHORT_WEEKDAYS } from "../terms";
 
 export type TermTarget =
@@ -125,11 +125,12 @@ const EditNote = () => (
 );
 
 interface FormProps {
-  mutations: AvailabilityMutations;
+  playerId: string;
   onDone: () => void;
 }
 
-const WeeklyForm = ({ group, mutations, onDone }: FormProps & { group?: RecurringGroup }) => {
+const WeeklyForm = ({ group, playerId, onDone }: FormProps & { group?: RecurringGroup }) => {
+  const saveRecurring = useSaveRecurringWindows(playerId);
   const [failure, setFailure] = useState<string>();
   const form = useForm<SaveRecurringWindowsInput>({
     resolver: zodResolver(saveRecurringWindowsSchema),
@@ -152,7 +153,7 @@ const WeeklyForm = ({ group, mutations, onDone }: FormProps & { group?: Recurrin
       noValidate
       onSubmit={form.handleSubmit((values) => {
         setFailure(undefined);
-        mutations.saveRecurring.mutate(values, { onSuccess: onDone, onError });
+        saveRecurring.mutate(values, { onSuccess: onDone, onError });
       })}
     >
       <Controller
@@ -215,7 +216,7 @@ const WeeklyForm = ({ group, mutations, onDone }: FormProps & { group?: Recurrin
           <AlertTitle>{failure}</AlertTitle>
         </Alert>
       )}
-      <SaveButton pending={mutations.saveRecurring.isPending} editing={Boolean(group)} />
+      <SaveButton pending={saveRecurring.isPending} editing={Boolean(group)} />
     </form>
   );
 };
@@ -235,7 +236,8 @@ const longDate = new Intl.DateTimeFormat("pl-PL", {
   month: "long",
 });
 
-const OnceForm = ({ term, mutations, onDone }: FormProps & { term?: OneOffTerm }) => {
+const OnceForm = ({ term, playerId, onDone }: FormProps & { term?: OneOffTerm }) => {
+  const saveOneOff = useSaveOneOffWindow(playerId);
   const [failure, setFailure] = useState<string>();
   const today = warsawDate();
   const form = useForm<SaveOneOffWindowInput>({
@@ -262,7 +264,7 @@ const OnceForm = ({ term, mutations, onDone }: FormProps & { term?: OneOffTerm }
       noValidate
       onSubmit={form.handleSubmit((values) => {
         setFailure(undefined);
-        mutations.saveOneOff.mutate(values, { onSuccess: onDone, onError });
+        saveOneOff.mutate(values, { onSuccess: onDone, onError });
       })}
     >
       <Controller
@@ -312,7 +314,7 @@ const OnceForm = ({ term, mutations, onDone }: FormProps & { term?: OneOffTerm }
           <AlertTitle>{failure}</AlertTitle>
         </Alert>
       )}
-      <SaveButton pending={mutations.saveOneOff.isPending} editing={Boolean(term)} />
+      <SaveButton pending={saveOneOff.isPending} editing={Boolean(term)} />
     </form>
   );
 };
@@ -352,11 +354,11 @@ const DESCRIPTIONS: Record<TermTarget["kind"], string | undefined> = {
 
 interface TermDialogProps {
   target: TermTarget | null;
-  mutations: AvailabilityMutations;
+  playerId: string;
   onClose: () => void;
 }
 
-export const TermDialog = ({ target, mutations, onClose }: TermDialogProps) => {
+export const TermDialog = ({ target, playerId, onClose }: TermDialogProps) => {
   const [kind, setKind] = useState<Kind>("weekly");
   const editing = target !== null && target.kind !== "new";
   // Every new term starts on "Co tydzień", whatever was picked last time.
@@ -380,16 +382,16 @@ export const TermDialog = ({ target, mutations, onClose }: TermDialogProps) => {
       <div className="flex flex-col gap-5">
         {target?.kind === "new" && <KindTabs kind={kind} onChange={setKind} />}
         {target?.kind === "recurring" && (
-          <WeeklyForm group={target.group} mutations={mutations} onDone={close} />
+          <WeeklyForm group={target.group} playerId={playerId} onDone={close} />
         )}
         {target?.kind === "one-off" && (
-          <OnceForm term={target.term} mutations={mutations} onDone={close} />
+          <OnceForm term={target.term} playerId={playerId} onDone={close} />
         )}
         {target?.kind === "new" &&
           (kind === "weekly" ? (
-            <WeeklyForm mutations={mutations} onDone={close} />
+            <WeeklyForm playerId={playerId} onDone={close} />
           ) : (
-            <OnceForm mutations={mutations} onDone={close} />
+            <OnceForm playerId={playerId} onDone={close} />
           ))}
       </div>
     </SheetDialog>

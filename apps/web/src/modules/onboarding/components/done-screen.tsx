@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarClock, Check, User } from "lucide-react";
 
-import type { Club } from "@/shared/clubs/clubs";
+import type { Club } from "@/api/clubs/queries";
 import { buttonVariants } from "@/shared/ui/button";
 
 import { LEVELS } from "../constants";

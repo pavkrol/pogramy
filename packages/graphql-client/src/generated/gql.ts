@@ -16,13 +16,15 @@ import * as types from './graphql.js';
  */
 type Documents = {
     "fragment AvailabilityFields on Availability {\n  clubs {\n    id\n    name\n    city\n    address\n  }\n  recurringWindows {\n    id\n    weekday\n    start\n    end\n  }\n  oneOffWindows {\n    id\n    date\n    start\n    end\n  }\n}\n\nquery MyAvailability {\n  me {\n    id\n    availability {\n      ...AvailabilityFields\n    }\n  }\n}\n\nmutation SaveRecurringWindows($input: SaveRecurringWindowsInput!) {\n  saveRecurringWindows(input: $input) {\n    ...AvailabilityFields\n  }\n}\n\nmutation DeleteRecurringWindows($ids: [ID!]!) {\n  deleteRecurringWindows(ids: $ids) {\n    ...AvailabilityFields\n  }\n}\n\nmutation SaveOneOffWindow($input: SaveOneOffWindowInput!) {\n  saveOneOffWindow(input: $input) {\n    ...AvailabilityFields\n  }\n}\n\nmutation DeleteOneOffWindow($id: ID!) {\n  deleteOneOffWindow(id: $id) {\n    ...AvailabilityFields\n  }\n}\n\nmutation SetMyClubs($clubIds: [ID!]!) {\n  setMyClubs(clubIds: $clubIds) {\n    ...AvailabilityFields\n  }\n}": typeof types.AvailabilityFieldsFragmentDoc,
+    "query Clubs {\n  clubs {\n    id\n    name\n    city\n    address\n  }\n}": typeof types.ClubsDocument,
     "query Me {\n  me {\n    id\n    onboardingCompleted\n    profile {\n      id\n      displayName\n    }\n  }\n}": typeof types.MeDocument,
-    "query Clubs {\n  clubs {\n    id\n    name\n    city\n    address\n  }\n}\n\nmutation CompleteOnboarding($input: CompleteOnboardingInput!) {\n  completeOnboarding(input: $input) {\n    id\n    onboardingCompleted\n  }\n}": typeof types.ClubsDocument,
+    "mutation CompleteOnboarding($input: CompleteOnboardingInput!) {\n  completeOnboarding(input: $input) {\n    id\n    onboardingCompleted\n  }\n}": typeof types.CompleteOnboardingDocument,
 };
 const documents: Documents = {
     "fragment AvailabilityFields on Availability {\n  clubs {\n    id\n    name\n    city\n    address\n  }\n  recurringWindows {\n    id\n    weekday\n    start\n    end\n  }\n  oneOffWindows {\n    id\n    date\n    start\n    end\n  }\n}\n\nquery MyAvailability {\n  me {\n    id\n    availability {\n      ...AvailabilityFields\n    }\n  }\n}\n\nmutation SaveRecurringWindows($input: SaveRecurringWindowsInput!) {\n  saveRecurringWindows(input: $input) {\n    ...AvailabilityFields\n  }\n}\n\nmutation DeleteRecurringWindows($ids: [ID!]!) {\n  deleteRecurringWindows(ids: $ids) {\n    ...AvailabilityFields\n  }\n}\n\nmutation SaveOneOffWindow($input: SaveOneOffWindowInput!) {\n  saveOneOffWindow(input: $input) {\n    ...AvailabilityFields\n  }\n}\n\nmutation DeleteOneOffWindow($id: ID!) {\n  deleteOneOffWindow(id: $id) {\n    ...AvailabilityFields\n  }\n}\n\nmutation SetMyClubs($clubIds: [ID!]!) {\n  setMyClubs(clubIds: $clubIds) {\n    ...AvailabilityFields\n  }\n}": types.AvailabilityFieldsFragmentDoc,
+    "query Clubs {\n  clubs {\n    id\n    name\n    city\n    address\n  }\n}": types.ClubsDocument,
     "query Me {\n  me {\n    id\n    onboardingCompleted\n    profile {\n      id\n      displayName\n    }\n  }\n}": types.MeDocument,
-    "query Clubs {\n  clubs {\n    id\n    name\n    city\n    address\n  }\n}\n\nmutation CompleteOnboarding($input: CompleteOnboardingInput!) {\n  completeOnboarding(input: $input) {\n    id\n    onboardingCompleted\n  }\n}": types.ClubsDocument,
+    "mutation CompleteOnboarding($input: CompleteOnboardingInput!) {\n  completeOnboarding(input: $input) {\n    id\n    onboardingCompleted\n  }\n}": types.CompleteOnboardingDocument,
 };
 
 /**
@@ -32,11 +34,15 @@ export function graphql(source: "fragment AvailabilityFields on Availability {\n
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
+export function graphql(source: "query Clubs {\n  clubs {\n    id\n    name\n    city\n    address\n  }\n}"): typeof import('./graphql.js').ClubsDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
 export function graphql(source: "query Me {\n  me {\n    id\n    onboardingCompleted\n    profile {\n      id\n      displayName\n    }\n  }\n}"): typeof import('./graphql.js').MeDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "query Clubs {\n  clubs {\n    id\n    name\n    city\n    address\n  }\n}\n\nmutation CompleteOnboarding($input: CompleteOnboardingInput!) {\n  completeOnboarding(input: $input) {\n    id\n    onboardingCompleted\n  }\n}"): typeof import('./graphql.js').ClubsDocument;
+export function graphql(source: "mutation CompleteOnboarding($input: CompleteOnboardingInput!) {\n  completeOnboarding(input: $input) {\n    id\n    onboardingCompleted\n  }\n}"): typeof import('./graphql.js').CompleteOnboardingDocument;
 
 
 export function graphql(source: string) {
