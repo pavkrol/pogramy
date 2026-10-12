@@ -1,0 +1,74 @@
+import { LogOut } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { PinnedAccountMenu } from "@/shared/components/account-menu";
+import { ThemeToggle } from "@/shared/components/theme-toggle";
+import { Wordmark } from "@/shared/components/wordmark";
+import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
+
+import { useSignOutToStart } from "../hooks";
+import type { Step } from "../onboarding-form";
+import { StepList } from "./step-progress";
+
+interface OnboardingLayoutProps {
+  playerId: string;
+  // With a step: the steps beside a wide card on desktop. Without: one narrow card, centred.
+  step?: Step;
+  mobileHeader?: ReactNode;
+  children: ReactNode;
+}
+
+export const OnboardingLayout = ({
+  playerId,
+  step,
+  mobileHeader,
+  children,
+}: OnboardingLayoutProps) => {
+  const onSignOut = useSignOutToStart(playerId);
+
+  return (
+    <div className="flex min-h-dvh flex-col lg:px-10 lg:pt-7.5 lg:pb-16 xl:px-22">
+      <PinnedAccountMenu onSignOut={onSignOut} className="pt-8.5 lg:hidden" />
+      <header className="hidden items-center justify-between lg:flex">
+        <Wordmark />
+        <div className="-mr-3 flex items-center gap-1">
+          <Button variant="ghost" onClick={onSignOut}>
+            <LogOut className="size-4.5" aria-hidden />
+            Wyloguj się
+          </Button>
+          <ThemeToggle />
+        </div>
+      </header>
+      <div
+        className={cn(
+          "mx-auto flex w-full max-w-140 flex-1 flex-col px-5 pt-6 md:px-0 lg:max-w-none lg:flex-none lg:flex-row lg:items-start",
+          step === undefined
+            ? "lg:justify-center lg:pt-8"
+            : "lg:justify-between lg:gap-12 lg:pt-12",
+        )}
+      >
+        {step !== undefined && (
+          <aside className="sticky top-12 hidden w-95 shrink-0 flex-col gap-8 lg:flex">
+            <div className="flex flex-col gap-3">
+              <p className="text-display">Uzupełnijmy Twój profil.</p>
+              <p className="text-body-lg font-medium text-muted-foreground">
+                Trzy krótkie kroki i jesteś w grze. Wszystko zmienisz później w profilu.
+              </p>
+            </div>
+            <StepList step={step} />
+          </aside>
+        )}
+        <main
+          className={cn(
+            "flex flex-1 flex-col lg:flex-none lg:rounded-xl lg:bg-card lg:p-10 lg:shadow-float",
+            step === undefined ? "lg:w-130" : "lg:w-150",
+          )}
+        >
+          <header className="flex h-16 items-center gap-3 pr-16 lg:hidden">{mobileHeader}</header>
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+};

@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 
 import { PinnedAccountMenu } from "@/shared/components/account-menu";
 import { type AppSection, Sidebar } from "@/shared/components/sidebar";
-import { useIsDesktop } from "@/shared/hooks/use-media-query";
 import { cn } from "@/shared/lib/utils";
 import { sessionQuery } from "@/shared/session/session";
 import { useSignOut } from "@/shared/session/use-sign-out";
@@ -16,7 +15,7 @@ const NAV_ITEM =
 
 // D-067: it floats above the bottom edge, so iOS Safari keeps its own bar see-through.
 const BottomNav = ({ active }: { active: AppSection }) => (
-  <div className="pointer-events-none fixed inset-x-0 bottom-6.5 z-30">
+  <div className="pointer-events-none fixed inset-x-0 bottom-6.5 z-30 lg:hidden">
     <div className="mx-auto flex w-full max-w-140 items-center justify-between gap-3 px-4 md:justify-center md:gap-4 md:px-0">
       <nav
         aria-label="Główna nawigacja"
@@ -74,21 +73,21 @@ export const AppShell = ({ active, children }: AppShellProps) => {
   const onSignOut = () =>
     signOut.mutate(undefined, { onSuccess: () => void navigate({ to: "/" }) });
 
-  return useIsDesktop() ? (
-    <div className="flex h-dvh gap-14 p-4">
-      <Sidebar
-        active={active}
-        name={session?.user.name ?? ""}
-        email={session?.user.email ?? ""}
-        onSignOut={onSignOut}
-      />
-      <div className="flex-1 overflow-y-auto pt-8 pr-10 pb-10">{children}</div>
-    </div>
-  ) : (
-    <>
-      <PinnedAccountMenu onSignOut={onSignOut} className="pt-14" />
-      <div className="mx-auto w-full max-w-140 px-5 pt-14 pb-36 md:px-0">{children}</div>
+  return (
+    <div className="lg:flex lg:h-dvh lg:gap-14 lg:p-4">
+      <div className="hidden lg:flex">
+        <Sidebar
+          active={active}
+          name={session?.user.name ?? ""}
+          email={session?.user.email ?? ""}
+          onSignOut={onSignOut}
+        />
+      </div>
+      <PinnedAccountMenu onSignOut={onSignOut} className="pt-14 lg:hidden" />
+      <div className="mx-auto w-full max-w-140 px-5 pt-14 pb-36 md:px-0 lg:mx-0 lg:max-w-none lg:flex-1 lg:overflow-y-auto lg:pt-8 lg:pr-10 lg:pb-10">
+        {children}
+      </div>
       <BottomNav active={active} />
-    </>
+    </div>
   );
 };
