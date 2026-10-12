@@ -26,6 +26,17 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 - When behaviour changes, update the affected docs in the same change (use cases, state diagrams, domain model, glossary).
 - Never model designs, screens, UI copy or features on other apps with similar functionality. Do not open, reference or adapt their screens. If a proposal resembles an existing competing app, say so and suggest a different approach.
 
+## Guardrails for AI-written changes
+
+- Before writing code, read this file and the CLAUDE.md of every workspace the change touches. Existing code is not proof that a pattern is allowed: if it breaks a rule here, do not copy it — report it.
+- No exception to any rule in these files without asking first. Not for "a small thing", not because neighbouring code does it.
+- A change that touches more than three files, adds a pattern, a dependency or a screen: first write a short plan (files, approach, any rule it bends) and wait for approval.
+- UI: no control that does not work (e.g. a drag handle without swipe), no pre-filled values the player should choose, no explanatory copy or notes the design did not ask for.
+- New dependency: its one-sentence justification goes into `docs/tech-stack.md` in the same change.
+- Before handing over, run what CI runs, without local `.env` files: `yarn install --immutable`, `yarn format:check`, `yarn lint`, `yarn typecheck`, `yarn test`, `yarn build`.
+- The handover message ends with `Deviations from CLAUDE.md:` and a list, or `none`. Never omit it.
+- Never `git push`; commit messages are one line, no body, no trailers.
+
 ## Language
 
 - Everything in the repository is in English: code, identifiers, comments, docs, commit messages.
