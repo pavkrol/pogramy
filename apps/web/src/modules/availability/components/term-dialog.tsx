@@ -26,7 +26,7 @@ import { cn } from "@/shared/lib/utils";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Calendar } from "@/shared/ui/calendar";
-import { FieldDescription, FieldError } from "@/shared/ui/field";
+import { FieldError } from "@/shared/ui/field";
 
 import { type OneOffTerm, type RecurringGroup, SHORT_WEEKDAYS } from "../terms";
 
@@ -37,9 +37,6 @@ export type TermTarget =
 
 const SAVE_FAILED = "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.";
 const GONE = "Tego terminu już nie ma. Odśwież stronę.";
-
-const DEFAULT_START = 18 * 60;
-const DEFAULT_END = 21 * 60;
 
 const failureMessage = (error: unknown) =>
   error instanceof GraphQLRequestError && error.code === "NOT_FOUND" ? GONE : SAVE_FAILED;
@@ -74,7 +71,7 @@ const Select = ({ className, children, ...props }: ComponentProps<"select">) => 
 
 interface TimeSelectProps {
   name: "start" | "end";
-  value: number;
+  value?: number;
   onChange: (minutes: number) => void;
   onBlur: () => void;
   error?: FormError;
@@ -84,12 +81,15 @@ const TimeSelect = ({ name, value, onChange, onBlur, error }: TimeSelectProps) =
   <label className="flex min-w-0 flex-col gap-1.5">
     <span className="text-body-sm font-bold">{name === "start" ? "Od" : "Do"}</span>
     <Select
-      value={String(value)}
+      value={value === undefined ? "" : String(value)}
       aria-invalid={Boolean(error)}
       aria-describedby={error ? `${name}-error` : undefined}
       onChange={(event) => onChange(Number(event.target.value))}
       onBlur={onBlur}
     >
+      <option value="" disabled>
+        Wybierz
+      </option>
       {TIME_OPTIONS.map((minutes) => (
         <option key={minutes} value={minutes}>
           {formatTime(minutes)}
@@ -101,14 +101,9 @@ const TimeSelect = ({ name, value, onChange, onBlur, error }: TimeSelectProps) =
 );
 
 const TimeFields = ({ start, end }: { start: ReactNode; end: ReactNode }) => (
-  <div className="flex flex-col gap-1.5">
-    <div className="grid grid-cols-2 gap-2.5">
-      {start}
-      {end}
-    </div>
-    <FieldDescription>
-      Co najmniej godzina. Terminy, które się nakładają, połączymy w jeden.
-    </FieldDescription>
+  <div className="grid grid-cols-2 gap-2.5">
+    {start}
+    {end}
   </div>
 );
 
@@ -116,12 +111,6 @@ const SaveButton = ({ pending, editing }: { pending: boolean; editing: boolean }
   <Button type="submit" size="lg" disabled={pending}>
     {editing ? "Zapisz zmiany" : "Zapisz termin"}
   </Button>
-);
-
-const EditNote = () => (
-  <p className="rounded-md bg-selected px-3.5 py-3 text-caption font-semibold text-muted-foreground">
-    Zmiana nie wpływa na zaproszenia, które już masz.
-  </p>
 );
 
 interface FormProps {
@@ -136,8 +125,8 @@ const WeeklyForm = ({ group, playerId, onDone }: FormProps & { group?: Recurring
     resolver: zodResolver(saveRecurringWindowsSchema),
     defaultValues: {
       weekdays: group?.weekdays ?? [],
-      start: group?.start ?? DEFAULT_START,
-      end: group?.end ?? DEFAULT_END,
+      start: group?.start,
+      end: group?.end,
       replaceWindowIds: group?.ids,
     },
   });
@@ -210,7 +199,6 @@ const WeeklyForm = ({ group, playerId, onDone }: FormProps & { group?: Recurring
           />
         }
       />
-      {group && <EditNote />}
       {failure && (
         <Alert tone="error">
           <AlertTitle>{failure}</AlertTitle>
@@ -244,8 +232,8 @@ const OnceForm = ({ term, playerId, onDone }: FormProps & { term?: OneOffTerm })
     resolver: zodResolver(saveOneOffWindowSchema),
     defaultValues: {
       date: term?.date ?? today,
-      start: term?.start ?? DEFAULT_START,
-      end: term?.end ?? DEFAULT_END,
+      start: term?.start,
+      end: term?.end,
       replaceWindowId: term?.id,
     },
   });
@@ -308,7 +296,6 @@ const OnceForm = ({ term, playerId, onDone }: FormProps & { term?: OneOffTerm })
           />
         }
       />
-      {term && <EditNote />}
       {failure && (
         <Alert tone="error">
           <AlertTitle>{failure}</AlertTitle>

@@ -46,9 +46,6 @@ export const DeleteTermDialog = ({ term, playerId, onClose }: DeleteTermDialogPr
       description={term ? describe(term) : undefined}
     >
       <div className="flex flex-col gap-5">
-        <p className="text-body-sm text-muted-foreground">
-          Zaproszeń, które już masz, to nie zmieni.
-        </p>
         {failed && (
           <Alert tone="error">
             <AlertTitle>Nie udało się usunąć. Sprawdź połączenie i spróbuj ponownie.</AlertTitle>

@@ -37,7 +37,7 @@ export const Calendar = ({ className, classNames, ...props }: DayPickerProps) =>
       day_button:
         "flex aspect-square w-full max-w-11 items-center justify-center rounded-full text-body font-semibold tabular-nums outline-none hover:bg-selected focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none",
       selected: "*:bg-foreground *:text-background *:hover:bg-foreground",
-      today: "*:font-extrabold *:text-timeline-dot",
+      today: "*:font-extrabold not-data-selected:*:text-timeline-dot",
       outside: "text-muted-foreground",
       disabled: "opacity-30",
       hidden: "invisible",

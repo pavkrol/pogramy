@@ -8,7 +8,7 @@ export const DAY_LAST_MINUTE = 24 * 60;
 export const ONE_OFF_MAX_DAYS_AHEAD = 365;
 
 const minuteSchema = z
-  .number()
+  .number("Wybierz godzinę")
   .int()
   .multipleOf(WINDOW_STEP_MINUTES, "Wybierz pełną godzinę albo wpół do")
   .min(DAY_FIRST_MINUTE, "Najwcześniej 6:00")

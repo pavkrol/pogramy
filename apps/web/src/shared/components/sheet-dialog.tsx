@@ -60,11 +60,7 @@ export const SheetDialog = ({
               data-base-ui-swipe-ignore
               className="mx-auto flex min-h-0 w-full max-w-150 flex-col rounded-t-xl bg-background shadow-float outline-none transition-transform duration-300 ease-out data-ending-style:translate-y-full data-starting-style:translate-y-full"
             >
-              <span
-                aria-hidden
-                className="mx-auto mt-2.5 h-1.25 w-10 rounded-full bg-timeline-axis"
-              />
-              <div className="flex items-start justify-between gap-3 px-5 pt-3">
+              <div className="flex items-start justify-between gap-3 px-5 pt-5">
                 <div className="flex flex-col gap-0.5">
                   <Drawer.Title className="text-title-2">{title}</Drawer.Title>
                   {description && (
