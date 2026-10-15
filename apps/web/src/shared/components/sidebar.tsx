@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarClock, CalendarDays, LogOut, Search, UserRoundPlus, Users } from "lucide-react";
+import { CalendarClock, CalendarDays, LogOut, Search, UserRoundPlus } from "lucide-react";
 
 import { Avatar } from "@/shared/components/avatar";
 import { ThemeToggle } from "@/shared/components/theme-toggle";
@@ -7,19 +7,16 @@ import { Wordmark } from "@/shared/components/wordmark";
 import { cn } from "@/shared/lib/utils";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
-export type AppSection = "schedule" | "availability";
+export type AppSection = "schedule" | "availability" | "search";
 
 const LINKS = [
   { id: "schedule", label: "Terminarz", icon: CalendarDays, to: "/" },
   { id: "availability", label: "Dostępność", icon: CalendarClock, to: "/availability" },
+  { id: "search", label: "Szukam gracza", icon: Search, to: "/search" },
 ] as const;
 
 // Disabled until their screens exist.
-const UPCOMING = [
-  { label: "Szukam gracza", icon: Search },
-  { label: "Gracze w klubie", icon: Users },
-  { label: "Znajomi", icon: UserRoundPlus },
-];
+const UPCOMING = [{ label: "Znajomi", icon: UserRoundPlus }];
 
 interface SidebarProps {
   active: AppSection;

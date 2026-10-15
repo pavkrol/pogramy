@@ -7,7 +7,7 @@ Vite SPA: React 19, TanStack Router + Query, shadcn/ui, Tailwind v4, React Hook 
 Dependencies go one way: `routes` → `modules` → `shared` → `api` → `shared/lib`. `eslint-plugin-boundaries` enforces it.
 
 - `src/routes/` — TanStack Router file-based routes only: path, `beforeLoad` guards, search params, and at most a small wrapper that passes route data (e.g. `token`) to a page. The only place that knows every module.
-- `src/modules/<domain>/` — one module per product domain, named after the glossary (`auth`, `onboarding`, `schedule`, `availability`; later `invitations`, `profile`, …); `system` holds app-wide screens (404, errors):
+- `src/modules/<domain>/` — one module per product domain, named after the glossary (`auth`, `onboarding`, `schedule`, `availability`, `search`; later `invitations`, `profile`, …); `system` holds app-wide screens (404, errors):
   - `pages/<name>-page.tsx` — pages as flat files; a page gets its own folder (`pages/<name>/` with private `components/`) only when it has more than one or two private files,
   - `components/`, `hooks.ts`, `constants.ts`, `types.ts` — shared by the module's pages, only when needed; a file becomes a folder when it grows.
 - **Modules never import from each other.** Something two modules need is either duplicated (small presentational code only) or moved to `src/shared/` (always for logic and business rules, so they cannot diverge). An exception is discussed first and then written as a commented lint exception.

@@ -13,10 +13,14 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AvailabilityRouteImport } from './routes/availability'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as SearchRouteRouteImport } from './routes/search/route'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
 import { Route as AuthMagicLinkRouteImport } from './routes/_auth/magic-link'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
+import { Route as SearchIndexRouteImport } from './routes/search/index'
+import { Route as SearchClubPlayersRouteImport } from './routes/search/club-players'
+import { Route as SearchSlotRouteImport } from './routes/search/slot'
 import { Route as AuthAuthMagicLinkRouteImport } from './routes/_auth/auth/magic-link'
 import { Route as AuthAuthResetPasswordRouteImport } from './routes/_auth/auth/reset-password'
 import { Route as AuthAuthVerifyEmailRouteImport } from './routes/_auth/auth/verify-email'
@@ -40,6 +44,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SearchRouteRoute = SearchRouteRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
@@ -60,6 +69,21 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => AuthRoute,
 } as any)
+const SearchIndexRoute = SearchIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SearchRouteRoute,
+} as any)
+const SearchClubPlayersRoute = SearchClubPlayersRouteImport.update({
+  id: '/club-players',
+  path: '/club-players',
+  getParentRoute: () => SearchRouteRoute,
+} as any)
+const SearchSlotRoute = SearchSlotRouteImport.update({
+  id: '/slot',
+  path: '/slot',
+  getParentRoute: () => SearchRouteRoute,
+} as any)
 const AuthAuthMagicLinkRoute = AuthAuthMagicLinkRouteImport.update({
   id: '/auth/magic-link',
   path: '/auth/magic-link',
@@ -78,12 +102,16 @@ const AuthAuthVerifyEmailRoute = AuthAuthVerifyEmailRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/search': typeof SearchRouteRouteWithChildren
   '/availability': typeof AvailabilityRoute
   '/onboarding': typeof OnboardingRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/magic-link': typeof AuthMagicLinkRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
+  '/search/club-players': typeof SearchClubPlayersRoute
+  '/search/slot': typeof SearchSlotRoute
+  '/search/': typeof SearchIndexRoute
   '/auth/magic-link': typeof AuthAuthMagicLinkRoute
   '/auth/reset-password': typeof AuthAuthResetPasswordRoute
   '/auth/verify-email': typeof AuthAuthVerifyEmailRoute
@@ -96,6 +124,9 @@ export interface FileRoutesByTo {
   '/magic-link': typeof AuthMagicLinkRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
+  '/search/club-players': typeof SearchClubPlayersRoute
+  '/search/slot': typeof SearchSlotRoute
+  '/search': typeof SearchIndexRoute
   '/auth/magic-link': typeof AuthAuthMagicLinkRoute
   '/auth/reset-password': typeof AuthAuthResetPasswordRoute
   '/auth/verify-email': typeof AuthAuthVerifyEmailRoute
@@ -103,6 +134,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/search': typeof SearchRouteRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
   '/availability': typeof AvailabilityRoute
   '/onboarding': typeof OnboardingRoute
@@ -110,6 +142,9 @@ export interface FileRoutesById {
   '/_auth/magic-link': typeof AuthMagicLinkRoute
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_auth/sign-up': typeof AuthSignUpRoute
+  '/search/club-players': typeof SearchClubPlayersRoute
+  '/search/slot': typeof SearchSlotRoute
+  '/search/': typeof SearchIndexRoute
   '/_auth/auth/magic-link': typeof AuthAuthMagicLinkRoute
   '/_auth/auth/reset-password': typeof AuthAuthResetPasswordRoute
   '/_auth/auth/verify-email': typeof AuthAuthVerifyEmailRoute
@@ -118,12 +153,16 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/search'
     | '/availability'
     | '/onboarding'
     | '/forgot-password'
     | '/magic-link'
     | '/sign-in'
     | '/sign-up'
+    | '/search/club-players'
+    | '/search/slot'
+    | '/search/'
     | '/auth/magic-link'
     | '/auth/reset-password'
     | '/auth/verify-email'
@@ -136,12 +175,16 @@ export interface FileRouteTypes {
     | '/magic-link'
     | '/sign-in'
     | '/sign-up'
+    | '/search/club-players'
+    | '/search/slot'
+    | '/search'
     | '/auth/magic-link'
     | '/auth/reset-password'
     | '/auth/verify-email'
   id:
     | '__root__'
     | '/'
+    | '/search'
     | '/_auth'
     | '/availability'
     | '/onboarding'
@@ -149,6 +192,9 @@ export interface FileRouteTypes {
     | '/_auth/magic-link'
     | '/_auth/sign-in'
     | '/_auth/sign-up'
+    | '/search/club-players'
+    | '/search/slot'
+    | '/search/'
     | '/_auth/auth/magic-link'
     | '/_auth/auth/reset-password'
     | '/_auth/auth/verify-email'
@@ -156,6 +202,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SearchRouteRoute: typeof SearchRouteRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
   AvailabilityRoute: typeof AvailabilityRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -191,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_auth/forgot-password': {
       id: '/_auth/forgot-password'
       path: '/forgot-password'
@@ -219,6 +273,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignUpRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/search/': {
+      id: '/search/'
+      path: '/'
+      fullPath: '/search/'
+      preLoaderRoute: typeof SearchIndexRouteImport
+      parentRoute: typeof SearchRouteRoute
+    }
+    '/search/club-players': {
+      id: '/search/club-players'
+      path: '/club-players'
+      fullPath: '/search/club-players'
+      preLoaderRoute: typeof SearchClubPlayersRouteImport
+      parentRoute: typeof SearchRouteRoute
+    }
+    '/search/slot': {
+      id: '/search/slot'
+      path: '/slot'
+      fullPath: '/search/slot'
+      preLoaderRoute: typeof SearchSlotRouteImport
+      parentRoute: typeof SearchRouteRoute
+    }
     '/_auth/auth/magic-link': {
       id: '/_auth/auth/magic-link'
       path: '/auth/magic-link'
@@ -242,6 +317,22 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface SearchRouteRouteChildren {
+  SearchClubPlayersRoute: typeof SearchClubPlayersRoute
+  SearchSlotRoute: typeof SearchSlotRoute
+  SearchIndexRoute: typeof SearchIndexRoute
+}
+
+const SearchRouteRouteChildren: SearchRouteRouteChildren = {
+  SearchClubPlayersRoute: SearchClubPlayersRoute,
+  SearchSlotRoute: SearchSlotRoute,
+  SearchIndexRoute: SearchIndexRoute,
+}
+
+const SearchRouteRouteWithChildren = SearchRouteRoute._addFileChildren(
+  SearchRouteRouteChildren,
+)
 
 interface AuthRouteChildren {
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
@@ -267,6 +358,7 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SearchRouteRoute: SearchRouteRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   AvailabilityRoute: AvailabilityRoute,
   OnboardingRoute: OnboardingRoute,

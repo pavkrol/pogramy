@@ -74,6 +74,11 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 - Every `if` / `else` body is a braced block, even a single `return` (`curly: all`); no one-line `if (x) return …`.
 - No `any`: use `unknown` and narrow. Prefer type guards to casts.
 - Prefer string-literal unions and generated enums to bare `string`.
+- Names say plainly what a value holds or what a function does:
+  - a boolean reads as a yes/no question and starts with `is`, `has`, `can` or `should`: `isOpen`, `isAvailable`, `hasError`, `canInvite` — not `open`, `available`, `error`;
+  - a function or handler starts with a verb naming its action: `openDialog`, `closeDialog`, `saveDraft`, `removeClub` — not `dialog`, `draft`, `club`;
+  - props required by a library keep the library's names (`open`, `onOpenChange`); the values passed to them follow the rule (`open={isInviteOpen}`).
+  - Existing names that break the rule are renamed in a dedicated change, not as a drive-by.
 - `noUncheckedIndexedAccess` is on: handle `undefined` from index access instead of asserting it away.
 - Well-written code explains itself. No comments on obvious things; comment only when it adds real value the code cannot carry (a non-obvious reason, a requirement ID such as `SR-AUTH-06`). At most one line per comment — ask before writing a longer one. No JSDoc blocks.
 

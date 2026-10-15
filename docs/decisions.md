@@ -8,6 +8,19 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-070 · „Szukam gracza" start screen: two ways in, „Gracze w klubie" merged
+
+- **Date:** 2026-10-15
+- **Status:** accepted; changes the separate screen of D-025, details GAME-01 and GAME-02
+- **Decision:**
+  - „Szukam gracza" ("Find a player") opens a start screen with two cards: „Na konkretny termin" ("For a specific time", GAME-01) and „Do regularnej gry" ("For regular play", GAME-02), plus „Zaproś do aplikacji" ("Invite to the app", REF-01) opening a dialog with the link, without leaving the screen,
+  - GAME-02 is no longer a separate „Gracze w klubie" screen or navigation item; it is the „Do regularnej gry" way into the same search,
+  - both ways share one result list and the same filters: term, clubs, level, side, „Tylko znajomi i obserwowani" ("Friends and followed only"); on phones and tablets the filters open in a bottom sheet with „Pokaż wyniki (n)", on desktop they sit in a left column and apply at once; applied filters show above the list as removable chips (the design system's `Chip`),
+  - each card may show a small chart: „Na konkretny termin" the other players' windows per day in the next 7 days (every occurrence counts, so a recurring „wt, cz" window counts twice), shown from 20 windows; „Do regularnej gry" the level distribution, shown from 20 players across all my clubs. Below a threshold the card shows neither the chart nor a count,
+  - recurring windows in „Do regularnej gry" are visible only to players sharing a club, friends and followers, never across a block; one-off windows are not shown there.
+- **Reason:** one place to look for a player whatever the need; a small club should not look empty, so thresholds hide charts and counts until there is enough data. Filters follow published guidance (Baymard: multi-select filters, applied filters overview, apply button on mobile; NN/g: empty states with direct pathways).
+- **Rejected options:** a mode switch „Na jedną grę / Na stałe" (read oddly); showing all club players as the default result list; sections „Znajomi / Obserwujesz / Z klubu" in the list (icons on the card instead); a dense two-column desktop grid.
+
 ## D-069 · „Terminarz" instead of „Twój tydzień", with week navigation
 
 - **Date:** 2026-10-09

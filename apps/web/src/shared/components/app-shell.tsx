@@ -8,7 +8,7 @@ import { type AppSection, Sidebar } from "@/shared/components/sidebar";
 import { cn } from "@/shared/lib/utils";
 import { sessionQuery } from "@/shared/session/session";
 import { useSignOut } from "@/shared/session/use-sign-out";
-import { Button } from "@/shared/ui/button";
+import { buttonVariants } from "@/shared/ui/button";
 
 const NAV_ITEM =
   "flex h-14 w-21 flex-col items-center justify-center gap-0.5 rounded-full text-tab-label outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -49,14 +49,14 @@ const BottomNav = ({ active }: { active: AppSection }) => (
           Profil
         </button>
       </nav>
-      {/* Enabled with the player search. */}
-      <Button
+      <Link
+        to="/search"
         aria-label="Szukam gracza"
-        disabled
-        className="pointer-events-auto size-fab shadow-float"
+        aria-current={active === "search" ? "page" : undefined}
+        className={cn(buttonVariants(), "pointer-events-auto size-fab shadow-float")}
       >
         <Search className="size-6.5" aria-hidden strokeWidth={2.4} />
-      </Button>
+      </Link>
     </div>
   </div>
 );
