@@ -1,0 +1,258 @@
+import { warsawDate } from "@pogramy/validation";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import {
+  graphql,
+  resetDatabase,
+  signInCookie,
+  startApp,
+  type TestApp,
+} from "../../test/harness.js";
+import { warsawInstant, warsawNow } from "../time.js";
+
+let t: TestApp;
+
+beforeAll(async () => {
+  t = await startApp();
+});
+
+afterEach(async () => {
+  t.email.sent.length = 0;
+  await resetDatabase(t.db);
+});
+
+afterAll(async () => {
+  await t.app.close();
+});
+
+const AVAILABLE_PLAYERS = `query ($input: AvailablePlayersInput!) {
+  availablePlayers(input: $input) {
+    player { displayName relationship followedByMe }
+    freeFrom
+    freeTo
+  }
+}`;
+
+interface AvailablePlayersData {
+  availablePlayers: {
+    player: { displayName: string; relationship: string; followedByMe: boolean };
+    freeFrom: string;
+    freeTo: string;
+  }[];
+}
+
+const dayFromToday = (days: number) => {
+  const date = new Date(`${warsawDate()}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+
+const DATE = dayFromToday(3);
+const WEEKDAY = new Date(`${DATE}T00:00:00Z`).getUTCDay() || 7;
+const HOUR = 60;
+
+let cookie: string;
+let viewerId: string;
+let clubA: string;
+let clubB: string;
+
+const search = async (input: Record<string, unknown> = {}) => {
+  const response = await graphql<AvailablePlayersData>(
+    t.app,
+    AVAILABLE_PLAYERS,
+    { input: { date: DATE, start: "18:00", end: "19:30", ...input } },
+    cookie,
+  );
+  return { players: response.data?.availablePlayers, errors: response.errors };
+};
+
+const names = async (input: Record<string, unknown> = {}) =>
+  (await search(input)).players?.map((entry) => entry.player.displayName);
+
+const createPlayer = async (
+  displayName: string,
+  clubIds: string[],
+  window: { start: number; end: number } | null = { start: 17 * HOUR, end: 21 * HOUR },
+  data: Record<string, unknown> = {},
+) => {
+  const player = await t.db.player.create({
+    data: {
+      email: `${displayName.toLowerCase().replaceAll(" ", ".")}@example.com`,
+      displayName,
+      termsAcceptedAt: new Date(),
+      onboardedAt: new Date(),
+      level: "C1_B3",
+      preferredSide: "LEFT",
+      clubs: { create: clubIds.map((clubId) => ({ clubId })) },
+      ...data,
+    },
+  });
+  if (window) {
+    await t.db.recurringWindow.create({
+      data: {
+        playerId: player.id,
+        weekday: WEEKDAY,
+        startMinute: window.start,
+        endMinute: window.end,
+      },
+    });
+  }
+  return player.id;
+};
+
+const invitation = (
+  inviterId: string,
+  inviteeId: string,
+  status: "ACCEPTED" | "DECLINED",
+  reason: "BY_INVITEE" | null = null,
+) =>
+  t.db.invitation.create({
+    data: {
+      inviterId,
+      inviteeId,
+      clubId: clubA,
+      slotStart: warsawInstant(DATE, 19 * HOUR),
+      slotEnd: warsawInstant(DATE, 20 * HOUR + 30),
+      status,
+      reason,
+    },
+  });
+
+beforeEach(async () => {
+  clubA = (await t.db.club.create({ data: { name: "Kortownia", city: "Gdynia" } })).id;
+  clubB = (await t.db.club.create({ data: { name: "Zatoka Padla", city: "Gdynia" } })).id;
+  cookie = await signInCookie(t, "viewer@example.com");
+  const viewer = await t.db.player.update({
+    where: { email: "viewer@example.com" },
+    data: { onboardedAt: new Date(), clubs: { create: [{ clubId: clubA }] } },
+  });
+  viewerId = viewer.id;
+});
+
+describe("availablePlayers (GAME-01)", () => {
+  it("lists club players free for the whole slot, with their free time that day", async () => {
+    await createPlayer("Anna", [clubA]);
+    await createPlayer("Bartek", [clubA], { start: 18 * HOUR + 30, end: 21 * HOUR });
+    await createPlayer("Celina", [clubA], null);
+
+    const { players } = await search();
+    expect(players).toEqual([
+      {
+        player: { displayName: "Anna", relationship: "NONE", followedByMe: false },
+        freeFrom: "17:00",
+        freeTo: "21:00",
+      },
+    ]);
+  });
+
+  it("joins a recurring and a one-off window of the same day", async () => {
+    const playerId = await createPlayer("Anna", [clubA], { start: 17 * HOUR, end: 19 * HOUR });
+    await t.db.oneOffWindow.create({
+      data: {
+        playerId,
+        date: new Date(`${DATE}T00:00:00Z`),
+        startMinute: 19 * HOUR,
+        endMinute: 22 * HOUR,
+      },
+    });
+
+    const { players } = await search();
+    expect(players?.map((entry) => [entry.freeFrom, entry.freeTo])).toEqual([["17:00", "22:00"]]);
+  });
+
+  it("searches the viewer's clubs and adds friends and followed players from any club", async () => {
+    await createPlayer("Zosia", [clubA]);
+    await createPlayer("Olek", [clubB]);
+    const friendId = await createPlayer("Wiktor", [clubB]);
+    const followedId = await createPlayer("Basia", [clubB]);
+    const [playerAId, playerBId] =
+      viewerId < friendId ? [viewerId, friendId] : [friendId, viewerId];
+    await t.db.friendship.create({ data: { playerAId, playerBId } });
+    await t.db.follow.create({ data: { followerId: viewerId, followedId } });
+
+    const { players } = await search();
+    expect(players?.map((entry) => entry.player)).toEqual([
+      { displayName: "Wiktor", relationship: "FRIEND", followedByMe: false },
+      { displayName: "Basia", relationship: "NONE", followedByMe: true },
+      { displayName: "Zosia", relationship: "NONE", followedByMe: false },
+    ]);
+  });
+
+  it("narrows the search to chosen clubs, but only the viewer's own", async () => {
+    await t.db.playerClub.create({ data: { playerId: viewerId, clubId: clubB } });
+    await createPlayer("Anna", [clubA]);
+    await createPlayer("Olek", [clubB]);
+    expect(await names({ clubIds: [clubB] })).toEqual(["Olek"]);
+
+    await t.db.playerClub.delete({
+      where: { playerId_clubId: { playerId: viewerId, clubId: clubB } },
+    });
+    const { errors } = await search({ clubIds: [clubB] });
+    expect(errors?.[0]?.extensions.code).toBe("VALIDATION_FAILED");
+    expect(errors?.[0]?.extensions.fields?.[0]?.path).toBe("clubIds");
+  });
+
+  it("leaves out blocks in both directions (SR-AUTHZ-04)", async () => {
+    const blockedId = await createPlayer("Anna", [clubA]);
+    const blockerId = await createPlayer("Bartek", [clubA]);
+    await t.db.block.create({ data: { blockerId: viewerId, blockedId } });
+    await t.db.block.create({ data: { blockerId, blockedId: viewerId } });
+
+    expect(await names()).toEqual([]);
+  });
+
+  it("leaves out paused, suspended, deleted and not onboarded players", async () => {
+    await createPlayer("Anna", [clubA], undefined, {
+      availabilityPausedUntil: new Date(`${DATE}T00:00:00Z`),
+    });
+    await createPlayer("Bartek", [clubA], undefined, { suspendedAt: new Date() });
+    await createPlayer("Celina", [clubA], undefined, { deletedAt: new Date() });
+    await createPlayer("Darek", [clubA], undefined, { onboardedAt: null });
+    await createPlayer("Ewa", [clubA], undefined, {
+      availabilityPausedUntil: new Date(`${dayFromToday(2)}T00:00:00Z`),
+    });
+
+    expect(await names()).toEqual(["Ewa"]);
+  });
+
+  it("leaves out players with an arranged game at that time, as invitee or inviter (D-016)", async () => {
+    const inviteeId = await createPlayer("Anna", [clubA]);
+    const inviterId = await createPlayer("Bartek", [clubA]);
+    const otherId = await createPlayer("Celina", [clubB], null);
+    await invitation(otherId, inviteeId, "ACCEPTED");
+    await invitation(inviterId, otherId, "ACCEPTED");
+    await createPlayer("Darek", [clubA]);
+
+    expect(await names()).toEqual(["Darek"]);
+  });
+
+  it("leaves out players who declined the viewer for an overlapping slot (D-034)", async () => {
+    const declinedId = await createPlayer("Anna", [clubA]);
+    const otherInviterId = await createPlayer("Bartek", [clubB], null);
+    const declinedOtherId = await createPlayer("Celina", [clubA]);
+    await invitation(viewerId, declinedId, "DECLINED", "BY_INVITEE");
+    await invitation(otherInviterId, declinedOtherId, "DECLINED", "BY_INVITEE");
+
+    expect(await names()).toEqual(["Celina"]);
+  });
+
+  // Before 6:00 no slot of today has started yet.
+  it.skipIf(warsawNow().minute < 6 * HOUR)(
+    "rejects a slot that has already started today",
+    async () => {
+      const { errors } = await search({ date: warsawDate(), start: "06:00", end: "07:00" });
+      expect(errors?.[0]?.extensions.code).toBe("SLOT_IN_PAST");
+    },
+  );
+
+  it("rejects a slot shorter than an hour", async () => {
+    const { errors } = await search({ start: "18:00", end: "18:30" });
+    expect(errors?.[0]?.extensions.code).toBe("VALIDATION_FAILED");
+  });
+
+  it("requires a finished onboarding", async () => {
+    await t.db.player.update({ where: { id: viewerId }, data: { onboardedAt: null } });
+    const { errors } = await search();
+    expect(errors?.[0]?.extensions.code).toBe("ONBOARDING_REQUIRED");
+  });
+});

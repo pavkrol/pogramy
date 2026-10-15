@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { MAX_CLUBS } from "./profile.js";
+
 // D-068: availability windows in local time (Europe/Warsaw), as minutes from midnight.
 export const WINDOW_STEP_MINUTES = 30;
 export const WINDOW_MIN_MINUTES = 60;
@@ -44,18 +46,29 @@ export const saveRecurringWindowsSchema = z
   .refine(longEnough, LONG_ENOUGH);
 
 // D-068: a one-off window is today or later, within a year.
+const upcomingDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Wybierz dzień")
+  .refine((date) => date >= warsawDate(), "Ten dzień już minął")
+  .refine(
+    (date) => date <= addDays(warsawDate(), ONE_OFF_MAX_DAYS_AHEAD),
+    "Najwyżej rok do przodu",
+  );
+
 export const saveOneOffWindowSchema = z
   .object({
-    date: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Wybierz dzień")
-      .refine((date) => date >= warsawDate(), "Ten dzień już minął")
-      .refine(
-        (date) => date <= addDays(warsawDate(), ONE_OFF_MAX_DAYS_AHEAD),
-        "Najwyżej rok do przodu",
-      ),
+    date: upcomingDate,
     ...windowTimes,
     replaceWindowId: z.uuid().nullish(),
+  })
+  .refine(longEnough, LONG_ENOUGH);
+
+// GAME-01, D-071: the slot follows the one-off window rules; no clubs means all of the viewer's clubs.
+export const availablePlayersSchema = z
+  .object({
+    date: upcomingDate,
+    ...windowTimes,
+    clubIds: z.array(z.uuid()).min(1, "Wybierz co najmniej jeden klub").max(MAX_CLUBS).nullish(),
   })
   .refine(longEnough, LONG_ENOUGH);
 
@@ -63,3 +76,4 @@ export const windowIdsSchema = z.array(z.uuid()).min(1).max(7);
 
 export type SaveRecurringWindowsInput = z.infer<typeof saveRecurringWindowsSchema>;
 export type SaveOneOffWindowInput = z.infer<typeof saveOneOffWindowSchema>;
+export type AvailablePlayersInput = z.infer<typeof availablePlayersSchema>;

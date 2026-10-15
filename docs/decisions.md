@@ -8,6 +8,20 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-071 · Available players search: local slot, several clubs, filters on the client
+
+- **Date:** 2026-10-15
+- **Status:** accepted; details GAME-01 and D-070, clarifies D-001
+- **Decision:**
+  - `availablePlayers` takes a day and local hours (`date`, `start`, `end`), with the same rules as a one-off window (D-068), instead of UTC instants; a slot of today must not have started (`SLOT_IN_PAST`),
+  - it takes `clubIds` instead of one club: all of the viewer's clubs by default, only their own; the club of a game invitation is chosen when inviting (GAME-03),
+  - a player matches when their recurring and one-off windows of that day together cover the whole slot; friends and followed players match from any club,
+  - left out: the viewer, blocks in both directions, players not onboarded, suspended or deleted, paused through that day (D-026), players with an accepted invitation overlapping the slot as invitee or inviter (D-016), and players who declined the viewer for an overlapping slot (D-034),
+  - the result gives each player's free interval that day containing the slot, for the bar on the card; order: friends, followed players, the rest, each by name,
+  - level, side and „Tylko znajomi i obserwowani" are filtered on the client, which also counts the results per option; the filter „Lewa" / „Prawa" includes players who play both sides.
+- **Reason:** local times match how availability is stored and avoid converting back and forth; one result list per slot is small, so one query and client-side filters give counts for free. Courts are booked outside the app (D-005, D-036), so the club does not need to be fixed before searching.
+- **Rejected options:** a single `clubId` with UTC `slotStart`/`slotEnd` (the original contract); filtering level and side in the API (needs a query per filter change and separate counts).
+
 ## D-070 · „Szukam gracza" start screen: two ways in, „Gracze w klubie" merged
 
 - **Date:** 2026-10-15

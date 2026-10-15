@@ -217,6 +217,14 @@ type Player {
   gamesWithMe: Int!
 }
 
+"A player free for the searched slot (GAME-01)."
+type AvailablePlayer {
+  player: Player!
+  "The player's free time that day containing the slot; nothing else of their schedule (SR-PRIV-07)."
+  freeFrom: LocalTime!
+  freeTo: LocalTime!
+}
+
 "Shown as bars and ticks, e.g. 14/14 (D-017)."
 type AttendanceSummary {
   attended: Int!
@@ -448,8 +456,12 @@ type Query {
   "Today screen (GAME-09)."
   today: Today!
 
-  "Available players for a slot at a club, plus available friends and followed players (GAME-01)."
-  availablePlayers(input: AvailablePlayersInput!): [Player!]!
+  """
+  Players free for the whole slot at the given clubs, plus free friends and followed players from
+  any club (GAME-01, D-001, D-036, D-071). Friends first, then followed players, then the rest,
+  each by name. Level, side and relationship filters are applied by the client.
+  """
+  availablePlayers(input: AvailablePlayersInput!): [AvailablePlayer!]!
 
   "Players who declared this club, without a time filter (GAME-02)."
   clubPlayers(clubId: ID!, first: Int = 20, after: String): PlayerPage!
@@ -477,10 +489,13 @@ type Query {
   adminPlayer(id: ID!): AdminPlayer
 }
 
+"The slot follows the one-off window rules (D-068). Without clubIds: all of the viewer's clubs."
 input AvailablePlayersInput {
-  clubId: ID!
-  slotStart: DateTime!
-  slotEnd: DateTime!
+  date: Date!
+  start: LocalTime!
+  end: LocalTime!
+  "Only the viewer's own clubs."
+  clubIds: [ID!]
 }
 
 # ─── Mutations ────────────────────────────────────────────────────────────────

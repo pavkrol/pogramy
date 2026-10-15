@@ -1,4 +1,5 @@
 import {
+  availablePlayersSchema,
   clubIdsSchema,
   completeOnboardingSchema,
   saveOneOffWindowSchema,
@@ -17,6 +18,8 @@ import {
 } from "../availability/service.js";
 import { activeClubs, playerClubs } from "../clubs/service.js";
 import { completeOnboarding } from "../players/onboarding.js";
+import { isFollowedBy, relationshipOf } from "../players/relationships.js";
+import { availablePlayers } from "../search/service.js";
 import { viewerIdOf } from "./context.js";
 import { parseInput } from "./errors.js";
 import type { Resolvers } from "./generated/resolvers-types.js";
@@ -31,6 +34,8 @@ export const resolvers: Resolvers = {
     me: (_parent, _args, context) =>
       context.db.player.findUniqueOrThrow({ where: { id: viewerIdOf(context) } }),
     clubs: (_parent, { city }, { db }) => activeClubs(db, city),
+    availablePlayers: (_parent, { input }, context) =>
+      availablePlayers(context.db, viewerIdOf(context), parseInput(availablePlayersSchema, input)),
   },
 
   Mutation: {
@@ -88,5 +93,9 @@ export const resolvers: Resolvers = {
   Player: {
     playingSince: (player) => player.playingSince?.toISOString().slice(0, 10) ?? null,
     clubs: (player, _args, { db }) => playerClubs(db, player.id),
+    relationship: (player, _args, context) =>
+      relationshipOf(context.db, viewerIdOf(context), player.id),
+    followedByMe: (player, _args, context) =>
+      isFollowedBy(context.db, viewerIdOf(context), player.id),
   },
 };
