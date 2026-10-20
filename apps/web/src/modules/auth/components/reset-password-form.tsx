@@ -7,7 +7,7 @@ import { PasswordField } from "@/shared/components/password-field";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
-import { authErrorMessage } from "../auth-errors";
+import { authErrorMessage } from "../lib/auth-errors";
 
 export const ResetPasswordForm = ({
   reset,

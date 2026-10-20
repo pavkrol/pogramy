@@ -2,7 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { availabilityQuery } from "@/api/availability/queries";
-import { GraphQLRequestError } from "@/api/client";
+import { FAILURE, failureMessage } from "@/api/errors";
 import { AppShell } from "@/shared/components/app-shell";
 import { type Interval, toMinutes } from "@/shared/lib/time";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
@@ -21,12 +21,9 @@ import {
   type SlotSearchParams,
   withClubIds,
   withFilters,
-} from "../slot-search";
+} from "../lib/slot-search";
 
-const failureMessage = (error: Error) =>
-  error instanceof GraphQLRequestError && error.code === "SLOT_IN_PAST"
-    ? "Ten termin już się zaczął. Wybierz późniejszą godzinę."
-    : "Nie udało się wczytać graczy. Sprawdź połączenie i spróbuj ponownie.";
+const SLOT_IN_PAST = "Ten termin już się zaczął. Wybierz późniejszą godzinę.";
 
 // Phones and tablets without a slot yet: the slot is the first thing to choose.
 const SlotForm = ({ onSubmit }: { onSubmit: (slot: SlotDraft) => void }) => {
@@ -147,7 +144,9 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
               />
               {results.error && (
                 <Alert tone="error">
-                  <AlertTitle>{failureMessage(results.error)}</AlertTitle>
+                  <AlertTitle>
+                    {failureMessage(results.error, FAILURE.loadPlayers, { SLOT_IN_PAST })}
+                  </AlertTitle>
                 </Alert>
               )}
               {!results.isLoading && !results.error && results.players.length === 0 && (

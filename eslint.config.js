@@ -122,6 +122,7 @@ export default defineConfig(
       "import/resolver": { typescript: { project: "apps/web/tsconfig.json" } },
       "boundaries/elements": [
         { type: "web-routes", pattern: "apps/web/src/routes" },
+        { type: "web-module-lib", pattern: "apps/web/src/modules/*/lib", capture: ["name"] },
         { type: "web-module", pattern: "apps/web/src/modules/*", capture: ["name"] },
         { type: "web-api", pattern: "apps/web/src/api" },
         { type: "web-shared-lib", pattern: "apps/web/src/shared/lib" },
@@ -146,17 +147,37 @@ export default defineConfig(
               },
             },
             {
+              from: { element: { types: { anyOf: ["web-module", "web-module-lib"] } } },
+              disallow: {
+                to: {
+                  element: {
+                    type: "web-module-lib",
+                    captured: { name: "!{{ from.element.captured.name }}" },
+                  },
+                },
+              },
+            },
+            // A module's lib/ holds plain functions: none of its components, hooks or pages.
+            {
+              from: { element: { type: "web-module-lib" } },
+              disallow: { to: { element: { types: { anyOf: ["web-routes", "web-module"] } } } },
+            },
+            {
               from: { element: { types: { anyOf: ["web-module", "web-shared"] } } },
               disallow: { to: { element: { type: "web-routes" } } },
             },
             {
               from: { element: { type: "web-shared" } },
-              disallow: { to: { element: { type: "web-module" } } },
+              disallow: { to: { element: { types: { anyOf: ["web-module", "web-module-lib"] } } } },
             },
             {
               from: { element: { type: "web-api" } },
               disallow: {
-                to: { element: { types: { anyOf: ["web-routes", "web-module", "web-shared"] } } },
+                to: {
+                  element: {
+                    types: { anyOf: ["web-routes", "web-module", "web-module-lib", "web-shared"] },
+                  },
+                },
               },
             },
             {
@@ -164,7 +185,15 @@ export default defineConfig(
               disallow: {
                 to: {
                   element: {
-                    types: { anyOf: ["web-routes", "web-module", "web-api", "web-shared"] },
+                    types: {
+                      anyOf: [
+                        "web-routes",
+                        "web-module",
+                        "web-module-lib",
+                        "web-api",
+                        "web-shared",
+                      ],
+                    },
                   },
                 },
               },

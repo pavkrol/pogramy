@@ -30,9 +30,25 @@ const SHADCN_ALIASES: Record<string, string> = {
   "accent-foreground": "foreground",
 };
 
-const tokens = JSON.parse(
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+const hasTokenList = (value: unknown) => isObject(value) && Array.isArray(value.tokens);
+
+// Checks the families this script reads; a wrong shape stops the build instead of writing bad CSS.
+const isTokens = (value: unknown): value is Tokens =>
+  isObject(value) &&
+  ["color", "spacing", "radius", "shadow", "size"].every((family) => hasTokenList(value[family])) &&
+  isObject(value.type) &&
+  Array.isArray(value.type.groups);
+
+const parsed: unknown = JSON.parse(
   readFileSync(new URL("../tokens.json", import.meta.url), "utf8"),
-) as Tokens;
+);
+if (!isTokens(parsed)) {
+  throw new Error("tokens.json does not have the expected shape");
+}
+const tokens = parsed;
 
 const colors = tokens.color.tokens.filter((token) => !LEGACY.test(token.name));
 const byName = new Map(colors.map((token) => [token.name, token.value]));

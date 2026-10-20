@@ -6,7 +6,7 @@ import { StatusIcon } from "@/shared/components/status-icon";
 import { Button } from "@/shared/ui/button";
 
 import { StatusScreen } from "../components/status-screen";
-import { classifyFailure } from "../request-failure";
+import { classifyFailure } from "../lib/request-failure";
 
 const UNREACHABLE = {
   title: "Nie możemy połączyć się z serwerem",
@@ -16,12 +16,12 @@ const UNREACHABLE = {
 
 export const ErrorPage = ({ error }: { error: unknown }) => {
   const router = useRouter();
-  const [retrying, setRetrying] = useState(false);
+  const [isRetrying, setIsRetrying] = useState(false);
   const failure = classifyFailure(error);
 
   const retry = async () => {
-    setRetrying(true);
-    await router.invalidate().finally(() => setRetrying(false));
+    setIsRetrying(true);
+    await router.invalidate().finally(() => setIsRetrying(false));
   };
 
   useEffect(() => {
@@ -34,8 +34,8 @@ export const ErrorPage = ({ error }: { error: unknown }) => {
   }, [failure.kind, router]);
 
   const action = (
-    <Button size="lg" disabled={retrying} onClick={retry}>
-      {retrying ? (
+    <Button size="lg" disabled={isRetrying} onClick={retry}>
+      {isRetrying ? (
         <>
           <LoaderCircle className="size-5 animate-spin" aria-hidden />
           Łączymy…

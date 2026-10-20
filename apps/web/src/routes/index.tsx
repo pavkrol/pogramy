@@ -3,8 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { availabilityQuery } from "@/api/availability/queries";
 import { WelcomePage } from "@/modules/auth/pages/welcome-page";
+import { MAX_WEEKS_AHEAD } from "@/modules/schedule/lib/schedule";
 import { SchedulePage } from "@/modules/schedule/pages/schedule-page";
-import { MAX_WEEKS_AHEAD } from "@/modules/schedule/schedule";
 import { loadSession, requireOnboarding } from "@/shared/session/guards";
 import { sessionQuery } from "@/shared/session/session";
 

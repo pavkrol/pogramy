@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
-import { authErrorMessage } from "../auth-errors";
+import { authErrorMessage } from "../lib/auth-errors";
 import { AuthHeader } from "./auth-header";
 import { BackToSignIn } from "./auth-links";
 import { AuthResult } from "./auth-result";

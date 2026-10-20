@@ -11,7 +11,7 @@ import {
   slotLabel,
   type SlotSearchParams,
   withoutFilters,
-} from "../slot-search";
+} from "../lib/slot-search";
 
 const without = <T,>(values: T[] | undefined, value: T) => {
   const rest = (values ?? []).filter((item) => item !== value);

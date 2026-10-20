@@ -35,14 +35,14 @@ const DesktopLayout = ({ children }: { children: ReactNode }) => (
 // Closing (button, backdrop, Esc) animates the sheet out, then returns to the welcome screen.
 const MobileSheet = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate();
-  const [open, setOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(true);
 
   return (
     <>
       <WelcomeScreen />
       <Drawer.Root
-        open={open}
-        onOpenChange={setOpen}
+        open={isOpen}
+        onOpenChange={setIsOpen}
         onOpenChangeComplete={(isOpen) => {
           if (!isOpen) {
             void navigate({ to: "/" });

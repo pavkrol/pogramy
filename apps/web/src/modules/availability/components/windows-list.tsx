@@ -1,14 +1,15 @@
 import { Pencil, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { formatDayWithDate } from "@/shared/lib/dates";
 import { formatRange } from "@/shared/lib/time";
 import { Button } from "@/shared/ui/button";
 
-import { formatOneOffDate, type OneOffTerm, type RecurringGroup, weekdaysLabel } from "../terms";
+import { type OneOffWindowItem, type RecurringGroup, weekdaysLabel } from "../lib/windows";
 import { DayPills } from "./day-pills";
-import type { TermTarget } from "./term-dialog";
+import type { WindowTarget } from "./window-dialog";
 
-interface TermRowProps {
+interface WindowRowProps {
   title: string;
   hours: string;
   children?: ReactNode;
@@ -16,7 +17,7 @@ interface TermRowProps {
   onDelete: () => void;
 }
 
-const TermRow = ({ title, hours, children, onEdit, onDelete }: TermRowProps) => (
+const WindowRow = ({ title, hours, children, onEdit, onDelete }: WindowRowProps) => (
   <li className="flex items-center gap-1 border-b border-border py-2.5 pr-2 pl-4 last:border-b-0">
     <span className="flex min-w-0 flex-1 flex-col gap-2 py-1">
       <span className="flex flex-wrap items-baseline justify-between gap-x-2.5">
@@ -68,23 +69,23 @@ const Section = ({
   </section>
 );
 
-export type SavedTerm = Exclude<TermTarget, { kind: "new" }>;
+export type SavedWindow = Exclude<WindowTarget, { kind: "new" }>;
 
-interface TermsListProps {
+interface WindowsListProps {
   groups: RecurringGroup[];
-  oneOffs: OneOffTerm[];
-  onEdit: (term: SavedTerm) => void;
-  onDelete: (term: SavedTerm) => void;
+  oneOffs: OneOffWindowItem[];
+  onEdit: (saved: SavedWindow) => void;
+  onDelete: (saved: SavedWindow) => void;
 }
 
-export const TermsList = ({ groups, oneOffs, onEdit, onDelete }: TermsListProps) => (
+export const WindowsList = ({ groups, oneOffs, onEdit, onDelete }: WindowsListProps) => (
   <>
     <Section
       title="Co tydzień"
       empty="Nie masz jeszcze stałych terminów. Dodaj je albo skorzystaj z szybkiego startu."
     >
       {groups.map((group) => (
-        <TermRow
+        <WindowRow
           key={group.ids.join()}
           title={weekdaysLabel(group.weekdays)}
           hours={formatRange(group.start, group.end)}
@@ -92,20 +93,20 @@ export const TermsList = ({ groups, oneOffs, onEdit, onDelete }: TermsListProps)
           onDelete={() => onDelete({ kind: "recurring", group })}
         >
           <DayPills weekdays={group.weekdays} />
-        </TermRow>
+        </WindowRow>
       ))}
     </Section>
     <Section
       title="Jednorazowo"
       empty="Tu pojawią się terminy na konkretny dzień, np. gdy wyjątkowo masz wolne."
     >
-      {oneOffs.map((term) => (
-        <TermRow
-          key={term.id}
-          title={formatOneOffDate(term.date)}
-          hours={formatRange(term.start, term.end)}
-          onEdit={() => onEdit({ kind: "one-off", term })}
-          onDelete={() => onDelete({ kind: "one-off", term })}
+      {oneOffs.map((oneOff) => (
+        <WindowRow
+          key={oneOff.id}
+          title={formatDayWithDate(oneOff.date)}
+          hours={formatRange(oneOff.start, oneOff.end)}
+          onEdit={() => onEdit({ kind: "one-off", oneOff })}
+          onDelete={() => onDelete({ kind: "one-off", oneOff })}
         />
       ))}
     </Section>

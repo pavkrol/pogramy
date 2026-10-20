@@ -13,7 +13,7 @@ import { HourScale, Legend } from "../components/day-bar";
 import { DayRow } from "../components/day-row";
 import { HowItWorks } from "../components/how-it-works";
 import { WeekSwitcher } from "../components/week-switcher";
-import { dayTerms, freeHours, weekDays, weekOffsetLabel, weekRange } from "../schedule";
+import { dayWindows, freeHours, weekDays, weekOffsetLabel, weekRange } from "../lib/schedule";
 
 const StartCard = () => (
   <section className="flex flex-col gap-3.5 rounded-lg bg-card p-5 shadow-card">
@@ -46,7 +46,7 @@ export const SchedulePage = ({ playerId, offset }: SchedulePageProps) => {
   const { data: availability } = useSuspenseQuery(availabilityQuery(playerId));
   const days = weekDays(offset);
   const [openDay, setOpenDay] = useState<string | null>(null);
-  const empty =
+  const isEmpty =
     availability.recurringWindows.length === 0 && availability.oneOffWindows.length === 0;
 
   return (
@@ -60,7 +60,7 @@ export const SchedulePage = ({ playerId, offset }: SchedulePageProps) => {
               </span>
               <h1 className="text-title-1">Terminarz</h1>
             </div>
-            {!empty && (
+            {!isEmpty && (
               <Link
                 to="/availability"
                 className={cn(buttonVariants({ variant: "link" }), "hidden lg:inline-flex")}
@@ -69,7 +69,7 @@ export const SchedulePage = ({ playerId, offset }: SchedulePageProps) => {
               </Link>
             )}
           </header>
-          {empty && <StartCard />}
+          {isEmpty && <StartCard />}
           <WeekSwitcher offset={offset} range={weekRange(days)} label={weekOffsetLabel(offset)} />
           <div className="flex flex-col gap-3">
             <Legend />
@@ -80,15 +80,15 @@ export const SchedulePage = ({ playerId, offset }: SchedulePageProps) => {
                   key={day.iso}
                   day={day}
                   free={freeHours(day, availability)}
-                  terms={dayTerms(day, availability)}
-                  open={openDay === day.iso}
+                  windows={dayWindows(day, availability)}
+                  isOpen={openDay === day.iso}
                   onToggle={() => setOpenDay(openDay === day.iso ? null : day.iso)}
                 />
               ))}
             </ol>
           </div>
         </main>
-        {empty && (
+        {isEmpty && (
           <aside className="hidden w-75 shrink-0 pt-17.5 lg:block">
             <HowItWorks />
           </aside>

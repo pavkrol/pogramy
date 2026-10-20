@@ -8,7 +8,7 @@ export interface RecurringGroup {
   end: number;
 }
 
-export interface OneOffTerm {
+export interface OneOffWindowItem {
   id: string;
   date: string;
   start: number;
@@ -24,7 +24,6 @@ const PLURAL_WEEKDAYS = [
   "soboty",
   "niedziele",
 ];
-export const SHORT_WEEKDAYS = ["pn", "wt", "śr", "cz", "pt", "sb", "nd"];
 
 // D-068: the API keeps one window per weekday; the screen shows days with identical hours as one term.
 export const groupRecurring = (windows: Availability["recurringWindows"]): RecurringGroup[] => {
@@ -63,15 +62,7 @@ export const weekdaysLabel = (weekdays: number[]) => {
   return capitalise(names.length > 0 ? `${names.join(", ")} i ${last}` : last);
 };
 
-const longWeekday = new Intl.DateTimeFormat("pl-PL", { weekday: "long", timeZone: "UTC" });
-
-// "sobota 17.10"
-export const formatOneOffDate = (date: string) => {
-  const day = new Date(`${date}T00:00:00Z`);
-  return `${longWeekday.format(day)} ${day.getUTCDate()}.${String(day.getUTCMonth() + 1).padStart(2, "0")}`;
-};
-
-export const oneOffTerms = (windows: Availability["oneOffWindows"]): OneOffTerm[] =>
+export const oneOffWindowItems = (windows: Availability["oneOffWindows"]): OneOffWindowItem[] =>
   windows.map((window) => ({
     id: window.id,
     date: window.date,

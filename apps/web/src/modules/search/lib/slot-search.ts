@@ -138,7 +138,7 @@ export const withoutFilters = (params: SlotSearchParams): SlotSearchParams => ({
 
 // "wtorek 20.10, 19:00–20:00", or "wtorek 20.10, cały dzień" without hours.
 export const slotLabel = (date: string, start?: number, end?: number) =>
-  `${formatDayWithDate(new Date(`${date}T00:00:00Z`))}, ${
+  `${formatDayWithDate(date)}, ${
     start !== undefined && end !== undefined ? formatRange(start, end) : "cały dzień"
   }`;
 

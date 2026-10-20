@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { dayTerms, freeHours, weekDays, weekOffsetLabel, weekRange } from "./schedule";
+import { dayWindows, freeHours, weekDays, weekOffsetLabel, weekRange } from "./schedule";
 
 const friday = new Date(Date.UTC(2026, 9, 9));
 
@@ -59,14 +59,14 @@ describe("freeHours", () => {
   });
 });
 
-describe("dayTerms", () => {
-  it("lists the day's weekly and one-off terms separately, by start", () => {
+describe("dayWindows", () => {
+  it("lists the day's weekly and one-off windows separately, by start", () => {
     const saturday = weekDays(0, friday)[5];
     if (!saturday) {
       throw new Error("no Saturday");
     }
     expect(
-      dayTerms(saturday, {
+      dayWindows(saturday, {
         clubs: [],
         recurringWindows: [{ id: "a", weekday: 6, start: "09:00", end: "13:00" }],
         oneOffWindows: [{ id: "c", date: "2026-10-10", start: "08:00", end: "09:00" }],

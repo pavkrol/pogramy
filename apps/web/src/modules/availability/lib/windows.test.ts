@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { formatOneOffDate, groupRecurring, weekdaysLabel } from "./terms";
+import { groupRecurring, weekdaysLabel } from "./windows";
 
 describe("groupRecurring (D-068)", () => {
-  it("shows days with identical hours as one term, ordered by the first day", () => {
+  it("shows days with identical hours as one group, ordered by the first day", () => {
     const groups = groupRecurring([
       { id: "sat", weekday: 6, start: "09:00", end: "13:00" },
       { id: "tue", weekday: 2, start: "18:00", end: "21:00" },
@@ -26,11 +26,5 @@ describe("weekdaysLabel", () => {
     [[1, 2, 3, 4, 5, 6, 7], "Codziennie"],
   ])("%j → %s", (weekdays, label) => {
     expect(weekdaysLabel(weekdays)).toBe(label);
-  });
-});
-
-describe("formatOneOffDate", () => {
-  it("names the weekday and the day", () => {
-    expect(formatOneOffDate("2026-10-17")).toBe("sobota 17.10");
   });
 });

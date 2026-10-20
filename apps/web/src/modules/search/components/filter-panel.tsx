@@ -4,7 +4,7 @@ import type { Club } from "@/api/clubs/queries";
 import { LEVEL_CODES, SIDE_LABELS } from "@/shared/lib/player";
 import { Checkbox } from "@/shared/ui/checkbox";
 
-import { type countOptions, LEVELS, type PlayerFilters, SIDES } from "../slot-search";
+import { type countOptions, LEVELS, type PlayerFilters, SIDES } from "../lib/slot-search";
 import { type SlotDraft, SlotFields } from "./slot-fields";
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (

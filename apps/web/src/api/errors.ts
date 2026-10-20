@@ -1,0 +1,38 @@
+import type { FieldPath, FieldValues, UseFormReturn } from "react-hook-form";
+
+import { GraphQLRequestError } from "./client";
+
+export const FAILURE = {
+  save: "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.",
+  saveProfile: "Nie udało się zapisać profilu. Sprawdź połączenie i spróbuj ponownie.",
+  delete: "Nie udało się usunąć. Sprawdź połączenie i spróbuj ponownie.",
+  loadPlayers: "Nie udało się wczytać graczy. Sprawdź połączenie i spróbuj ponownie.",
+};
+
+// A screen names the business errors it explains in its own words; anything else gets the fallback.
+export const failureMessage = (
+  error: unknown,
+  fallback: string,
+  byCode: Partial<Record<string, string>> = {},
+) =>
+  (error instanceof GraphQLRequestError && error.code ? byCode[error.code] : undefined) ?? fallback;
+
+export const hasFieldErrors = (error: unknown): error is GraphQLRequestError =>
+  error instanceof GraphQLRequestError && error.fields.length > 0;
+
+// Field errors from the API land on the form fields with the same path.
+export const applyFieldErrors = <T extends FieldValues>(
+  form: UseFormReturn<T>,
+  error: unknown,
+  isField = (path: string): path is FieldPath<T> => path in form.getValues(),
+) => {
+  if (!hasFieldErrors(error)) {
+    return false;
+  }
+  for (const { path, message } of error.fields) {
+    if (isField(path)) {
+      form.setError(path, { message });
+    }
+  }
+  return true;
+};

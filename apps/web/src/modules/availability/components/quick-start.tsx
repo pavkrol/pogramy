@@ -2,7 +2,7 @@ import { useSaveRecurringWindows } from "@/api/availability/mutations";
 import { formatRange } from "@/shared/lib/time";
 import { Button } from "@/shared/ui/button";
 
-import { QUICK_STARTS } from "../terms";
+import { QUICK_STARTS } from "../lib/windows";
 import { DayPills } from "./day-pills";
 
 export const QuickStart = ({ playerId }: { playerId: string }) => {

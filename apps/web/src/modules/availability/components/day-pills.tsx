@@ -1,6 +1,5 @@
+import { SHORT_WEEKDAYS } from "@/shared/lib/dates";
 import { cn } from "@/shared/lib/utils";
-
-import { SHORT_WEEKDAYS } from "../terms";
 
 export const DayPills = ({ weekdays, className }: { weekdays: number[]; className?: string }) => (
   <span aria-hidden className={cn("flex flex-wrap gap-1", className)}>

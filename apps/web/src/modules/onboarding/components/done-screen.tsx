@@ -5,7 +5,7 @@ import type { Club } from "@/api/clubs/queries";
 import { buttonVariants } from "@/shared/ui/button";
 
 import { LEVELS } from "../constants";
-import type { OnboardingValues } from "../onboarding-form";
+import type { OnboardingValues } from "../lib/onboarding-form";
 
 const SIDE_SUMMARY: Record<OnboardingValues["preferredSide"], string> = {
   LEFT: "lewa strona",

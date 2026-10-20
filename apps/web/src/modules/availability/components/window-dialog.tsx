@@ -8,50 +8,27 @@ import {
   warsawDate,
 } from "@pogramy/validation";
 import { type ReactNode, useState } from "react";
-import {
-  Controller,
-  type FieldPath,
-  type FieldValues,
-  useForm,
-  type UseFormReturn,
-} from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 import { useSaveOneOffWindow, useSaveRecurringWindows } from "@/api/availability/mutations";
-import { GraphQLRequestError } from "@/api/client";
+import { applyFieldErrors, FAILURE, failureMessage } from "@/api/errors";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
 import { TimeSelect } from "@/shared/components/time-select";
-import { toIsoDate, toLocalDate } from "@/shared/lib/dates";
+import { SHORT_WEEKDAYS, toIsoDate, toLocalDate } from "@/shared/lib/dates";
 import { cn } from "@/shared/lib/utils";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Calendar } from "@/shared/ui/calendar";
 import { FieldError } from "@/shared/ui/field";
 
-import { type OneOffTerm, type RecurringGroup, SHORT_WEEKDAYS } from "../terms";
+import { type OneOffWindowItem, type RecurringGroup } from "../lib/windows";
 
-export type TermTarget =
+export type WindowTarget =
   | { kind: "new" }
   | { kind: "recurring"; group: RecurringGroup }
-  | { kind: "one-off"; term: OneOffTerm };
+  | { kind: "one-off"; oneOff: OneOffWindowItem };
 
-const SAVE_FAILED = "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.";
 const GONE = "Tego terminu już nie ma. Odśwież stronę.";
-
-const failureMessage = (error: unknown) =>
-  error instanceof GraphQLRequestError && error.code === "NOT_FOUND" ? GONE : SAVE_FAILED;
-
-const applyFieldErrors = <T extends FieldValues>(form: UseFormReturn<T>, error: unknown) => {
-  if (!(error instanceof GraphQLRequestError)) {
-    return false;
-  }
-  const isField = (path: string): path is FieldPath<T> => path in form.getValues();
-  for (const { path, message } of error.fields) {
-    if (isField(path)) {
-      form.setError(path, { message });
-    }
-  }
-  return error.fields.length > 0;
-};
 
 const TimeFields = ({ start, end }: { start: ReactNode; end: ReactNode }) => (
   <div className="grid grid-cols-2 gap-2.5">
@@ -60,9 +37,9 @@ const TimeFields = ({ start, end }: { start: ReactNode; end: ReactNode }) => (
   </div>
 );
 
-const SaveButton = ({ pending, editing }: { pending: boolean; editing: boolean }) => (
-  <Button type="submit" size="lg" disabled={pending}>
-    {editing ? "Zapisz zmiany" : "Zapisz termin"}
+const SaveButton = ({ isPending, isEditing }: { isPending: boolean; isEditing: boolean }) => (
+  <Button type="submit" size="lg" disabled={isPending}>
+    {isEditing ? "Zapisz zmiany" : "Zapisz termin"}
   </Button>
 );
 
@@ -85,7 +62,7 @@ const WeeklyForm = ({ group, playerId, onDone }: FormProps & { group?: Recurring
   });
   const onError = (error: unknown) => {
     if (!applyFieldErrors(form, error)) {
-      setFailure(failureMessage(error));
+      setFailure(failureMessage(error, FAILURE.save, { NOT_FOUND: GONE }));
     }
   };
 
@@ -157,7 +134,7 @@ const WeeklyForm = ({ group, playerId, onDone }: FormProps & { group?: Recurring
           <AlertTitle>{failure}</AlertTitle>
         </Alert>
       )}
-      <SaveButton pending={saveRecurring.isPending} editing={Boolean(group)} />
+      <SaveButton isPending={saveRecurring.isPending} isEditing={Boolean(group)} />
     </form>
   );
 };
@@ -168,22 +145,22 @@ const longDate = new Intl.DateTimeFormat("pl-PL", {
   month: "long",
 });
 
-const OnceForm = ({ term, playerId, onDone }: FormProps & { term?: OneOffTerm }) => {
+const OnceForm = ({ oneOff, playerId, onDone }: FormProps & { oneOff?: OneOffWindowItem }) => {
   const saveOneOff = useSaveOneOffWindow(playerId);
   const [failure, setFailure] = useState<string>();
   const today = warsawDate();
   const form = useForm<SaveOneOffWindowInput>({
     resolver: zodResolver(saveOneOffWindowSchema),
     defaultValues: {
-      date: term?.date ?? today,
-      start: term?.start,
-      end: term?.end,
-      replaceWindowId: term?.id,
+      date: oneOff?.date ?? today,
+      start: oneOff?.start,
+      end: oneOff?.end,
+      replaceWindowId: oneOff?.id,
     },
   });
   const onError = (error: unknown) => {
     if (!applyFieldErrors(form, error)) {
-      setFailure(failureMessage(error));
+      setFailure(failureMessage(error, FAILURE.save, { NOT_FOUND: GONE }));
     }
   };
   const first = toLocalDate(today);
@@ -245,7 +222,7 @@ const OnceForm = ({ term, playerId, onDone }: FormProps & { term?: OneOffTerm })
           <AlertTitle>{failure}</AlertTitle>
         </Alert>
       )}
-      <SaveButton pending={saveOneOff.isPending} editing={Boolean(term)} />
+      <SaveButton isPending={saveOneOff.isPending} isEditing={Boolean(oneOff)} />
     </form>
   );
 };
@@ -277,22 +254,22 @@ const KindTabs = ({ kind, onChange }: { kind: Kind; onChange: (kind: Kind) => vo
   </div>
 );
 
-const DESCRIPTIONS: Record<TermTarget["kind"], string | undefined> = {
+const DESCRIPTIONS: Record<WindowTarget["kind"], string | undefined> = {
   new: undefined,
   recurring: "Co tydzień",
   "one-off": "Jednorazowo",
 };
 
-interface TermDialogProps {
-  target: TermTarget | null;
+interface WindowDialogProps {
+  target: WindowTarget | null;
   playerId: string;
   onClose: () => void;
 }
 
-export const TermDialog = ({ target, playerId, onClose }: TermDialogProps) => {
+export const WindowDialog = ({ target, playerId, onClose }: WindowDialogProps) => {
   const [kind, setKind] = useState<Kind>("weekly");
-  const editing = target !== null && target.kind !== "new";
-  // Every new term starts on "Co tydzień", whatever was picked last time.
+  const isEditing = target !== null && target.kind !== "new";
+  // Every new window starts on "Co tydzień", whatever was picked last time.
   const close = () => {
     setKind("weekly");
     onClose();
@@ -307,7 +284,7 @@ export const TermDialog = ({ target, playerId, onClose }: TermDialogProps) => {
           close();
         }
       }}
-      title={editing ? "Zmień termin" : "Dodaj termin"}
+      title={isEditing ? "Zmień termin" : "Dodaj termin"}
       description={description}
     >
       <div className="flex flex-col gap-5">
@@ -316,7 +293,7 @@ export const TermDialog = ({ target, playerId, onClose }: TermDialogProps) => {
           <WeeklyForm group={target.group} playerId={playerId} onDone={close} />
         )}
         {target?.kind === "one-off" && (
-          <OnceForm term={target.term} playerId={playerId} onDone={close} />
+          <OnceForm oneOff={target.oneOff} playerId={playerId} onDone={close} />
         )}
         {target?.kind === "new" &&
           (kind === "weekly" ? (

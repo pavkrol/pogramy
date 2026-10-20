@@ -19,7 +19,7 @@ describe("nextDays", () => {
       "pn 28",
       "wt 29",
       "śr 30",
-      "czw 1",
+      "cz 1",
       "pt 2",
     ]);
   });
@@ -27,7 +27,7 @@ describe("nextDays", () => {
 
 describe("formatDayWithDate", () => {
   it("formats the weekday with day and month", () => {
-    expect(formatDayWithDate(new Date("2026-10-02T00:00:00Z"))).toBe("piątek 2.10");
+    expect(formatDayWithDate("2026-10-02")).toBe("piątek 2.10");
   });
 });
 

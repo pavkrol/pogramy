@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { tokenSearchSchema } from "@/modules/auth/lib/schemas";
 import { VerifyEmailPage } from "@/modules/auth/pages/verify-email-page";
-import { tokenSearchSchema } from "@/modules/auth/schemas";
 
 const VerifyEmailRoute = () => <VerifyEmailPage token={Route.useSearch().token} />;
 

@@ -3,8 +3,8 @@ import { CircleCheck, CircleX, LoaderCircle } from "lucide-react";
 
 import { buttonVariants } from "@/shared/ui/button";
 
-import { INVALID_TOKEN_MESSAGE } from "../auth-errors";
 import { useVerifyToken } from "../hooks";
+import { INVALID_TOKEN_MESSAGE } from "../lib/auth-errors";
 import { AuthHeader } from "./auth-header";
 import { BackToSignIn } from "./auth-links";
 import { AuthResult } from "./auth-result";

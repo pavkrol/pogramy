@@ -6,27 +6,18 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { GraphQLRequestError } from "@/api/client";
+import { applyFieldErrors, hasFieldErrors } from "@/api/errors";
 import { meQuery } from "@/api/me/queries";
 import { useCompleteOnboarding } from "@/api/onboarding/mutations";
-import { useSignOut } from "@/shared/session/use-sign-out";
 
-import { clearDraft, loadDraft, saveDraft } from "./draft";
+import { clearDraft, loadDraft, saveDraft } from "./lib/draft";
 import {
   isOnboardingField,
   type OnboardingValues,
   type Step,
   STEP_FIELDS,
   stepOfField,
-} from "./onboarding-form";
-
-export const useSignOutToStart = (playerId: string) => {
-  const signOut = useSignOut();
-  const navigate = useNavigate();
-  return () => {
-    clearDraft(playerId);
-    signOut.mutate(undefined, { onSuccess: () => void navigate({ to: "/" }) });
-  };
-};
+} from "./lib/onboarding-form";
 
 // The message may be off screen, e.g. under the level cards; without it "Dalej" seems to do nothing.
 const showFirstError = () =>
@@ -42,9 +33,9 @@ export const useOnboardingForm = (playerId: string) => {
   const { data: me } = useSuspenseQuery(meQuery(playerId));
   const complete = useCompleteOnboarding(playerId);
   const [draft] = useState(() => loadDraft(playerId));
-  const [started, setStarted] = useState(draft !== undefined);
+  const [isStarted, setIsStarted] = useState(draft !== undefined);
   const [step, setStep] = useState<Step>(draft?.step ?? 1);
-  const [completed, setCompleted] = useState<OnboardingValues>();
+  const [completedValues, setCompletedValues] = useState<OnboardingValues>();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const form = useForm<OnboardingValues>({
     resolver: zodResolver(completeOnboardingSchema),
@@ -59,18 +50,18 @@ export const useOnboardingForm = (playerId: string) => {
 
   // A reload in the middle of onboarding comes back to the same step with the same answers.
   useEffect(() => {
-    if (started) {
+    if (isStarted) {
       saveDraft(playerId, { step, values: form.getValues() });
     }
     return form.subscribe({
       formState: { values: true },
       callback: ({ values }) => {
-        if (started) {
+        if (isStarted) {
           saveDraft(playerId, { step, values });
         }
       },
     });
-  }, [form, playerId, started, step]);
+  }, [form, playerId, isStarted, step]);
 
   // Errors appear when leaving a step; once shown, each one clears as soon as its field is fixed.
   useEffect(
@@ -90,7 +81,7 @@ export const useOnboardingForm = (playerId: string) => {
   useEffect(() => {
     window.scrollTo({ top: 0 });
     titleRef.current?.focus({ preventScroll: true });
-  }, [step, started]);
+  }, [step, isStarted]);
 
   const goTo = (next: Step) => {
     complete.reset();
@@ -102,7 +93,7 @@ export const useOnboardingForm = (playerId: string) => {
       complete.mutate(values, {
         onSuccess: () => {
           clearDraft(playerId);
-          setCompleted(values);
+          setCompletedValues(values);
         },
         onError: (error) => {
           if (error instanceof GraphQLRequestError && error.code === "INVALID_STATE") {
@@ -110,12 +101,7 @@ export const useOnboardingForm = (playerId: string) => {
             void navigate({ to: "/" });
             return;
           }
-          if (error instanceof GraphQLRequestError && error.fields.length > 0) {
-            for (const { path, message } of error.fields) {
-              if (isOnboardingField(path)) {
-                form.setError(path, { message });
-              }
-            }
+          if (applyFieldErrors(form, error, isOnboardingField) && hasFieldErrors(error)) {
             const first = error.fields[0];
             if (first) {
               goTo(stepOfField(first.path));
@@ -142,15 +128,13 @@ export const useOnboardingForm = (playerId: string) => {
     name: me.profile.displayName,
     form,
     step,
-    started,
-    completed,
+    isStarted,
+    completedValues,
     titleRef,
-    pending: complete.isPending,
+    isPending: complete.isPending,
     // Field errors are shown at their fields; anything else gets one message above the step.
-    saveFailed:
-      complete.isError &&
-      !(complete.error instanceof GraphQLRequestError && complete.error.fields.length > 0),
-    start: () => setStarted(true),
+    hasSaveFailed: complete.isError && !hasFieldErrors(complete.error),
+    start: () => setIsStarted(true),
     next,
     back: () => goTo(step === 3 ? 2 : 1),
   };

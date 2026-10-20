@@ -35,7 +35,8 @@ packages/
 | UI runtime | React 19 + React Compiler (Babel preset through `@rolldown/plugin-babel`, D-056); `@babel/core` stays on 7 — `babel-plugin-react-compiler` 1.0 is built on `@babel/types` 7 and under Babel 8 silently skips components with default prop values |
 | Routing    | TanStack Router (file-based)                                                                                                                                                                                                                     |
 | Data       | TanStack Query + typed documents from codegen (`client-preset`, plain strings) sent with a small `fetch` wrapper                                                                                                                                 |
-| Components | shadcn/ui (Base UI)                                                                                                                                                                                                                              |
+| Components | shadcn/ui (Base UI); `class-variance-authority` for component variants and `tw-animate-css` for open/close animations, both required by shadcn/ui                                                                                                |
+| Calendar   | `react-day-picker` — accessible keyboard date grid with the Polish locale, styled in `shared/ui/calendar.tsx`; Base UI has no date picker                                                                                                        |
 | Styling    | Tailwind CSS v4; theme generated from `packages/tokens/tokens.json` (design system), dark theme follows the system; Hanken Grotesk self-hosted (`@fontsource`)                                                                                   |
 | Forms      | React Hook Form + `@hookform/resolvers` (zod), schemas from `packages/validation`                                                                                                                                                                |
 | Hosting    | Cloudflare (static SPA)                                                                                                                                                                                                                          |
@@ -57,16 +58,18 @@ Session: a cookie set by `api.<domain>` for the parent domain (same-site, also w
 
 ## API (`apps/api`)
 
-| Area            | Technology                                                                     |
-| --------------- | ------------------------------------------------------------------------------ |
-| HTTP server     | Fastify 5 (ESM)                                                                |
-| GraphQL         | Apollo Server 5 + Fastify integration                                          |
-| ORM / DB        | Prisma 7 (Rust-free client, driver adapters, `prisma.config.ts`) on PostgreSQL |
-| Validation      | zod: env, external data (OAuth, push subscriptions), business rules            |
-| Background jobs | pg-boss (Postgres-backed queue: delayed jobs, cron, retries, deduplication)    |
-| Email           | Resend                                                                         |
-| Logging         | pino (built into Fastify)                                                      |
-| Runtime         | long-running Docker container; TypeScript run with tsx, no build step (D-043)  |
+| Area            | Technology                                                                                          |
+| --------------- | --------------------------------------------------------------------------------------------------- |
+| HTTP server     | Fastify 5 (ESM)                                                                                     |
+| CORS            | `@fastify/cors` — the web app on its own domain calls the API with the session cookie (credentials) |
+| GraphQL         | Apollo Server 5 + Fastify integration                                                               |
+| ORM / DB        | Prisma 7 (Rust-free client, driver adapters, `prisma.config.ts`) on PostgreSQL                      |
+| Validation      | zod: env, external data (OAuth, push subscriptions), business rules                                 |
+| Background jobs | pg-boss (Postgres-backed queue: delayed jobs, cron, retries, deduplication)                         |
+| Email           | Resend                                                                                              |
+| Logging         | pino (built into Fastify)                                                                           |
+| Runtime         | long-running Docker container; TypeScript run with tsx, no build step (D-043)                       |
+| Configuration   | `dotenv` loads `apps/api/.env` locally; production reads real environment variables                 |
 
 ## Sign-in (MVP)
 
@@ -124,7 +127,7 @@ Rules:
 | Area                  | Technology                                                                                                                                                                                                                                                                                                            |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Unit tests            | Vitest                                                                                                                                                                                                                                                                                                                |
-| Component tests       | Testing Library (web), React Native Testing Library (mobile)                                                                                                                                                                                                                                                          |
+| Component tests       | Testing Library on `jsdom` (web), React Native Testing Library (mobile)                                                                                                                                                                                                                                               |
 | API mocks             | MSW                                                                                                                                                                                                                                                                                                                   |
 | API integration tests | Vitest + real Postgres (Testcontainers)                                                                                                                                                                                                                                                                               |
 | Web E2E               | Playwright                                                                                                                                                                                                                                                                                                            |

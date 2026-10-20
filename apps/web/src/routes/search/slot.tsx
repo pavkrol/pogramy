@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { availabilityQuery } from "@/api/availability/queries";
+import { parseSlotSearchParams, type SlotSearchParams } from "@/modules/search/lib/slot-search";
 import { SlotSearchPage } from "@/modules/search/pages/slot-search-page";
-import { parseSlotSearchParams, type SlotSearchParams } from "@/modules/search/slot-search";
 
 const SlotSearchRoute = () => {
   const navigate = Route.useNavigate();

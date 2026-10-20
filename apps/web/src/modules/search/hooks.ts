@@ -8,7 +8,7 @@ import {
   filterPlayers,
   filtersOf,
   type SlotSearchParams,
-} from "./slot-search";
+} from "./lib/slot-search";
 
 // GAME-01: validates the slot like the API, fetches once per slot and clubs, filters locally (D-071).
 export const useSlotResults = (params: SlotSearchParams) => {

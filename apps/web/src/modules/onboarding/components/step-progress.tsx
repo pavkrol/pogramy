@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 
 import { STEPS } from "../constants";
-import type { Step } from "../onboarding-form";
+import type { Step } from "../lib/onboarding-form";
 
 export const StepProgress = ({ step }: { step: Step }) => (
   <div className="flex flex-1 flex-col gap-2">

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { CalendarClock, CalendarDays, Search, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -7,7 +7,7 @@ import { PinnedAccountMenu } from "@/shared/components/account-menu";
 import { type AppSection, Sidebar } from "@/shared/components/sidebar";
 import { cn } from "@/shared/lib/utils";
 import { sessionQuery } from "@/shared/session/session";
-import { useSignOut } from "@/shared/session/use-sign-out";
+import { useSignOutToStart } from "@/shared/session/use-sign-out";
 import { buttonVariants } from "@/shared/ui/button";
 
 const NAV_ITEM =
@@ -68,10 +68,7 @@ interface AppShellProps {
 
 export const AppShell = ({ active, children }: AppShellProps) => {
   const { data: session } = useQuery(sessionQuery);
-  const signOut = useSignOut();
-  const navigate = useNavigate();
-  const onSignOut = () =>
-    signOut.mutate(undefined, { onSuccess: () => void navigate({ to: "/" }) });
+  const onSignOut = useSignOutToStart();
 
   return (
     <div className="lg:flex lg:h-dvh lg:gap-14 lg:p-4">

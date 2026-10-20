@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { useSetMyClubs } from "@/api/availability/mutations";
 import type { Club } from "@/api/clubs/queries";
+import { FAILURE } from "@/api/errors";
 import { ClubPicker } from "@/shared/components/club-picker";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
@@ -16,7 +17,7 @@ interface ClubsCardProps {
 
 export const ClubsCard = ({ declared, clubs, playerId }: ClubsCardProps) => {
   const setClubs = useSetMyClubs(playerId);
-  const [editing, setEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState<string>();
 
@@ -24,7 +25,7 @@ export const ClubsCard = ({ declared, clubs, playerId }: ClubsCardProps) => {
     setSelected(declared.map((club) => club.id));
     setError(undefined);
     setClubs.reset();
-    setEditing(true);
+    setIsEditing(true);
   };
 
   const save = () => {
@@ -33,7 +34,7 @@ export const ClubsCard = ({ declared, clubs, playerId }: ClubsCardProps) => {
       setError(parsed.error.issues[0]?.message);
       return;
     }
-    setClubs.mutate(parsed.data, { onSuccess: () => setEditing(false) });
+    setClubs.mutate(parsed.data, { onSuccess: () => setIsEditing(false) });
   };
 
   return (
@@ -54,7 +55,7 @@ export const ClubsCard = ({ declared, clubs, playerId }: ClubsCardProps) => {
           </li>
         ))}
       </ul>
-      <SheetDialog open={editing} onOpenChange={setEditing} title="Twoje kluby">
+      <SheetDialog open={isEditing} onOpenChange={setIsEditing} title="Twoje kluby">
         <div className="flex flex-col gap-5">
           <ClubPicker
             clubs={clubs}
@@ -67,7 +68,7 @@ export const ClubsCard = ({ declared, clubs, playerId }: ClubsCardProps) => {
           />
           {setClubs.isError && (
             <Alert tone="error">
-              <AlertTitle>Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.</AlertTitle>
+              <AlertTitle>{FAILURE.save}</AlertTitle>
             </Alert>
           )}
           <div className="sticky bottom-0 pt-2">

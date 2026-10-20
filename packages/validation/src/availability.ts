@@ -66,8 +66,7 @@ export const saveOneOffWindowSchema = z
   })
   .refine(longEnough, LONG_ENOUGH);
 
-// GAME-01, D-071: the slot follows the one-off window rules; no hours means the whole day,
-// no clubs means all of the viewer's clubs.
+// GAME-01, D-071: one-off window rules; no hours = whole day, no clubs = all of the viewer's clubs.
 export const availablePlayersSchema = z
   .object({
     date: upcomingDate,

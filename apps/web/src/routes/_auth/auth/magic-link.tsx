@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { tokenSearchSchema } from "@/modules/auth/lib/schemas";
 import { MagicLinkCallbackPage } from "@/modules/auth/pages/magic-link-callback-page";
-import { tokenSearchSchema } from "@/modules/auth/schemas";
 
 const MagicLinkCallbackRoute = () => <MagicLinkCallbackPage token={Route.useSearch().token} />;
 

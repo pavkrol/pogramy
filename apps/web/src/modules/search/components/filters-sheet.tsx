@@ -11,7 +11,7 @@ import {
   withClubIds,
   withFilters,
   withoutFilters,
-} from "../slot-search";
+} from "../lib/slot-search";
 import { FilterPanel } from "./filter-panel";
 
 interface FiltersSheetProps {

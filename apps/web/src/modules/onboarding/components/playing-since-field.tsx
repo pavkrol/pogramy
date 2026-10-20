@@ -1,28 +1,12 @@
-import { ChevronDown } from "lucide-react";
-import { type ComponentProps, useState } from "react";
+import { useState } from "react";
 import { type Control, useController } from "react-hook-form";
 
 import { warsawToday } from "@/shared/lib/dates";
-import { cn } from "@/shared/lib/utils";
 import { FieldDescription, FieldError } from "@/shared/ui/field";
+import { Select } from "@/shared/ui/select";
 
 import { FIRST_PLAYING_YEAR, MONTHS } from "../constants";
-import type { OnboardingValues } from "../onboarding-form";
-
-const Select = ({ className, children, ...props }: ComponentProps<"select">) => (
-  <div className={cn("relative", className)}>
-    <select
-      className="h-control-lg w-full appearance-none rounded-md border border-input bg-card pr-11 pl-4 text-body text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-error aria-invalid:outline-1 aria-invalid:-outline-offset-2 aria-invalid:outline-error"
-      {...props}
-    >
-      {children}
-    </select>
-    <ChevronDown
-      aria-hidden
-      className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-muted-foreground"
-    />
-  </div>
-);
+import type { OnboardingValues } from "../lib/onboarding-form";
 
 const toDate = (year: string, month: string) =>
   year && month ? `${year}-${month.padStart(2, "0")}-01` : "";

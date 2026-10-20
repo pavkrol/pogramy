@@ -1,7 +1,7 @@
 import { formatRange } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
 
-import { BAR_FROM, BAR_TO, type Interval } from "../schedule";
+import { BAR_FROM, BAR_TO, type Interval } from "../lib/schedule";
 
 const position = (minutes: number) => `${((minutes - BAR_FROM) / (BAR_TO - BAR_FROM)) * 100}%`;
 

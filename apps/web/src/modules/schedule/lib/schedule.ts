@@ -88,12 +88,12 @@ export const freeHours = (day: ScheduleDay, availability: Availability) =>
     ].map((window) => ({ start: toMinutes(window.start), end: toMinutes(window.end) })),
   );
 
-export interface DayTerm extends Interval {
+export interface DayWindow extends Interval {
   kind: "weekly" | "once";
 }
 
-// The separate terms behind a day's bar, for its details.
-export const dayTerms = (day: ScheduleDay, availability: Availability): DayTerm[] =>
+// The separate windows behind a day's bar, for its details.
+export const dayWindows = (day: ScheduleDay, availability: Availability): DayWindow[] =>
   [
     ...availability.recurringWindows
       .filter((window) => window.weekday === day.weekday)

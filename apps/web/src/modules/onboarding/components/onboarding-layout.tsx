@@ -5,10 +5,11 @@ import { PinnedAccountMenu } from "@/shared/components/account-menu";
 import { ThemeToggle } from "@/shared/components/theme-toggle";
 import { Wordmark } from "@/shared/components/wordmark";
 import { cn } from "@/shared/lib/utils";
+import { useSignOutToStart } from "@/shared/session/use-sign-out";
 import { Button } from "@/shared/ui/button";
 
-import { useSignOutToStart } from "../hooks";
-import type { Step } from "../onboarding-form";
+import { clearDraft } from "../lib/draft";
+import type { Step } from "../lib/onboarding-form";
 import { StepList } from "./step-progress";
 
 interface OnboardingLayoutProps {
@@ -25,7 +26,7 @@ export const OnboardingLayout = ({
   mobileHeader,
   children,
 }: OnboardingLayoutProps) => {
-  const onSignOut = useSignOutToStart(playerId);
+  const onSignOut = useSignOutToStart(() => clearDraft(playerId));
 
   return (
     <div className="flex min-h-dvh flex-col lg:px-10 lg:pt-7.5 lg:pb-16 xl:px-22">

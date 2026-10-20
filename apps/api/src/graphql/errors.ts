@@ -24,9 +24,23 @@ interface PostgresCause {
   constraint?: { index?: string };
 }
 
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+const textOf = (value: unknown) => (typeof value === "string" ? value : undefined);
+
+// The driver adapter's error is untyped in Prisma's meta, so it is read field by field.
 const postgresCause = (error: Prisma.PrismaClientKnownRequestError): PostgresCause | undefined => {
-  const adapterError = error.meta?.driverAdapterError as { cause?: PostgresCause } | undefined;
-  return adapterError?.cause;
+  const adapterError = error.meta?.driverAdapterError;
+  if (!isObject(adapterError) || !isObject(adapterError.cause)) {
+    return undefined;
+  }
+  const { cause } = adapterError;
+  return {
+    originalCode: textOf(cause.originalCode),
+    originalMessage: textOf(cause.originalMessage),
+    constraint: isObject(cause.constraint) ? { index: textOf(cause.constraint.index) } : undefined,
+  };
 };
 
 const constraintName = (cause: PostgresCause): string | undefined =>

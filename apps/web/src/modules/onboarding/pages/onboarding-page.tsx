@@ -3,6 +3,7 @@ import { ChevronLeft } from "lucide-react";
 import type { FormEvent } from "react";
 
 import { clubsQuery } from "@/api/clubs/queries";
+import { FAILURE } from "@/api/errors";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
@@ -14,7 +15,7 @@ import { LevelStep } from "../components/level-step";
 import { OnboardingLayout } from "../components/onboarding-layout";
 import { StepProgress } from "../components/step-progress";
 import { useOnboardingForm } from "../hooks";
-import type { Step } from "../onboarding-form";
+import type { Step } from "../lib/onboarding-form";
 
 const TITLES: Record<Step, { title: string; description: string }> = {
   1: {
@@ -33,19 +34,17 @@ const TITLES: Record<Step, { title: string; description: string }> = {
 
 const NEXT_LABEL: Record<Step, string> = { 1: "Dalej", 2: "Dalej", 3: "No to pogramy!" };
 
-const SAVE_FAILED = "Nie udało się zapisać profilu. Sprawdź połączenie i spróbuj ponownie.";
-
 export const OnboardingPage = ({ playerId }: { playerId: string }) => {
   const { data: clubs } = useSuspenseQuery(clubsQuery);
   const onboarding = useOnboardingForm(playerId);
   const { form, step, titleRef } = onboarding;
 
-  if (onboarding.completed || !onboarding.started) {
+  if (onboarding.completedValues || !onboarding.isStarted) {
     return (
       <OnboardingLayout playerId={playerId}>
         <div className="flex flex-1 flex-col pt-6 pb-5 md:pt-0 lg:pb-0">
-          {onboarding.completed ? (
-            <DoneScreen values={onboarding.completed} clubs={clubs} />
+          {onboarding.completedValues ? (
+            <DoneScreen values={onboarding.completedValues} clubs={clubs} />
           ) : (
             <IntroScreen name={onboarding.name} onStart={onboarding.start} />
           )}
@@ -93,9 +92,9 @@ export const OnboardingPage = ({ playerId }: { playerId: string }) => {
             </h1>
             <p className="font-medium text-muted-foreground">{description}</p>
           </div>
-          {onboarding.saveFailed && (
+          {onboarding.hasSaveFailed && (
             <Alert tone="error">
-              <AlertTitle>{SAVE_FAILED}</AlertTitle>
+              <AlertTitle>{FAILURE.saveProfile}</AlertTitle>
             </Alert>
           )}
           {step === 1 && <AboutStep form={form} />}
@@ -122,7 +121,7 @@ export const OnboardingPage = ({ playerId }: { playerId: string }) => {
             type="submit"
             size="lg"
             className="shadow-float lg:w-auto lg:shadow-none"
-            disabled={onboarding.pending}
+            disabled={onboarding.isPending}
           >
             {NEXT_LABEL[step]}
           </Button>

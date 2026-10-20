@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { buttonVariants } from "@/shared/ui/button";
 
-import { MAX_WEEKS_AHEAD } from "../schedule";
+import { MAX_WEEKS_AHEAD } from "../lib/schedule";
 
 const ARROW = cn(buttonVariants({ variant: "outline", size: "icon" }), "border-0 shadow-card");
 

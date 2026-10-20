@@ -9,8 +9,8 @@ import { TextLink } from "@/shared/components/text-link";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
-import { authErrorMessage } from "../auth-errors";
 import { useSignIn } from "../hooks";
+import { authErrorMessage } from "../lib/auth-errors";
 
 export const SignInForm = () => {
   const signIn = useSignIn();

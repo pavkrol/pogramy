@@ -3,7 +3,7 @@ import { type UseFormReturn, useFormState } from "react-hook-form";
 import { TextField } from "@/shared/components/text-field";
 
 import { SIDES, TOURNAMENT_CHOICES } from "../constants";
-import type { OnboardingValues } from "../onboarding-form";
+import type { OnboardingValues } from "../lib/onboarding-form";
 import { ChoiceGroup } from "./choice-group";
 import { PlayingSinceField } from "./playing-since-field";
 

@@ -8,19 +8,19 @@ import { AppShell } from "@/shared/components/app-shell";
 import { Button } from "@/shared/ui/button";
 
 import { ClubsCard } from "../components/clubs-card";
-import { DeleteTermDialog } from "../components/delete-term-dialog";
+import { DeleteWindowDialog } from "../components/delete-window-dialog";
 import { QuickStart } from "../components/quick-start";
-import { TermDialog, type TermTarget } from "../components/term-dialog";
-import { type SavedTerm, TermsList } from "../components/terms-list";
-import { groupRecurring, oneOffTerms } from "../terms";
+import { WindowDialog, type WindowTarget } from "../components/window-dialog";
+import { type SavedWindow, WindowsList } from "../components/windows-list";
+import { groupRecurring, oneOffWindowItems } from "../lib/windows";
 
 export const AvailabilityPage = ({ playerId }: { playerId: string }) => {
   const { data: availability } = useSuspenseQuery(availabilityQuery(playerId));
   const { data: clubs } = useSuspenseQuery(clubsQuery);
-  const [target, setTarget] = useState<TermTarget | null>(null);
-  const [deleting, setDeleting] = useState<SavedTerm | null>(null);
+  const [target, setTarget] = useState<WindowTarget | null>(null);
+  const [toDelete, setToDelete] = useState<SavedWindow | null>(null);
   const groups = groupRecurring(availability.recurringWindows);
-  const oneOffs = oneOffTerms(availability.oneOffWindows);
+  const oneOffs = oneOffWindowItems(availability.oneOffWindows);
   const firstVisit = groups.length === 0 && oneOffs.length === 0;
 
   const quickStart = firstVisit && <QuickStart playerId={playerId} />;
@@ -44,7 +44,12 @@ export const AvailabilityPage = ({ playerId }: { playerId: string }) => {
             </Button>
           </div>
           <div className="flex flex-col gap-6 lg:hidden">{quickStart}</div>
-          <TermsList groups={groups} oneOffs={oneOffs} onEdit={setTarget} onDelete={setDeleting} />
+          <WindowsList
+            groups={groups}
+            oneOffs={oneOffs}
+            onEdit={setTarget}
+            onDelete={setToDelete}
+          />
           <div className="lg:hidden">{clubsCard}</div>
         </main>
         <aside className="hidden w-75 shrink-0 flex-col gap-5 pt-1 lg:flex">
@@ -52,8 +57,8 @@ export const AvailabilityPage = ({ playerId }: { playerId: string }) => {
           {clubsCard}
         </aside>
       </div>
-      <TermDialog target={target} playerId={playerId} onClose={() => setTarget(null)} />
-      <DeleteTermDialog term={deleting} playerId={playerId} onClose={() => setDeleting(null)} />
+      <WindowDialog target={target} playerId={playerId} onClose={() => setTarget(null)} />
+      <DeleteWindowDialog saved={toDelete} playerId={playerId} onClose={() => setToDelete(null)} />
     </AppShell>
   );
 };

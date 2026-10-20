@@ -4,7 +4,7 @@ import { type UseFormReturn, useFormState } from "react-hook-form";
 import { FieldError } from "@/shared/ui/field";
 
 import { LEVELS } from "../constants";
-import type { OnboardingValues } from "../onboarding-form";
+import type { OnboardingValues } from "../lib/onboarding-form";
 
 export const LevelStep = ({ form }: { form: UseFormReturn<OnboardingValues> }) => {
   const error = useFormState({ control: form.control, name: "level" }).errors.level;
