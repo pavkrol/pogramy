@@ -1,3 +1,5 @@
+import { availablePlayersSchema } from "@pogramy/validation";
+
 import type { AvailablePlayer } from "@/api/search/queries";
 import { formatDayWithDate } from "@/shared/lib/dates";
 import { LEVEL_CODES, type PlayerLevel, type PreferredSide } from "@/shared/lib/player";
@@ -15,6 +17,7 @@ export interface SlotSearchParams {
   date?: string;
   start?: number;
   end?: number;
+  isWholeDay?: boolean;
   clubIds?: string[];
   levels?: PlayerLevel[];
   sides?: SideFilter[];
@@ -42,6 +45,7 @@ export const parseSlotSearchParams = (search: Record<string, unknown>): SlotSear
       : undefined,
   start: minutesOf(search.start),
   end: minutesOf(search.end),
+  isWholeDay: search.isWholeDay === true ? true : undefined,
   clubIds: listOf(search.clubIds, (item): item is string => typeof item === "string"),
   levels: listOf(search.levels, isLevel),
   sides: listOf(search.sides, isSide),
@@ -132,11 +136,34 @@ export const withoutFilters = (params: SlotSearchParams): SlotSearchParams => ({
   isFriendsOnly: undefined,
 });
 
-export const slotLabel = (date: string, start: number, end: number) =>
-  `${formatDayWithDate(new Date(`${date}T00:00:00Z`))}, ${formatRange(start, end)}`;
+// "wtorek 20.10, 19:00–20:00", or "wtorek 20.10, cały dzień" without hours.
+export const slotLabel = (date: string, start?: number, end?: number) =>
+  `${formatDayWithDate(new Date(`${date}T00:00:00Z`))}, ${
+    start !== undefined && end !== undefined ? formatRange(start, end) : "cały dzień"
+  }`;
 
 export const appliedFilterCount = (params: SlotSearchParams) =>
   (params.clubIds?.length ?? 0) +
   (params.levels?.length ?? 0) +
   (params.sides?.length ?? 0) +
   (params.isFriendsOnly ? 1 : 0);
+
+interface SlotInput {
+  date?: string;
+  start?: number;
+  end?: number;
+  isWholeDay?: boolean;
+}
+
+// Without the whole-day switch both hours are required, although the API reads no hours as the whole day.
+export const checkSlot = ({ date, start, end, isWholeDay }: SlotInput) => {
+  const hours = isWholeDay ? {} : { start, end };
+  const result = availablePlayersSchema.safeParse({ date, ...hours });
+  if (!result.success) {
+    return { error: result.error.issues[0]?.message };
+  }
+  if (!isWholeDay && (start === undefined || end === undefined)) {
+    return { error: "Wybierz godzinę" };
+  }
+  return { slot: { date: result.data.date, ...hours } };
+};

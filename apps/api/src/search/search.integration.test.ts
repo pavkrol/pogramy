@@ -28,16 +28,14 @@ afterAll(async () => {
 const AVAILABLE_PLAYERS = `query ($input: AvailablePlayersInput!) {
   availablePlayers(input: $input) {
     player { displayName relationship followedByMe }
-    freeFrom
-    freeTo
+    free { start end }
   }
 }`;
 
 interface AvailablePlayersData {
   availablePlayers: {
     player: { displayName: string; relationship: string; followedByMe: boolean };
-    freeFrom: string;
-    freeTo: string;
+    free: { start: string; end: string }[];
   }[];
 }
 
@@ -139,8 +137,7 @@ describe("availablePlayers (GAME-01)", () => {
     expect(players).toEqual([
       {
         player: { displayName: "Anna", relationship: "NONE", followedByMe: false },
-        freeFrom: "17:00",
-        freeTo: "21:00",
+        free: [{ start: "17:00", end: "21:00" }],
       },
     ]);
   });
@@ -157,7 +154,7 @@ describe("availablePlayers (GAME-01)", () => {
     });
 
     const { players } = await search();
-    expect(players?.map((entry) => [entry.freeFrom, entry.freeTo])).toEqual([["17:00", "22:00"]]);
+    expect(players?.map((entry) => entry.free)).toEqual([[{ start: "17:00", end: "22:00" }]]);
   });
 
   it("searches the viewer's clubs and adds friends and followed players from any club", async () => {
@@ -259,5 +256,48 @@ describe("availablePlayers (GAME-01)", () => {
     await t.db.player.update({ where: { id: viewerId }, data: { onboardedAt: null } });
     const { errors } = await search();
     expect(errors?.[0]?.extensions.code).toBe("ONBOARDING_REQUIRED");
+  });
+});
+
+describe("availablePlayers for the whole day (D-071)", () => {
+  const wholeDay = { start: null, end: null };
+
+  it("lists everyone free at any time that day, with all their free intervals", async () => {
+    const playerId = await createPlayer("Anna", [clubA], { start: 9 * HOUR, end: 11 * HOUR });
+    await t.db.recurringWindow.create({
+      data: { playerId, weekday: WEEKDAY, startMinute: 18 * HOUR, endMinute: 21 * HOUR },
+    });
+    await createPlayer("Bartek", [clubA], null);
+
+    const { players } = await search(wholeDay);
+    expect(players).toEqual([
+      {
+        player: { displayName: "Anna", relationship: "NONE", followedByMe: false },
+        free: [
+          { start: "09:00", end: "11:00" },
+          { start: "18:00", end: "21:00" },
+        ],
+      },
+    ]);
+  });
+
+  it("takes arranged games out of the free time", async () => {
+    const inviteeId = await createPlayer("Anna", [clubA]);
+    const otherId = await createPlayer("Celina", [clubB], null);
+    await invitation(otherId, inviteeId, "ACCEPTED");
+
+    const { players } = await search(wholeDay);
+    expect(players?.map((entry) => entry.free)).toEqual([
+      [
+        { start: "17:00", end: "19:00" },
+        { start: "20:30", end: "21:00" },
+      ],
+    ]);
+  });
+
+  it("needs both hours or neither", async () => {
+    const { errors } = await search({ start: "18:00", end: null });
+    expect(errors?.[0]?.extensions.code).toBe("VALIDATION_FAILED");
+    expect(errors?.[0]?.extensions.fields?.[0]?.path).toBe("end");
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { coveringInterval } from "./coverage.js";
+import { coveringInterval, subtractIntervals } from "./coverage.js";
 
 const slot = { start: 18 * 60, end: 19 * 60 + 30 };
 
@@ -30,5 +30,22 @@ describe("coveringInterval", () => {
       { start: 19 * 60, end: 22 * 60 },
     ];
     expect(coveringInterval(windows, slot)).toBeUndefined();
+  });
+});
+
+describe("subtractIntervals", () => {
+  it("cuts arranged games out of free time", () => {
+    const free = [{ start: 17 * 60, end: 22 * 60 }];
+    const busy = [{ start: 19 * 60, end: 20 * 60 + 30 }];
+    expect(subtractIntervals(free, busy)).toEqual([
+      { start: 17 * 60, end: 19 * 60 },
+      { start: 20 * 60 + 30, end: 22 * 60 },
+    ]);
+  });
+
+  it("drops free time that a game covers completely", () => {
+    expect(
+      subtractIntervals([{ start: 18 * 60, end: 19 * 60 }], [{ start: 17 * 60, end: 20 * 60 }]),
+    ).toEqual([]);
   });
 });

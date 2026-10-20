@@ -220,9 +220,16 @@ type Player {
 "A player free for the searched slot (GAME-01)."
 type AvailablePlayer {
   player: Player!
-  "The player's free time that day containing the slot; nothing else of their schedule (SR-PRIV-07)."
-  freeFrom: LocalTime!
-  freeTo: LocalTime!
+  """
+  The player's free time that day: the one interval containing the slot, or every interval when
+  searching the whole day; nothing else of their schedule (SR-PRIV-07).
+  """
+  free: [FreeTime!]!
+}
+
+type FreeTime {
+  start: LocalTime!
+  end: LocalTime!
 }
 
 "Shown as bars and ticks, e.g. 14/14 (D-017)."
@@ -457,9 +464,10 @@ type Query {
   today: Today!
 
   """
-  Players free for the whole slot at the viewer's clubs, plus free friends and followed players from
-  any club; with clubIds only players of those clubs, friends included (GAME-01, D-001, D-036, D-071). Friends first, then followed players, then the rest,
-  each by name. Level, side and relationship filters are applied by the client.
+  Players free for the whole slot (or at any time of the day without hours) at the viewer's clubs,
+  plus free friends and followed players from any club; with clubIds only players of those clubs,
+  friends included (GAME-01, D-001, D-036, D-071). Friends first, then followed players, then the
+  rest, each by name. Level, side and relationship filters are applied by the client.
   """
   availablePlayers(input: AvailablePlayersInput!): [AvailablePlayer!]!
 
@@ -489,11 +497,14 @@ type Query {
   adminPlayer(id: ID!): AdminPlayer
 }
 
-"The slot follows the one-off window rules (D-068). Without clubIds: all of the viewer's clubs."
+"""
+The slot follows the one-off window rules (D-068). Without start and end: the whole day. Without
+clubIds: all of the viewer's clubs.
+"""
 input AvailablePlayersInput {
   date: Date!
-  start: LocalTime!
-  end: LocalTime!
+  start: LocalTime
+  end: LocalTime
   "Only the viewer's own clubs."
   clubIds: [ID!]
 }

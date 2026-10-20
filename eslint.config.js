@@ -99,6 +99,11 @@ export default defineConfig(
       "@eslint-react/dom-no-script-url": "error",
       "@eslint-react/dom-no-unsafe-target-blank": "error", // SR-CLIENT-02
       "no-restricted-imports": ["error", { paths: [CN_IMPORT, ...API_ONLY_IMPORTS] }],
+      // Our Base UI wrappers render a real input, so a label around them is associated.
+      "jsx-a11y/label-has-associated-control": [
+        "error",
+        { controlComponents: ["Checkbox", "Switch"] },
+      ],
     },
   },
   {

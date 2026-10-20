@@ -1,4 +1,3 @@
-import { availablePlayersSchema } from "@pogramy/validation";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -18,6 +17,7 @@ import { SearchHeader } from "../components/search-header";
 import { type SlotDraft, SlotFields } from "../components/slot-fields";
 import { useSlotResults } from "../hooks";
 import {
+  checkSlot,
   filtersOf,
   slotLabel,
   type SlotSearchParams,
@@ -41,11 +41,11 @@ const SlotForm = ({ onSubmit }: { onSubmit: (slot: SlotDraft) => void }) => {
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        const check = availablePlayersSchema.safeParse(slot);
-        if (check.success) {
+        const check = checkSlot(slot);
+        if (check.slot) {
           onSubmit(slot);
         } else {
-          setError(check.error.issues[0]?.message);
+          setError(check.error);
         }
       }}
     >
@@ -90,16 +90,15 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
   const results = useSlotResults(params);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const { search } = results;
-  const slot: Interval | undefined = search && { start: search.start, end: search.end };
-  const scale =
-    slot &&
-    scaleFor([
-      slot,
-      ...results.players.map(({ freeFrom, freeTo }) => ({
-        start: toMinutes(freeFrom),
-        end: toMinutes(freeTo),
-      })),
-    ]);
+  const slot: Interval | undefined =
+    search?.start !== undefined && search.end !== undefined
+      ? { start: search.start, end: search.end }
+      : undefined;
+  const players = results.players.map((entry) => ({
+    entry,
+    free: entry.free.map((time) => ({ start: toMinutes(time.start), end: toMinutes(time.end) })),
+  }));
+  const scale = scaleFor([...(slot ? [slot] : []), ...players.flatMap(({ free }) => free)]);
 
   return (
     <AppShell active="search">
@@ -130,7 +129,7 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
               </p>
             </>
           )}
-          {search && slot && scale && (
+          {search && (
             <section
               aria-label="Wyniki"
               className="flex flex-col gap-4 lg:max-w-170 lg:min-w-0 lg:flex-1 lg:overflow-y-auto lg:px-1 lg:pb-6"
@@ -171,8 +170,14 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
                     label={`Szukasz: ${slotLabel(search.date, search.start, search.end)}`}
                   />
                   <ul className="rounded-lg bg-card shadow-card">
-                    {results.players.map((entry) => (
-                      <PlayerRow key={entry.player.id} entry={entry} slot={slot} scale={scale} />
+                    {players.map(({ entry, free }) => (
+                      <PlayerRow
+                        key={entry.player.id}
+                        player={entry.player}
+                        free={free}
+                        slot={slot}
+                        scale={scale}
+                      />
                     ))}
                   </ul>
                 </>

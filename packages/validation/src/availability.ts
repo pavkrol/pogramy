@@ -20,6 +20,9 @@ const windowTimes = { start: minuteSchema, end: minuteSchema };
 
 const longEnough = (window: { start: number; end: number }) =>
   window.end - window.start >= WINDOW_MIN_MINUTES;
+const isSet = (minute: number | null | undefined): minute is number =>
+  minute !== null && minute !== undefined;
+
 const LONG_ENOUGH = { message: "Termin musi trwać co najmniej godzinę", path: ["end"] };
 
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
@@ -63,14 +66,27 @@ export const saveOneOffWindowSchema = z
   })
   .refine(longEnough, LONG_ENOUGH);
 
-// GAME-01, D-071: the slot follows the one-off window rules; no clubs means all of the viewer's clubs.
+// GAME-01, D-071: the slot follows the one-off window rules; no hours means the whole day,
+// no clubs means all of the viewer's clubs.
 export const availablePlayersSchema = z
   .object({
     date: upcomingDate,
-    ...windowTimes,
+    start: minuteSchema.nullish(),
+    end: minuteSchema.nullish(),
     clubIds: z.array(z.uuid()).min(1, "Wybierz co najmniej jeden klub").max(MAX_CLUBS).nullish(),
   })
-  .refine(longEnough, LONG_ENOUGH);
+  .refine((slot) => !(isSet(slot.start) && !isSet(slot.end)), {
+    message: "Wybierz godzinę",
+    path: ["end"],
+  })
+  .refine((slot) => !(isSet(slot.end) && !isSet(slot.start)), {
+    message: "Wybierz godzinę",
+    path: ["start"],
+  })
+  .refine(
+    ({ start, end }) => !isSet(start) || !isSet(end) || longEnough({ start, end }),
+    LONG_ENOUGH,
+  );
 
 export const windowIdsSchema = z.array(z.uuid()).min(1).max(7);
 

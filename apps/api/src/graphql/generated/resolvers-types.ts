@@ -77,19 +77,24 @@ export type Availability = {
 /** A player free for the searched slot (GAME-01). */
 export type AvailablePlayer = {
   __typename?: 'AvailablePlayer';
-  /** The player's free time that day containing the slot; nothing else of their schedule (SR-PRIV-07). */
-  freeFrom: Scalars['LocalTime']['output'];
-  freeTo: Scalars['LocalTime']['output'];
+  /**
+   * The player's free time that day: the one interval containing the slot, or every interval when
+   * searching the whole day; nothing else of their schedule (SR-PRIV-07).
+   */
+  free: Array<FreeTime>;
   player: Player;
 };
 
-/** The slot follows the one-off window rules (D-068). Without clubIds: all of the viewer's clubs. */
+/**
+ * The slot follows the one-off window rules (D-068). Without start and end: the whole day. Without
+ * clubIds: all of the viewer's clubs.
+ */
 export type AvailablePlayersInput = {
   /** Only the viewer's own clubs. */
   clubIds?: InputMaybe<Array<Scalars['ID']['input']>>;
   date: Scalars['Date']['input'];
-  end: Scalars['LocalTime']['input'];
-  start: Scalars['LocalTime']['input'];
+  end?: InputMaybe<Scalars['LocalTime']['input']>;
+  start?: InputMaybe<Scalars['LocalTime']['input']>;
 };
 
 /**
@@ -172,6 +177,12 @@ export type ErrorCode =
   | 'SLOT_TAKEN'
   | 'UNAUTHENTICATED'
   | 'VALIDATION_FAILED';
+
+export type FreeTime = {
+  __typename?: 'FreeTime';
+  end: Scalars['LocalTime']['output'];
+  start: Scalars['LocalTime']['output'];
+};
 
 export type FriendRequest = {
   __typename?: 'FriendRequest';
@@ -680,9 +691,10 @@ export type Query = {
   /** Admin only (ADM-04, ADM-05). */
   adminPlayer?: Maybe<AdminPlayer>;
   /**
-   * Players free for the whole slot at the viewer's clubs, plus free friends and followed players from
-   * any club; with clubIds only players of those clubs, friends included (GAME-01, D-001, D-036, D-071). Friends first, then followed players, then the rest,
-   * each by name. Level, side and relationship filters are applied by the client.
+   * Players free for the whole slot (or at any time of the day without hours) at the viewer's clubs,
+   * plus free friends and followed players from any club; with clubIds only players of those clubs,
+   * friends included (GAME-01, D-001, D-036, D-071). Friends first, then followed players, then the
+   * rest, each by name. Level, side and relationship filters are applied by the client.
    */
   availablePlayers: Array<AvailablePlayer>;
   /** Players who declared this club, without a time filter (GAME-02). */
@@ -1002,6 +1014,7 @@ export type ResolversTypes = {
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
   DevicePlatform: DevicePlatform;
   ErrorCode: ErrorCode;
+  FreeTime: ResolverTypeWrapper<FreeTime>;
   FriendRequest: ResolverTypeWrapper<FriendRequestModel>;
   FriendRequestStatus: FriendRequestStatus;
   FriendRequests: ResolverTypeWrapper<Omit<FriendRequests, 'incoming' | 'outgoing'> & { incoming: Array<ResolversTypes['FriendRequest']>, outgoing: Array<ResolversTypes['FriendRequest']> }>;
@@ -1063,6 +1076,7 @@ export type ResolversParentTypes = {
   CompleteOnboardingInput: CompleteOnboardingInput;
   Date: Scalars['Date']['output'];
   DateTime: Scalars['DateTime']['output'];
+  FreeTime: FreeTime;
   FriendRequest: FriendRequestModel;
   FriendRequests: Omit<FriendRequests, 'incoming' | 'outgoing'> & { incoming: Array<ResolversParentTypes['FriendRequest']>, outgoing: Array<ResolversParentTypes['FriendRequest']> };
   GameHistoryEntry: Omit<GameHistoryEntry, 'invitation' | 'player'> & { invitation: ResolversParentTypes['Invitation'], player: ResolversParentTypes['Player'] };
@@ -1131,8 +1145,7 @@ export type AvailabilityResolvers<ContextType = GraphQLContext, ParentType exten
 };
 
 export type AvailablePlayerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AvailablePlayer'] = ResolversParentTypes['AvailablePlayer']> = {
-  freeFrom?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
-  freeTo?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
+  free?: Resolver<Array<ResolversTypes['FreeTime']>, ParentType, ContextType>;
   player?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
 };
 
@@ -1161,6 +1174,11 @@ export interface DateScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes
 export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['DateTime'], any> {
   name: 'DateTime';
 }
+
+export type FreeTimeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FreeTime'] = ResolversParentTypes['FreeTime']> = {
+  end?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
+  start?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
+};
 
 export type FriendRequestResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FriendRequest'] = ResolversParentTypes['FriendRequest']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
@@ -1385,6 +1403,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   ClubSuggestion?: ClubSuggestionResolvers<ContextType>;
   Date?: GraphQLScalarType;
   DateTime?: GraphQLScalarType;
+  FreeTime?: FreeTimeResolvers<ContextType>;
   FriendRequest?: FriendRequestResolvers<ContextType>;
   FriendRequests?: FriendRequestsResolvers<ContextType>;
   GameHistoryEntry?: GameHistoryEntryResolvers<ContextType>;

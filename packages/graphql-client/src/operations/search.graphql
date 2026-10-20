@@ -8,7 +8,9 @@ query AvailablePlayers($input: AvailablePlayersInput!) {
       relationship
       followedByMe
     }
-    freeFrom
-    freeTo
+    free {
+      start
+      end
+    }
   }
 }

@@ -37,7 +37,7 @@ export const AppliedFilters = ({
   className,
 }: AppliedFiltersProps) => {
   const count = appliedFilterCount(params);
-  const { date, start, end } = params;
+  const { date, start, end, isWholeDay } = params;
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
@@ -52,11 +52,17 @@ export const AppliedFilters = ({
           )}
         </Button>
       )}
-      {isSlotShown && date && start !== undefined && end !== undefined && (
+      {isSlotShown && date && (isWholeDay || (start !== undefined && end !== undefined)) && (
         <Chip
-          label={slotLabel(date, start, end)}
+          label={isWholeDay ? slotLabel(date) : slotLabel(date, start, end)}
           onRemove={() =>
-            onParamsChange({ ...params, date: undefined, start: undefined, end: undefined })
+            onParamsChange({
+              ...params,
+              date: undefined,
+              start: undefined,
+              end: undefined,
+              isWholeDay: undefined,
+            })
           }
         />
       )}

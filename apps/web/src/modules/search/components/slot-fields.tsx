@@ -2,13 +2,16 @@ import { ONE_OFF_MAX_DAYS_AHEAD, warsawDate } from "@pogramy/validation";
 
 import { TimeSelect } from "@/shared/components/time-select";
 import { toIsoDate, toLocalDate } from "@/shared/lib/dates";
+import { cn } from "@/shared/lib/utils";
 import { Calendar } from "@/shared/ui/calendar";
 import { FieldError } from "@/shared/ui/field";
+import { Switch } from "@/shared/ui/switch";
 
 export interface SlotDraft {
   date?: string;
   start?: number;
   end?: number;
+  isWholeDay?: boolean;
 }
 
 interface SlotFieldsProps {
@@ -39,7 +42,16 @@ export const SlotFields = ({ slot, onSlotChange, error }: SlotFieldsProps) => {
           />
         </div>
       </fieldset>
-      <div className="grid grid-cols-2 gap-2.5">
+      <label className="flex min-h-control-lg items-center justify-between gap-4 rounded-lg bg-card px-4 py-3 text-body-sm font-bold shadow-card">
+        <span>Cały dzień</span>
+        <Switch
+          checked={slot.isWholeDay ?? false}
+          onCheckedChange={(isWholeDay) =>
+            onSlotChange({ ...slot, isWholeDay: isWholeDay || undefined })
+          }
+        />
+      </label>
+      <div className={cn("grid grid-cols-2 gap-2.5", slot.isWholeDay && "hidden")}>
         <TimeSelect
           name="start"
           value={slot.start}

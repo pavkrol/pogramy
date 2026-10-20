@@ -9,8 +9,8 @@ export type AvailablePlayer = AvailablePlayersQuery["availablePlayers"][number];
 
 export interface SlotSearch {
   date: string;
-  start: number;
-  end: number;
+  start?: number;
+  end?: number;
   clubIds?: string[];
 }
 
@@ -24,8 +24,8 @@ export const availablePlayersQuery = (search: SlotSearch | undefined) =>
             await graphqlRequest(AvailablePlayersDocument, {
               input: {
                 date: search.date,
-                start: toLocalTime(search.start),
-                end: toLocalTime(search.end),
+                start: search.start === undefined ? undefined : toLocalTime(search.start),
+                end: search.end === undefined ? undefined : toLocalTime(search.end),
                 clubIds: search.clubIds,
               },
             })

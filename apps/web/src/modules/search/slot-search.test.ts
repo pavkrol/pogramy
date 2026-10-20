@@ -1,15 +1,21 @@
+import { warsawDate } from "@pogramy/validation";
 import { describe, expect, it } from "vitest";
 
 import type { AvailablePlayer } from "@/api/search/queries";
 
-import { countOptions, filterPlayers, parseSlotSearchParams, withClubIds } from "./slot-search";
+import {
+  checkSlot,
+  countOptions,
+  filterPlayers,
+  parseSlotSearchParams,
+  withClubIds,
+} from "./slot-search";
 
 const entry = (
   displayName: string,
   player: Partial<AvailablePlayer["player"]> = {},
 ): AvailablePlayer => ({
-  freeFrom: "17:00",
-  freeTo: "21:00",
+  free: [{ start: "17:00", end: "21:00" }],
   player: {
     id: displayName,
     displayName,
@@ -100,5 +106,28 @@ describe("withClubIds", () => {
   it("keeps chosen clubs and treats none as all of them", () => {
     expect(withClubIds({}, ["a"]).clubIds).toEqual(["a"]);
     expect(withClubIds({ clubIds: ["a"] }, []).clubIds).toBeUndefined();
+  });
+});
+
+const TOMORROW = (() => {
+  const date = new Date(`${warsawDate()}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+})();
+
+describe("checkSlot", () => {
+  it("needs a day first, then both hours unless it is the whole day", () => {
+    expect(checkSlot({})).toEqual({ error: "Wybierz dzień" });
+    expect(checkSlot({ date: TOMORROW }).error).toBeDefined();
+    expect(checkSlot({ date: TOMORROW, start: 1080 })).toEqual({ error: "Wybierz godzinę" });
+    expect(checkSlot({ date: TOMORROW, isWholeDay: true, start: 1080 })).toEqual({
+      slot: { date: TOMORROW },
+    });
+    expect(checkSlot({ date: TOMORROW, start: 1080, end: 1110 }).error).toBe(
+      "Termin musi trwać co najmniej godzinę",
+    );
+    expect(checkSlot({ date: TOMORROW, start: 1080, end: 1200 })).toEqual({
+      slot: { date: TOMORROW, start: 1080, end: 1200 },
+    });
   });
 });

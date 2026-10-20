@@ -4,7 +4,7 @@ import type { AvailablePlayer } from "@/api/search/queries";
 import { AvailabilityBar } from "@/shared/components/availability-bar";
 import { Avatar } from "@/shared/components/avatar";
 import { LEVEL_CODES, type PreferredSide } from "@/shared/lib/player";
-import { type Interval, toMinutes } from "@/shared/lib/time";
+import type { Interval } from "@/shared/lib/time";
 
 const SIDE_TEXT: Record<PreferredSide, string> = {
   LEFT: "lewa strona",
@@ -24,12 +24,13 @@ export const RelationIcon = ({ kind }: { kind: "friend" | "followed" }) =>
   );
 
 interface PlayerRowProps {
-  entry: AvailablePlayer;
-  slot: Interval;
+  player: AvailablePlayer["player"];
+  free: Interval[];
+  slot?: Interval;
   scale: Interval;
 }
 
-export const PlayerRow = ({ entry: { player, freeFrom, freeTo }, slot, scale }: PlayerRowProps) => {
+export const PlayerRow = ({ player, free, slot, scale }: PlayerRowProps) => {
   const meta = [
     player.level && LEVEL_CODES[player.level],
     player.preferredSide && SIDE_TEXT[player.preferredSide],
@@ -50,11 +51,7 @@ export const PlayerRow = ({ entry: { player, freeFrom, freeTo }, slot, scale }: 
           <span className="text-body-sm text-muted-foreground">{meta.join(" · ")}</span>
         </span>
       </div>
-      <AvailabilityBar
-        free={{ start: toMinutes(freeFrom), end: toMinutes(freeTo) }}
-        slot={slot}
-        scale={scale}
-      />
+      <AvailabilityBar free={free} slot={slot} scale={scale} />
     </li>
   );
 };
