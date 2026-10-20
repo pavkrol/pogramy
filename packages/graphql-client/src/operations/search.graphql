@@ -1,0 +1,14 @@
+query AvailablePlayers($input: AvailablePlayersInput!) {
+  availablePlayers(input: $input) {
+    player {
+      id
+      displayName
+      level
+      preferredSide
+      relationship
+      followedByMe
+    }
+    freeFrom
+    freeTo
+  }
+}

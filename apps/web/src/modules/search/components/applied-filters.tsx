@@ -1,0 +1,102 @@
+import { SlidersHorizontal } from "lucide-react";
+
+import type { Club } from "@/api/clubs/queries";
+import { LEVEL_CODES, SIDE_LABELS } from "@/shared/lib/player";
+import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/button";
+import { Chip } from "@/shared/ui/chip";
+
+import {
+  appliedFilterCount,
+  slotLabel,
+  type SlotSearchParams,
+  withoutFilters,
+} from "../slot-search";
+
+const without = <T,>(values: T[] | undefined, value: T) => {
+  const rest = (values ?? []).filter((item) => item !== value);
+  return rest.length > 0 ? rest : undefined;
+};
+
+interface AppliedFiltersProps {
+  params: SlotSearchParams;
+  clubs: Club[];
+  onParamsChange: (params: SlotSearchParams) => void;
+  onOpenFilters?: () => void;
+  // Desktop keeps the slot in the filter column, so it needs no chip.
+  isSlotShown?: boolean;
+  className?: string;
+}
+
+export const AppliedFilters = ({
+  params,
+  clubs,
+  onParamsChange,
+  onOpenFilters,
+  isSlotShown = true,
+  className,
+}: AppliedFiltersProps) => {
+  const count = appliedFilterCount(params);
+  const { date, start, end } = params;
+
+  return (
+    <div className={cn("flex items-center gap-2", className)}>
+      {onOpenFilters && (
+        <Button size="sm" className="shrink-0" onClick={onOpenFilters}>
+          <SlidersHorizontal aria-hidden />
+          Filtry
+          {count > 0 && (
+            <span className="flex size-5 items-center justify-center rounded-full bg-primary-foreground text-caption text-primary">
+              {count}
+            </span>
+          )}
+        </Button>
+      )}
+      {isSlotShown && date && start !== undefined && end !== undefined && (
+        <Chip
+          label={slotLabel(date, start, end)}
+          onRemove={() =>
+            onParamsChange({ ...params, date: undefined, start: undefined, end: undefined })
+          }
+        />
+      )}
+      {params.clubIds?.map((clubId) => (
+        <Chip
+          key={clubId}
+          label={clubs.find((club) => club.id === clubId)?.name ?? ""}
+          onRemove={() => onParamsChange({ ...params, clubIds: without(params.clubIds, clubId) })}
+        />
+      ))}
+      {params.levels?.map((level) => (
+        <Chip
+          key={level}
+          label={LEVEL_CODES[level]}
+          onRemove={() => onParamsChange({ ...params, levels: without(params.levels, level) })}
+        />
+      ))}
+      {params.sides?.map((side) => (
+        <Chip
+          key={side}
+          label={SIDE_LABELS[side]}
+          onRemove={() => onParamsChange({ ...params, sides: without(params.sides, side) })}
+        />
+      ))}
+      {params.isFriendsOnly && (
+        <Chip
+          label="Tylko znajomi i obserwowani"
+          onRemove={() => onParamsChange({ ...params, isFriendsOnly: undefined })}
+        />
+      )}
+      {count > 0 && (
+        <Button
+          variant="link"
+          size="sm"
+          className="shrink-0"
+          onClick={() => onParamsChange(withoutFilters(params))}
+        >
+          Wyczyść
+        </Button>
+      )}
+    </div>
+  );
+};

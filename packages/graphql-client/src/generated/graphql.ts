@@ -4,6 +4,15 @@ type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
+/** The slot follows the one-off window rules (D-068). Without clubIds: all of the viewer's clubs. */
+export type AvailablePlayersInput = {
+  /** Only the viewer's own clubs. */
+  clubIds?: Array<string | number> | null | undefined;
+  date: string;
+  end: string;
+  start: string;
+};
+
 export type CompleteOnboardingInput = {
   clubIds: Array<string | number>;
   displayName: string;
@@ -26,6 +35,13 @@ export type PreferredSide =
   | 'BOTH'
   | 'LEFT'
   | 'RIGHT';
+
+/** How the viewer relates to another player. */
+export type Relationship =
+  | 'FRIEND'
+  | 'FRIEND_REQUEST_RECEIVED'
+  | 'FRIEND_REQUEST_SENT'
+  | 'NONE';
 
 /** Times as in SaveRecurringWindowsInput. */
 export type SaveOneOffWindowInput = {
@@ -107,6 +123,13 @@ export type CompleteOnboardingMutationVariables = Exact<{
 
 
 export type CompleteOnboardingMutation = { completeOnboarding: { id: string, onboardingCompleted: boolean } };
+
+export type AvailablePlayersQueryVariables = Exact<{
+  input: AvailablePlayersInput;
+}>;
+
+
+export type AvailablePlayersQuery = { availablePlayers: Array<{ freeFrom: string, freeTo: string, player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship: Relationship | null, followedByMe: boolean } }> };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -337,3 +360,19 @@ export const CompleteOnboardingDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CompleteOnboardingMutation, CompleteOnboardingMutationVariables>;
+export const AvailablePlayersDocument = new TypedDocumentString(`
+    query AvailablePlayers($input: AvailablePlayersInput!) {
+  availablePlayers(input: $input) {
+    player {
+      id
+      displayName
+      level
+      preferredSide
+      relationship
+      followedByMe
+    }
+    freeFrom
+    freeTo
+  }
+}
+    `) as unknown as TypedDocumentString<AvailablePlayersQuery, AvailablePlayersQueryVariables>;

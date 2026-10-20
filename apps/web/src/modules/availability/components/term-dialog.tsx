@@ -7,11 +7,9 @@ import {
   saveRecurringWindowsSchema,
   warsawDate,
 } from "@pogramy/validation";
-import { ChevronDown } from "lucide-react";
-import { type ComponentProps, type ReactNode, useState } from "react";
+import { type ReactNode, useState } from "react";
 import {
   Controller,
-  type FieldError as FormError,
   type FieldPath,
   type FieldValues,
   useForm,
@@ -21,7 +19,8 @@ import {
 import { useSaveOneOffWindow, useSaveRecurringWindows } from "@/api/availability/mutations";
 import { GraphQLRequestError } from "@/api/client";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
-import { formatTime, TIME_OPTIONS } from "@/shared/lib/time";
+import { TimeSelect } from "@/shared/components/time-select";
+import { toIsoDate, toLocalDate } from "@/shared/lib/dates";
 import { cn } from "@/shared/lib/utils";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -53,52 +52,6 @@ const applyFieldErrors = <T extends FieldValues>(form: UseFormReturn<T>, error: 
   }
   return error.fields.length > 0;
 };
-
-const Select = ({ className, children, ...props }: ComponentProps<"select">) => (
-  <div className={cn("relative", className)}>
-    <select
-      className="h-control-lg w-full appearance-none rounded-md border border-input bg-card pr-11 pl-4 text-body text-foreground tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-error"
-      {...props}
-    >
-      {children}
-    </select>
-    <ChevronDown
-      aria-hidden
-      className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-muted-foreground"
-    />
-  </div>
-);
-
-interface TimeSelectProps {
-  name: "start" | "end";
-  value?: number;
-  onChange: (minutes: number) => void;
-  onBlur: () => void;
-  error?: FormError;
-}
-
-const TimeSelect = ({ name, value, onChange, onBlur, error }: TimeSelectProps) => (
-  <label className="flex min-w-0 flex-col gap-1.5">
-    <span className="text-body-sm font-bold">{name === "start" ? "Od" : "Do"}</span>
-    <Select
-      value={value === undefined ? "" : String(value)}
-      aria-invalid={Boolean(error)}
-      aria-describedby={error ? `${name}-error` : undefined}
-      onChange={(event) => onChange(Number(event.target.value))}
-      onBlur={onBlur}
-    >
-      <option value="" disabled>
-        Wybierz
-      </option>
-      {TIME_OPTIONS.map((minutes) => (
-        <option key={minutes} value={minutes}>
-          {formatTime(minutes)}
-        </option>
-      ))}
-    </Select>
-    <FieldError id={`${name}-error`} errors={[error]} />
-  </label>
-);
 
 const TimeFields = ({ start, end }: { start: ReactNode; end: ReactNode }) => (
   <div className="grid grid-cols-2 gap-2.5">
@@ -208,15 +161,6 @@ const WeeklyForm = ({ group, playerId, onDone }: FormProps & { group?: Recurring
     </form>
   );
 };
-
-// The calendar works with local dates; the form and the API with "YYYY-MM-DD".
-const toLocalDate = (date: string) => {
-  const [year = 1970, month = 1, day = 1] = date.split("-").map(Number);
-  return new Date(year, month - 1, day);
-};
-
-const toIsoDate = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 const longDate = new Intl.DateTimeFormat("pl-PL", {
   weekday: "long",

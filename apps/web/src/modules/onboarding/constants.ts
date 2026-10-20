@@ -1,4 +1,11 @@
-import type { PLAYER_LEVELS, PREFERRED_SIDES, TOURNAMENT_EXPERIENCES } from "@pogramy/validation";
+import type { TOURNAMENT_EXPERIENCES } from "@pogramy/validation";
+
+import {
+  LEVEL_CODES,
+  type PlayerLevel,
+  type PreferredSide,
+  SIDE_LABELS,
+} from "@/shared/lib/player";
 
 export interface Choice<T extends string> {
   value: T;
@@ -11,11 +18,10 @@ export const STEPS = [
   { title: "Twoje kluby", description: "Gdzie zwykle grasz" },
 ] as const;
 
-export const SIDES: Choice<(typeof PREFERRED_SIDES)[number]>[] = [
-  { value: "LEFT", label: "Lewa" },
-  { value: "RIGHT", label: "Prawa" },
-  { value: "BOTH", label: "Obie" },
-];
+export const SIDES: Choice<PreferredSide>[] = (["LEFT", "RIGHT", "BOTH"] as const).map((value) => ({
+  value,
+  label: SIDE_LABELS[value],
+}));
 
 export const TOURNAMENT_CHOICES: Choice<(typeof TOURNAMENT_EXPERIENCES)[number]>[] = [
   { value: "NEVER", label: "Nie" },
@@ -41,7 +47,7 @@ export const MONTHS = [
 export const FIRST_PLAYING_YEAR = 1970;
 
 interface LevelDescription {
-  value: (typeof PLAYER_LEVELS)[number];
+  value: PlayerLevel;
   code: string;
   title: string;
   points: string[];
@@ -51,7 +57,7 @@ interface LevelDescription {
 export const LEVELS: LevelDescription[] = [
   {
     value: "D",
-    code: "D",
+    code: LEVEL_CODES.D,
     title: "Dopiero zaczynam",
     points: [
       "Odbicia od ściany wciąż mnie zaskakują, wymiany są krótkie.",
@@ -61,7 +67,7 @@ export const LEVELS: LevelDescription[] = [
   },
   {
     value: "C3_C2",
-    code: "C3/C2",
+    code: LEVEL_CODES.C3_C2,
     title: "Gram dla frajdy",
     points: [
       "Utrzymuję wymianę z końca kortu i odbijam piłkę po tylnej ścianie, jeśli nie leci za szybko.",
@@ -71,7 +77,7 @@ export const LEVELS: LevelDescription[] = [
   },
   {
     value: "C1_B3",
-    code: "C1/B3",
+    code: LEVEL_CODES.C1_B3,
     title: "Łapię rytm",
     points: [
       "Piłki po jednej ścianie odbieram pewnie, po dwóch jeszcze bywa różnie.",
@@ -81,7 +87,7 @@ export const LEVELS: LevelDescription[] = [
   },
   {
     value: "B2_B1",
-    code: "B2/B1",
+    code: LEVEL_CODES.B2_B1,
     title: "Gram pewnie",
     points: [
       "Ściany, także dwie, rzadko są dla mnie problemem; kontruję po ścianie.",
@@ -91,7 +97,7 @@ export const LEVELS: LevelDescription[] = [
   },
   {
     value: "A",
-    code: "A",
+    code: LEVEL_CODES.A,
     title: "Gram turniejowo",
     points: [
       "Mam pełen zestaw: bandeja, vibora i smecz, który kończy punkt, także wyrzucony za kort.",

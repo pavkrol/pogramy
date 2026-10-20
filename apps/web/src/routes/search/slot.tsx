@@ -1,7 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ComingSoonPage } from "@/modules/search/pages/coming-soon-page";
+import { availabilityQuery } from "@/api/availability/queries";
+import { SlotSearchPage } from "@/modules/search/pages/slot-search-page";
+import { parseSlotSearchParams, type SlotSearchParams } from "@/modules/search/slot-search";
 
-const SlotSearchRoute = () => <ComingSoonPage title="Na konkretny termin" useCase="GAME-01" />;
+const SlotSearchRoute = () => {
+  const navigate = Route.useNavigate();
+  return (
+    <SlotSearchPage
+      playerId={Route.useRouteContext().playerId}
+      params={Route.useSearch()}
+      onParamsChange={(search: SlotSearchParams, isNewSearch = false) =>
+        void navigate({ search, replace: !isNewSearch })
+      }
+    />
+  );
+};
 
-export const Route = createFileRoute("/search/slot")({ component: SlotSearchRoute });
+export const Route = createFileRoute("/search/slot")({
+  validateSearch: parseSlotSearchParams,
+  loader: ({ context }) => context.queryClient.ensureQueryData(availabilityQuery(context.playerId)),
+  component: SlotSearchRoute,
+});

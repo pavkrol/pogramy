@@ -27,3 +27,12 @@ const longWeekday = new Intl.DateTimeFormat("pl-PL", { weekday: "long", timeZone
 // "niedziela 27.09"
 export const formatDayWithDate = (date: Date) =>
   `${longWeekday.format(date)} ${date.getUTCDate()}.${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+
+// The calendar works with local dates; forms and the API with "YYYY-MM-DD".
+export const toLocalDate = (date: string) => {
+  const [year = 1970, month = 1, day = 1] = date.split("-").map(Number);
+  return new Date(year, month - 1, day);
+};
+
+export const toIsoDate = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;

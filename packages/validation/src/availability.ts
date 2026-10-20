@@ -47,7 +47,7 @@ export const saveRecurringWindowsSchema = z
 
 // D-068: a one-off window is today or later, within a year.
 const upcomingDate = z
-  .string()
+  .string("Wybierz dzień")
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Wybierz dzień")
   .refine((date) => date >= warsawDate(), "Ten dzień już minął")
   .refine(

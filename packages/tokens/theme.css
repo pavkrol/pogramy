@@ -177,6 +177,7 @@
   --shadow-float: var(--elevation-float);
   --shadow-card: var(--elevation-card);
   --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --radius-xs: 6px;
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 24px;

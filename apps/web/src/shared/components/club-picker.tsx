@@ -1,10 +1,11 @@
 import { MAX_CLUBS } from "@pogramy/validation";
-import { Check, Search, X } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { FieldError as FormError } from "react-hook-form";
 
 import type { Club } from "@/api/clubs/queries";
 import { groupByCity, matchesSearch } from "@/shared/lib/clubs";
+import { Chip } from "@/shared/ui/chip";
 import { FieldError } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 
@@ -57,23 +58,12 @@ export const ClubPicker = ({ clubs, value: selected, onChange, error }: ClubPick
           {limitReached && ` (najwyżej ${MAX_CLUBS})`}
         </span>
         {/* One row of fixed height: picking a club never pushes the list down. */}
-        <div className="flex h-9 items-center">
+        <div className="flex h-11 items-center">
           {selectedClubs.length > 0 ? (
-            <ul ref={chipsRef} className="flex min-w-0 flex-1 gap-2 overflow-x-auto">
+            <ul ref={chipsRef} className="flex min-w-0 flex-1 gap-2 overflow-x-auto py-1">
               {selectedClubs.map((club) => (
-                <li
-                  key={club.id}
-                  className="flex h-9 shrink-0 items-center gap-1 rounded-full bg-secondary pr-1.5 pl-3.5 text-body-sm font-bold text-secondary-foreground"
-                >
-                  {club.name}
-                  <button
-                    type="button"
-                    aria-label={`Usuń ${club.name}`}
-                    className="flex size-7 items-center justify-center rounded-full outline-none hover:bg-card/50 focus-visible:ring-2 focus-visible:ring-ring"
-                    onClick={() => toggle(club.id)}
-                  >
-                    <X aria-hidden className="size-4" strokeWidth={2.4} />
-                  </button>
+                <li key={club.id}>
+                  <Chip label={club.name} onRemove={() => toggle(club.id)} />
                 </li>
               ))}
             </ul>
