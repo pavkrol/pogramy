@@ -2,7 +2,6 @@ import { ONE_OFF_MAX_DAYS_AHEAD, warsawDate } from "@pogramy/validation";
 
 import { TimeSelect } from "@/shared/components/time-select";
 import { toIsoDate, toLocalDate } from "@/shared/lib/dates";
-import { cn } from "@/shared/lib/utils";
 import { Calendar } from "@/shared/ui/calendar";
 import { FieldError } from "@/shared/ui/field";
 import { Switch } from "@/shared/ui/switch";
@@ -42,26 +41,30 @@ export const SlotFields = ({ slot, onSlotChange, error }: SlotFieldsProps) => {
           />
         </div>
       </fieldset>
-      <label className="flex min-h-control-lg items-center justify-between gap-4 rounded-lg bg-card px-4 py-3 text-body-sm font-bold shadow-card">
-        <span>Cały dzień</span>
-        <Switch
-          checked={slot.isWholeDay ?? false}
-          onCheckedChange={(isWholeDay) =>
-            onSlotChange({ ...slot, isWholeDay: isWholeDay || undefined })
-          }
-        />
-      </label>
-      <div className={cn("grid grid-cols-2 gap-2.5", slot.isWholeDay && "hidden")}>
-        <TimeSelect
-          name="start"
-          value={slot.start}
-          onChange={(start) => onSlotChange({ ...slot, start })}
-        />
-        <TimeSelect
-          name="end"
-          value={slot.end}
-          onChange={(end) => onSlotChange({ ...slot, end })}
-        />
+      <div className="flex flex-col gap-2.5">
+        <div className="grid grid-cols-2 gap-2.5">
+          <TimeSelect
+            name="start"
+            value={slot.start}
+            disabled={slot.isWholeDay}
+            onChange={(start) => onSlotChange({ ...slot, start })}
+          />
+          <TimeSelect
+            name="end"
+            value={slot.end}
+            disabled={slot.isWholeDay}
+            onChange={(end) => onSlotChange({ ...slot, end })}
+          />
+        </div>
+        <label className="flex min-h-control-md items-center gap-2.5 self-start text-body-sm font-bold">
+          <Switch
+            checked={slot.isWholeDay ?? false}
+            onCheckedChange={(isWholeDay) =>
+              onSlotChange({ ...slot, isWholeDay: isWholeDay || undefined })
+            }
+          />
+          <span>Cały dzień</span>
+        </label>
       </div>
       <FieldError errors={[error ? { message: error } : undefined]} />
     </div>

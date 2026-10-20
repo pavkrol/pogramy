@@ -7,7 +7,7 @@ import { cn } from "@/shared/lib/utils";
 import { FieldError } from "@/shared/ui/field";
 
 const Select = ({ className, children, ...props }: ComponentProps<"select">) => (
-  <div className={cn("relative", className)}>
+  <div className={cn("relative", props.disabled && "opacity-40", className)}>
     <select
       className="h-control-lg w-full appearance-none rounded-md border border-input bg-card pr-11 pl-4 text-body text-foreground tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background aria-invalid:border-error"
       {...props}
@@ -27,13 +27,14 @@ interface TimeSelectProps {
   onChange: (minutes: number) => void;
   onBlur?: () => void;
   error?: FormError;
+  disabled?: boolean;
 }
 
-export const TimeSelect = ({ name, value, onChange, onBlur, error }: TimeSelectProps) => {
+export const TimeSelect = ({ name, value, onChange, onBlur, error, disabled }: TimeSelectProps) => {
   const id = useId();
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-body-sm font-bold">
+      <label htmlFor={id} className={cn("text-body-sm font-bold", disabled && "opacity-40")}>
         {name === "start" ? "Od" : "Do"}
       </label>
       <Select
@@ -43,6 +44,7 @@ export const TimeSelect = ({ name, value, onChange, onBlur, error }: TimeSelectP
         aria-describedby={error ? `${id}-error` : undefined}
         onChange={(event) => onChange(Number(event.target.value))}
         onBlur={onBlur}
+        disabled={disabled}
       >
         <option value="" disabled>
           Wybierz

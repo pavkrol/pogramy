@@ -4,8 +4,7 @@ import { useState } from "react";
 import { availabilityQuery } from "@/api/availability/queries";
 import { GraphQLRequestError } from "@/api/client";
 import { AppShell } from "@/shared/components/app-shell";
-import { SlotScale } from "@/shared/components/availability-bar";
-import { type Interval, scaleFor, toMinutes } from "@/shared/lib/time";
+import { type Interval, toMinutes } from "@/shared/lib/time";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
@@ -19,7 +18,6 @@ import { useSlotResults } from "../hooks";
 import {
   checkSlot,
   filtersOf,
-  slotLabel,
   type SlotSearchParams,
   withClubIds,
   withFilters,
@@ -98,7 +96,6 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
     entry,
     free: entry.free.map((time) => ({ start: toMinutes(time.start), end: toMinutes(time.end) })),
   }));
-  const scale = scaleFor([...(slot ? [slot] : []), ...players.flatMap(({ free }) => free)]);
 
   return (
     <AppShell active="search">
@@ -164,11 +161,6 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
                     <span className="text-body-sm font-bold">Wyniki: {results.players.length}</span>
                     <Legend />
                   </div>
-                  <SlotScale
-                    slot={slot}
-                    scale={scale}
-                    label={`Szukasz: ${slotLabel(search.date, search.start, search.end)}`}
-                  />
                   <ul className="rounded-lg bg-card shadow-card">
                     {players.map(({ entry, free }) => (
                       <PlayerRow
@@ -176,7 +168,6 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
                         player={entry.player}
                         free={free}
                         slot={slot}
-                        scale={scale}
                       />
                     ))}
                   </ul>

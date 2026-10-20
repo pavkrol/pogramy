@@ -4,7 +4,7 @@ import type { AvailablePlayer } from "@/api/search/queries";
 import { AvailabilityBar } from "@/shared/components/availability-bar";
 import { Avatar } from "@/shared/components/avatar";
 import { LEVEL_CODES, type PreferredSide } from "@/shared/lib/player";
-import type { Interval } from "@/shared/lib/time";
+import { formatRange, type Interval } from "@/shared/lib/time";
 
 const SIDE_TEXT: Record<PreferredSide, string> = {
   LEFT: "lewa strona",
@@ -27,10 +27,9 @@ interface PlayerRowProps {
   player: AvailablePlayer["player"];
   free: Interval[];
   slot?: Interval;
-  scale: Interval;
 }
 
-export const PlayerRow = ({ player, free, slot, scale }: PlayerRowProps) => {
+export const PlayerRow = ({ player, free, slot }: PlayerRowProps) => {
   const meta = [
     player.level && LEVEL_CODES[player.level],
     player.preferredSide && SIDE_TEXT[player.preferredSide],
@@ -51,7 +50,12 @@ export const PlayerRow = ({ player, free, slot, scale }: PlayerRowProps) => {
           <span className="text-body-sm text-muted-foreground">{meta.join(" · ")}</span>
         </span>
       </div>
-      <AvailabilityBar free={free} slot={slot} scale={scale} />
+      <div className="flex flex-col gap-1.5">
+        <span className="text-body-sm tabular-nums">
+          Wolne {free.map((interval) => formatRange(interval.start, interval.end)).join(", ")}
+        </span>
+        <AvailabilityBar free={free} slot={slot} />
+      </div>
     </li>
   );
 };

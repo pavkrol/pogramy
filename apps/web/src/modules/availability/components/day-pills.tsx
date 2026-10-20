@@ -10,7 +10,7 @@ export const DayPills = ({ weekdays, className }: { weekdays: number[]; classNam
         className={cn(
           "flex size-7 items-center justify-center rounded-full text-caption font-bold",
           weekdays.includes(index + 1)
-            ? "bg-secondary text-secondary-foreground"
+            ? "bg-availability-free text-foreground"
             : "text-muted-foreground ring-1 ring-border ring-inset",
         )}
       >

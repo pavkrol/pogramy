@@ -25,9 +25,3 @@ export interface Interval {
   start: number;
   end: number;
 }
-
-// One scale for a list of bars: from the earliest to the latest minute, in full hours.
-export const scaleFor = (intervals: Interval[]): Interval => ({
-  start: Math.floor(Math.min(...intervals.map((interval) => interval.start)) / 60) * 60,
-  end: Math.ceil(Math.max(...intervals.map((interval) => interval.end)) / 60) * 60,
-});
