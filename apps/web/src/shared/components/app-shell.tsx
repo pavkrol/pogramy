@@ -71,7 +71,7 @@ export const AppShell = ({ active, children }: AppShellProps) => {
   const onSignOut = useSignOutToStart();
 
   return (
-    <div className="lg:flex lg:h-dvh lg:gap-14 lg:p-4">
+    <div className="lg:flex lg:h-dvh lg:gap-10">
       <div className="hidden lg:flex">
         <Sidebar
           active={active}
@@ -81,7 +81,7 @@ export const AppShell = ({ active, children }: AppShellProps) => {
         />
       </div>
       <PinnedAccountMenu onSignOut={onSignOut} className="pt-14 lg:hidden" />
-      <div className="mx-auto w-full max-w-140 px-5 pt-14 pb-36 md:px-0 lg:mx-0 lg:max-w-none lg:flex-1 lg:overflow-y-auto lg:pt-8 lg:pr-10 lg:pb-10">
+      <div className="mx-auto w-full max-w-140 px-5 pt-14 pb-36 md:px-0 lg:mx-0 lg:max-w-none lg:flex-1 lg:overflow-y-auto lg:pt-10 lg:pr-8 lg:pb-10">
         {children}
       </div>
       <BottomNav active={active} />

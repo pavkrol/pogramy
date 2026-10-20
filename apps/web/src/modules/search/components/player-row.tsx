@@ -36,7 +36,7 @@ export const PlayerRow = ({ player, free, slot }: PlayerRowProps) => {
   ].filter(Boolean);
 
   return (
-    <li className="flex flex-col gap-2.5 p-4 not-last:border-b not-last:border-border">
+    <li className="flex flex-col gap-2.5 rounded-lg bg-card p-4 shadow-card">
       <div className="flex items-center gap-3">
         <Avatar className="size-11" />
         <span className="flex min-w-0 flex-col">

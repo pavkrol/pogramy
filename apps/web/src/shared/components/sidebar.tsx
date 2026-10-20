@@ -26,7 +26,7 @@ interface SidebarProps {
 }
 
 export const Sidebar = ({ active, name, email, onSignOut }: SidebarProps) => (
-  <aside className="flex h-full w-62 shrink-0 flex-col gap-7 rounded-xl bg-nav px-4 pt-7 pb-4 shadow-float">
+  <aside className="flex h-full w-58 shrink-0 flex-col gap-7 border-r border-border bg-nav px-3.5 pt-7 pb-4">
     <Wordmark className="px-2" />
     <nav aria-label="Główna nawigacja" className="flex flex-col gap-1">
       {LINKS.map(({ id, label, icon: Icon, to }) => (
@@ -36,7 +36,7 @@ export const Sidebar = ({ active, name, email, onSignOut }: SidebarProps) => (
           aria-current={id === active ? "page" : undefined}
           className={cn(
             buttonVariants({ variant: "nav" }),
-            id === active ? "bg-selected" : "font-semibold text-muted-foreground",
+            id === active ? "bg-secondary font-bold" : "font-semibold text-muted-foreground",
           )}
         >
           <Icon className="size-4.5" aria-hidden />

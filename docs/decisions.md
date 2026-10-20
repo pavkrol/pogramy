@@ -8,6 +8,14 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-072 · Flat desktop sidebar
+
+- **Date:** 2026-10-20
+- **Status:** accepted; changes the floating desktop sidebar
+- **Decision:** on desktop the sidebar is a flat column on the left edge, full height, `nav` background with a `border` line on the right, no rounding or shadow; the active item has the `secondary` background, as in the phone tab bar. Phones and tablets keep the floating tab bar.
+- **Reason:** the „Szukam gracza” mockups (FP3) drew it flat; a floating card next to floating content cards competed with them. The active item on `selected` looked the same as hover.
+- **Rejected options:** the floating sidebar card with `shadow-float`.
+
 ## D-071 · Available players search: local slot, several clubs, filters on the client
 
 - **Date:** 2026-10-15

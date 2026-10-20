@@ -72,6 +72,21 @@ const Legend = () => (
   </span>
 );
 
+const BarLegend = ({ hasSlot }: { hasSlot: boolean }) => (
+  <ul className="flex flex-wrap gap-x-4 gap-y-2 text-caption font-semibold text-muted-foreground">
+    <li className="flex items-center gap-1.5">
+      <span aria-hidden className="h-2.5 w-4.5 rounded-sm bg-availability-free" />
+      Ma wolne
+    </li>
+    {hasSlot && (
+      <li className="flex items-center gap-1.5">
+        <span aria-hidden className="h-2.5 w-4.5 rounded-sm bg-availability-slot" />
+        Twój termin
+      </li>
+    )}
+  </ul>
+);
+
 interface SlotSearchPageProps {
   playerId: string;
   params: SlotSearchParams;
@@ -160,7 +175,8 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
                     <span className="text-body-sm font-bold">Wyniki: {results.players.length}</span>
                     <Legend />
                   </div>
-                  <ul className="rounded-lg bg-card shadow-card">
+                  <BarLegend hasSlot={slot !== undefined} />
+                  <ul className="flex flex-col gap-2.5">
                     {players.map(({ entry, free }) => (
                       <PlayerRow
                         key={entry.player.id}

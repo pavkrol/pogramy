@@ -32,6 +32,7 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 - No exception to any rule in these files without asking first. Not for "a small thing", not because neighbouring code does it.
 - A change that touches more than three files, adds a pattern, a dependency or a screen: first write a short plan (files, approach, any rule it bends) and wait for approval.
 - UI: no control that does not work (e.g. a drag handle without swipe), no pre-filled values the player should choose, no explanatory copy or notes the design did not ask for.
+- A screen with a mockup is built as drawn. Before handover, screenshot it at phone, tablet and desktop next to the mockup boards and end the handover with `Differences from the mockup:` and a list, or `none`.
 - New dependency: its one-sentence justification goes into `docs/tech-stack.md` in the same change.
 - Before handing over, run what CI runs, without local `.env` files: `yarn install --immutable`, `yarn format:check`, `yarn lint`, `yarn typecheck`, `yarn test`, `yarn build`.
 - The handover message ends with `Deviations from CLAUDE.md:` and a list, or `none`. Never omit it.
