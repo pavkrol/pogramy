@@ -21,11 +21,7 @@ export const ErrorPage = ({ error }: { error: unknown }) => {
 
   const retry = async () => {
     setRetrying(true);
-    try {
-      await router.invalidate();
-    } finally {
-      setRetrying(false);
-    }
+    await router.invalidate().finally(() => setRetrying(false));
   };
 
   useEffect(() => {

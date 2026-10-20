@@ -29,16 +29,16 @@ packages/
 
 ## Web (`apps/web`)
 
-| Area       | Technology                                                                                                                                                     |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build      | Vite 8 (Rolldown)                                                                                                                                              |
-| UI runtime | React 19 + React Compiler (Babel preset through `@rolldown/plugin-babel`, D-056)                                                                               |
-| Routing    | TanStack Router (file-based)                                                                                                                                   |
-| Data       | TanStack Query + typed documents from codegen (`client-preset`, plain strings) sent with a small `fetch` wrapper                                               |
-| Components | shadcn/ui (Base UI)                                                                                                                                            |
-| Styling    | Tailwind CSS v4; theme generated from `packages/tokens/tokens.json` (design system), dark theme follows the system; Hanken Grotesk self-hosted (`@fontsource`) |
-| Forms      | React Hook Form + `@hookform/resolvers` (zod), schemas from `packages/validation`                                                                              |
-| Hosting    | Cloudflare (static SPA)                                                                                                                                        |
+| Area       | Technology                                                                                                                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Build      | Vite 8 (Rolldown)                                                                                                                                                                                                                                |
+| UI runtime | React 19 + React Compiler (Babel preset through `@rolldown/plugin-babel`, D-056); `@babel/core` stays on 7 — `babel-plugin-react-compiler` 1.0 is built on `@babel/types` 7 and under Babel 8 silently skips components with default prop values |
+| Routing    | TanStack Router (file-based)                                                                                                                                                                                                                     |
+| Data       | TanStack Query + typed documents from codegen (`client-preset`, plain strings) sent with a small `fetch` wrapper                                                                                                                                 |
+| Components | shadcn/ui (Base UI)                                                                                                                                                                                                                              |
+| Styling    | Tailwind CSS v4; theme generated from `packages/tokens/tokens.json` (design system), dark theme follows the system; Hanken Grotesk self-hosted (`@fontsource`)                                                                                   |
+| Forms      | React Hook Form + `@hookform/resolvers` (zod), schemas from `packages/validation`                                                                                                                                                                |
+| Hosting    | Cloudflare (static SPA)                                                                                                                                                                                                                          |
 
 Session: a cookie set by `api.<domain>` for the parent domain (same-site, also works on iOS).
 
