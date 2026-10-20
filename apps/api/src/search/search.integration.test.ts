@@ -178,11 +178,16 @@ describe("availablePlayers (GAME-01)", () => {
     ]);
   });
 
-  it("narrows the search to chosen clubs, but only the viewer's own", async () => {
+  it("narrows the search, friends included, to chosen clubs, but only the viewer's own", async () => {
     await t.db.playerClub.create({ data: { playerId: viewerId, clubId: clubB } });
     await createPlayer("Anna", [clubA]);
     await createPlayer("Olek", [clubB]);
+    const friendId = await createPlayer("Wiktor", [clubA]);
+    const [playerAId, playerBId] =
+      viewerId < friendId ? [viewerId, friendId] : [friendId, viewerId];
+    await t.db.friendship.create({ data: { playerAId, playerBId } });
     expect(await names({ clubIds: [clubB] })).toEqual(["Olek"]);
+    expect(await names({ clubIds: [clubA] })).toEqual(["Wiktor", "Anna"]);
 
     await t.db.playerClub.delete({
       where: { playerId_clubId: { playerId: viewerId, clubId: clubB } },

@@ -680,8 +680,8 @@ export type Query = {
   /** Admin only (ADM-04, ADM-05). */
   adminPlayer?: Maybe<AdminPlayer>;
   /**
-   * Players free for the whole slot at the given clubs, plus free friends and followed players from
-   * any club (GAME-01, D-001, D-036, D-071). Friends first, then followed players, then the rest,
+   * Players free for the whole slot at the viewer's clubs, plus free friends and followed players from
+   * any club; with clubIds only players of those clubs, friends included (GAME-01, D-001, D-036, D-071). Friends first, then followed players, then the rest,
    * each by name. Level, side and relationship filters are applied by the client.
    */
   availablePlayers: Array<AvailablePlayer>;

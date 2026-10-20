@@ -14,8 +14,8 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 - **Status:** accepted; details GAME-01 and D-070, clarifies D-001
 - **Decision:**
   - `availablePlayers` takes a day and local hours (`date`, `start`, `end`), with the same rules as a one-off window (D-068), instead of UTC instants; a slot of today must not have started (`SLOT_IN_PAST`),
-  - it takes `clubIds` instead of one club: all of the viewer's clubs by default, only their own; the club of a game invitation is chosen when inviting (GAME-03),
-  - a player matches when their recurring and one-off windows of that day together cover the whole slot; friends and followed players match from any club,
+  - it takes `clubIds` instead of one club: all of the viewer's clubs by default, only their own; the club of a game invitation is chosen when inviting (GAME-03). In the filters no club is ticked by default; ticking clubs narrows the search, and unticking the last one returns to all clubs,
+  - a player matches when their recurring and one-off windows of that day together cover the whole slot; without chosen clubs, friends and followed players match from any club; with chosen clubs only players of those clubs match, friends included,
   - left out: the viewer, blocks in both directions, players not onboarded, suspended or deleted, paused through that day (D-026), players with an accepted invitation overlapping the slot as invitee or inviter (D-016), and players who declined the viewer for an overlapping slot (D-034),
   - the result gives each player's free interval that day containing the slot, for the bar on the card; order: friends, followed players, the rest, each by name,
   - level, side and „Tylko znajomi i obserwowani" are filtered on the client, which also counts the results per option; the filter „Lewa" / „Prawa" includes players who play both sides.

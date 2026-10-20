@@ -108,7 +108,10 @@ export const availablePlayers = async (db: Db, viewerId: string, input: Availabl
         {
           OR: [
             { clubs: { some: { clubId: { in: clubIds } } } },
-            { id: { in: [...viewer.friendIds, ...viewer.followedIds] } },
+            // D-071: chosen clubs narrow friends and followed players too.
+            ...(input.clubIds
+              ? []
+              : [{ id: { in: [...viewer.friendIds, ...viewer.followedIds] } }]),
           ],
         },
         {
