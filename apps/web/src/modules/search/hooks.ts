@@ -1,14 +1,14 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
-import { availablePlayersQuery } from "@/api/search/queries";
+import { availablePlayersQuery, clubPlayersQuery } from "@/api/search/queries";
 
 import {
-  checkSlot,
   countOptions,
   filterPlayers,
   filtersOf,
-  type SlotSearchParams,
-} from "./lib/slot-search";
+  type PlayerFilterParams,
+} from "./lib/player-filters";
+import { checkSlot, type SlotSearchParams } from "./lib/slot-search";
 
 // GAME-01: validates the slot like the API, fetches once per slot and clubs, filters locally (D-071).
 export const useSlotResults = (params: SlotSearchParams) => {
@@ -28,5 +28,22 @@ export const useSlotResults = (params: SlotSearchParams) => {
     error: results.error,
     players: filterPlayers(all, filters),
     counts: search && results.data ? countOptions(all, filters) : undefined,
+  };
+};
+
+// GAME-02: fetches once per club choice, filters locally (D-073).
+export const useClubPlayerResults = (params: PlayerFilterParams) => {
+  const results = useQuery({
+    ...clubPlayersQuery(params.clubIds),
+    placeholderData: keepPreviousData,
+  });
+  const all = results.data ?? [];
+  const filters = filtersOf(params);
+
+  return {
+    isLoading: results.isLoading,
+    error: results.error,
+    players: filterPlayers(all, filters),
+    counts: results.data ? countOptions(all, filters) : undefined,
   };
 };

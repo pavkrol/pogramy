@@ -6,36 +6,33 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Chip } from "@/shared/ui/chip";
 
-import {
-  appliedFilterCount,
-  slotLabel,
-  type SlotSearchParams,
-  withoutFilters,
-} from "../lib/slot-search";
+import { appliedFilterCount, withoutFilters } from "../lib/player-filters";
+import { slotLabel, type SlotSearchParams } from "../lib/slot-search";
 
 const without = <T,>(values: T[] | undefined, value: T) => {
   const rest = (values ?? []).filter((item) => item !== value);
   return rest.length > 0 ? rest : undefined;
 };
 
-interface AppliedFiltersProps {
-  params: SlotSearchParams;
+// GAME-02 passes filters without a slot, so no slot chip shows.
+interface AppliedFiltersProps<P extends SlotSearchParams> {
+  params: P;
   clubs: Club[];
-  onParamsChange: (params: SlotSearchParams) => void;
+  onParamsChange: (params: P) => void;
   onOpenFilters?: () => void;
   // Desktop keeps the slot in the filter column, so it needs no chip.
   isSlotShown?: boolean;
   className?: string;
 }
 
-export const AppliedFilters = ({
+export const AppliedFilters = <P extends SlotSearchParams>({
   params,
   clubs,
   onParamsChange,
   onOpenFilters,
   isSlotShown = true,
   className,
-}: AppliedFiltersProps) => {
+}: AppliedFiltersProps<P>) => {
   const count = appliedFilterCount(params);
   const { date, start, end, isWholeDay } = params;
 

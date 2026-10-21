@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { groupRecurring, weekdaysLabel } from "./windows";
+import { groupRecurring } from "./windows";
 
 describe("groupRecurring (D-068)", () => {
   it("shows days with identical hours as one group, ordered by the first day", () => {
@@ -13,18 +13,5 @@ describe("groupRecurring (D-068)", () => {
       { ids: ["tue", "thu"], weekdays: [2, 4], start: 1080, end: 1260 },
       { ids: ["sat"], weekdays: [6], start: 540, end: 780 },
     ]);
-  });
-});
-
-describe("weekdaysLabel", () => {
-  it.each([
-    [[2, 4], "Wtorki i czwartki"],
-    [[6], "Soboty"],
-    [[1, 3, 5], "Poniedziałki, środy i piątki"],
-    [[5, 4, 3, 2, 1], "Od poniedziałku do piątku"],
-    [[7, 6], "Weekendy"],
-    [[1, 2, 3, 4, 5, 6, 7], "Codziennie"],
-  ])("%j → %s", (weekdays, label) => {
-    expect(weekdaysLabel(weekdays)).toBe(label);
   });
 });

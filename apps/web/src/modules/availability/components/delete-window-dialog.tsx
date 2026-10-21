@@ -2,11 +2,11 @@ import { useDeleteOneOffWindow, useDeleteRecurringWindows } from "@/api/availabi
 import { FAILURE } from "@/api/errors";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
 import { formatDayWithDate } from "@/shared/lib/dates";
+import { weekdaysLabel } from "@/shared/lib/recurring";
 import { formatRange } from "@/shared/lib/time";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
-import { weekdaysLabel } from "../lib/windows";
 import type { SavedWindow } from "./windows-list";
 
 const describe = (saved: SavedWindow) =>

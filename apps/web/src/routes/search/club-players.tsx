@@ -1,7 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ComingSoonPage } from "@/modules/search/pages/coming-soon-page";
+import { availabilityQuery } from "@/api/availability/queries";
+import {
+  parsePlayerFilterParams,
+  type PlayerFilterParams,
+} from "@/modules/search/lib/player-filters";
+import { ClubPlayersPage } from "@/modules/search/pages/club-players-page";
 
-const ClubPlayersRoute = () => <ComingSoonPage title="Do regularnej gry" useCase="GAME-02" />;
+const ClubPlayersRoute = () => {
+  const navigate = Route.useNavigate();
+  return (
+    <ClubPlayersPage
+      playerId={Route.useRouteContext().playerId}
+      params={Route.useSearch()}
+      onParamsChange={(search: PlayerFilterParams, isNewSearch = false) =>
+        void navigate({ search, replace: !isNewSearch })
+      }
+    />
+  );
+};
 
-export const Route = createFileRoute("/search/club-players")({ component: ClubPlayersRoute });
+export const Route = createFileRoute("/search/club-players")({
+  validateSearch: parsePlayerFilterParams,
+  loader: ({ context }) => context.queryClient.ensureQueryData(availabilityQuery(context.playerId)),
+  component: ClubPlayersRoute,
+});

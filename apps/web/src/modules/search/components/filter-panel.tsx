@@ -4,8 +4,7 @@ import type { Club } from "@/api/clubs/queries";
 import { LEVEL_CODES, SIDE_LABELS } from "@/shared/lib/player";
 import { Checkbox } from "@/shared/ui/checkbox";
 
-import { type countOptions, LEVELS, type PlayerFilters, SIDES } from "../lib/slot-search";
-import { type SlotDraft, SlotFields } from "./slot-fields";
+import { type countOptions, LEVELS, type PlayerFilters, SIDES } from "../lib/player-filters";
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <fieldset className="flex flex-col gap-1 border-t border-border pt-4 first:border-t-0 first:pt-0">
@@ -41,9 +40,8 @@ const toggled = <T,>(values: T[], value: T, isChecked: boolean) =>
   isChecked ? [...values, value] : values.filter((item) => item !== value);
 
 interface FilterPanelProps {
-  slot: SlotDraft;
-  onSlotChange: (slot: SlotDraft) => void;
-  slotError?: string;
+  // GAME-01 only: the day and hours; GAME-02 has no slot.
+  slotFields?: ReactNode;
   clubs: Club[];
   clubIds: string[];
   onClubIdsChange: (clubIds: string[]) => void;
@@ -53,9 +51,7 @@ interface FilterPanelProps {
 }
 
 export const FilterPanel = ({
-  slot,
-  onSlotChange,
-  slotError,
+  slotFields,
   clubs,
   clubIds,
   onClubIdsChange,
@@ -64,9 +60,7 @@ export const FilterPanel = ({
   counts,
 }: FilterPanelProps) => (
   <div className="flex flex-col gap-4">
-    <Section title="Termin">
-      <SlotFields slot={slot} onSlotChange={onSlotChange} error={slotError} />
-    </Section>
+    {slotFields !== undefined && <Section title="Termin">{slotFields}</Section>}
     <Section title="Kluby">
       {clubs.map((club) => (
         <Option

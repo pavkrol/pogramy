@@ -10,18 +10,13 @@ import { Button } from "@/shared/ui/button";
 
 import { AppliedFilters } from "../components/applied-filters";
 import { FilterPanel } from "../components/filter-panel";
-import { FiltersSheet } from "../components/filters-sheet";
-import { PlayerRow, RelationIcon } from "../components/player-row";
+import { SlotFiltersSheet } from "../components/filters-sheet";
+import { PlayerRow, RelationLegend } from "../components/player-row";
 import { SearchHeader } from "../components/search-header";
 import { type SlotDraft, SlotFields } from "../components/slot-fields";
 import { useSlotResults } from "../hooks";
-import {
-  checkSlot,
-  filtersOf,
-  type SlotSearchParams,
-  withClubIds,
-  withFilters,
-} from "../lib/slot-search";
+import { filtersOf, withClubIds, withFilters } from "../lib/player-filters";
+import { checkSlot, type SlotSearchParams } from "../lib/slot-search";
 
 const SLOT_IN_PAST = "Ten termin już się zaczął. Wybierz późniejszą godzinę.";
 
@@ -58,19 +53,6 @@ const SlotForm = ({ onSubmit }: { onSubmit: (slot: SlotDraft) => void }) => {
     </form>
   );
 };
-
-const Legend = () => (
-  <span className="flex gap-4 text-caption text-muted-foreground">
-    <span className="flex items-center gap-1.5">
-      <RelationIcon kind="friend" />
-      Znajomi
-    </span>
-    <span className="flex items-center gap-1.5">
-      <RelationIcon kind="followed" />
-      Obserwujesz
-    </span>
-  </span>
-);
 
 const BarLegend = ({ hasSlot }: { hasSlot: boolean }) => (
   <ul className="flex flex-wrap gap-x-4 gap-y-2 text-caption font-semibold text-muted-foreground">
@@ -119,9 +101,13 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
             className="hidden lg:block lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:pr-6 lg:pb-6"
           >
             <FilterPanel
-              slot={params}
-              onSlotChange={(next) => onParamsChange({ ...params, ...next })}
-              slotError={results.slotError}
+              slotFields={
+                <SlotFields
+                  slot={params}
+                  onSlotChange={(next) => onParamsChange({ ...params, ...next })}
+                  error={results.slotError}
+                />
+              }
               clubs={clubs}
               clubIds={params.clubIds ?? []}
               onClubIdsChange={(clubIds) => onParamsChange(withClubIds(params, clubIds))}
@@ -173,7 +159,7 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-body-sm font-bold">Wyniki: {results.players.length}</span>
-                    <Legend />
+                    <RelationLegend />
                   </div>
                   <BarLegend hasSlot={slot !== undefined} />
                   <ul className="flex flex-col gap-2.5">
@@ -193,7 +179,7 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
         </div>
       </main>
       {isFiltersOpen && (
-        <FiltersSheet
+        <SlotFiltersSheet
           params={params}
           clubs={clubs}
           onApply={(next) => onParamsChange(next, true)}

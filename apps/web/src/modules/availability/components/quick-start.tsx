@@ -1,9 +1,9 @@
 import { useSaveRecurringWindows } from "@/api/availability/mutations";
+import { DayPills } from "@/shared/components/day-pills";
 import { formatRange } from "@/shared/lib/time";
 import { Button } from "@/shared/ui/button";
 
 import { QUICK_STARTS } from "../lib/windows";
-import { DayPills } from "./day-pills";
 
 export const QuickStart = ({ playerId }: { playerId: string }) => {
   const saveRecurring = useSaveRecurringWindows(playerId);

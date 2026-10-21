@@ -1,4 +1,5 @@
 import { Star, Users } from "lucide-react";
+import type { ReactNode } from "react";
 
 import type { AvailablePlayer } from "@/api/search/queries";
 import { AvailabilityBar } from "@/shared/components/availability-bar";
@@ -23,39 +24,66 @@ export const RelationIcon = ({ kind }: { kind: "friend" | "followed" }) =>
     />
   );
 
-interface PlayerRowProps {
-  player: AvailablePlayer["player"];
-  free: Interval[];
-  slot?: Interval;
+export const RelationLegend = () => (
+  <span className="flex gap-4 text-caption text-muted-foreground">
+    <span className="flex items-center gap-1.5">
+      <RelationIcon kind="friend" />
+      Znajomi
+    </span>
+    <span className="flex items-center gap-1.5">
+      <RelationIcon kind="followed" />
+      Obserwujesz
+    </span>
+  </span>
+);
+
+interface PlayerSummaryProps {
+  player: Pick<
+    AvailablePlayer["player"],
+    "displayName" | "level" | "preferredSide" | "relationship" | "followedByMe"
+  >;
+  details?: ReactNode;
 }
 
-export const PlayerRow = ({ player, free, slot }: PlayerRowProps) => {
+// Shared top of the player cards in both searches.
+export const PlayerSummary = ({ player, details }: PlayerSummaryProps) => {
   const meta = [
     player.level && LEVEL_CODES[player.level],
     player.preferredSide && SIDE_TEXT[player.preferredSide],
   ].filter(Boolean);
 
   return (
-    <li className="flex flex-col gap-2.5 rounded-lg bg-card p-4 shadow-card">
-      <div className="flex items-center gap-3">
-        <Avatar className="size-11" />
-        <span className="flex min-w-0 flex-col">
-          <span className="flex items-center gap-1.5 text-body-lg">
-            {player.displayName}
-            {player.relationship === "FRIEND" && <RelationIcon kind="friend" />}
-            {player.relationship !== "FRIEND" && player.followedByMe && (
-              <RelationIcon kind="followed" />
-            )}
-          </span>
-          <span className="text-body-sm text-muted-foreground">{meta.join(" · ")}</span>
+    <div className="flex items-center gap-3">
+      <Avatar className="size-11" />
+      <span className="flex min-w-0 flex-col">
+        <span className="flex items-center gap-1.5 text-body-lg">
+          {player.displayName}
+          {player.relationship === "FRIEND" && <RelationIcon kind="friend" />}
+          {player.relationship !== "FRIEND" && player.followedByMe && (
+            <RelationIcon kind="followed" />
+          )}
         </span>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <span className="text-body-sm tabular-nums">
-          Wolne {free.map((interval) => formatRange(interval.start, interval.end)).join(", ")}
-        </span>
-        <AvailabilityBar free={free} slot={slot} />
-      </div>
-    </li>
+        <span className="text-body-sm text-muted-foreground">{meta.join(" · ")}</span>
+        {details}
+      </span>
+    </div>
   );
 };
+
+interface PlayerRowProps {
+  player: AvailablePlayer["player"];
+  free: Interval[];
+  slot?: Interval;
+}
+
+export const PlayerRow = ({ player, free, slot }: PlayerRowProps) => (
+  <li className="flex flex-col gap-2.5 rounded-lg bg-card p-4 shadow-card">
+    <PlayerSummary player={player} />
+    <div className="flex flex-col gap-1.5">
+      <span className="text-body-sm tabular-nums">
+        Wolne {free.map((interval) => formatRange(interval.start, interval.end)).join(", ")}
+      </span>
+      <AvailabilityBar free={free} slot={slot} />
+    </div>
+  </li>
+);

@@ -1,12 +1,13 @@
 import { Pencil, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { DayPills } from "@/shared/components/day-pills";
 import { formatDayWithDate } from "@/shared/lib/dates";
+import { weekdaysLabel } from "@/shared/lib/recurring";
 import { formatRange } from "@/shared/lib/time";
 import { Button } from "@/shared/ui/button";
 
-import { type OneOffWindowItem, type RecurringGroup, weekdaysLabel } from "../lib/windows";
-import { DayPills } from "./day-pills";
+import { type OneOffWindowItem, type RecurringGroup } from "../lib/windows";
 import type { WindowTarget } from "./window-dialog";
 
 interface WindowRowProps {

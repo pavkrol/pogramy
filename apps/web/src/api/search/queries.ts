@@ -1,4 +1,9 @@
-import { AvailablePlayersDocument, type AvailablePlayersQuery } from "@pogramy/graphql-client";
+import {
+  AvailablePlayersDocument,
+  type AvailablePlayersQuery,
+  ClubPlayersDocument,
+  type ClubPlayersQuery,
+} from "@pogramy/graphql-client";
 import { queryOptions, skipToken } from "@tanstack/react-query";
 
 import { toLocalTime } from "@/shared/lib/time";
@@ -6,6 +11,7 @@ import { toLocalTime } from "@/shared/lib/time";
 import { graphqlRequest } from "../client";
 
 export type AvailablePlayer = AvailablePlayersQuery["availablePlayers"][number];
+export type ClubPlayer = ClubPlayersQuery["clubPlayers"][number];
 
 export interface SlotSearch {
   date: string;
@@ -31,5 +37,14 @@ export const availablePlayersQuery = (search: SlotSearch | undefined) =>
             })
           ).availablePlayers
       : skipToken,
+    staleTime: 30_000,
+  });
+
+// GAME-02: no clubs = all of the viewer's clubs (D-073).
+export const clubPlayersQuery = (clubIds: string[] | undefined) =>
+  queryOptions({
+    queryKey: ["club-players", clubIds ?? null],
+    queryFn: async () =>
+      (await graphqlRequest(ClubPlayersDocument, { input: { clubIds } })).clubPlayers,
     staleTime: 30_000,
   });
