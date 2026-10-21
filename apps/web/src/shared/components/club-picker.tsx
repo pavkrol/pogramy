@@ -1,10 +1,11 @@
 import { MAX_CLUBS } from "@pogramy/validation";
-import { Check, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { FieldError as FormError } from "react-hook-form";
 
 import type { Club } from "@/api/clubs/queries";
 import { groupByCity, matchesSearch } from "@/shared/lib/clubs";
+import { Checkbox } from "@/shared/ui/checkbox";
 import { Chip } from "@/shared/ui/chip";
 import { FieldError } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
@@ -89,24 +90,15 @@ export const ClubPicker = ({ clubs, value: selected, onChange, error }: ClubPick
               const checked = selected.includes(club.id);
               return (
                 <li key={club.id} className="border-b border-border last:border-b-0">
-                  <label className="group relative flex min-h-16 items-center gap-3.5 px-4 py-2.5 has-disabled:opacity-40 has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-inset">
-                    <input
-                      type="checkbox"
-                      className="sr-only"
+                  <label className="flex min-h-16 items-center gap-3.5 px-4 py-2.5 has-disabled:opacity-40">
+                    <Checkbox
                       checked={checked}
                       disabled={!checked && limitReached}
                       aria-describedby={error ? "clubIds-error" : undefined}
-                      onChange={() => toggle(club.id)}
+                      onCheckedChange={() => toggle(club.id)}
+                      // The whole row dims when disabled, so the box itself stays opaque.
+                      className="data-disabled:opacity-100"
                     />
-                    <span
-                      aria-hidden
-                      className="flex size-6 shrink-0 items-center justify-center rounded-sm border-2 border-input group-has-checked:border-foreground group-has-checked:bg-foreground"
-                    >
-                      <Check
-                        className="hidden size-4 text-card group-has-checked:block"
-                        strokeWidth={3}
-                      />
-                    </span>
                     <span className="flex min-w-0 flex-col gap-0.5">
                       <span className="text-body font-bold">{club.name}</span>
                       {club.address && (

@@ -35,13 +35,15 @@ erDiagram
     Player ||--o{ Invitation : "is invited"
     Club ||--o{ Invitation : "venue"
     Invitation |o--o| Invitation : "rescheduled as"
-    Invitation ||--o{ Message : "thread"
+    Player ||--o{ Conversation : "takes part (2)"
+    Conversation ||--o{ Message : "messages"
+    Conversation ||--o{ Invitation : "shows"
     Player ||--o{ Message : "writes"
     Invitation ||--o{ AttendanceCheck : "0..2 ratings"
 
     Player ||--o{ Report : "reports"
     Player ||--o{ Report : "is reported"
-    Report }o--o| Invitation : "from thread"
+    Report }o--o| Conversation : "from conversation"
     Report }o--o| AttendanceCheck : "no-show dispute"
 
     Player {
@@ -139,6 +141,10 @@ erDiagram
         datetime closedAt "optional"
         enum cancellationSticker "optional, D-050"
     }
+    Conversation {
+        uuid id PK
+        datetime lastActivityAt
+    }
     Message {
         uuid id PK
         string body
@@ -204,7 +210,8 @@ A player matches a search for a slot and a club when they declared that club (or
 | Entity            | What it is                                                      | Cardinality and rules                                                                                                                                                                                                                                            |
 | ----------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Invitation`      | A game invitation for a slot (`slotStart`–`slotEnd`) at a club. | Exactly 1 inviter, 1 invitee (different players), 1 club. The club is agreed between the players; the app does not book courts (D-005, D-036). Previous invitation 0..1 and next 0..1 — the reschedule chain (D-035). Statuses and reasons: `state-diagrams.md`. |
-| `Message`         | A message in an invitation thread (D-021).                      | Belongs to 1 invitation; the author is one of its two parties. The thread of a chain = messages of all invitations in the chain. The body is deleted 90 days after the chain's last slot ends, and at once when the author deletes their account (D-048).        |
+| `Conversation`    | A one-to-one conversation between two players (D-074).          | Exactly 2 players, at most one conversation per pair; created by the first message or the first game invitation between them. Game invitations between the two show in it. Read-only for both after a block (D-020).                                             |
+| `Message`         | A message in a conversation (D-074).                            | Belongs to 1 conversation; the author is one of its two players. Deleted at once when the author deletes their account; how long bodies are kept otherwise is open (D-048, D-074).                                                                               |
 | `AttendanceCheck` | A post-game rating (D-031).                                     | 0..2 per invitation, at most one of each `kind`. Who rates whom follows from `kind` and the invitation's parties, so there are no separate links to a player. `attended` only for `inviterRatesInvitee`.                                                         |
 
 `Invitation.reason`: `byInvitee`, `slotTaken` (for `declined`); `byInviter`, `byInvitee`, `slotFilled`, `rescheduled`, `blocked`, `accountClosed` (for `cancelled`).
@@ -215,9 +222,9 @@ A player matches a search for a slot and a club when they declared that club (or
 
 ### Safety
 
-| Entity   | What it is                                           | Cardinality and rules                                                                                                                                                                                                                                         |
-| -------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Report` | A player report or a no-show dispute (D-020, D-032). | Submitted by 1 player, about 1 player. Optionally points to an invitation (report from a thread) or a rating (`noShowDispute`). A report from a thread stores a copy of the thread at the time of the report; deleted 12 months after it is resolved (D-048). |
+| Entity   | What it is                                           | Cardinality and rules                                                                                                                                                                                                                                              |
+| -------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Report` | A player report or a no-show dispute (D-020, D-032). | Submitted by 1 player, about 1 player. Optionally points to a conversation (report from a conversation) or a rating (`noShowDispute`). A report from a conversation stores a copy of it at the time of the report; deleted 12 months after it is resolved (D-048). |
 
 ## Derived values (not stored)
 
@@ -234,5 +241,5 @@ A player matches a search for a slot and a club when they declared that club (or
 
 ## Open
 
-1. **`Referral` expiry** (D-014), **messages of a deleted player** (D-019), **report categories** and **whether a suspended player sees the reason** (D-020) — fields marked as open.
+1. **`Referral` expiry** (D-014), **messages of a deleted player** (D-019), **message retention in conversations** (D-074), **report categories** and **whether a suspended player sees the reason** (D-020) — fields marked as open.
 2. **Grouping clubs by area** (later) — `Club.city` holds the real locality, so clubs just outside a city (e.g. Pruszcz Gdański for Gdańsk, Piaseczno for Warszawa) do not show up under it. Candidates: an area (agglomeration) on `Club`, and approximate club coordinates to list clubs by distance from the city the player picks in a filter — not from the player's own location.

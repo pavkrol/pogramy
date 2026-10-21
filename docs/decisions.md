@@ -8,6 +8,22 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-074 · Conversations between players („Wiadomości”)
+
+- **Date:** 2026-10-21
+- **Status:** accepted; brings chat into v1 (it was out of scope in `product-scope.md`) and supersedes the invitation thread of D-021; to be built after GAME-03
+- **Decision:**
+  - two players have at most one conversation („rozmowa”), one to one; it starts with the first message or the first game invitation between them,
+  - a player can write first to anyone they can see in the searches: players of their clubs, friends and followed players (D-071, D-073); the other party can always reply. Never across a block: after a block nobody can write in the conversation,
+  - game invitations between the two appear in the conversation as cards with their status and actions; the conversation replaces the invitation thread and does not become read-only after the slot,
+  - a new navigation item „Wiadomości” ("Messages") lists the player's conversations, newest activity first, with unread ones marked and an unread mark on the item,
+  - text only, no group conversations and no attachments,
+  - delivery as planned for the thread: push for a new message (grouped, D-047), polling every few seconds on an open conversation, refetch on return to the app; no WebSockets,
+  - reporting from a conversation sends its content with the report (SEC-02); messages count towards the mutation rate limits (SR-API-04).
+- **Reason:** looking for a regular partner (GAME-02) needs a way to talk before there is a slot to invite to. One conversation per pair keeps invitations and talk with the same person in one place, so the list in „Wiadomości” stays simple.
+- **Rejected options:** chat only with friends (a stranger from the club could not be asked about playing regularly); a conversation opened only by an invitation or a friendship (no first message „from scratch”); separate invitation threads and chats (two places to talk to the same person); group conversations; WebSockets in v1.
+- **To clarify:** a limit on messages to someone who has not replied yet (protection against spam and harassment); message length limit; how long message bodies are kept, since the 90 days after the last slot of D-048 no longer fit an open conversation; screens and copy (mockups after GAME-03).
+
 ## D-073 · Club players list (GAME-02): recurring windows, no paging
 
 - **Date:** 2026-10-21
@@ -589,7 +605,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-021 · Thread in a game invitation; chat with friends out of v1
 
 - **Date:** 2026-09-22
-- **Status:** accepted
+- **Status:** superseded by D-074 (thread and chat); post-game reactions stay after MVP
 - **Decision:**
   - each game invitation has a message thread between the inviter and the invitee,
   - the thread becomes read-only after the slot ends and after the invitation is declined, cancelled or expires,

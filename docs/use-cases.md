@@ -63,15 +63,15 @@ Inviter and Invitee are roles of the same account, not separate users.
 | GAME-03 | Send a game invitation          | Inviter          | From available players or from a profile, also for a slot outside the invitee's availability. Many invitations for the same slot (D-022). After a decline, the same player cannot be invited again for an overlapping slot (D-034).                                                                                                                                                                                                                                                                                                              |
 | GAME-04 | Accept a game invitation        | Invitee          | Takes the slot out of the invitee's availability and declines their overlapping invitations (D-016, D-027). Scenario below.                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | GAME-05 | Decline a game invitation       | Invitee          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| GAME-06 | Cancel a game invitation        | Inviter, Invitee | Either party, until the slot starts. Returns the slot to availability; no effect on attendance in MVP (D-028). Optional sticker from a fixed list, shown to the other party in the push and the thread (D-050). Cancelling an accepted invitation 12 h or more before the slot counts towards „Zwykle odwołuje z dużym wyprzedzeniem" (D-049).                                                                                                                                                                                                   |
+| GAME-06 | Cancel a game invitation        | Inviter, Invitee | Either party, until the slot starts. Returns the slot to availability; no effect on attendance in MVP (D-028). Optional sticker from a fixed list, shown to the other party in the push and the conversation (D-050, D-074). Cancelling an accepted invitation 12 h or more before the slot counts towards „Zwykle odwołuje z dużym wyprzedzeniem" (D-049).                                                                                                                                                                                      |
 | GAME-07 | Team complete — cancel the rest | Inviter          | Cancels pending invitations for the same club and identical slot with reason `slotFilled` (D-022, D-034, D-040). Scenario below.                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| GAME-08 | Write in the invitation thread  | Inviter, Invitee | Read-only after the slot and after the invitation is closed (D-021).                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| GAME-08 | Write in the invitation thread  | Inviter, Invitee | Replaced by the conversation between the two players: MSG-02 (D-074).                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | GAME-09 | View the „Terminarz” screen     | Player           | „Terminarz” ("Schedule"): one week Monday–Sunday with navigation up to 8 weeks ahead; per day a 6:00–24:00 bar with the player's free hours, arranged games and invitations awaiting a response, plus their cards and the forgotten partner reminder (D-055, D-069).                                                                                                                                                                                                                                                                             |
 | GAME-10 | Rate the invitee after the slot | Inviter          | Showed up / didn't, level consistent with what was declared (D-004, D-031).                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | GAME-11 | View game history               | Player           | From accepted invitations.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | GAME-12 | Rate the inviter's level        | Invitee          | Level only; cancelled if the invitee is marked as absent (D-031).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | GAME-13 | Dispute a no-show rating        | Invitee          | From the notification, „To pomyłka" ("That's a mistake") → report to the admin (D-032).                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| GAME-14 | Reschedule an invitation        | Inviter          | Pending or accepted, until the slot starts. Old → `cancelled` (`rescheduled`), new `pending`; an accepted one must be accepted again; the thread carries over (D-035). The invitee asks for a change in the thread.                                                                                                                                                                                                                                                                                                                              |
+| GAME-14 | Reschedule an invitation        | Inviter          | Pending or accepted, until the slot starts. Old → `cancelled` (`rescheduled`), new `pending`; an accepted one must be accepted again; both stay in the same conversation (D-035, D-074). The invitee asks for a change in the conversation.                                                                                                                                                                                                                                                                                                      |
 
 ### Relationships (REL)
 
@@ -92,12 +92,23 @@ Inviter and Invitee are roles of the same account, not separate users.
 | REF-03 | Sign up from a link                  | Guest  | Extends ACC-01; at the end „Dodać <osoba> do znajomych?" ("Add <person> as a friend?") (D-014). |
 | REF-04 | Open a link with an existing account | Player | The question "Add <person> as a friend?" (D-023).                                               |
 
+### Messages (MSG)
+
+To be built after GAME-03 (D-074).
+
+| ID     | Use case                            | Actor  | Notes                                                                                                                                              |
+| ------ | ----------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MSG-01 | Start a conversation                | Player | From a player card in the searches or a profile, with a player of the viewer's clubs, a friend or a followed player; never across a block (D-074). |
+| MSG-02 | Write in a conversation             | Player | One to one, text only. Game invitations between the two appear in the conversation as cards; push for a new message (D-047, D-074).                |
+| MSG-03 | View messages („Wiadomości”)        | Player | Conversations, newest activity first, unread ones marked; the navigation item shows that something is unread (D-074).                              |
+| MSG-04 | Block or report from a conversation | Player | Opens SEC-01 or SEC-02; after a block nobody can write in the conversation (D-020, D-074).                                                         |
+
 ### Safety (SEC)
 
 | ID     | Use case                  | Actor  | Notes                                                                                                                                                                                                      |
 | ------ | ------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | SEC-01 | Block or unblock a player | Player | The blocked player is not told about the block; removes relationships and cancels pending and accepted invitations between the two, with an "invitation cancelled" push to the other party (D-020, D-037). |
-| SEC-02 | Report a player           | Player | From a profile or a thread; a report from a thread includes its content (D-020).                                                                                                                           |
+| SEC-02 | Report a player           | Player | From a profile or a conversation; a report from a conversation includes its content (D-020, D-074).                                                                                                        |
 
 ### Admin panel (ADM)
 
@@ -174,7 +185,6 @@ flowchart LR
     GAME05(["GAME-05 Decline invitation"])
     GAME06(["GAME-06 Cancel invitation"])
     GAME07(["GAME-07 Team complete"])
-    GAME08(["GAME-08 Write in thread"])
     GAME10(["GAME-10 Rate the invitee"])
     GAME12(["GAME-12 Rate the inviter's level"])
     GAME13(["GAME-13 Dispute a no-show"])
@@ -189,14 +199,12 @@ flowchart LR
     Inviter --- GAME07
     Inviter --- GAME06
     Inviter --- GAME14
-    Inviter --- GAME08
     Inviter --- GAME10
     GAME03 -.->|«extend»| GAME01
 
     Invitee --- GAME04
     Invitee --- GAME05
     Invitee --- GAME06
-    Invitee --- GAME08
     Invitee --- GAME12
     Invitee --- GAME13
 
@@ -250,6 +258,27 @@ flowchart LR
     REF03 -.->|«extend»| REL01
 ```
 
+### Messages
+
+```mermaid
+flowchart LR
+    Player["👤 Player"]
+
+    MSG01(["MSG-01 Start a conversation"])
+    MSG02(["MSG-02 Write in a conversation"])
+    MSG03(["MSG-03 View messages"])
+    MSG04(["MSG-04 Block or report"])
+    PRO03(["PRO-03 View a player's profile"])
+    GAME03(["GAME-03 Send a game invitation"])
+
+    Player --- MSG01
+    Player --- MSG02
+    Player --- MSG03
+    MSG01 -.->|«extend»| PRO03
+    MSG04 -.->|«extend»| MSG02
+    GAME03 -.->|«include»| MSG02
+```
+
 ### Admin panel
 
 ```mermaid
@@ -278,7 +307,7 @@ flowchart LR
 
 - **Preconditions:** the invitation is `pending`, the slot has not started, the players do not block each other.
 - **Main scenario:**
-  1. The invitee opens the invitation (from a push or from the „Terminarz” screen) and sees the inviter's profile, the slot, the club and the thread.
+  1. The invitee opens the invitation (from a push or from the „Terminarz” screen) and sees the inviter's profile, the slot, the club and the conversation with the inviter (D-074).
   2. They choose "Accept".
   3. In one transaction the system sets the status to `accepted`, takes the slot out of the invitee's availability and declines their other pending invitations for an overlapping slot (`declined`, reason `slotTaken`) (D-027).
   4. The inviter gets a push (and an email); inviters of the declined invitations get a push saying the player is already busy.
@@ -299,7 +328,7 @@ flowchart LR
 
 ## Business rules
 
-- A game invitation is not edited in place. Rescheduling (inviter only, until the slot starts) cancels the old invitation with reason `rescheduled` and creates a new `pending` one with the same thread (D-035).
+- A game invitation is not edited in place. Rescheduling (inviter only, until the slot starts) cancels the old invitation with reason `rescheduled` and creates a new `pending` one in the same conversation (D-035, D-074).
 - After a decline (`byInvitee`) the same inviter cannot invite the same player again for an overlapping slot (D-034).
 - Inviting for a slot outside the invitee's availability is allowed (D-034).
 - Availability windows apply to all of a player's clubs; availability is not split per club (D-036).

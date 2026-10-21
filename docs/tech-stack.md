@@ -89,7 +89,7 @@ Implementation: Better Auth (core + `magicLink` and `expo` plugins), mounted in 
 
 ## Real-time data
 
-**MVP without WebSockets.** New message → push → the app invalidates the query. On an open invitation screen, polling every ~5 s. Refetch when returning to the app.
+**MVP without WebSockets.** New message → push → the app invalidates the query. On an open conversation, polling every ~5 s (D-074). Refetch when returning to the app.
 
 **After MVP:** GraphQL subscriptions (`graphql-ws`) + `LISTEN/NOTIFY` in Postgres.
 
@@ -101,7 +101,7 @@ Implementation: Better Auth (core + `magicLink` and `expo` plugins), mounted in 
 | Game invitation accepted or declined                         | push (+ email on acceptance) | immediately                                                                                                                                                                |
 | Game invitation cancelled                                    | push                         | immediately                                                                                                                                                                |
 | Game invitation rescheduled (D-035)                          | push ("Time changed")        | immediately                                                                                                                                                                |
-| New message in an invitation (preview ~100 chars, D-047)     | push (grouped)               | immediately, at most one per few minutes                                                                                                                                   |
+| New message in a conversation (preview ~100 chars, D-047)    | push (grouped)               | immediately, at most one per few minutes                                                                                                                                   |
 | Arranged game reminder                                       | push (both parties)          | 2 h before the slot starts                                                                                                                                                 |
 | Post-game rating (both parties, D-031)                       | push                         | right after the slot ends, at any time of day (D-033); one reminder, then it expires                                                                                       |
 | Marked as absent (with the "That's a mistake" action, D-032) | push                         | immediately after the rating                                                                                                                                               |
