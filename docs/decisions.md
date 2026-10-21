@@ -8,6 +8,20 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-073 · Club players list (GAME-02): recurring windows, no paging
+
+- **Date:** 2026-10-21
+- **Status:** accepted; settles the open points of D-025 and details GAME-02 of D-070
+- **Decision:**
+  - „Do regularnej gry” is its own page (`/search/club-players`) with the GAME-01 filters except „Termin”: clubs, level, side, „Tylko znajomi i obserwowani”; no weekday filter,
+  - `clubPlayers` takes `clubIds` with the rules of D-071: all of the viewer's clubs by default, only their own; with no club chosen friends and followed players from any club are added, with chosen clubs only players of those clubs,
+  - each player comes with their public profile, clubs and recurring windows; one-off windows are not shown (D-070). Paused players stay on the list with their windows (D-026),
+  - order: players with recurring windows first (friends, followed players, the rest, each by name), then players without recurring windows, shown as „Bez stałych terminów” ("No regular times"),
+  - no paging: the whole list comes at once, so the client can filter and count like in GAME-01,
+  - the API batches `Player` fields (clubs, relationship, following) per request with `dataloader`, and the viewer's friends, follows and blocks are read once per request and shared by the search and the loaders; a list of 60 players went from about 190 queries to 14.
+- **Reason:** v1 expects at most about 1000 players in total, and a viewer rarely has clubs in several cities, so a list without paging stays small. One query per field instead of one per player keeps list responses fast on the hosted database, where every query pays network latency.
+- **Rejected options:** paging with filters in the API (needs a query per filter change and separate counts); a hard cap on the list (silently cuts it); a weekday filter (not needed at this size); hiding players without recurring windows (GAME-02 is also for discovering players); preloading `Player` fields in each service (every future list would have to repeat it).
+
 ## D-072 · Flat desktop sidebar
 
 - **Date:** 2026-10-20
@@ -541,7 +555,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
   - swipe, regular-partner matching and other ways of browsing (outside my clubs, by name) come back when clubs have more users.
 - **Reason:** the scope covered only searching for a slot, and the original need — discovering players and finding a regular partner — had disappeared from it. The list is in practice "available players" without a time window, so it is cheap. With few players, swipe runs out after a few cards, adds a third relationship ("match") next to friends and follows, and needs a matching order, i.e. an algorithm.
 - **Rejected options:** swipe in v1; swipe as the way to choose whom to invite for a slot (one card at a time is too slow for last-minute searches).
-- **To clarify:** list order (no algorithm, e.g. last activity); filters (e.g. side).
+- **To clarify:** ~~list order (no algorithm, e.g. last activity); filters (e.g. side)~~ — resolved in D-073.
 
 ## D-024 · Onboarding when creating a profile
 

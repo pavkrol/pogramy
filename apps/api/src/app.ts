@@ -11,6 +11,7 @@ import { createEmailSender, type EmailSender } from "./email/email.js";
 import type { Env } from "./env.js";
 import type { GraphQLContext } from "./graphql/context.js";
 import { createFormatError } from "./graphql/errors.js";
+import { createLoaders } from "./graphql/loaders.js";
 import { requireSession } from "./graphql/require-session.js";
 import { resolvers } from "./graphql/resolvers.js";
 import { typeDefs } from "./graphql/type-defs.js";
@@ -72,7 +73,8 @@ export const buildApp = async (
       const player = session?.user;
       // A surviving session of a suspended or deleted player counts as signed out (SR-AUTH-11).
       const active = player && !player.suspendedAt && !player.deletedAt;
-      return { db, viewerId: active ? player.id : null };
+      const viewerId = active ? player.id : null;
+      return { db, viewerId, loaders: createLoaders(db, viewerId) };
     },
   });
 

@@ -14,6 +14,18 @@ export const playerClubs = (db: Db, playerId: string) =>
     orderBy: { name: "asc" },
   });
 
+// One query for a whole list of players, in the order of `playerIds`.
+export const clubsOfPlayers = async (db: Db, playerIds: readonly string[]) => {
+  const rows = await db.playerClub.findMany({
+    where: { playerId: { in: [...playerIds] }, club: { active: true } },
+    include: { club: true },
+    orderBy: { club: { name: "asc" } },
+  });
+  return playerIds.map((playerId) =>
+    rows.filter((row) => row.playerId === playerId).map((row) => row.club),
+  );
+};
+
 // D-064: every declared club exists and is active.
 export const ensureActiveClubs = async (tx: Tx, clubIds: string[]) => {
   const activeCount = await tx.club.count({ where: { id: { in: clubIds }, active: true } });

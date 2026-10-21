@@ -4,16 +4,21 @@ type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
-/**
- * The slot follows the one-off window rules (D-068). Without start and end: the whole day. Without
- * clubIds: all of the viewer's clubs.
- */
 export type AvailablePlayersInput = {
   /** Only the viewer's own clubs. */
   clubIds?: Array<string | number> | null | undefined;
   date: string;
   end?: string | null | undefined;
   start?: string | null | undefined;
+};
+
+/**
+ * The slot follows the one-off window rules (D-068). Without start and end: the whole day. Without
+ * clubIds: all of the viewer's clubs.
+ */
+export type ClubPlayersInput = {
+  /** Only the viewer's own clubs. */
+  clubIds?: Array<string | number> | null | undefined;
 };
 
 export type CompleteOnboardingInput = {
@@ -133,6 +138,13 @@ export type AvailablePlayersQueryVariables = Exact<{
 
 
 export type AvailablePlayersQuery = { availablePlayers: Array<{ player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship: Relationship | null, followedByMe: boolean }, free: Array<{ start: string, end: string }> }> };
+
+export type ClubPlayersQueryVariables = Exact<{
+  input: ClubPlayersInput;
+}>;
+
+
+export type ClubPlayersQuery = { clubPlayers: Array<{ player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship: Relationship | null, followedByMe: boolean, clubs: Array<{ id: string, name: string }> }, recurringWindows: Array<{ weekday: number, start: string, end: string }> }> };
 
 export class TypedDocumentString<TResult, TVariables>
   extends String
@@ -381,3 +393,26 @@ export const AvailablePlayersDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<AvailablePlayersQuery, AvailablePlayersQueryVariables>;
+export const ClubPlayersDocument = new TypedDocumentString(`
+    query ClubPlayers($input: ClubPlayersInput!) {
+  clubPlayers(input: $input) {
+    player {
+      id
+      displayName
+      level
+      preferredSide
+      relationship
+      followedByMe
+      clubs {
+        id
+        name
+      }
+    }
+    recurringWindows {
+      weekday
+      start
+      end
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ClubPlayersQuery, ClubPlayersQueryVariables>;

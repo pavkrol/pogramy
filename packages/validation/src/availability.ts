@@ -66,6 +66,11 @@ export const saveOneOffWindowSchema = z
   })
   .refine(longEnough, LONG_ENOUGH);
 
+// GAME-02, D-073: no clubs = all of the viewer's clubs.
+export const clubPlayersSchema = z.object({
+  clubIds: z.array(z.uuid()).min(1, "Wybierz co najmniej jeden klub").max(MAX_CLUBS).nullish(),
+});
+
 // GAME-01, D-071: one-off window rules; no hours = whole day, no clubs = all of the viewer's clubs.
 export const availablePlayersSchema = z
   .object({
@@ -92,3 +97,4 @@ export const windowIdsSchema = z.array(z.uuid()).min(1).max(7);
 export type SaveRecurringWindowsInput = z.infer<typeof saveRecurringWindowsSchema>;
 export type SaveOneOffWindowInput = z.infer<typeof saveOneOffWindowSchema>;
 export type AvailablePlayersInput = z.infer<typeof availablePlayersSchema>;
+export type ClubPlayersInput = z.infer<typeof clubPlayersSchema>;

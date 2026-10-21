@@ -14,3 +14,25 @@ query AvailablePlayers($input: AvailablePlayersInput!) {
     }
   }
 }
+
+query ClubPlayers($input: ClubPlayersInput!) {
+  clubPlayers(input: $input) {
+    player {
+      id
+      displayName
+      level
+      preferredSide
+      relationship
+      followedByMe
+      clubs {
+        id
+        name
+      }
+    }
+    recurringWindows {
+      weekday
+      start
+      end
+    }
+  }
+}

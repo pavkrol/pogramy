@@ -1,39 +1,59 @@
 import type { Db } from "../db.js";
 import type { Relationship } from "../graphql/generated/resolvers-types.js";
 
-// Null for the viewer's own profile (schema.graphql, Player.relationship).
-export const relationshipOf = async (
-  db: Db,
-  viewerId: string,
-  playerId: string,
-): Promise<Relationship | null> => {
-  if (viewerId === playerId) {
-    return null;
-  }
-  // Friendships are stored once, with the smaller id first.
-  const [playerAId, playerBId] = viewerId < playerId ? [viewerId, playerId] : [playerId, viewerId];
-  const [friendship, request] = await Promise.all([
-    db.friendship.findUnique({
-      where: { playerAId_playerBId: { playerAId, playerBId } },
-    }),
-    db.friendRequest.findFirst({
-      where: {
-        status: "PENDING",
-        OR: [
-          { senderId: viewerId, receiverId: playerId },
-          { senderId: playerId, receiverId: viewerId },
-        ],
-      },
-    }),
+export interface ViewerRelations {
+  friendIds: Set<string>;
+  followedIds: Set<string>;
+  blockedIds: string[];
+}
+
+// Read once per request and shared by the searches and the Player field loaders.
+export const viewerRelations = async (db: Db, viewerId: string): Promise<ViewerRelations> => {
+  const [friendships, follows, blocks] = await Promise.all([
+    db.friendship.findMany({ where: { OR: [{ playerAId: viewerId }, { playerBId: viewerId }] } }),
+    db.follow.findMany({ where: { followerId: viewerId } }),
+    db.block.findMany({ where: { OR: [{ blockerId: viewerId }, { blockedId: viewerId }] } }),
   ]);
-  if (friendship) {
-    return "FRIEND";
-  }
-  if (!request) {
-    return "NONE";
-  }
-  return request.senderId === viewerId ? "FRIEND_REQUEST_SENT" : "FRIEND_REQUEST_RECEIVED";
+  return {
+    friendIds: new Set(
+      friendships.map((f) => (f.playerAId === viewerId ? f.playerBId : f.playerAId)),
+    ),
+    followedIds: new Set(follows.map((follow) => follow.followedId)),
+    blockedIds: blocks.map((block) =>
+      block.blockerId === viewerId ? block.blockedId : block.blockerId,
+    ),
+  };
 };
 
-export const isFollowedBy = async (db: Db, viewerId: string, playerId: string) =>
-  (await db.follow.count({ where: { followerId: viewerId, followedId: playerId } })) > 0;
+// One query for a whole list of players, in the order of `playerIds`.
+// Null for the viewer's own profile (schema.graphql, Player.relationship).
+export const relationshipsOf = async (
+  db: Db,
+  viewerId: string,
+  relations: ViewerRelations,
+  playerIds: readonly string[],
+): Promise<(Relationship | null)[]> => {
+  const ids = [...playerIds];
+  const requests = await db.friendRequest.findMany({
+    where: {
+      status: "PENDING",
+      OR: [
+        { senderId: viewerId, receiverId: { in: ids } },
+        { receiverId: viewerId, senderId: { in: ids } },
+      ],
+    },
+  });
+  return ids.map((playerId) => {
+    if (playerId === viewerId) {
+      return null;
+    }
+    if (relations.friendIds.has(playerId)) {
+      return "FRIEND";
+    }
+    const request = requests.find((r) => r.senderId === playerId || r.receiverId === playerId);
+    if (!request) {
+      return "NONE";
+    }
+    return request.senderId === viewerId ? "FRIEND_REQUEST_SENT" : "FRIEND_REQUEST_RECEIVED";
+  });
+};

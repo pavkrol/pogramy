@@ -227,6 +227,19 @@ type AvailablePlayer {
   free: [FreeTime!]!
 }
 
+type ClubPlayer {
+  player: Player!
+  "Recurring windows only, by weekday and start; never one-off windows (SR-PRIV-08)."
+  recurringWindows: [WeeklyTime!]!
+}
+
+type WeeklyTime {
+  "ISO weekday: 1 = Monday … 7 = Sunday."
+  weekday: Int!
+  start: LocalTime!
+  end: LocalTime!
+}
+
 type FreeTime {
   start: LocalTime!
   end: LocalTime!
@@ -375,11 +388,6 @@ type GameHistoryPage {
   nextCursor: String
 }
 
-type PlayerPage {
-  players: [Player!]!
-  nextCursor: String
-}
-
 # ─── Relationships and invite links ───────────────────────────────────────────
 
 type FriendRequests {
@@ -471,8 +479,11 @@ type Query {
   """
   availablePlayers(input: AvailablePlayersInput!): [AvailablePlayer!]!
 
-  "Players who declared this club, without a time filter (GAME-02)."
-  clubPlayers(clubId: ID!, first: Int = 20, after: String): PlayerPage!
+  """
+  Players of the viewer's clubs with their recurring windows, without a time filter (GAME-02).
+  With no clubIds, friends and followed players from any club are added (D-073).
+  """
+  clubPlayers(input: ClubPlayersInput!): [ClubPlayer!]!
 
   "A player's public profile (PRO-03)."
   player(id: ID!): Player
@@ -501,6 +512,11 @@ type Query {
 The slot follows the one-off window rules (D-068). Without start and end: the whole day. Without
 clubIds: all of the viewer's clubs.
 """
+input ClubPlayersInput {
+  "Only the viewer's own clubs."
+  clubIds: [ID!]
+}
+
 input AvailablePlayersInput {
   date: Date!
   start: LocalTime

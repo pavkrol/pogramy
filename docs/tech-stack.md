@@ -58,18 +58,19 @@ Session: a cookie set by `api.<domain>` for the parent domain (same-site, also w
 
 ## API (`apps/api`)
 
-| Area            | Technology                                                                                          |
-| --------------- | --------------------------------------------------------------------------------------------------- |
-| HTTP server     | Fastify 5 (ESM)                                                                                     |
-| CORS            | `@fastify/cors` — the web app on its own domain calls the API with the session cookie (credentials) |
-| GraphQL         | Apollo Server 5 + Fastify integration                                                               |
-| ORM / DB        | Prisma 7 (Rust-free client, driver adapters, `prisma.config.ts`) on PostgreSQL                      |
-| Validation      | zod: env, external data (OAuth, push subscriptions), business rules                                 |
-| Background jobs | pg-boss (Postgres-backed queue: delayed jobs, cron, retries, deduplication)                         |
-| Email           | Resend                                                                                              |
-| Logging         | pino (built into Fastify)                                                                           |
-| Runtime         | long-running Docker container; TypeScript run with tsx, no build step (D-043)                       |
-| Configuration   | `dotenv` loads `apps/api/.env` locally; production reads real environment variables                 |
+| Area            | Technology                                                                                                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTTP server     | Fastify 5 (ESM)                                                                                                                                                   |
+| CORS            | `@fastify/cors` — the web app on its own domain calls the API with the session cookie (credentials)                                                               |
+| GraphQL         | Apollo Server 5 + Fastify integration                                                                                                                             |
+| Batching        | `dataloader` — per-request loaders for `Player` fields (clubs, relationship, following), so a list of players costs one query per field instead of one per player |
+| ORM / DB        | Prisma 7 (Rust-free client, driver adapters, `prisma.config.ts`) on PostgreSQL                                                                                    |
+| Validation      | zod: env, external data (OAuth, push subscriptions), business rules                                                                                               |
+| Background jobs | pg-boss (Postgres-backed queue: delayed jobs, cron, retries, deduplication)                                                                                       |
+| Email           | Resend                                                                                                                                                            |
+| Logging         | pino (built into Fastify)                                                                                                                                         |
+| Runtime         | long-running Docker container; TypeScript run with tsx, no build step (D-043)                                                                                     |
+| Configuration   | `dotenv` loads `apps/api/.env` locally; production reads real environment variables                                                                               |
 
 ## Sign-in (MVP)
 

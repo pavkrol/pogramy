@@ -85,10 +85,6 @@ export type AvailablePlayer = {
   player: Player;
 };
 
-/**
- * The slot follows the one-off window rules (D-068). Without start and end: the whole day. Without
- * clubIds: all of the viewer's clubs.
- */
 export type AvailablePlayersInput = {
   /** Only the viewer's own clubs. */
   clubIds?: InputMaybe<Array<Scalars['ID']['input']>>;
@@ -118,6 +114,22 @@ export type ClubInput = {
   address?: InputMaybe<Scalars['String']['input']>;
   city: Scalars['String']['input'];
   name: Scalars['String']['input'];
+};
+
+export type ClubPlayer = {
+  __typename?: 'ClubPlayer';
+  player: Player;
+  /** Recurring windows only, by weekday and start; never one-off windows (SR-PRIV-08). */
+  recurringWindows: Array<WeeklyTime>;
+};
+
+/**
+ * The slot follows the one-off window rules (D-068). Without start and end: the whole day. Without
+ * clubIds: all of the viewer's clubs.
+ */
+export type ClubPlayersInput = {
+  /** Only the viewer's own clubs. */
+  clubIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
 export type ClubSuggestion = {
@@ -675,12 +687,6 @@ export type PlayerLevel =
   | 'C3_C2'
   | 'D';
 
-export type PlayerPage = {
-  __typename?: 'PlayerPage';
-  nextCursor?: Maybe<Scalars['String']['output']>;
-  players: Array<Player>;
-};
-
 export type PreferredSide =
   | 'BOTH'
   | 'LEFT'
@@ -697,8 +703,11 @@ export type Query = {
    * rest, each by name. Level, side and relationship filters are applied by the client.
    */
   availablePlayers: Array<AvailablePlayer>;
-  /** Players who declared this club, without a time filter (GAME-02). */
-  clubPlayers: PlayerPage;
+  /**
+   * Players of the viewer's clubs with their recurring windows, without a time filter (GAME-02).
+   * With no clubIds, friends and followed players from any club are added (D-073).
+   */
+  clubPlayers: Array<ClubPlayer>;
   /** Admin only (ADM-02). */
   clubSuggestions: Array<ClubSuggestion>;
   /** Active clubs, optionally filtered by city (AVL-01). Public. */
@@ -732,9 +741,7 @@ export type QueryAvailablePlayersArgs = {
 
 
 export type QueryClubPlayersArgs = {
-  after?: InputMaybe<Scalars['String']['input']>;
-  clubId: Scalars['ID']['input'];
-  first?: InputMaybe<Scalars['Int']['input']>;
+  input: ClubPlayersInput;
 };
 
 
@@ -922,6 +929,14 @@ export type UpdateProfileInput = {
   tournamentExperience?: InputMaybe<TournamentExperience>;
 };
 
+export type WeeklyTime = {
+  __typename?: 'WeeklyTime';
+  end: Scalars['LocalTime']['output'];
+  start: Scalars['LocalTime']['output'];
+  /** ISO weekday: 1 = Monday … 7 = Sunday. */
+  weekday: Scalars['Int']['output'];
+};
+
 
 
 export type ResolverTypeWrapper<T> = Promise<T> | T;
@@ -1007,6 +1022,8 @@ export type ResolversTypes = {
   CancellationSticker: CancellationSticker;
   Club: ResolverTypeWrapper<ClubModel>;
   ClubInput: ClubInput;
+  ClubPlayer: ResolverTypeWrapper<Omit<ClubPlayer, 'player'> & { player: ResolversTypes['Player'] }>;
+  ClubPlayersInput: ClubPlayersInput;
   ClubSuggestion: ResolverTypeWrapper<ClubSuggestionModel>;
   ClubSuggestionStatus: ClubSuggestionStatus;
   CompleteOnboardingInput: CompleteOnboardingInput;
@@ -1037,7 +1054,6 @@ export type ResolversTypes = {
   OneOffWindow: ResolverTypeWrapper<OneOffWindowModel>;
   Player: ResolverTypeWrapper<PlayerModel>;
   PlayerLevel: PlayerLevel;
-  PlayerPage: ResolverTypeWrapper<Omit<PlayerPage, 'players'> & { players: Array<ResolversTypes['Player']> }>;
   PreferredSide: PreferredSide;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   RecurringWindow: ResolverTypeWrapper<RecurringWindowModel>;
@@ -1059,6 +1075,7 @@ export type ResolversTypes = {
   Today: ResolverTypeWrapper<Omit<Today, 'arrangedGames' | 'awaitingMyResponse' | 'awaitingTheirResponse' | 'pendingRatings'> & { arrangedGames: Array<ResolversTypes['Invitation']>, awaitingMyResponse: Array<ResolversTypes['Invitation']>, awaitingTheirResponse: Array<ResolversTypes['Invitation']>, pendingRatings: Array<ResolversTypes['AttendanceCheck']> }>;
   TournamentExperience: TournamentExperience;
   UpdateProfileInput: UpdateProfileInput;
+  WeeklyTime: ResolverTypeWrapper<WeeklyTime>;
 };
 
 /** Mapping between all available schema types and the resolvers parents */
@@ -1072,6 +1089,8 @@ export type ResolversParentTypes = {
   Boolean: Scalars['Boolean']['output'];
   Club: ClubModel;
   ClubInput: ClubInput;
+  ClubPlayer: Omit<ClubPlayer, 'player'> & { player: ResolversParentTypes['Player'] };
+  ClubPlayersInput: ClubPlayersInput;
   ClubSuggestion: ClubSuggestionModel;
   CompleteOnboardingInput: CompleteOnboardingInput;
   Date: Scalars['Date']['output'];
@@ -1092,7 +1111,6 @@ export type ResolversParentTypes = {
   NotificationSetting: NotificationSetting;
   OneOffWindow: OneOffWindowModel;
   Player: PlayerModel;
-  PlayerPage: Omit<PlayerPage, 'players'> & { players: Array<ResolversParentTypes['Player']> };
   Query: Record<PropertyKey, never>;
   RecurringWindow: RecurringWindowModel;
   Referral: ReferralModel;
@@ -1108,6 +1126,7 @@ export type ResolversParentTypes = {
   SuggestClubInput: SuggestClubInput;
   Today: Omit<Today, 'arrangedGames' | 'awaitingMyResponse' | 'awaitingTheirResponse' | 'pendingRatings'> & { arrangedGames: Array<ResolversParentTypes['Invitation']>, awaitingMyResponse: Array<ResolversParentTypes['Invitation']>, awaitingTheirResponse: Array<ResolversParentTypes['Invitation']>, pendingRatings: Array<ResolversParentTypes['AttendanceCheck']> };
   UpdateProfileInput: UpdateProfileInput;
+  WeeklyTime: WeeklyTime;
 };
 
 export type AdminPlayerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminPlayer'] = ResolversParentTypes['AdminPlayer']> = {
@@ -1154,6 +1173,11 @@ export type ClubResolvers<ContextType = GraphQLContext, ParentType extends Resol
   city?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
+export type ClubPlayerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ClubPlayer'] = ResolversParentTypes['ClubPlayer']> = {
+  player?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+  recurringWindows?: Resolver<Array<ResolversTypes['WeeklyTime']>, ParentType, ContextType>;
 };
 
 export type ClubSuggestionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ClubSuggestion'] = ResolversParentTypes['ClubSuggestion']> = {
@@ -1329,15 +1353,10 @@ export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends Res
   usuallyCancelsEarly?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
 };
 
-export type PlayerPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PlayerPage'] = ResolversParentTypes['PlayerPage']> = {
-  nextCursor?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  players?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
-};
-
 export type QueryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
   adminPlayer?: Resolver<Maybe<ResolversTypes['AdminPlayer']>, ParentType, ContextType, RequireFields<QueryAdminPlayerArgs, 'id'>>;
   availablePlayers?: Resolver<Array<ResolversTypes['AvailablePlayer']>, ParentType, ContextType, RequireFields<QueryAvailablePlayersArgs, 'input'>>;
-  clubPlayers?: Resolver<ResolversTypes['PlayerPage'], ParentType, ContextType, RequireFields<QueryClubPlayersArgs, 'clubId' | 'first'>>;
+  clubPlayers?: Resolver<Array<ResolversTypes['ClubPlayer']>, ParentType, ContextType, RequireFields<QueryClubPlayersArgs, 'input'>>;
   clubSuggestions?: Resolver<Array<ResolversTypes['ClubSuggestion']>, ParentType, ContextType, RequireFields<QueryClubSuggestionsArgs, 'status'>>;
   clubs?: Resolver<Array<ResolversTypes['Club']>, ParentType, ContextType, Partial<QueryClubsArgs>>;
   gameHistory?: Resolver<ResolversTypes['GameHistoryPage'], ParentType, ContextType, RequireFields<QueryGameHistoryArgs, 'first'>>;
@@ -1393,6 +1412,12 @@ export type TodayResolvers<ContextType = GraphQLContext, ParentType extends Reso
   pendingRatings?: Resolver<Array<ResolversTypes['AttendanceCheck']>, ParentType, ContextType>;
 };
 
+export type WeeklyTimeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['WeeklyTime'] = ResolversParentTypes['WeeklyTime']> = {
+  end?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
+  start?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
+  weekday?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
 export type Resolvers<ContextType = GraphQLContext> = {
   AdminPlayer?: AdminPlayerResolvers<ContextType>;
   AttendanceCheck?: AttendanceCheckResolvers<ContextType>;
@@ -1400,6 +1425,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   Availability?: AvailabilityResolvers<ContextType>;
   AvailablePlayer?: AvailablePlayerResolvers<ContextType>;
   Club?: ClubResolvers<ContextType>;
+  ClubPlayer?: ClubPlayerResolvers<ContextType>;
   ClubSuggestion?: ClubSuggestionResolvers<ContextType>;
   Date?: GraphQLScalarType;
   DateTime?: GraphQLScalarType;
@@ -1417,12 +1443,12 @@ export type Resolvers<ContextType = GraphQLContext> = {
   NotificationSetting?: NotificationSettingResolvers<ContextType>;
   OneOffWindow?: OneOffWindowResolvers<ContextType>;
   Player?: PlayerResolvers<ContextType>;
-  PlayerPage?: PlayerPageResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   RecurringWindow?: RecurringWindowResolvers<ContextType>;
   Referral?: ReferralResolvers<ContextType>;
   ReferralPreview?: ReferralPreviewResolvers<ContextType>;
   Report?: ReportResolvers<ContextType>;
   Today?: TodayResolvers<ContextType>;
+  WeeklyTime?: WeeklyTimeResolvers<ContextType>;
 };
 

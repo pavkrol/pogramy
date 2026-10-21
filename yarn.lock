@@ -3183,6 +3183,7 @@ __metadata:
     "@types/node": "npm:^24"
     "@types/pg": "npm:^8.23.1"
     better-auth: "npm:1.7.6"
+    dataloader: "npm:^2.2.3"
     dotenv: "npm:^18.0.3"
     fastify: "npm:^5.12.5"
     graphql: "npm:^16.11.0"

@@ -301,3 +301,150 @@ describe("availablePlayers for the whole day (D-071)", () => {
     expect(errors?.[0]?.extensions.fields?.[0]?.path).toBe("end");
   });
 });
+
+const CLUB_PLAYERS = `query ($input: ClubPlayersInput!) {
+  clubPlayers(input: $input) {
+    player { displayName relationship followedByMe clubs { name } }
+    recurringWindows { weekday start end }
+  }
+}`;
+
+interface ClubPlayersData {
+  clubPlayers: {
+    player: {
+      displayName: string;
+      relationship: string;
+      followedByMe: boolean;
+      clubs: { name: string }[];
+    };
+    recurringWindows: { weekday: number; start: string; end: string }[];
+  }[];
+}
+
+const browse = async (input: Record<string, unknown> = {}) => {
+  const response = await graphql<ClubPlayersData>(t.app, CLUB_PLAYERS, { input }, cookie);
+  return { players: response.data?.clubPlayers, errors: response.errors };
+};
+
+const browsedNames = async (input: Record<string, unknown> = {}) =>
+  (await browse(input)).players?.map((entry) => entry.player.displayName);
+
+const befriend = async (playerId: string) => {
+  const [playerAId, playerBId] = viewerId < playerId ? [viewerId, playerId] : [playerId, viewerId];
+  await t.db.friendship.create({ data: { playerAId, playerBId } });
+};
+
+describe("clubPlayers (GAME-02)", () => {
+  it("lists club players with their recurring windows only, those without windows last", async () => {
+    const annaId = await createPlayer("Anna", [clubA, clubB]);
+    await t.db.recurringWindow.create({
+      data: { playerId: annaId, weekday: 1, startMinute: 9 * HOUR, endMinute: 12 * HOUR },
+    });
+    await t.db.oneOffWindow.create({
+      data: {
+        playerId: annaId,
+        date: new Date(`${DATE}T00:00:00Z`),
+        startMinute: 6 * HOUR,
+        endMinute: 8 * HOUR,
+      },
+    });
+    await createPlayer("Adam", [clubA], null);
+    await createPlayer("Bartek", [clubA]);
+
+    const { players } = await browse();
+    expect(players).toEqual([
+      {
+        player: {
+          displayName: "Anna",
+          relationship: "NONE",
+          followedByMe: false,
+          clubs: [{ name: "Kortownia" }, { name: "Zatoka Padla" }],
+        },
+        recurringWindows: [
+          { weekday: 1, start: "09:00", end: "12:00" },
+          { weekday: WEEKDAY, start: "17:00", end: "21:00" },
+        ].sort((a, b) => a.weekday - b.weekday || a.start.localeCompare(b.start)),
+      },
+      {
+        player: {
+          displayName: "Bartek",
+          relationship: "NONE",
+          followedByMe: false,
+          clubs: [{ name: "Kortownia" }],
+        },
+        recurringWindows: [{ weekday: WEEKDAY, start: "17:00", end: "21:00" }],
+      },
+      {
+        player: {
+          displayName: "Adam",
+          relationship: "NONE",
+          followedByMe: false,
+          clubs: [{ name: "Kortownia" }],
+        },
+        recurringWindows: [],
+      },
+    ]);
+  });
+
+  it("adds friends and followed players from any club, ahead of the rest", async () => {
+    await createPlayer("Zosia", [clubA]);
+    await createPlayer("Olek", [clubB]);
+    await befriend(await createPlayer("Wiktor", [clubB]));
+    const followedId = await createPlayer("Basia", [clubB]);
+    await t.db.follow.create({ data: { followerId: viewerId, followedId } });
+
+    expect(await browsedNames()).toEqual(["Wiktor", "Basia", "Zosia"]);
+  });
+
+  it("narrows to chosen clubs, friends included, but only the viewer's own", async () => {
+    await t.db.playerClub.create({ data: { playerId: viewerId, clubId: clubB } });
+    await createPlayer("Anna", [clubA]);
+    await createPlayer("Olek", [clubB]);
+    await befriend(await createPlayer("Wiktor", [clubA]));
+    expect(await browsedNames({ clubIds: [clubB] })).toEqual(["Olek"]);
+    expect(await browsedNames({ clubIds: [clubA] })).toEqual(["Wiktor", "Anna"]);
+
+    await t.db.playerClub.delete({
+      where: { playerId_clubId: { playerId: viewerId, clubId: clubB } },
+    });
+    const { errors } = await browse({ clubIds: [clubB] });
+    expect(errors?.[0]?.extensions.code).toBe("VALIDATION_FAILED");
+    expect(errors?.[0]?.extensions.fields?.[0]?.path).toBe("clubIds");
+  });
+
+  it("leaves out blocks, suspended, deleted and not onboarded players, keeps paused ones (D-026)", async () => {
+    const blockedId = await createPlayer("Anna", [clubA]);
+    const blockerId = await createPlayer("Bartek", [clubA]);
+    await t.db.block.create({ data: { blockerId: viewerId, blockedId } });
+    await t.db.block.create({ data: { blockerId, blockedId: viewerId } });
+    await createPlayer("Celina", [clubA], undefined, { suspendedAt: new Date() });
+    await createPlayer("Darek", [clubA], undefined, { deletedAt: new Date() });
+    await createPlayer("Ewa", [clubA], undefined, { onboardedAt: null });
+    await createPlayer("Filip", [clubA], undefined, {
+      availabilityPausedUntil: new Date(`${DATE}T00:00:00Z`),
+    });
+
+    expect(await browsedNames()).toEqual(["Filip"]);
+  });
+
+  it("shows each player's relationship to the viewer", async () => {
+    await befriend(await createPlayer("Anna", [clubA]));
+    const sentId = await createPlayer("Bartek", [clubA]);
+    const receivedId = await createPlayer("Celina", [clubA]);
+    await t.db.friendRequest.create({ data: { senderId: viewerId, receiverId: sentId } });
+    await t.db.friendRequest.create({ data: { senderId: receivedId, receiverId: viewerId } });
+
+    const { players } = await browse();
+    expect(players?.map(({ player }) => [player.displayName, player.relationship])).toEqual([
+      ["Anna", "FRIEND"],
+      ["Bartek", "FRIEND_REQUEST_SENT"],
+      ["Celina", "FRIEND_REQUEST_RECEIVED"],
+    ]);
+  });
+
+  it("requires a finished onboarding", async () => {
+    await t.db.player.update({ where: { id: viewerId }, data: { onboardedAt: null } });
+    const { errors } = await browse();
+    expect(errors?.[0]?.extensions.code).toBe("ONBOARDING_REQUIRED");
+  });
+});
