@@ -1,0 +1,21 @@
+query Player($id: ID!) {
+  player(id: $id) {
+    id
+    displayName
+    level
+    preferredSide
+    playingSince
+    tournamentExperience
+    relationship
+    followedByMe
+    clubs {
+      id
+      name
+    }
+    recurringWindows {
+      weekday
+      start
+      end
+    }
+  }
+}

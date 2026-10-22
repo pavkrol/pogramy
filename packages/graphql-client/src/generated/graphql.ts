@@ -31,6 +31,13 @@ export type CompleteOnboardingInput = {
   tournamentExperience: TournamentExperience;
 };
 
+export type InvitationStatus =
+  | 'ACCEPTED'
+  | 'CANCELLED'
+  | 'DECLINED'
+  | 'EXPIRED'
+  | 'PENDING';
+
 /** Declared by the player, lowest to highest (D-065). */
 export type PlayerLevel =
   | 'A'
@@ -66,6 +73,15 @@ export type SaveRecurringWindowsInput = {
   start: string;
   /** ISO weekdays: 1 = Monday … 7 = Sunday. */
   weekdays: Array<number>;
+};
+
+/** A specific slot in local time (Europe/Warsaw), with the one-off window rules, at any active club (D-075, D-076). */
+export type SendInvitationInput = {
+  clubId: string | number;
+  date: string;
+  end: string;
+  inviteeId: string | number;
+  start: string;
 };
 
 export type TournamentExperience =
@@ -120,6 +136,13 @@ export type ClubsQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type ClubsQuery = { clubs: Array<{ id: string, name: string, city: string, address: string | null }> };
 
+export type SendInvitationMutationVariables = Exact<{
+  input: SendInvitationInput;
+}>;
+
+
+export type SendInvitationMutation = { sendInvitation: { id: string, status: InvitationStatus } };
+
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -132,12 +155,19 @@ export type CompleteOnboardingMutationVariables = Exact<{
 
 export type CompleteOnboardingMutation = { completeOnboarding: { id: string, onboardingCompleted: boolean } };
 
+export type PlayerQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type PlayerQuery = { player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, playingSince: string | null, tournamentExperience: TournamentExperience | null, relationship: Relationship | null, followedByMe: boolean, clubs: Array<{ id: string, name: string }>, recurringWindows: Array<{ weekday: number, start: string, end: string }> } | null };
+
 export type AvailablePlayersQueryVariables = Exact<{
   input: AvailablePlayersInput;
 }>;
 
 
-export type AvailablePlayersQuery = { availablePlayers: Array<{ player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship: Relationship | null, followedByMe: boolean }, free: Array<{ start: string, end: string }> }> };
+export type AvailablePlayersQuery = { availablePlayers: Array<{ hasPendingInvitation: boolean, player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship: Relationship | null, followedByMe: boolean }, free: Array<{ start: string, end: string }> }> };
 
 export type ClubPlayersQueryVariables = Exact<{
   input: ClubPlayersInput;
@@ -355,6 +385,14 @@ export const ClubsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ClubsQuery, ClubsQueryVariables>;
+export const SendInvitationDocument = new TypedDocumentString(`
+    mutation SendInvitation($input: SendInvitationInput!) {
+  sendInvitation(input: $input) {
+    id
+    status
+  }
+}
+    `) as unknown as TypedDocumentString<SendInvitationMutation, SendInvitationMutationVariables>;
 export const MeDocument = new TypedDocumentString(`
     query Me {
   me {
@@ -375,6 +413,29 @@ export const CompleteOnboardingDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<CompleteOnboardingMutation, CompleteOnboardingMutationVariables>;
+export const PlayerDocument = new TypedDocumentString(`
+    query Player($id: ID!) {
+  player(id: $id) {
+    id
+    displayName
+    level
+    preferredSide
+    playingSince
+    tournamentExperience
+    relationship
+    followedByMe
+    clubs {
+      id
+      name
+    }
+    recurringWindows {
+      weekday
+      start
+      end
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<PlayerQuery, PlayerQueryVariables>;
 export const AvailablePlayersDocument = new TypedDocumentString(`
     query AvailablePlayers($input: AvailablePlayersInput!) {
   availablePlayers(input: $input) {
@@ -390,6 +451,7 @@ export const AvailablePlayersDocument = new TypedDocumentString(`
       start
       end
     }
+    hasPendingInvitation
   }
 }
     `) as unknown as TypedDocumentString<AvailablePlayersQuery, AvailablePlayersQueryVariables>;

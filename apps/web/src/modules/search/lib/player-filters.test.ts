@@ -14,6 +14,7 @@ const entry = (
   player: Partial<AvailablePlayer["player"]> = {},
 ): AvailablePlayer => ({
   free: [{ start: "17:00", end: "21:00" }],
+  hasPendingInvitation: false,
   player: {
     id: displayName,
     displayName,

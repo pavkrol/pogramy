@@ -4,6 +4,7 @@ import { useState } from "react";
 import { availabilityQuery } from "@/api/availability/queries";
 import { FAILURE, failureMessage } from "@/api/errors";
 import { AppShell } from "@/shared/components/app-shell";
+import { type InvitedPlayer, InviteSheet } from "@/shared/components/invite-sheet";
 import { type Interval, toMinutes } from "@/shared/lib/time";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -81,6 +82,7 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
   const clubs = availability.clubs;
   const results = useSlotResults(params);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const [invitee, setInvitee] = useState<{ player: InvitedPlayer; free: Interval[] }>();
   const { search } = results;
   const slot: Interval | undefined =
     search?.start !== undefined && search.end !== undefined
@@ -169,6 +171,9 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
                         player={entry.player}
                         free={free}
                         slot={slot}
+                        date={search.date}
+                        hasPendingInvitation={entry.hasPendingInvitation}
+                        onInvite={() => setInvitee({ player: entry.player, free })}
                       />
                     ))}
                   </ul>
@@ -178,6 +183,15 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
           )}
         </div>
       </main>
+      {invitee && search && (
+        <InviteSheet
+          player={invitee.player}
+          clubs={clubs}
+          date={search.date}
+          free={{ date: search.date, intervals: invitee.free }}
+          onClose={() => setInvitee(undefined)}
+        />
+      )}
       {isFiltersOpen && (
         <SlotFiltersSheet
           params={params}

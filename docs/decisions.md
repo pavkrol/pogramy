@@ -8,6 +8,19 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-076 · Sending a game invitation: local slot, limits, pending mark
+
+- **Date:** 2026-10-21
+- **Status:** accepted; details GAME-03 and D-075, changes the original `sendInvitation` contract
+- **Decision:**
+  - `sendInvitation` takes the invitee, a club and a slot in local time (`date`, `start`, `end`) with the one-off window rules (D-068): 6:00–24:00 in 30-minute steps, at least an hour, not started yet (`SLOT_IN_PAST`). The club is any active club. The optional first message is gone: talking happens in the conversation (D-074),
+  - a player sends at most 30 invitations an hour (`RATE_LIMITED`) and has at most 3 pending invitations to the same player at a time (`TOO_MANY_PENDING_INVITATIONS`); both are counted from the invitations table, so they survive a deploy,
+  - the rules of D-034 stay: one pending invitation per overlapping slot (`DUPLICATE_INVITATION`) and none after a decline for an overlapping slot (`REINVITE_NOT_ALLOWED`); a block gives `BLOCKED` to the blocker and `NOT_FOUND` to the blocked player (D-046),
+  - the slot search marks each player the viewer already invited for an overlapping slot (that day for a whole-day search), shown as the „pending” clock icon on the card,
+  - until push notifications exist the invitee learns about an invitation only in the app (GAME-04 and the „Terminarz” come next).
+- **Reason:** local times match the search and availability (D-071) and need no conversion on the client. Inviting is an action towards another person, so it needs a limit from the start; three pending invitations are plenty for arranging games and stop flooding one person with slots.
+- **Rejected options:** UTC instants in the input (the original contract); a separate rate-limit store (the invitations table already has the data); no per-invitee limit (one person could get an invitation for every evening).
+
 ## D-075 · Player actions live in the profile; „Zaproś” stays as a shortcut in the slot search
 
 - **Date:** 2026-10-21
@@ -17,7 +30,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
   - the profile holds every action towards the player: invite to a game, write a message, follow, add as a friend,
   - in „Na konkretny termin” the card keeps a „Zaproś” button as a shortcut, the same `secondary` button on every card; after sending it becomes a „pending” clock icon with the tooltip „Zaproszenie oczekuje na akceptację” (opened by tap, hover and focus, D-041),
   - in „Do regularnej gry” the card has no buttons,
-  - the invitation panel asks for a specific slot every time: the day of the search is preselected, the hours are empty and may lie outside the player's free time (D-034); the club is one of the viewer's clubs (`FilterChips`) or „Inny klub” from the list of all active clubs.
+  - the invitation panel asks for a specific slot every time: the day of the search is preselected, the hours are empty and may lie outside the player's free time (D-034); the club is chosen from a dropdown of the viewer's clubs whose last option „Inny klub…” opens the list of all active clubs (pills of `FilterChips` looked like plain text and were dropped, 2026-10-22).
 - **Reason:** one place for all actions keeps the cards simple and shows the full profile before inviting a stranger. The slot search is for the last minute and often ends with several invitations (D-022), so the shortcut on the card saves going in and out of profiles.
 - **Rejected options:** invitation and message buttons on every card (cluttered cards, two places for the same actions); actions only in the profile, also in the slot search (too many taps when inviting several players); a `primary` „Zaproś” on the first card only (singled out a player for no reason); a „Czeka” badge on the card.
 

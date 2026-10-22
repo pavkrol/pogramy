@@ -1,0 +1,6 @@
+mutation SendInvitation($input: SendInvitationInput!) {
+  sendInvitation(input: $input) {
+    id
+    status
+  }
+}

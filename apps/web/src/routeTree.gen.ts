@@ -18,6 +18,7 @@ import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-pa
 import { Route as AuthMagicLinkRouteImport } from './routes/_auth/magic-link'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
+import { Route as PlayersPlayerIdRouteImport } from './routes/players/$playerId'
 import { Route as SearchIndexRouteImport } from './routes/search/index'
 import { Route as SearchClubPlayersRouteImport } from './routes/search/club-players'
 import { Route as SearchSlotRouteImport } from './routes/search/slot'
@@ -69,6 +70,11 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => AuthRoute,
 } as any)
+const PlayersPlayerIdRoute = PlayersPlayerIdRouteImport.update({
+  id: '/players/$playerId',
+  path: '/players/$playerId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SearchIndexRoute = SearchIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/magic-link': typeof AuthMagicLinkRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
+  '/players/$playerId': typeof PlayersPlayerIdRoute
   '/search/club-players': typeof SearchClubPlayersRoute
   '/search/slot': typeof SearchSlotRoute
   '/search/': typeof SearchIndexRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/magic-link': typeof AuthMagicLinkRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
+  '/players/$playerId': typeof PlayersPlayerIdRoute
   '/search/club-players': typeof SearchClubPlayersRoute
   '/search/slot': typeof SearchSlotRoute
   '/search': typeof SearchIndexRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/_auth/magic-link': typeof AuthMagicLinkRoute
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_auth/sign-up': typeof AuthSignUpRoute
+  '/players/$playerId': typeof PlayersPlayerIdRoute
   '/search/club-players': typeof SearchClubPlayersRoute
   '/search/slot': typeof SearchSlotRoute
   '/search/': typeof SearchIndexRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/magic-link'
     | '/sign-in'
     | '/sign-up'
+    | '/players/$playerId'
     | '/search/club-players'
     | '/search/slot'
     | '/search/'
@@ -175,6 +185,7 @@ export interface FileRouteTypes {
     | '/magic-link'
     | '/sign-in'
     | '/sign-up'
+    | '/players/$playerId'
     | '/search/club-players'
     | '/search/slot'
     | '/search'
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/_auth/magic-link'
     | '/_auth/sign-in'
     | '/_auth/sign-up'
+    | '/players/$playerId'
     | '/search/club-players'
     | '/search/slot'
     | '/search/'
@@ -206,6 +218,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   AvailabilityRoute: typeof AvailabilityRoute
   OnboardingRoute: typeof OnboardingRoute
+  PlayersPlayerIdRoute: typeof PlayersPlayerIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -272,6 +285,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/sign-up'
       preLoaderRoute: typeof AuthSignUpRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/players/$playerId': {
+      id: '/players/$playerId'
+      path: '/players/$playerId'
+      fullPath: '/players/$playerId'
+      preLoaderRoute: typeof PlayersPlayerIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/search/': {
       id: '/search/'
@@ -362,6 +382,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   AvailabilityRoute: AvailabilityRoute,
   OnboardingRoute: OnboardingRoute,
+  PlayersPlayerIdRoute: PlayersPlayerIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

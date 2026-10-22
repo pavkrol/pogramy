@@ -7,6 +7,8 @@ export const FAILURE = {
   saveProfile: "Nie udało się zapisać profilu. Sprawdź połączenie i spróbuj ponownie.",
   delete: "Nie udało się usunąć. Sprawdź połączenie i spróbuj ponownie.",
   loadPlayers: "Nie udało się wczytać graczy. Sprawdź połączenie i spróbuj ponownie.",
+  loadPlayer: "Nie udało się wczytać profilu. Sprawdź połączenie i spróbuj ponownie.",
+  sendInvitation: "Nie udało się wysłać zaproszenia. Sprawdź połączenie i spróbuj ponownie.",
 };
 
 // A screen names the business errors it explains in its own words; anything else gets the fallback.
@@ -16,6 +18,11 @@ export const failureMessage = (
   byCode: Partial<Record<string, string>> = {},
 ) =>
   (error instanceof GraphQLRequestError && error.code ? byCode[error.code] : undefined) ?? fallback;
+
+// A missing or malformed id, or a player hidden by a block (D-046): the screen shows "not found".
+export const isNotFound = (error: unknown) =>
+  error instanceof GraphQLRequestError &&
+  (error.code === "NOT_FOUND" || error.code === "VALIDATION_FAILED");
 
 export const hasFieldErrors = (error: unknown): error is GraphQLRequestError =>
   error instanceof GraphQLRequestError && error.fields.length > 0;

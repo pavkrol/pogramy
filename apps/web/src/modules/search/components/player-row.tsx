@@ -1,17 +1,14 @@
-import { Star, Users } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ChevronRight, Clock, Star, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { AvailablePlayer } from "@/api/search/queries";
 import { AvailabilityBar } from "@/shared/components/availability-bar";
 import { Avatar } from "@/shared/components/avatar";
-import { LEVEL_CODES, type PreferredSide } from "@/shared/lib/player";
+import { playerMeta } from "@/shared/lib/player";
 import { formatRange, type Interval } from "@/shared/lib/time";
-
-const SIDE_TEXT: Record<PreferredSide, string> = {
-  LEFT: "lewa strona",
-  RIGHT: "prawa strona",
-  BOTH: "obie strony",
-};
+import { Button } from "@/shared/ui/button";
+import { InfoPopover } from "@/shared/ui/popover";
 
 export const RelationIcon = ({ kind }: { kind: "friend" | "followed" }) =>
   kind === "friend" ? (
@@ -40,50 +37,94 @@ export const RelationLegend = () => (
 interface PlayerSummaryProps {
   player: Pick<
     AvailablePlayer["player"],
-    "displayName" | "level" | "preferredSide" | "relationship" | "followedByMe"
+    "id" | "displayName" | "level" | "preferredSide" | "relationship" | "followedByMe"
   >;
+  // The day of the slot search, so the profile's invitation starts on it (D-075).
+  date?: string;
   details?: ReactNode;
 }
 
-// Shared top of the player cards in both searches.
-export const PlayerSummary = ({ player, details }: PlayerSummaryProps) => {
-  const meta = [
-    player.level && LEVEL_CODES[player.level],
-    player.preferredSide && SIDE_TEXT[player.preferredSide],
-  ].filter(Boolean);
-
-  return (
-    <div className="flex items-center gap-3">
-      <Avatar className="size-11" />
-      <span className="flex min-w-0 flex-col">
-        <span className="flex items-center gap-1.5 text-body-lg">
+// Shared top of the player cards in both searches; the name links to the profile and the link
+// covers the whole card (the card's <li> is `relative`), so buttons on it stay separate targets.
+export const PlayerSummary = ({ player, date, details }: PlayerSummaryProps) => (
+  <div className="flex items-center gap-3">
+    <Avatar className="size-11" />
+    <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex items-center gap-1.5 text-body-lg">
+        <Link
+          to="/players/$playerId"
+          params={{ playerId: player.id }}
+          search={{ date }}
+          className="outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring"
+        >
           {player.displayName}
-          {player.relationship === "FRIEND" && <RelationIcon kind="friend" />}
-          {player.relationship !== "FRIEND" && player.followedByMe && (
-            <RelationIcon kind="followed" />
-          )}
-        </span>
-        <span className="text-body-sm text-muted-foreground">{meta.join(" · ")}</span>
-        {details}
+        </Link>
+        {player.relationship === "FRIEND" && <RelationIcon kind="friend" />}
+        {player.relationship !== "FRIEND" && player.followedByMe && (
+          <RelationIcon kind="followed" />
+        )}
       </span>
-    </div>
-  );
-};
+      <span className="text-body-sm text-muted-foreground">{playerMeta(player)}</span>
+      {details}
+    </span>
+    <ChevronRight aria-hidden className="size-5 shrink-0 self-start text-muted-foreground" />
+  </div>
+);
+
+const PENDING = "Zaproszenie oczekuje na akceptację";
+
+const PendingInvitation = () => (
+  <InfoPopover
+    trigger={
+      <button
+        type="button"
+        aria-label={PENDING}
+        className="relative flex size-11 items-center justify-center rounded-full bg-warning-subtle text-warning-text ring-1 ring-warning-border outline-none ring-inset focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Clock className="size-5" aria-hidden />
+      </button>
+    }
+  >
+    {PENDING}
+  </InfoPopover>
+);
 
 interface PlayerRowProps {
   player: AvailablePlayer["player"];
   free: Interval[];
   slot?: Interval;
+  date: string;
+  hasPendingInvitation: boolean;
+  onInvite: () => void;
 }
 
-export const PlayerRow = ({ player, free, slot }: PlayerRowProps) => (
-  <li className="flex flex-col gap-2.5 rounded-lg bg-card p-4 shadow-card">
-    <PlayerSummary player={player} />
-    <div className="flex flex-col gap-1.5">
-      <span className="text-body-sm tabular-nums">
-        Wolne {free.map((interval) => formatRange(interval.start, interval.end)).join(", ")}
-      </span>
-      <AvailabilityBar free={free} slot={slot} />
+export const PlayerRow = ({
+  player,
+  free,
+  slot,
+  date,
+  hasPendingInvitation,
+  onInvite,
+}: PlayerRowProps) => (
+  <li className="relative flex flex-col gap-2.5 rounded-lg bg-card p-4 shadow-card">
+    <PlayerSummary player={player} date={date} />
+    <div className="flex items-end gap-3.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span className="text-body-sm tabular-nums">
+          Wolne {free.map((interval) => formatRange(interval.start, interval.end)).join(", ")}
+        </span>
+        <AvailabilityBar free={free} slot={slot} />
+      </div>
+      {/* D-075: a shortcut; the profile holds every action. */}
+      <div className="relative pb-2">
+        {hasPendingInvitation ? (
+          <PendingInvitation />
+        ) : (
+          <Button variant="secondary" size="sm" onClick={onInvite}>
+            Zaproś
+          </Button>
+        )}
+      </div>
     </div>
   </li>
 );

@@ -303,6 +303,19 @@ flowchart LR
 
 ## Key scenarios
 
+### GAME-03 Send a game invitation
+
+- **Preconditions:** the inviter finished onboarding; the invitee is an active player and they do not block each other.
+- **Main scenario:**
+  1. The inviter taps „Zaproś” on a card in „Na konkretny termin”, or „Zaproś do gry” in the player's profile (D-075).
+  2. The panel shows the player, the day (already chosen when coming from the slot search), empty hours and a dropdown of the inviter's clubs; its last option „Inny klub…” opens the list of all active clubs. From the slot search a hint shows the player's free time that day.
+  3. The inviter picks the hours and the club and chooses „Wyślij zaproszenie”.
+  4. The system creates a `pending` invitation (D-076). In the slot search the card shows the „pending” icon instead of „Zaproś”.
+- **Alternative scenarios:**
+  - 3a. The slot is shorter than an hour, outside 6:00–24:00 or has already started: the fields show the error.
+  - 4a. A pending invitation to this player for an overlapping slot exists (`DUPLICATE_INVITATION`), the player declined this inviter for an overlapping slot (`REINVITE_NOT_ALLOWED`, D-034), there are already 3 pending invitations to this player (`TOO_MANY_PENDING_INVITATIONS`) or 30 invitations were sent in the last hour (`RATE_LIMITED`): the panel shows the message above the send button.
+- **Notes:** the slot may lie outside the invitee's availability (D-034). Push notifications come later; until then the invitee sees the invitation in the app (GAME-04).
+
 ### GAME-04 Accept a game invitation
 
 - **Preconditions:** the invitation is `pending`, the slot has not started, the players do not block each other.

@@ -66,6 +66,27 @@ const unavailableIds = async (
   return new Set(invitations.flatMap((invitation) => [invitation.inviterId, invitation.inviteeId]));
 };
 
+// D-075: the viewer's pending invitations that overlap the search, shown on the card.
+const pendingInviteeIds = async (
+  db: Db,
+  viewerId: string,
+  playerIds: string[],
+  start: Date,
+  end: Date,
+) => {
+  const invitations = await db.invitation.findMany({
+    where: {
+      inviterId: viewerId,
+      inviteeId: { in: playerIds },
+      status: "PENDING",
+      slotStart: { lt: end },
+      slotEnd: { gt: start },
+    },
+    select: { inviteeId: true },
+  });
+  return new Set(invitations.map((invitation) => invitation.inviteeId));
+};
+
 const relationRank = (playerId: string, friendIds: Set<string>, followedIds: Set<string>) => {
   if (friendIds.has(playerId)) {
     return 0;
@@ -210,7 +231,16 @@ export const availablePlayers = async (
   const entries = slot
     ? await slotEntries(db, viewerId, input.date, slot, candidates)
     : await dayEntries(db, input.date, candidates);
-  return entries.sort(byRelationAndName(viewer.friendIds, viewer.followedIds));
+  const invited = await pendingInviteeIds(
+    db,
+    viewerId,
+    entries.map(({ player }) => player.id),
+    warsawInstant(input.date, slot?.start ?? 0),
+    warsawInstant(input.date, slot?.end ?? DAY_MINUTES),
+  );
+  return entries
+    .map((entry) => ({ ...entry, hasPendingInvitation: invited.has(entry.player.id) }))
+    .sort(byRelationAndName(viewer.friendIds, viewer.followedIds));
 };
 
 // GAME-02: D-012, D-020, D-025, D-026, D-070, D-073

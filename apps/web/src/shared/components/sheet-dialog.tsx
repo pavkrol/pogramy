@@ -1,6 +1,6 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { Drawer } from "@base-ui/react/drawer";
-import { X } from "lucide-react";
+import { ChevronLeft, X } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useIsDesktop } from "@/shared/hooks/use-media-query";
@@ -11,6 +11,8 @@ interface SheetDialogProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  // A second step inside the sheet shows a back arrow before the title.
+  onBack?: () => void;
   children: ReactNode;
 }
 
@@ -24,6 +26,7 @@ export const SheetDialog = ({
   onOpenChange,
   title,
   description,
+  onBack,
   children,
 }: SheetDialogProps) =>
   useIsDesktop() ? (
@@ -33,7 +36,18 @@ export const SheetDialog = ({
         <Dialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center p-8">
           <Dialog.Popup className="flex max-h-full w-115 flex-col gap-5 rounded-xl bg-background py-7 shadow-float outline-none">
             <div className="flex items-start justify-between gap-3 px-7">
-              <div className="flex flex-col gap-0.5">
+              {onBack && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Wróć"
+                  className="-mt-1 -ml-2.5"
+                  onClick={onBack}
+                >
+                  <ChevronLeft className="size-5.5" aria-hidden />
+                </Button>
+              )}
+              <div className="mr-auto flex flex-col gap-0.5">
                 <Dialog.Title className="text-title-2">{title}</Dialog.Title>
                 {description && (
                   <Dialog.Description className="text-body-sm font-semibold text-muted-foreground">
@@ -61,7 +75,18 @@ export const SheetDialog = ({
               className="mx-auto flex min-h-0 w-full max-w-150 flex-col rounded-t-xl bg-background shadow-float outline-none transition-transform duration-300 ease-out data-ending-style:translate-y-full data-starting-style:translate-y-full"
             >
               <div className="flex items-start justify-between gap-3 px-5 pt-5">
-                <div className="flex flex-col gap-0.5">
+                {onBack && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Wróć"
+                    className="-mt-1 -ml-2.5"
+                    onClick={onBack}
+                  >
+                    <ChevronLeft className="size-5.5" aria-hidden />
+                  </Button>
+                )}
+                <div className="mr-auto flex flex-col gap-0.5">
                   <Drawer.Title className="text-title-2">{title}</Drawer.Title>
                   {description && (
                     <Drawer.Description className="text-body-sm font-semibold text-muted-foreground">

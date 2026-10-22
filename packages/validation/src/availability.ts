@@ -66,6 +66,16 @@ export const saveOneOffWindowSchema = z
   })
   .refine(longEnough, LONG_ENOUGH);
 
+// GAME-03, D-076: a game invitation is for a specific slot with the one-off window rules, at any active club.
+export const sendInvitationSchema = z
+  .object({
+    inviteeId: z.uuid(),
+    clubId: z.uuid("Wybierz klub"),
+    date: upcomingDate,
+    ...windowTimes,
+  })
+  .refine(longEnough, LONG_ENOUGH);
+
 // GAME-02, D-073: no clubs = all of the viewer's clubs.
 export const clubPlayersSchema = z.object({
   clubIds: z.array(z.uuid()).min(1, "Wybierz co najmniej jeden klub").max(MAX_CLUBS).nullish(),
@@ -98,3 +108,4 @@ export type SaveRecurringWindowsInput = z.infer<typeof saveRecurringWindowsSchem
 export type SaveOneOffWindowInput = z.infer<typeof saveOneOffWindowSchema>;
 export type AvailablePlayersInput = z.infer<typeof availablePlayersSchema>;
 export type ClubPlayersInput = z.infer<typeof clubPlayersSchema>;
+export type SendInvitationInput = z.infer<typeof sendInvitationSchema>;

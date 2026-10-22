@@ -1,10 +1,10 @@
-import type { TOURNAMENT_EXPERIENCES } from "@pogramy/validation";
-
 import {
   LEVEL_CODES,
   type PlayerLevel,
   type PreferredSide,
   SIDE_LABELS,
+  TOURNAMENT_LABELS,
+  type TournamentExperience,
 } from "@/shared/lib/player";
 
 export interface Choice<T extends string> {
@@ -23,11 +23,9 @@ export const SIDES: Choice<PreferredSide>[] = (["LEFT", "RIGHT", "BOTH"] as cons
   label: SIDE_LABELS[value],
 }));
 
-export const TOURNAMENT_CHOICES: Choice<(typeof TOURNAMENT_EXPERIENCES)[number]>[] = [
-  { value: "NEVER", label: "Nie" },
-  { value: "A_FEW_TIMES", label: "Czasem" },
-  { value: "REGULARLY", label: "Regularnie" },
-];
+export const TOURNAMENT_CHOICES: Choice<TournamentExperience>[] = (
+  ["NEVER", "A_FEW_TIMES", "REGULARLY"] as const
+).map((value) => ({ value, label: TOURNAMENT_LABELS[value] }));
 
 export const MONTHS = [
   "styczeń",

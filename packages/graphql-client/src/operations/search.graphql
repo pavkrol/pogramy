@@ -12,6 +12,7 @@ query AvailablePlayers($input: AvailablePlayersInput!) {
       start
       end
     }
+    hasPendingInvitation
   }
 }
 

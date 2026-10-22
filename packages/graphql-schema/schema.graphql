@@ -183,6 +183,10 @@ enum ErrorCode {
   REINVITE_NOT_ALLOWED
   "The invitee already has an accepted invitation for an overlapping slot (D-027)."
   SLOT_TAKEN
+  "The inviter already has 3 pending invitations to this player (D-076)."
+  TOO_MANY_PENDING_INVITATIONS
+  "Too many actions in a short time, e.g. more than 30 invitations in an hour (SR-API-04)."
+  RATE_LIMITED
   "The invitation is no longer in a state that allows this action."
   INVALID_STATE
   "Team complete needs an accepted invitation for the same club and slot (D-040)."
@@ -213,6 +217,11 @@ type Player {
   relationship: Relationship
   "Whether the viewer follows this player."
   followedByMe: Boolean!
+  """
+  Recurring windows, by weekday and start; empty unless the viewer shares a club with the player,
+  is their friend or follows them, or is the player (D-070, SR-PRIV-09).
+  """
+  recurringWindows: [WeeklyTime!]!
   "Number of past games the viewer played with this player (game history)."
   gamesWithMe: Int!
 }
@@ -225,6 +234,8 @@ type AvailablePlayer {
   searching the whole day; nothing else of their schedule (SR-PRIV-07).
   """
   free: [FreeTime!]!
+  "The viewer has a pending invitation to this player for an overlapping slot (that day for a whole-day search)."
+  hasPendingInvitation: Boolean!
 }
 
 type ClubPlayer {
@@ -564,7 +575,7 @@ type Mutation {
   resumeAvailability: Availability!
 
   # Game invitations
-  "GAME-03."
+  "GAME-03. At most 30 sent in an hour and 3 pending to the same player (D-076)."
   sendInvitation(input: SendInvitationInput!): Invitation!
   "GAME-04. Declines the invitee's overlapping pending invitations (D-027)."
   acceptInvitation(id: ID!): Invitation!
@@ -675,13 +686,13 @@ input SaveOneOffWindowInput {
   replaceWindowId: ID
 }
 
+"A specific slot in local time (Europe/Warsaw), with the one-off window rules, at any active club (D-075, D-076)."
 input SendInvitationInput {
   inviteeId: ID!
   clubId: ID!
-  slotStart: DateTime!
-  slotEnd: DateTime!
-  "Optional first message in the thread."
-  message: String
+  date: Date!
+  start: LocalTime!
+  end: LocalTime!
 }
 
 input RescheduleInvitationInput {

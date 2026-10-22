@@ -259,6 +259,42 @@ describe("availablePlayers (GAME-01)", () => {
   });
 });
 
+describe("availablePlayers: pending invitations (D-075)", () => {
+  const PENDING = `query ($input: AvailablePlayersInput!) {
+    availablePlayers(input: $input) { player { displayName } hasPendingInvitation }
+  }`;
+
+  const pendingFlags = async (input: Record<string, unknown>) => {
+    const response = await graphql<{
+      availablePlayers: { player: { displayName: string }; hasPendingInvitation: boolean }[];
+    }>(t.app, PENDING, { input: { date: DATE, ...input } }, cookie);
+    return response.data?.availablePlayers.map((entry) => [
+      entry.player.displayName,
+      entry.hasPendingInvitation,
+    ]);
+  };
+
+  it("marks players the viewer already invited for an overlapping slot or that day", async () => {
+    const annaId = await createPlayer("Anna", [clubA]);
+    await createPlayer("Bartek", [clubA]);
+    await invitation(viewerId, annaId, "ACCEPTED");
+    await t.db.invitation.updateMany({ data: { status: "PENDING" } });
+
+    expect(await pendingFlags({ start: "19:00", end: "20:00" })).toEqual([
+      ["Anna", true],
+      ["Bartek", false],
+    ]);
+    expect(await pendingFlags({ start: "17:00", end: "18:00" })).toEqual([
+      ["Anna", false],
+      ["Bartek", false],
+    ]);
+    expect(await pendingFlags({ start: null, end: null })).toEqual([
+      ["Anna", true],
+      ["Bartek", false],
+    ]);
+  });
+});
+
 describe("availablePlayers for the whole day (D-071)", () => {
   const wholeDay = { start: null, end: null };
 

@@ -82,6 +82,8 @@ export type AvailablePlayer = {
    * searching the whole day; nothing else of their schedule (SR-PRIV-07).
    */
   free: Array<FreeTime>;
+  /** The viewer has a pending invitation to this player for an overlapping slot (that day for a whole-day search). */
+  hasPendingInvitation: Scalars['Boolean']['output'];
   player: Player;
 };
 
@@ -179,6 +181,8 @@ export type ErrorCode =
   /** Team complete needs an accepted invitation for the same club and slot (D-040). */
   | 'NO_ACCEPTED_INVITATION'
   | 'ONBOARDING_REQUIRED'
+  /** Too many actions in a short time, e.g. more than 30 invitations in an hour (SR-API-04). */
+  | 'RATE_LIMITED'
   /** The invite link is used, revoked or expired (D-014). */
   | 'REFERRAL_INVALID'
   /** The invitee declined this inviter for an overlapping slot (D-034). */
@@ -187,6 +191,8 @@ export type ErrorCode =
   | 'SLOT_IN_PAST'
   /** The invitee already has an accepted invitation for an overlapping slot (D-027). */
   | 'SLOT_TAKEN'
+  /** The inviter already has 3 pending invitations to this player (D-076). */
+  | 'TOO_MANY_PENDING_INVITATIONS'
   | 'UNAUTHENTICATED'
   | 'VALIDATION_FAILED';
 
@@ -386,7 +392,7 @@ export type Mutation = {
   saveRecurringWindows: Availability;
   /** REL-01. */
   sendFriendRequest: FriendRequest;
-  /** GAME-03. */
+  /** GAME-03. At most 30 sent in an hour and 3 pending to the same player (D-076). */
   sendInvitation: Invitation;
   /** GAME-08. */
   sendMessage: Message;
@@ -672,6 +678,11 @@ export type Player = {
   /** First day of the month the player started playing (D-065). */
   playingSince?: Maybe<Scalars['Date']['output']>;
   preferredSide?: Maybe<PreferredSide>;
+  /**
+   * Recurring windows, by weekday and start; empty unless the viewer shares a club with the player,
+   * is their friend or follows them, or is the player (D-070, SR-PRIV-09).
+   */
+  recurringWindows: Array<WeeklyTime>;
   /** Relationship between the viewer and this player. Null when the player is the viewer. */
   relationship?: Maybe<Relationship>;
   tournamentExperience?: Maybe<TournamentExperience>;
@@ -888,13 +899,13 @@ export type SaveRecurringWindowsInput = {
   weekdays: Array<Scalars['Int']['input']>;
 };
 
+/** A specific slot in local time (Europe/Warsaw), with the one-off window rules, at any active club (D-075, D-076). */
 export type SendInvitationInput = {
   clubId: Scalars['ID']['input'];
+  date: Scalars['Date']['input'];
+  end: Scalars['LocalTime']['input'];
   inviteeId: Scalars['ID']['input'];
-  /** Optional first message in the thread. */
-  message?: InputMaybe<Scalars['String']['input']>;
-  slotEnd: Scalars['DateTime']['input'];
-  slotStart: Scalars['DateTime']['input'];
+  start: Scalars['LocalTime']['input'];
 };
 
 export type SuggestClubInput = {
@@ -1165,6 +1176,7 @@ export type AvailabilityResolvers<ContextType = GraphQLContext, ParentType exten
 
 export type AvailablePlayerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AvailablePlayer'] = ResolversParentTypes['AvailablePlayer']> = {
   free?: Resolver<Array<ResolversTypes['FreeTime']>, ParentType, ContextType>;
+  hasPendingInvitation?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   player?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
 };
 
@@ -1348,6 +1360,7 @@ export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends Res
   levelMatch?: Resolver<ResolversTypes['LevelMatchSummary'], ParentType, ContextType>;
   playingSince?: Resolver<Maybe<ResolversTypes['Date']>, ParentType, ContextType>;
   preferredSide?: Resolver<Maybe<ResolversTypes['PreferredSide']>, ParentType, ContextType>;
+  recurringWindows?: Resolver<Array<ResolversTypes['WeeklyTime']>, ParentType, ContextType>;
   relationship?: Resolver<Maybe<ResolversTypes['Relationship']>, ParentType, ContextType>;
   tournamentExperience?: Resolver<Maybe<ResolversTypes['TournamentExperience']>, ParentType, ContextType>;
   usuallyCancelsEarly?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;

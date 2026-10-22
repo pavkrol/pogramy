@@ -2,6 +2,7 @@ import DataLoader from "dataloader";
 
 import { clubsOfPlayers } from "../clubs/service.js";
 import type { Db } from "../db.js";
+import { visibleRecurringWindows } from "../players/profile.js";
 import {
   relationshipsOf,
   type ViewerRelations,
@@ -28,6 +29,9 @@ export const createLoaders = (db: Db, viewerId: string | null) => {
     clubs: new DataLoader((playerIds: readonly string[]) => clubsOfPlayers(db, playerIds)),
     relationship: new DataLoader(async (playerIds: readonly string[]) =>
       relationshipsOf(db, requireViewer(viewerId), await relationsOfViewer(), playerIds),
+    ),
+    recurringWindows: new DataLoader(async (playerIds: readonly string[]) =>
+      visibleRecurringWindows(db, requireViewer(viewerId), await relationsOfViewer(), playerIds),
     ),
     followedByMe: new DataLoader(async (playerIds: readonly string[]) => {
       const { followedIds } = await relationsOfViewer();

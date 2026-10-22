@@ -5,6 +5,7 @@ import {
   completeOnboardingSchema,
   saveOneOffWindowSchema,
   saveRecurringWindowsSchema,
+  sendInvitationSchema,
   windowIdsSchema,
 } from "@pogramy/validation";
 import { z } from "zod";
@@ -18,7 +19,9 @@ import {
   setMyClubs,
 } from "../availability/service.js";
 import { activeClubs } from "../clubs/service.js";
+import { sendInvitation } from "../invitations/service.js";
 import { completeOnboarding } from "../players/onboarding.js";
+import { playerProfile } from "../players/profile.js";
 import { availablePlayers, clubPlayers } from "../search/service.js";
 import { viewerIdOf } from "./context.js";
 import { parseInput } from "./errors.js";
@@ -40,6 +43,13 @@ export const resolvers: Resolvers = {
         viewerIdOf(context),
         await context.loaders.relationsOfViewer(),
         parseInput(availablePlayersSchema, input),
+      ),
+    player: async (_parent, { id }, context) =>
+      playerProfile(
+        context.db,
+        viewerIdOf(context),
+        await context.loaders.relationsOfViewer(),
+        parseInput(z.object({ id: z.uuid() }), { id }).id,
       ),
     clubPlayers: async (_parent, { input }, context) =>
       clubPlayers(
@@ -77,6 +87,8 @@ export const resolvers: Resolvers = {
       ),
     saveOneOffWindow: (_parent, { input }, context) =>
       saveOneOffWindow(context.db, viewerIdOf(context), parseInput(saveOneOffWindowSchema, input)),
+    sendInvitation: (_parent, { input }, context) =>
+      sendInvitation(context.db, viewerIdOf(context), parseInput(sendInvitationSchema, input)),
     deleteOneOffWindow: (_parent, args, context) =>
       deleteOneOffWindow(
         context.db,
@@ -107,5 +119,6 @@ export const resolvers: Resolvers = {
     clubs: (player, _args, { loaders }) => loaders.clubs.load(player.id),
     relationship: (player, _args, { loaders }) => loaders.relationship.load(player.id),
     followedByMe: (player, _args, { loaders }) => loaders.followedByMe.load(player.id),
+    recurringWindows: (player, _args, { loaders }) => loaders.recurringWindows.load(player.id),
   },
 };
