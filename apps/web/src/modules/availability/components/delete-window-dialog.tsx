@@ -1,5 +1,5 @@
 import { useDeleteOneOffWindow, useDeleteRecurringWindows } from "@/api/availability/mutations";
-import { FAILURE } from "@/api/errors";
+import { FAILURE, inlineFailure } from "@/api/errors";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
 import { formatDayWithDate } from "@/shared/lib/dates";
 import { weekdaysLabel } from "@/shared/lib/recurring";
@@ -24,7 +24,7 @@ export const DeleteWindowDialog = ({ saved, playerId, onClose }: DeleteWindowDia
   const deleteRecurring = useDeleteRecurringWindows(playerId);
   const deleteOneOff = useDeleteOneOffWindow(playerId);
   const isPending = deleteRecurring.isPending || deleteOneOff.isPending;
-  const hasFailed = deleteRecurring.isError || deleteOneOff.isError;
+  const failure = inlineFailure(deleteRecurring.error ?? deleteOneOff.error, FAILURE.delete);
 
   const remove = () => {
     if (saved?.kind === "recurring") {
@@ -48,9 +48,9 @@ export const DeleteWindowDialog = ({ saved, playerId, onClose }: DeleteWindowDia
       description={saved ? describe(saved) : undefined}
     >
       <div className="flex flex-col gap-5">
-        {hasFailed && (
+        {failure && (
           <Alert tone="error">
-            <AlertTitle>{FAILURE.delete}</AlertTitle>
+            <AlertTitle>{failure}</AlertTitle>
           </Alert>
         )}
         <div className="flex flex-col gap-1">

@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 
 import { GraphQLRequestError } from "@/api/client";
 import { applyFieldErrors, hasFieldErrors } from "@/api/errors";
+import { isUnhandledFailure } from "@/api/failures";
 import { meQuery } from "@/api/me/queries";
 import { useCompleteOnboarding } from "@/api/onboarding/mutations";
 
@@ -133,7 +134,8 @@ export const useOnboardingForm = (playerId: string) => {
     titleRef,
     isPending: complete.isPending,
     // Field errors are shown at their fields; anything else gets one message above the step.
-    hasSaveFailed: complete.isError && !hasFieldErrors(complete.error),
+    hasSaveFailed:
+      complete.isError && !hasFieldErrors(complete.error) && !isUnhandledFailure(complete.error),
     start: () => setIsStarted(true),
     next,
     back: () => goTo(step === 3 ? 2 : 1),

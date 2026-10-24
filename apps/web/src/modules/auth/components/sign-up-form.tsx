@@ -26,7 +26,7 @@ export const SignUpForm = ({
       onSubmit={handleSubmit((input) => signUp.mutate(input))}
       noValidate
     >
-      {signUp.isError && (
+      {authErrorMessage(signUp.error) && (
         <Alert tone="error">
           <AlertTitle>{authErrorMessage(signUp.error)}</AlertTitle>
         </Alert>

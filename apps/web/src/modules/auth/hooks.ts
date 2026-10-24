@@ -6,7 +6,7 @@ import type {
 } from "@pogramy/validation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { queryClient } from "@/shared/lib/query-client";
+import { queryClient } from "@/api/query-client";
 import { authClient } from "@/shared/session/auth-client";
 import { unwrap } from "@/shared/session/auth-request";
 import { refreshSession } from "@/shared/session/session";

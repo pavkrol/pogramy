@@ -39,7 +39,7 @@ export const EmailLinkFlow = ({
           title="Sprawdź skrzynkę"
           description={sentDescription}
         >
-          {request.isError && (
+          {authErrorMessage(request.error) && (
             <Alert tone="error">
               <AlertTitle>{authErrorMessage(request.error)}</AlertTitle>
             </Alert>

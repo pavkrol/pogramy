@@ -5,8 +5,8 @@ import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
+import { queryClient } from "./api/query-client";
 import { routeTree } from "./routeTree.gen";
-import { queryClient } from "./shared/lib/query-client";
 
 const router = createRouter({ routeTree, context: { queryClient } });
 

@@ -2,11 +2,11 @@ import { useRouter } from "@tanstack/react-router";
 import { CloudOff, LoaderCircle, RefreshCw, TriangleAlert, WifiOff } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { classifyFailure } from "@/api/failures";
 import { StatusIcon } from "@/shared/components/status-icon";
 import { Button } from "@/shared/ui/button";
 
 import { StatusScreen } from "../components/status-screen";
-import { classifyFailure } from "../lib/request-failure";
 
 const UNREACHABLE = {
   title: "Nie możemy połączyć się z serwerem",

@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { useSetMyClubs } from "@/api/availability/mutations";
 import type { Club } from "@/api/clubs/queries";
-import { FAILURE } from "@/api/errors";
+import { FAILURE, inlineFailure } from "@/api/errors";
 import { ClubPicker } from "@/shared/components/club-picker";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
@@ -17,6 +17,7 @@ interface ClubsCardProps {
 
 export const ClubsCard = ({ declared, clubs, playerId }: ClubsCardProps) => {
   const setClubs = useSetMyClubs(playerId);
+  const saveFailure = inlineFailure(setClubs.error, FAILURE.save);
   const [isEditing, setIsEditing] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [error, setError] = useState<string>();
@@ -66,9 +67,9 @@ export const ClubsCard = ({ declared, clubs, playerId }: ClubsCardProps) => {
             }}
             error={error ? { type: "validate", message: error } : undefined}
           />
-          {setClubs.isError && (
+          {saveFailure && (
             <Alert tone="error">
-              <AlertTitle>{FAILURE.save}</AlertTitle>
+              <AlertTitle>{saveFailure}</AlertTitle>
             </Alert>
           )}
           <div className="sticky bottom-0 pt-2">

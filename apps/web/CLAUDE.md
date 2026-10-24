@@ -15,7 +15,7 @@ Dependencies go one way: `routes` → `modules` → `shared` → `api` → `shar
 - `src/api/` — the only place that talks to GraphQL. One folder per domain, matching `packages/graphql-client/src/operations/<domain>.graphql`, always with `queries.ts` (query options with their keys) and/or `mutations.ts` (one hook per mutation, updating the cache it affects); `client.ts` sends requests. Every query and mutation lives here, also one used by a single module. Imports only `shared/lib`; only `src/api` imports `@pogramy/graphql-client` and `graphqlRequest` (lint).
 - `src/shared/` — everything used by more than one module; never imports from modules. Only these folders, no others:
   - `ui/` — shadcn/ui components. They are our code: change variants here, not with one-off overrides at call sites,
-  - `components/`, `hooks/`, `lib/` — building blocks (`TextField`, `ClubPicker`, `Timeline`, `cn()`, query client, `useMediaQuery`); `lib/` is plain functions only and imports nothing above it,
+  - `components/`, `hooks/`, `lib/` — building blocks (`TextField`, `ClubPicker`, `Timeline`, `cn()`, the toast manager, `useMediaQuery`); `lib/` is plain functions only and imports nothing above it,
   - `session/` — Better Auth client, session query, route guards, sign-out.
 - File names in kebab-case. No `index.ts` barrel files — import from the file itself.
 - Import with the `@/` alias across folders (`@/shared/…`, `@/modules/…` from routes); relative paths only inside the same module or shared folder.
@@ -26,6 +26,7 @@ Dependencies go one way: `routes` → `modules` → `shared` → `api` → `shar
 - Requests use `credentials: 'include'` (session cookie from `api.<domain>`).
 - After sign-in, sign-out or onboarding, invalidate the `me` query so guards never see stale data.
 - Business errors arrive as `extensions.code` (`ErrorCode`). Map codes to user-facing messages in one place; do not show raw server messages. Normalise unknown errors with `e instanceof Error ? e.message : …`.
+- D-077: validation and errors with a code are shown next to the form (`inlineFailure` in `src/api/errors.ts`); network, server and unexpected failures go to the toast from the query client (`src/api/query-client.ts`) — screens never show a generic „Sprawdź połączenie” message themselves. Confirm actions with `showToast` from `src/shared/lib/toasts.ts`, not an inline success message.
 
 ## UI and styling
 

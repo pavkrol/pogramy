@@ -10,7 +10,6 @@ import { Avatar } from "@/shared/components/avatar";
 import { InviteSheet } from "@/shared/components/invite-sheet";
 import { RecurringWindows } from "@/shared/components/recurring-windows";
 import { playerMeta, TOURNAMENT_LABELS } from "@/shared/lib/player";
-import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
 import { ProfileSection, ValueRow } from "../components/profile-section";
@@ -50,7 +49,6 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
   const { data: player } = useSuspenseQuery(playerQuery(playerId));
   const { data: availability } = useSuspenseQuery(availabilityQuery(viewerId));
   const [isInviteOpen, setIsInviteOpen] = useState(false);
-  const [isSent, setIsSent] = useState(false);
   if (!player) {
     throw notFound();
   }
@@ -77,11 +75,6 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
                 <CalendarPlus aria-hidden />
                 Zaproś do gry
               </Button>
-            )}
-            {isSent && (
-              <Alert tone="success">
-                <AlertTitle>Zaproszenie wysłane.</AlertTitle>
-              </Alert>
             )}
           </section>
           <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -117,7 +110,6 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
           player={player}
           clubs={availability.clubs}
           date={date}
-          onSent={() => setIsSent(true)}
           onClose={() => setIsInviteOpen(false)}
         />
       )}

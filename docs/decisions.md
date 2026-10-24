@@ -8,6 +8,18 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-077 · Toasts and one handler for unexpected failures
+
+- **Date:** 2026-10-23
+- **Status:** accepted
+- **Decision:**
+  - a `Toast` (design system, tinted status variant chosen 2026-10-23) confirms an action after which the screen barely changes („Zaproszenie wysłane”) and reports failures no screen explains; it disappears after 5 s (success) or 8 s (error), sits above the floating navigation on phones and tablets and bottom right on desktop,
+  - errors the player has to fix stay next to the form: field validation and every error with a code the API defines (e.g. `DUPLICATE_INVITATION`, `REINVITE_NOT_ALLOWED`) and too many attempts (429),
+  - everything else — no internet, the server unreachable, a server error, an unexpected error — is shown by one handler in the query client as a toast: for every failed action, and for a query only when refreshing data already on screen fails (a first load that fails is shown by the error page or in place of the list),
+  - an action started offline fails at once with „Brak internetu” instead of waiting to be resent later (`networkMode: "always"` for mutations).
+- **Reason:** generic „Sprawdź połączenie” messages were repeated on every form and stayed on screen; an inline success message pushed the profile layout. A toast keeps unexpected failures in one place while the messages a player acts on stay where the mistake is.
+- **Rejected options:** toasts for validation and business errors (they disappear before being read and are far from the field); a white toast (blended with the cards); an inverted dark toast and a solid status colour (compared on the canvas, variant B chosen); letting actions wait offline and resend silently.
+
 ## D-076 · Sending a game invitation: local slot, limits, pending mark
 
 - **Date:** 2026-10-21

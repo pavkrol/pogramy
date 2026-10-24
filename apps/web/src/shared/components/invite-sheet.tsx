@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { useId, useState } from "react";
 
 import { type Club, clubsQuery } from "@/api/clubs/queries";
-import { FAILURE, failureMessage } from "@/api/errors";
+import { FAILURE, inlineFailure } from "@/api/errors";
 import { useSendInvitation } from "@/api/invitations/mutations";
 import { Avatar } from "@/shared/components/avatar";
 import { DayField } from "@/shared/components/day-field";
@@ -13,6 +13,7 @@ import { TimeSelect } from "@/shared/components/time-select";
 import { groupByCity, matchesSearch } from "@/shared/lib/clubs";
 import { type PlayerLevel, playerMeta, type PreferredSide } from "@/shared/lib/player";
 import { formatRange, type Interval } from "@/shared/lib/time";
+import { showToast } from "@/shared/lib/toasts";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { FieldError } from "@/shared/ui/field";
@@ -169,17 +170,17 @@ interface InviteSheetProps {
   date?: string;
   // The player's free time on that day, when the screen knows it (the slot search).
   free?: { date: string; intervals: Interval[] };
-  onSent?: () => void;
   onClose: () => void;
 }
 
 // GAME-03, D-075: always a specific slot; the day can come from the search, the hours never do.
-export const InviteSheet = ({ player, clubs, date, free, onSent, onClose }: InviteSheetProps) => {
+export const InviteSheet = ({ player, clubs, date, free, onClose }: InviteSheetProps) => {
   const [draft, setDraft] = useState<Draft>({ date });
   const [otherClub, setOtherClub] = useState<Club>();
   const [isPickingClub, setIsPickingClub] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const send = useSendInvitation();
+  const sendFailure = inlineFailure(send.error, FAILURE.sendInvitation, SEND_ERRORS);
 
   const change = (next: Draft) => {
     setDraft({ ...draft, ...next });
@@ -195,7 +196,7 @@ export const InviteSheet = ({ player, clubs, date, free, onSent, onClose }: Invi
     }
     send.mutate(check.input, {
       onSuccess: () => {
-        onSent?.();
+        showToast({ tone: "success", title: "Zaproszenie wysłane" });
         onClose();
       },
     });
@@ -269,11 +270,9 @@ export const InviteSheet = ({ player, clubs, date, free, onSent, onClose }: Invi
             />
           </div>
           <div className="sticky -bottom-8 -mx-5 -mb-8 flex flex-col gap-3 border-t border-border bg-background px-5 pt-3 pb-8 lg:bottom-0 lg:-mx-7 lg:mb-0 lg:px-7 lg:pb-0">
-            {send.error && (
+            {sendFailure && (
               <Alert tone="error">
-                <AlertTitle>
-                  {failureMessage(send.error, FAILURE.sendInvitation, SEND_ERRORS)}
-                </AlertTitle>
+                <AlertTitle>{sendFailure}</AlertTitle>
               </Alert>
             )}
             <Button size="lg" disabled={send.isPending} onClick={submit}>

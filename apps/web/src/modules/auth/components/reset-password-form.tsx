@@ -25,7 +25,7 @@ export const ResetPasswordForm = ({
       onSubmit={handleSubmit((input) => reset.mutate(input))}
       noValidate
     >
-      {reset.isError && (
+      {authErrorMessage(reset.error) && (
         <Alert tone="error">
           <AlertTitle>{authErrorMessage(reset.error)}</AlertTitle>
         </Alert>

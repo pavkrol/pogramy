@@ -11,7 +11,7 @@ import { type ReactNode, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { useSaveOneOffWindow, useSaveRecurringWindows } from "@/api/availability/mutations";
-import { applyFieldErrors, FAILURE, failureMessage } from "@/api/errors";
+import { applyFieldErrors, FAILURE, inlineFailure } from "@/api/errors";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
 import { TimeSelect } from "@/shared/components/time-select";
 import { SHORT_WEEKDAYS, toIsoDate, toLocalDate } from "@/shared/lib/dates";
@@ -62,7 +62,7 @@ const WeeklyForm = ({ group, playerId, onDone }: FormProps & { group?: Recurring
   });
   const onError = (error: unknown) => {
     if (!applyFieldErrors(form, error)) {
-      setFailure(failureMessage(error, FAILURE.save, { NOT_FOUND: GONE }));
+      setFailure(inlineFailure(error, FAILURE.save, { NOT_FOUND: GONE }));
     }
   };
 
@@ -160,7 +160,7 @@ const OnceForm = ({ oneOff, playerId, onDone }: FormProps & { oneOff?: OneOffWin
   });
   const onError = (error: unknown) => {
     if (!applyFieldErrors(form, error)) {
-      setFailure(failureMessage(error, FAILURE.save, { NOT_FOUND: GONE }));
+      setFailure(inlineFailure(error, FAILURE.save, { NOT_FOUND: GONE }));
     }
   };
   const first = toLocalDate(today);

@@ -26,7 +26,7 @@ export const SignInForm = () => {
 
   return (
     <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
-      {signIn.isError && (
+      {authErrorMessage(signIn.error) && (
         <Alert tone="error">
           <AlertTitle>{authErrorMessage(signIn.error)}</AlertTitle>
         </Alert>

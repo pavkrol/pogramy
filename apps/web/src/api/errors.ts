@@ -1,6 +1,7 @@
 import type { FieldPath, FieldValues, UseFormReturn } from "react-hook-form";
 
 import { GraphQLRequestError } from "./client";
+import { isUnhandledFailure } from "./failures";
 
 export const FAILURE = {
   save: "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.",
@@ -18,6 +19,14 @@ export const failureMessage = (
   byCode: Partial<Record<string, string>> = {},
 ) =>
   (error instanceof GraphQLRequestError && error.code ? byCode[error.code] : undefined) ?? fallback;
+
+// D-077: after a failed action the screen explains only the errors with a code; network and server
+// failures already show in the shared toast, so this returns nothing for them.
+export const inlineFailure = (
+  error: unknown,
+  fallback: string,
+  byCode: Partial<Record<string, string>> = {},
+) => (isUnhandledFailure(error) ? undefined : failureMessage(error, fallback, byCode));
 
 // A missing or malformed id, or a player hidden by a block (D-046): the screen shows "not found".
 export const isNotFound = (error: unknown) =>
