@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarDays } from "lucide-react";
+import { useState } from "react";
 
 import { FAILURE, inlineFailure } from "@/api/errors";
 import { useAcceptInvitation, useDeclineInvitation } from "@/api/invitations/mutations";
 import type { Invitation } from "@/api/invitations/queries";
 import { Avatar } from "@/shared/components/avatar";
+import { CancelSheet } from "@/shared/components/cancel-sheet";
 import { formatShortDay, toWarsawTime } from "@/shared/lib/dates";
 import { formatRange } from "@/shared/lib/time";
 import { showToast } from "@/shared/lib/toasts";
@@ -27,10 +29,11 @@ interface InvitationCardProps {
   isNew: boolean;
 }
 
-// GAME-04, GAME-05, D-078: the same card will show in the conversation and in notifications.
+// GAME-04, GAME-05, GAME-06, D-078: the same card will show in the conversation and in notifications.
 export const InvitationCard = ({ invitation, viewerId, hasDate, isNew }: InvitationCardProps) => {
   const accept = useAcceptInvitation();
   const decline = useDeclineInvitation();
+  const [isCancelling, setIsCancelling] = useState(false);
   const isReceived = invitation.invitee.id === viewerId;
   const other = isReceived ? invitation.inviter : invitation.invitee;
   const start = toWarsawTime(invitation.slotStart);
@@ -98,6 +101,18 @@ export const InvitationCard = ({ invitation, viewerId, hasDate, isNew }: Invitat
           </div>
           {failure && <p className="text-body-sm text-error-text">{failure}</p>}
         </>
+      )}
+      {!isReceived && (
+        <Button variant="ghost" onClick={() => setIsCancelling(true)}>
+          Odwołaj
+        </Button>
+      )}
+      {isCancelling && (
+        <CancelSheet
+          invitation={invitation}
+          viewerId={viewerId}
+          onClose={() => setIsCancelling(false)}
+        />
       )}
     </article>
   );

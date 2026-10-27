@@ -18,9 +18,11 @@ import { DayRow } from "../components/day-row";
 import { HowItWorks } from "../components/how-it-works";
 import { WeekSwitcher } from "../components/week-switcher";
 import {
+  closedByOtherParty,
   dayWindows,
   freeHours,
   invitationsOnDay,
+  teamCompleteOffers,
   weekDays,
   weekOffsetLabel,
   weekRange,
@@ -60,7 +62,11 @@ export const SchedulePage = ({ playerId, offset }: SchedulePageProps) => {
   const { data: availability } = useSuspenseQuery(availabilityQuery(playerId));
   const days = weekDays(offset);
   const { data: week = [] } = useQuery(
-    invitationsQuery({ status: ["PENDING", "ACCEPTED"], from: days[0]?.iso, to: days.at(-1)?.iso }),
+    invitationsQuery({
+      status: ["PENDING", "ACCEPTED", "CANCELLED"],
+      from: days[0]?.iso,
+      to: days.at(-1)?.iso,
+    }),
   );
   const { data: waiting = [] } = useQuery(
     invitationsQuery({ box: "RECEIVED", status: ["PENDING"] }),
@@ -70,7 +76,9 @@ export const SchedulePage = ({ playerId, offset }: SchedulePageProps) => {
   const received = week.filter(
     (invitation) => invitation.status === "PENDING" && invitation.invitee.id === playerId,
   );
-  const newIds = useNewInvitations(received);
+  const closed = closedByOtherParty(week, playerId);
+  const newIds = useNewInvitations([...games, ...received, ...closed]);
+  const offers = teamCompleteOffers(week, playerId);
   const [openDay, setOpenDay] = useState<string | null>(null);
   const isEmpty =
     availability.recurringWindows.length === 0 && availability.oneOffWindows.length === 0;
@@ -117,6 +125,8 @@ export const SchedulePage = ({ playerId, offset }: SchedulePageProps) => {
                   windows={dayWindows(day, availability)}
                   games={invitationsOnDay(day, games)}
                   invitations={invitationsOnDay(day, received)}
+                  closed={invitationsOnDay(day, closed)}
+                  teamCompleteOffers={offers}
                   viewerId={playerId}
                   newIds={newIds}
                   isOpen={openDay === day.iso}

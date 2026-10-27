@@ -1,5 +1,6 @@
 import {
   availablePlayersSchema,
+  cancelInvitationSchema,
   clubIdsSchema,
   clubPlayersSchema,
   completeOnboardingSchema,
@@ -20,10 +21,14 @@ import {
   setMyClubs,
 } from "../availability/service.js";
 import { activeClubs } from "../clubs/service.js";
+import { notifiedPartyId } from "../invitations/notified-party.js";
 import {
   acceptInvitation,
+  cancelInvitation,
+  completeTeam,
   declineInvitation,
   hasNewInvitations,
+  hasScheduleUpdates,
   listInvitations,
   markInvitationsSeen,
   sendInvitation,
@@ -125,6 +130,14 @@ export const resolvers: Resolvers = {
         viewerIdOf(context),
         parseInput(z.object({ ids: z.array(z.uuid()).max(100) }), args).ids,
       ),
+    cancelInvitation: (_parent, args, context) =>
+      cancelInvitation(context.db, viewerIdOf(context), parseInput(cancelInvitationSchema, args)),
+    completeTeam: (_parent, args, context) =>
+      completeTeam(
+        context.db,
+        viewerIdOf(context),
+        parseInput(z.object({ acceptedInvitationId: z.uuid() }), args).acceptedInvitationId,
+      ),
     deleteOneOffWindow: (_parent, args, context) =>
       deleteOneOffWindow(
         context.db,
@@ -138,6 +151,7 @@ export const resolvers: Resolvers = {
     profile: (me) => me,
     availability: (me, _args, { db }) => loadAvailability(db, me.id),
     hasNewInvitations: (me, _args, { db }) => hasNewInvitations(db, me.id),
+    hasScheduleUpdates: (me, _args, { db }) => hasScheduleUpdates(db, me.id),
   },
 
   RecurringWindow: {
@@ -159,7 +173,7 @@ export const resolvers: Resolvers = {
     club: async (invitation, _args, { loaders }) =>
       requireLoaded(await loaders.club.load(invitation.clubId)),
     isNew: (invitation, _args, context) =>
-      invitation.inviteeId === viewerIdOf(context) && invitation.seenAt === null,
+      notifiedPartyId(invitation) === viewerIdOf(context) && invitation.seenAt === null,
   },
 
   Player: {

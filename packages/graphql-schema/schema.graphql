@@ -126,16 +126,6 @@ enum ReportStatus {
   REJECTED
 }
 
-"""
-Light-hearted label added when cancelling a game invitation, shown to the other party (D-050).
-The list is provisional; the final one is written together with the cancel screen.
-"""
-enum CancellationSticker {
-  KNEE
-  THE_BOSS
-  RAIN_INDOORS
-}
-
 "Notification types (D-052). RATING_REQUEST and MARKED_ABSENT cannot be turned off (D-053). Sign-in emails are not notifications."
 enum NotificationType {
   INVITATION_RECEIVED
@@ -289,6 +279,8 @@ type Me {
   referrals: [Referral!]!
   "A received pending invitation the viewer has not seen yet (the dot at „Zaproszenia”, D-078)."
   hasNewInvitations: Boolean!
+  "An accepted or cancelled game the viewer has not seen yet, before its slot (the dot at „Terminarz”, D-079)."
+  hasScheduleUpdates: Boolean!
   "Every notification type that can be turned off, with its state; all on by default (D-052, D-053)."
   notificationSettings: [NotificationSetting!]!
 }
@@ -341,8 +333,8 @@ type Invitation {
   "BLOCKED only for the player who blocked; the other party sees BY_INVITER or BY_INVITEE, after whoever blocked (D-046)."
   reason: InvitationReason
   phase: InvitationPhase
-  "Only for CANCELLED by a party (BY_INVITER, BY_INVITEE) (D-050)."
-  cancellationSticker: CancellationSticker
+  "Only for CANCELLED by a party (BY_INVITER, BY_INVITEE); at most 200 characters (D-079)."
+  cancellationMessage: String
   "The invitation this one replaced (D-035)."
   previousInvitation: Invitation
   "The invitation that replaced this one (D-035)."
@@ -351,7 +343,7 @@ type Invitation {
   messages: [Message!]!
   "False in final states and after the slot ends (D-021)."
   canWriteMessages: Boolean!
-  "Received and not seen by the viewer yet („Nowe”, D-078)."
+  "The viewer is the party to notify of the last change and has not seen it yet („Nowe”, D-078, D-079)."
   isNew: Boolean!
   "The viewer's own rating for this invitation, if one was requested."
   myRating: AttendanceCheck
@@ -589,10 +581,10 @@ type Mutation {
   acceptInvitation(id: ID!): Invitation!
   "GAME-05."
   declineInvitation(id: ID!): Invitation!
-  "The viewer saw these received invitations; others' invitations are ignored (D-078)."
+  "The viewer saw these changes; invitations where the viewer is not the party to notify are ignored (D-078, D-079)."
   markInvitationsSeen(ids: [ID!]!): Boolean!
-  "GAME-06. Either party, before the slot starts. Optional sticker for the other party (D-050)."
-  cancelInvitation(id: ID!, sticker: CancellationSticker): Invitation!
+  "GAME-06. Pending: the inviter; accepted: either party, before the slot starts. Optional message for the other party (D-079)."
+  cancelInvitation(id: ID!, message: String): Invitation!
   "GAME-14. Inviter only; returns the new invitation (D-035)."
   rescheduleInvitation(id: ID!, input: RescheduleInvitationInput!): Invitation!
   "GAME-07. Cancels the inviter's pending invitations for the same club and identical slot as the given accepted invitation (D-040). Returns the cancelled invitations."

@@ -1,5 +1,5 @@
 import { warsawDate } from "@pogramy/validation";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   graphql,
@@ -292,6 +292,19 @@ describe("availablePlayers: pending invitations (D-075)", () => {
       ["Anna", true],
       ["Bartek", false],
     ]);
+  });
+
+  it("does not mark an invitation whose slot has started (D-078)", async () => {
+    const annaId = await createPlayer("Anna", [clubA]);
+    await invitation(viewerId, annaId, "ACCEPTED");
+    await t.db.invitation.updateMany({ data: { status: "PENDING" } });
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(warsawInstant(DATE, 19 * HOUR + 30));
+      expect(await pendingFlags({ start: null, end: null })).toEqual([["Anna", false]]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

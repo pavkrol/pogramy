@@ -1,33 +1,112 @@
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 
+import { FAILURE, inlineFailure } from "@/api/errors";
+import { useCompleteTeam } from "@/api/invitations/mutations";
 import type { Invitation } from "@/api/invitations/queries";
+import { CancelSheet } from "@/shared/components/cancel-sheet";
+import { pluralForm } from "@/shared/lib/plural";
 import { formatRange } from "@/shared/lib/time";
+import { showToast } from "@/shared/lib/toasts";
+import { cn } from "@/shared/lib/utils";
+import { Badge } from "@/shared/ui/badge";
+import { Button, buttonVariants } from "@/shared/ui/button";
+
+const INVITATIONS = { one: "zaproszenie", few: "zaproszenia", many: "zaproszeń" };
+const WAIT = { one: "czeka", few: "czekają", many: "czeka" };
+
+const COMPLETE_ERRORS = {
+  NO_ACCEPTED_INVITATION: "Ta gra jest już nieaktualna.",
+  NOT_FOUND: "Ta gra jest już nieaktualna.",
+  SLOT_IN_PAST: "Ten termin już się zaczął.",
+};
+
+// GAME-07, D-040
+const TeamComplete = ({ gameId, waiting }: { gameId: string; waiting: number }) => {
+  const completeTeam = useCompleteTeam();
+  const failure = inlineFailure(completeTeam.error, FAILURE.completeTeam, COMPLETE_ERRORS);
+  return (
+    <div className="flex flex-col gap-2 border-t border-border pt-2.5">
+      <p className="text-caption text-muted-foreground">
+        {waiting} {pluralForm(waiting, INVITATIONS)} na ten termin {pluralForm(waiting, WAIT)} na
+        odpowiedź. „Mam komplet” odwoła je jako nieaktualne.
+      </p>
+      <Button
+        variant="secondary"
+        size="sm"
+        disabled={completeTeam.isPending}
+        onClick={() =>
+          completeTeam.mutate(gameId, {
+            onSuccess: () =>
+              showToast({ tone: "success", title: "Pozostałe zaproszenia odwołane" }),
+          })
+        }
+      >
+        Mam komplet — odwołaj pozostałe
+      </Button>
+      {failure && <p className="text-body-sm text-error-text">{failure}</p>}
+      <Link
+        to="/invitations"
+        search={{ tab: "sent" }}
+        className={cn(buttonVariants({ variant: "link", size: "sm" }), "self-center")}
+      >
+        Zobacz zaproszenia
+      </Link>
+    </div>
+  );
+};
 
 interface GameCardProps {
   invitation: Invitation;
   viewerId: string;
   start: number;
   end: number;
+  isNew: boolean;
+  // The inviter's pending invitations for the same slot (GAME-07).
+  waiting: number;
 }
 
-// D-016: an accepted invitation, for both players; the other player's name opens the profile.
-export const GameCard = ({ invitation, viewerId, start, end }: GameCardProps) => {
+// D-016, D-079: an accepted invitation, for both players; the other player's name opens the profile.
+export const GameCard = ({ invitation, viewerId, start, end, isNew, waiting }: GameCardProps) => {
+  const [isCancelling, setIsCancelling] = useState(false);
   const other = invitation.inviter.id === viewerId ? invitation.invitee : invitation.inviter;
   return (
-    <article className="flex flex-col gap-0.5 rounded-md bg-card px-3 py-2.5 shadow-card">
-      <span className="text-body-sm font-bold">
-        <span className="tabular-nums">{formatRange(start, end)}</span> ·{" "}
-        <Link
-          to="/players/$playerId"
-          params={{ playerId: other.id }}
-          className="outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {other.displayName}
-        </Link>
-      </span>
-      <span className="text-caption text-muted-foreground">
-        Umówiona gra · {invitation.club.name}
-      </span>
+    <article className="flex flex-col gap-2.5 rounded-md bg-card py-2.5 pr-2 pl-3 shadow-card">
+      <div className="flex items-center gap-2.5">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex items-center gap-2 text-body-sm font-bold">
+            <span>
+              <span className="tabular-nums">{formatRange(start, end)}</span> ·{" "}
+              <Link
+                to="/players/$playerId"
+                params={{ playerId: other.id }}
+                className="outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {other.displayName}
+              </Link>
+            </span>
+            {isNew && <Badge>Nowe</Badge>}
+          </span>
+          <span className="text-caption text-muted-foreground">
+            Umówiona gra · {invitation.club.name}
+          </span>
+        </span>
+        <Button variant="ghost" size="sm" onClick={() => setIsCancelling(true)}>
+          Odwołaj
+        </Button>
+      </div>
+      {waiting > 0 && (
+        <div className="pr-1">
+          <TeamComplete gameId={invitation.id} waiting={waiting} />
+        </div>
+      )}
+      {isCancelling && (
+        <CancelSheet
+          invitation={invitation}
+          viewerId={viewerId}
+          onClose={() => setIsCancelling(false)}
+        />
+      )}
     </article>
   );
 };

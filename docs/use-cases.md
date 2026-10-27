@@ -63,8 +63,8 @@ Inviter and Invitee are roles of the same account, not separate users.
 | GAME-03 | Send a game invitation          | Inviter          | From a profile, or with the „Zaproś” shortcut on a card in the slot search, also for a slot outside the invitee's availability. Always for a specific slot (day + hours) and a club: one of the inviter's clubs or another active club. Many invitations for the same slot (D-022). After a decline, the same player cannot be invited again for an overlapping slot (D-034, D-075).                                                                                                                                                             |
 | GAME-04 | Accept a game invitation        | Invitee          | Takes the slot out of the invitee's availability and declines their overlapping invitations (D-016, D-027). Scenario below.                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | GAME-05 | Decline a game invitation       | Invitee          | On the invitation card in „Terminarz” or on „Zaproszenia”, one tap, a toast afterwards; no confirmation (D-078).                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| GAME-06 | Cancel a game invitation        | Inviter, Invitee | Either party, until the slot starts. Returns the slot to availability; no effect on attendance in MVP (D-028). Optional sticker from a fixed list, shown to the other party in the push and the conversation (D-050, D-074). Cancelling an accepted invitation 12 h or more before the slot counts towards „Zwykle odwołuje z dużym wyprzedzeniem" (D-049).                                                                                                                                                                                      |
-| GAME-07 | Team complete — cancel the rest | Inviter          | Cancels pending invitations for the same club and identical slot with reason `slotFilled` (D-022, D-034, D-040). Scenario below.                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| GAME-06 | Cancel a game invitation        | Inviter, Invitee | The inviter withdraws a pending invitation; either party cancels an arranged game until the slot starts. Returns the slot to availability; no effect on attendance in MVP (D-028). Optional message (at most 200 characters) shown to the other party (D-079). Scenario below. Cancelling an accepted invitation 12 h or more before the slot counts towards „Zwykle odwołuje z dużym wyprzedzeniem" (D-049).                                                                                                                                    |
+| GAME-07 | Team complete — cancel the rest | Inviter          | Cancels pending invitations for the same club and identical slot with reason `slotFilled` (D-022, D-034, D-040, D-079). Scenario below.                                                                                                                                                                                                                                                                                                                                                                                                          |
 | GAME-08 | Write in the invitation thread  | Inviter, Invitee | Replaced by the conversation between the two players: MSG-02 (D-074).                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | GAME-09 | View the „Terminarz” screen     | Player           | „Terminarz” ("Schedule"): one week Monday–Sunday with navigation up to 8 weeks ahead; per day a 6:00–24:00 bar with the player's free hours, arranged games and invitations awaiting a response, plus their cards and the forgotten partner reminder (D-055, D-069). The player's invitations to answer and arranged games show as cards under the days; a „Zaproszenia” row above the week leads to the invitations screen (D-078).                                                                                                             |
 | GAME-10 | Rate the invitee after the slot | Inviter          | Showed up / didn't, level consistent with what was declared (D-004, D-031).                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -324,20 +324,35 @@ flowchart LR
   2. They choose „Przyjmij”.
   3. In one transaction the system sets the status to `accepted`, takes the slot out of the invitee's availability and declines their other pending invitations for an overlapping slot (`declined`, reason `slotTaken`) (D-027).
   4. A toast confirms „Zaproszenie przyjęte”; the card becomes an arranged game in „Terminarz” for both players.
-  5. Later: the inviter gets a push (and an email), inviters of the declined invitations a push saying the player is already busy; the inviter sees „Team complete — cancel the rest” (GAME-07).
+  5. Later: the inviter gets a push (and an email), inviters of the declined invitations a push saying the player is already busy; until then the game carries „Nowe” for the inviter, with a dot at „Terminarz” (D-079); the inviter sees „Team complete — cancel the rest” (GAME-07).
 - **Alternative scenarios:**
   - 3a. The invitee already has an arranged game at that time (`SLOT_TAKEN`): the card says so.
   - 3b. The invitation was cancelled, declined or expired in the meantime (`INVALID_STATE`), or the slot has started (`SLOT_IN_PAST`): the card says so.
 - **Rule:** an invitation is not edited in place; changing the slot uses "Reschedule" (GAME-14, D-035).
 
+### GAME-06 Cancel a game invitation
+
+- **Preconditions:** the slot has not started; a pending invitation is cancelled by its inviter, an accepted one by either party.
+- **Main scenario:**
+  1. The player chooses „Odwołaj” on the game card in „Terminarz” or on a sent invitation on „Zaproszenia” → „Wysłane”.
+  2. The sheet „Odwołać grę?” or „Odwołać zaproszenie?” shows the other player, the day, hours and club, and an optional „Wiadomość” ("Message").
+  3. The player chooses „Odwołaj grę” or „Odwołaj zaproszenie”.
+  4. The system sets the status to `cancelled` with reason `byInviter` or `byInvitee` and stores the message (D-079). A toast confirms it.
+  5. Until the slot starts the other party sees a greyed card „Odwołane” with the message in „Terminarz”, marked „Nowe” with a dot at „Terminarz” until seen. Push notifications come later.
+- **Alternative scenarios:**
+  - 2a. The message is longer than 200 characters: the field shows the error.
+  - 4a. The invitation was cancelled, declined or expired in the meantime (`INVALID_STATE`), or the slot has started (`SLOT_IN_PAST`): the sheet says so.
+- **Notes:** the invitee does not withdraw a pending invitation; they decline it (GAME-05).
+
 ### GAME-07 Team complete — cancel the rest
 
-- **Preconditions:** the inviter has at least one accepted invitation for the given slot and club.
+- **Preconditions:** the inviter has an accepted invitation for the slot and club, and pending invitations for the same club and identical slot; the slot has not started.
 - **Main scenario:**
-  1. The inviter chooses „Mam komplet — anuluj pozostałe" ("Team complete — cancel the rest").
-  2. The system sets all of this inviter's pending invitations with the same club, start and end to `cancelled` with reason `slotFilled` (D-040).
-  3. Each cancelled invitee gets a "Team already complete" push.
-- **Notes:** accepted invitations stay. The inviter cancels extra accepted ones manually (GAME-06), with a message.
+  1. Under the arranged game in „Terminarz” the inviter sees how many invitations for that slot wait for an answer, „Mam komplet — odwołaj pozostałe” ("Team complete — cancel the rest") and „Zobacz zaproszenia”, which opens „Wysłane” (D-079).
+  2. The inviter chooses „Mam komplet — odwołaj pozostałe”.
+  3. In one transaction the system sets all of this inviter's pending invitations with the same club, start and end to `cancelled` with reason `slotFilled` (D-040). A toast confirms it.
+  4. Each invitee sees a greyed card „Skład już pełny” ("The team is already complete") in „Terminarz”, marked „Nowe” until seen. Later also a push.
+- **Notes:** accepted invitations stay. The inviter cancels extra accepted ones manually (GAME-06), with a message. Invitations for another time or club stay pending.
 
 ## Business rules
 
@@ -356,7 +371,7 @@ flowchart LR
 - Marking a player as absent cancels the level rating given by the absent player; voiding by the admin restores it (D-031, D-032).
 - Individual ratings are never shown, only the aggregate (D-031).
 - Cancelling an accepted invitation does not affect attendance in MVP (D-028). The profile shows „Zwykle odwołuje z dużym wyprzedzeniem" ("Usually cancels well in advance") after at least 3 cancelled accepted invitations in the last 90 days, most of them at least 12 h before the slot (D-049).
-- A cancellation sticker comes from a fixed list; no free text (D-050).
+- A cancellation message is optional, plain text, at most 200 characters (D-079).
 - The forgotten partner reminder repeats every 7 days after a pair's last game until they play again (D-051).
 - Accepting an invitation declines the invitee's other pending invitations for an overlapping slot (D-027).
 

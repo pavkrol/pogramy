@@ -8,10 +8,24 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-079 · Cancelling a game or invitation, „Mam komplet” in Terminarz, a message instead of stickers
+
+- **Date:** 2026-10-27
+- **Status:** accepted; details GAME-06 and GAME-07, supersedes D-050
+- **Decision:**
+  - the inviter withdraws a pending invitation („Odwołaj” on „Wysłane”); either party cancels an arranged game until the slot starts („Odwołaj” on the game card in „Terminarz”). One sheet, „Odwołać grę?” or „Odwołać zaproszenie?”, with an optional message for the other party, at most 200 characters, plain text; a toast afterwards,
+  - no cancellation stickers: the fixed list felt childish. The message is a free text field on the invitation (`cancellationMessage`); when conversations exist (D-074) it may move there,
+  - what the other party cancelled stays in their „Terminarz”, greyed, until the slot starts: „Odwołane” with the message, or „Skład już pełny” ("The team is already complete") after „Mam komplet”,
+  - „Nowe” covers every change the other party made: a new invitation for the invitee, an accepted game for the inviter, a cancellation for the other party. Each such change clears `seenAt`, and the party to notify follows from the status and reason. Accepted games and cancellations put a dot at „Terminarz” until seen; new invitations keep the dot at „Zaproszenia” (D-078). Declines and other closures notify nobody yet,
+  - under the inviter's arranged game a panel says how many of their invitations for the same club and identical slot still wait for an answer, with „Mam komplet — odwołaj pozostałe” ("Team complete — cancel the rest") and a link to „Wysłane”; the action is a tap, without confirmation, because the panel says what it does. It is never automatic: only the inviter knows how many players are missing (D-022),
+  - push notifications for these changes come later.
+- **Reason:** a game cancelled without a word looks like a no-show; a short message says why without a fixed list. The panel puts „Mam komplet” where the inviter sees the accepted game, and „Nowe” on the same cards tells each party what changed since the last visit.
+- **Rejected options:** the six-sticker list (too childish); cancelling the remaining invitations automatically after the first acceptance; a confirmation before „Mam komplet”; a pending invitation disappearing silently when withdrawn; a separate column for each party's „seen”.
+
 ## D-078 · Answering invitations: in Terminarz and on „Zaproszenia”, „Nowe” until seen
 
 - **Date:** 2026-10-27
-- **Status:** accepted; details GAME-04, GAME-05 and GAME-09
+- **Status:** accepted; details GAME-04, GAME-05 and GAME-09; „Nowe” extended to accepted and cancelled games by D-079
 - **Decision:**
   - a received invitation is answered on its card: „Odrzuć” and „Przyjmij”, one tap each, no confirmation, a toast afterwards; the card shows the inviter (avatar and name open the profile), the day and hours, the club. The same card will appear in the conversation (D-074, with „Napisz”) and in notifications,
   - „Terminarz” shows, under each day's bar, arranged games of both players and the invitations the player has to answer; invitations the player sent are not shown there. A „Zaproszenia” row above the week says how many wait for an answer and leads to the invitations screen; it is hidden when none wait,
@@ -338,7 +352,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-050 · Sticker on a cancelled game invitation
 
 - **Date:** 2026-09-25
-- **Status:** accepted
+- **Status:** superseded by D-079 (a free message instead of stickers)
 - **Decision:** when cancelling a game invitation (GAME-06), the player can pick a light-hearted sticker from a fixed list (e.g. „Kolano" ("Knee"), „Szef" ("The boss"), „Deszcz, choć gramy pod dachem" ("Rain, even though we play indoors")) or skip it. The sticker is shown to the other party in the cancellation push and in the invitation thread. No free text. Clubs are not involved and there is no ranking of stickers.
 - **Reason:** makes cancelling less awkward, so players cancel instead of simply not showing up; a fixed list needs no moderation.
 - **Rejected options:** a public or per-club ranking of excuses (badges and statistics are out of scope); a custom text title (needs length limits and reports, and the thread already exists for messages).

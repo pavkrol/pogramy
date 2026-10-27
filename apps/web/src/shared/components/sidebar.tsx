@@ -25,10 +25,18 @@ interface SidebarProps {
   name: string;
   email: string;
   hasNewInvitations: boolean;
+  hasScheduleUpdates: boolean;
   onSignOut: () => void;
 }
 
-export const Sidebar = ({ active, name, email, hasNewInvitations, onSignOut }: SidebarProps) => (
+export const Sidebar = ({
+  active,
+  name,
+  email,
+  hasNewInvitations,
+  hasScheduleUpdates,
+  onSignOut,
+}: SidebarProps) => (
   <aside className="flex h-full w-58 shrink-0 flex-col gap-7 border-r border-border bg-nav px-3.5 pt-7 pb-4">
     <Wordmark className="px-2" />
     <nav aria-label="Główna nawigacja" className="flex flex-col gap-1">
@@ -44,7 +52,12 @@ export const Sidebar = ({ active, name, email, hasNewInvitations, onSignOut }: S
         >
           <Icon className="size-4.5" aria-hidden />
           {label}
-          {id === "invitations" && hasNewInvitations && <NewDot className="ml-auto" />}
+          {id === "invitations" && hasNewInvitations && (
+            <NewDot label="Nowe zaproszenia" className="ml-auto" />
+          )}
+          {id === "schedule" && hasScheduleUpdates && (
+            <NewDot label="Zmiany w terminarzu" className="ml-auto" />
+          )}
         </Link>
       ))}
       {UPCOMING.map(({ label, icon: Icon }) => (

@@ -100,12 +100,6 @@ enum ReportStatus {
 }
 
 /// Fixed list, provisional until the cancel screen is designed (D-050).
-enum CancellationSticker {
-  KNEE
-  THE_BOSS
-  RAIN_INDOORS
-}
-
 /// Notification types a player can turn off (D-052). Shared with the outbox (D-044).
 enum NotificationType {
   INVITATION_RECEIVED
@@ -436,13 +430,13 @@ model Invitation {
   slotEnd              DateTime             @map("slot_end") @db.Timestamptz(3)
   status               InvitationStatus     @default(PENDING)
   reason               InvitationReason?
-  /// Only for CANCELLED with BY_INVITER or BY_INVITEE (D-050; CHECK in SQL).
-  cancellationSticker  CancellationSticker? @map("cancellation_sticker")
+  /// Only for CANCELLED with BY_INVITER or BY_INVITEE, at most 200 characters (D-079; CHECK in SQL).
+  cancellationMessage  String?              @map("cancellation_message")
   /// Reschedule chain (D-035): the invitation this one replaced.
   previousInvitationId String?              @unique @map("previous_invitation_id") @db.Uuid
   createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   respondedAt          DateTime?            @map("responded_at") @db.Timestamptz(3)
-  /// When the invitee first saw it; until then it is marked „Nowe” (D-078).
+  /// When the party to notify of the last change saw it; until then „Nowe” (D-078, D-079).
   seenAt               DateTime?            @map("seen_at") @db.Timestamptz(3)
   closedAt             DateTime?            @map("closed_at") @db.Timestamptz(3)
   updatedAt            DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)

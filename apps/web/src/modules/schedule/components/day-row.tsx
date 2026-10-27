@@ -9,6 +9,7 @@ import { cn } from "@/shared/lib/utils";
 import { buttonVariants } from "@/shared/ui/button";
 
 import type { DayInvitation, DayWindow, Interval, ScheduleDay } from "../lib/schedule";
+import { ClosedCard } from "./closed-card";
 import { DayBar } from "./day-bar";
 import { GameCard } from "./game-card";
 
@@ -32,6 +33,8 @@ interface DayRowProps {
   windows: DayWindow[];
   games: DayInvitation<Invitation>[];
   invitations: DayInvitation<Invitation>[];
+  closed: DayInvitation<Invitation>[];
+  teamCompleteOffers: ReadonlyMap<string, number>;
   viewerId: string;
   newIds: ReadonlySet<string>;
   isOpen: boolean;
@@ -44,6 +47,8 @@ export const DayRow = ({
   windows,
   games,
   invitations,
+  closed,
+  teamCompleteOffers,
   viewerId,
   newIds,
   isOpen,
@@ -85,11 +90,18 @@ export const DayRow = ({
           />
         </button>
       )}
-      {(games.length > 0 || invitations.length > 0) && (
+      {(games.length > 0 || invitations.length > 0 || closed.length > 0) && (
         <ul className="ml-13 flex flex-col gap-2">
           {games.map(({ invitation, start, end }) => (
             <li key={invitation.id}>
-              <GameCard invitation={invitation} viewerId={viewerId} start={start} end={end} />
+              <GameCard
+                invitation={invitation}
+                viewerId={viewerId}
+                start={start}
+                end={end}
+                isNew={newIds.has(invitation.id)}
+                waiting={teamCompleteOffers.get(invitation.id) ?? 0}
+              />
             </li>
           ))}
           {invitations.map(({ invitation }) => (
@@ -98,6 +110,17 @@ export const DayRow = ({
                 invitation={invitation}
                 viewerId={viewerId}
                 hasDate={false}
+                isNew={newIds.has(invitation.id)}
+              />
+            </li>
+          ))}
+          {closed.map(({ invitation, start, end }) => (
+            <li key={invitation.id}>
+              <ClosedCard
+                invitation={invitation}
+                viewerId={viewerId}
+                start={start}
+                end={end}
                 isNew={newIds.has(invitation.id)}
               />
             </li>

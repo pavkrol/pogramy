@@ -18,10 +18,11 @@ const NAV_ITEM =
 interface BottomNavProps {
   active: AppSection;
   hasNewInvitations: boolean;
+  hasScheduleUpdates: boolean;
 }
 
 // D-067: it floats above the bottom edge, so iOS Safari keeps its own bar see-through.
-const BottomNav = ({ active, hasNewInvitations }: BottomNavProps) => (
+const BottomNav = ({ active, hasNewInvitations, hasScheduleUpdates }: BottomNavProps) => (
   <div className="pointer-events-none fixed inset-x-0 bottom-6.5 z-30 lg:hidden">
     <div className="mx-auto flex w-full max-w-140 items-center justify-between gap-3 px-4 md:justify-center md:gap-4 md:px-0">
       <nav
@@ -36,7 +37,15 @@ const BottomNav = ({ active, hasNewInvitations }: BottomNavProps) => (
             active === "schedule" ? "bg-secondary font-bold" : "text-muted-foreground",
           )}
         >
-          <CalendarDays className="size-5.5" aria-hidden />
+          <span className="relative">
+            <CalendarDays className="size-5.5" aria-hidden />
+            {hasScheduleUpdates && (
+              <NewDot
+                label="Zmiany w terminarzu"
+                className="absolute -top-0.5 -right-1 ring-2 ring-nav"
+              />
+            )}
+          </span>
           Terminarz
         </Link>
         <Link
@@ -49,7 +58,12 @@ const BottomNav = ({ active, hasNewInvitations }: BottomNavProps) => (
         >
           <span className="relative">
             <Mail className="size-5.5" aria-hidden />
-            {hasNewInvitations && <NewDot className="absolute -top-0.5 -right-1 ring-2 ring-nav" />}
+            {hasNewInvitations && (
+              <NewDot
+                label="Nowe zaproszenia"
+                className="absolute -top-0.5 -right-1 ring-2 ring-nav"
+              />
+            )}
           </span>
           Zaproszenia
         </Link>
@@ -89,6 +103,7 @@ export const AppShell = ({ active, children }: AppShellProps) => {
     enabled: session !== undefined && session !== null,
   });
   const hasNewInvitations = me?.hasNewInvitations ?? false;
+  const hasScheduleUpdates = me?.hasScheduleUpdates ?? false;
   const onSignOut = useSignOutToStart();
 
   return (
@@ -99,6 +114,7 @@ export const AppShell = ({ active, children }: AppShellProps) => {
           name={session?.user.name ?? ""}
           email={session?.user.email ?? ""}
           hasNewInvitations={hasNewInvitations}
+          hasScheduleUpdates={hasScheduleUpdates}
           onSignOut={onSignOut}
         />
       </div>
@@ -106,7 +122,11 @@ export const AppShell = ({ active, children }: AppShellProps) => {
       <div className="mx-auto w-full max-w-140 px-5 pt-14 pb-36 md:px-0 lg:mx-0 lg:max-w-none lg:flex-1 lg:overflow-y-auto lg:pt-10 lg:pr-8 lg:pb-10">
         {children}
       </div>
-      <BottomNav active={active} hasNewInvitations={hasNewInvitations} />
+      <BottomNav
+        active={active}
+        hasNewInvitations={hasNewInvitations}
+        hasScheduleUpdates={hasScheduleUpdates}
+      />
     </div>
   );
 };

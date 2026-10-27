@@ -140,3 +140,54 @@ export const invitationsOnDay = <T extends SlotOf>(
     const end = toWarsawTime(invitation.slotEnd);
     return [{ invitation, start: start.minute, end: end.date === day.iso ? end.minute : BAR_TO }];
   });
+
+interface ScheduleInvitation extends SlotOf {
+  id: string;
+  status: string;
+  reason?: string | null;
+  club: { id: string };
+  inviter: { id: string };
+  invitee: { id: string };
+}
+
+// D-079: what the other party cancelled stays in Terminarz, greyed, until the slot starts.
+export const closedByOtherParty = <T extends ScheduleInvitation>(
+  invitations: T[],
+  viewerId: string,
+  now = new Date(),
+) =>
+  invitations.filter(
+    (invitation) =>
+      invitation.status === "CANCELLED" &&
+      new Date(invitation.slotStart) > now &&
+      ((invitation.reason === "BY_INVITEE" && invitation.inviter.id === viewerId) ||
+        ((invitation.reason === "BY_INVITER" || invitation.reason === "SLOT_FILLED") &&
+          invitation.invitee.id === viewerId)),
+  );
+
+const slotKey = (invitation: ScheduleInvitation) =>
+  `${invitation.club.id} ${invitation.slotStart} ${invitation.slotEnd}`;
+
+// GAME-07, D-040: the viewer's pending invitations for the slot of their last game there.
+export const teamCompleteOffers = (invitations: ScheduleInvitation[], viewerId: string) => {
+  const sent = invitations.filter((invitation) => invitation.inviter.id === viewerId);
+  const waiting = new Map<string, number>();
+  const lastGame = new Map<string, string>();
+  for (const invitation of sent) {
+    const key = slotKey(invitation);
+    if (invitation.status === "PENDING") {
+      waiting.set(key, (waiting.get(key) ?? 0) + 1);
+    }
+    if (invitation.status === "ACCEPTED") {
+      lastGame.set(key, invitation.id);
+    }
+  }
+  const offers = new Map<string, number>();
+  for (const [key, gameId] of lastGame) {
+    const count = waiting.get(key);
+    if (count) {
+      offers.set(gameId, count);
+    }
+  }
+  return offers;
+};

@@ -139,8 +139,8 @@ erDiagram
         datetime createdAt
         datetime respondedAt "optional"
         datetime closedAt "optional"
-        datetime seenAt "optional, D-078"
-        enum cancellationSticker "optional, D-050"
+        datetime seenAt "optional, D-078, D-079"
+        string cancellationMessage "optional, D-079"
     }
     Conversation {
         uuid id PK
@@ -217,7 +217,9 @@ A player matches a search for a slot and a club when they declared that club (or
 
 `Invitation.reason`: `byInvitee`, `slotTaken` (for `declined`); `byInviter`, `byInvitee`, `slotFilled`, `rescheduled`, `blocked`, `accountClosed` (for `cancelled`).
 
-`Invitation.cancellationSticker`: optional, only for `cancelled` with reason `byInviter` or `byInvitee` (CHECK in SQL); a value of `CancellationSticker`, a fixed list that is provisional until the cancel screen is designed (D-050). Deleted together with the invitation (D-048).
+`Invitation.cancellationMessage`: optional plain text, at most 200 characters, only for `cancelled` with reason `byInviter` or `byInvitee` (CHECK in SQL); seen only by the two parties (D-079). Deleted together with the invitation (D-048).
+
+`Invitation.seenAt`: when the party to notify of the last change saw it; every change clears it. Who that party is follows from the status and reason (`state-diagrams.md`, D-079).
 
 `Player.disabledNotificationTypes`: the notification types the player turned off (`NotificationType`); empty means everything is on, so a new type starts on for everyone (D-052). `ratingRequest` and `markedAbsent` can never be in it (D-053; CHECK in SQL).
 

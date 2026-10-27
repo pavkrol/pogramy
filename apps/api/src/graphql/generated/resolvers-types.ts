@@ -95,15 +95,6 @@ export type AvailablePlayersInput = {
   start?: InputMaybe<Scalars['LocalTime']['input']>;
 };
 
-/**
- * Light-hearted label added when cancelling a game invitation, shown to the other party (D-050).
- * The list is provisional; the final one is written together with the cancel screen.
- */
-export type CancellationSticker =
-  | 'KNEE'
-  | 'RAIN_INDOORS'
-  | 'THE_BOSS';
-
 export type Club = {
   __typename?: 'Club';
   address?: Maybe<Scalars['String']['output']>;
@@ -241,14 +232,14 @@ export type Invitation = {
   __typename?: 'Invitation';
   /** False in final states and after the slot ends (D-021). */
   canWriteMessages: Scalars['Boolean']['output'];
-  /** Only for CANCELLED by a party (BY_INVITER, BY_INVITEE) (D-050). */
-  cancellationSticker?: Maybe<CancellationSticker>;
+  /** Only for CANCELLED by a party (BY_INVITER, BY_INVITEE); at most 200 characters (D-079). */
+  cancellationMessage?: Maybe<Scalars['String']['output']>;
   club: Club;
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['ID']['output'];
   invitee: Player;
   inviter: Player;
-  /** Received and not seen by the viewer yet („Nowe”, D-078). */
+  /** The viewer is the party to notify of the last change and has not seen it yet („Nowe”, D-078, D-079). */
   isNew: Scalars['Boolean']['output'];
   /** Messages of the whole reschedule chain, oldest first (D-035). */
   messages: Array<Message>;
@@ -312,6 +303,8 @@ export type Me = {
   friends: Array<Player>;
   /** A received pending invitation the viewer has not seen yet (the dot at „Zaproszenia”, D-078). */
   hasNewInvitations: Scalars['Boolean']['output'];
+  /** An accepted or cancelled game the viewer has not seen yet, before its slot (the dot at „Terminarz”, D-079). */
+  hasScheduleUpdates: Scalars['Boolean']['output'];
   id: Scalars['ID']['output'];
   /** Every notification type that can be turned off, with its state; all on by default (D-052, D-053). */
   notificationSettings: Array<NotificationSetting>;
@@ -339,7 +332,7 @@ export type Mutation = {
   /** SEC-01. Cancels pending and accepted invitations between the two (D-037). */
   block: Scalars['Boolean']['output'];
   cancelFriendRequest: FriendRequest;
-  /** GAME-06. Either party, before the slot starts. Optional sticker for the other party (D-050). */
+  /** GAME-06. Pending: the inviter; accepted: either party, before the slot starts. Optional message for the other party (D-079). */
   cancelInvitation: Invitation;
   /** Profile basics and at least one club (PRO-01, D-024). */
   completeOnboarding: Me;
@@ -363,7 +356,7 @@ export type Mutation = {
   disputeNoShow: Scalars['Boolean']['output'];
   /** REL-04. */
   follow: Player;
-  /** The viewer saw these received invitations; others' invitations are ignored (D-078). */
+  /** The viewer saw these changes; invitations where the viewer is not the party to notify are ignored (D-078, D-079). */
   markInvitationsSeen: Scalars['Boolean']['output'];
   /** AVL-05. With declinePending, pending invitations in the period are declined (D-029). */
   pauseAvailability: Availability;
@@ -441,7 +434,7 @@ export type MutationCancelFriendRequestArgs = {
 
 export type MutationCancelInvitationArgs = {
   id: Scalars['ID']['input'];
-  sticker?: InputMaybe<CancellationSticker>;
+  message?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -1047,7 +1040,6 @@ export type ResolversTypes = {
   AvailablePlayer: ResolverTypeWrapper<Omit<AvailablePlayer, 'player'> & { player: ResolversTypes['Player'] }>;
   AvailablePlayersInput: AvailablePlayersInput;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
-  CancellationSticker: CancellationSticker;
   Club: ResolverTypeWrapper<ClubModel>;
   ClubInput: ClubInput;
   ClubPlayer: ResolverTypeWrapper<Omit<ClubPlayer, 'player'> & { player: ResolversTypes['Player'] }>;
@@ -1258,7 +1250,7 @@ export type GameHistoryPageResolvers<ContextType = GraphQLContext, ParentType ex
 
 export type InvitationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Invitation'] = ResolversParentTypes['Invitation']> = {
   canWriteMessages?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  cancellationSticker?: Resolver<Maybe<ResolversTypes['CancellationSticker']>, ParentType, ContextType>;
+  cancellationMessage?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   club?: Resolver<ResolversTypes['Club'], ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
@@ -1294,6 +1286,7 @@ export type MeResolvers<ContextType = GraphQLContext, ParentType extends Resolve
   friendRequests?: Resolver<ResolversTypes['FriendRequests'], ParentType, ContextType>;
   friends?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
   hasNewInvitations?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  hasScheduleUpdates?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   notificationSettings?: Resolver<Array<ResolversTypes['NotificationSetting']>, ParentType, ContextType>;
   onboardingCompleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;

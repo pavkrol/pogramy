@@ -1,8 +1,13 @@
-import type { InvitationsFilter, SendInvitationInput } from "@pogramy/validation";
+import type {
+  CancelInvitationInput,
+  InvitationsFilter,
+  SendInvitationInput,
+} from "@pogramy/validation";
 
 import type { Db, Tx } from "../db.js";
 import { DomainError } from "../graphql/errors.js";
 import { warsawInstant, warsawNow } from "../time.js";
+import { notifiedPartyId } from "./notified-party.js";
 
 // D-076, SR-API-04: protection against spam and harassment.
 export const MAX_INVITATIONS_PER_HOUR = 30;
@@ -72,7 +77,14 @@ export const sendInvitation = async (db: Db, viewerId: string, input: SendInvita
         where: { inviterId: viewerId, createdAt: { gt: new Date(Date.now() - HOUR_MS) } },
       }),
       tx.invitation.count({ where: { ...pair, status: "PENDING", slotStart: { gt: new Date() } } }),
-      tx.invitation.findFirst({ where: { ...pair, status: "PENDING", ...overlapping } }),
+      tx.invitation.findFirst({
+        where: {
+          ...pair,
+          status: "PENDING",
+          slotStart: { lt: slotEnd, gt: new Date() },
+          slotEnd: { gt: slotStart },
+        },
+      }),
       tx.invitation.findFirst({
         where: { ...pair, status: "DECLINED", reason: "BY_INVITEE", ...overlapping },
       }),
@@ -139,7 +151,7 @@ export const acceptInvitation = (db: Db, viewerId: string, id: string) =>
     }
     const accepted = await tx.invitation.update({
       where: { id },
-      data: { status: "ACCEPTED", respondedAt: now, seenAt: invitation.seenAt ?? now },
+      data: { status: "ACCEPTED", respondedAt: now, seenAt: null },
     });
     await tx.invitation.updateMany({
       where: {
@@ -171,10 +183,90 @@ export const declineInvitation = (db: Db, viewerId: string, id: string) =>
     });
   });
 
-// D-078: only the invitee's own unseen invitations change.
+// GAME-06, D-079: the inviter withdraws a pending invitation; either party cancels a game.
+export const cancelInvitation = (db: Db, viewerId: string, input: CancelInvitationInput) =>
+  db.$transaction(async (tx) => {
+    const invitation = await tx.invitation.findFirst({
+      where: { id: input.id, OR: [{ inviterId: viewerId }, { inviteeId: viewerId }] },
+    });
+    // SR-AUTHZ-03: someone else's invitation does not exist for the viewer.
+    if (!invitation) {
+      throw new DomainError("NOT_FOUND");
+    }
+    const isInviter = invitation.inviterId === viewerId;
+    if (invitation.status === "PENDING" && !isInviter) {
+      throw new DomainError("FORBIDDEN");
+    }
+    if (invitation.status !== "PENDING" && invitation.status !== "ACCEPTED") {
+      throw new DomainError("INVALID_STATE");
+    }
+    const now = new Date();
+    if (invitation.slotStart <= now) {
+      throw new DomainError("SLOT_IN_PAST");
+    }
+    return tx.invitation.update({
+      where: { id: invitation.id },
+      data: {
+        status: "CANCELLED",
+        reason: isInviter ? "BY_INVITER" : "BY_INVITEE",
+        cancellationMessage: input.message || null,
+        closedAt: now,
+        seenAt: null,
+      },
+    });
+  });
+
+// GAME-07, D-022, D-040: the inviter's pending invitations for the same club and identical slot.
+export const completeTeam = (db: Db, viewerId: string, acceptedInvitationId: string) =>
+  db.$transaction(async (tx) => {
+    const accepted = await tx.invitation.findFirst({
+      where: { id: acceptedInvitationId, inviterId: viewerId },
+    });
+    if (!accepted) {
+      throw new DomainError("NOT_FOUND");
+    }
+    if (accepted.status !== "ACCEPTED") {
+      throw new DomainError("NO_ACCEPTED_INVITATION");
+    }
+    const now = new Date();
+    if (accepted.slotStart <= now) {
+      throw new DomainError("SLOT_IN_PAST");
+    }
+    const pending = await tx.invitation.findMany({
+      where: {
+        inviterId: viewerId,
+        clubId: accepted.clubId,
+        slotStart: accepted.slotStart,
+        slotEnd: accepted.slotEnd,
+        status: "PENDING",
+      },
+      select: { id: true },
+    });
+    const ids = pending.map((invitation) => invitation.id);
+    await tx.invitation.updateMany({
+      where: { id: { in: ids } },
+      data: { status: "CANCELLED", reason: "SLOT_FILLED", closedAt: now, seenAt: null },
+    });
+    return tx.invitation.findMany({ where: { id: { in: ids } }, orderBy: { createdAt: "asc" } });
+  });
+
+// D-078, D-079: only changes the viewer is to be notified of are marked.
 export const markInvitationsSeen = async (db: Db, viewerId: string, ids: string[]) => {
+  const unseen = await db.invitation.findMany({
+    where: {
+      id: { in: ids },
+      seenAt: null,
+      OR: [{ inviterId: viewerId }, { inviteeId: viewerId }],
+    },
+  });
   await db.invitation.updateMany({
-    where: { id: { in: ids }, inviteeId: viewerId, seenAt: null },
+    where: {
+      id: {
+        in: unseen
+          .filter((invitation) => notifiedPartyId(invitation) === viewerId)
+          .map((invitation) => invitation.id),
+      },
+    },
     data: { seenAt: new Date() },
   });
   return true;
@@ -184,3 +276,16 @@ export const hasNewInvitations = async (db: Db, viewerId: string) =>
   (await db.invitation.count({
     where: { inviteeId: viewerId, status: "PENDING", seenAt: null, slotStart: { gt: new Date() } },
   })) > 0;
+
+// D-079: the dot at „Terminarz”.
+export const hasScheduleUpdates = async (db: Db, viewerId: string) => {
+  const unseen = await db.invitation.findMany({
+    where: {
+      OR: [{ inviterId: viewerId }, { inviteeId: viewerId }],
+      status: { in: ["ACCEPTED", "CANCELLED"] },
+      seenAt: null,
+      slotStart: { gt: new Date() },
+    },
+  });
+  return unseen.some((invitation) => notifiedPartyId(invitation) === viewerId);
+};

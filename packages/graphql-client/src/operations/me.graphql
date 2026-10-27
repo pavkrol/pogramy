@@ -3,6 +3,7 @@ query Me {
     id
     onboardingCompleted
     hasNewInvitations
+    hasScheduleUpdates
     profile {
       id
       displayName

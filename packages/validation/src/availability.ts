@@ -89,6 +89,21 @@ export const invitationsFilterSchema = z.object({
   to: localDay.nullish(),
 });
 
+export const MAX_CANCELLATION_MESSAGE = 200;
+
+// GAME-06, D-079: an optional message for the other party.
+export const cancelInvitationSchema = z.object({
+  id: z.uuid(),
+  message: z
+    .string()
+    .trim()
+    .max(
+      MAX_CANCELLATION_MESSAGE,
+      `Wiadomość może mieć najwyżej ${MAX_CANCELLATION_MESSAGE} znaków`,
+    )
+    .nullish(),
+});
+
 // GAME-02, D-073: no clubs = all of the viewer's clubs.
 export const clubPlayersSchema = z.object({
   clubIds: z.array(z.uuid()).min(1, "Wybierz co najmniej jeden klub").max(MAX_CLUBS).nullish(),
@@ -123,3 +138,4 @@ export type AvailablePlayersInput = z.infer<typeof availablePlayersSchema>;
 export type ClubPlayersInput = z.infer<typeof clubPlayersSchema>;
 export type SendInvitationInput = z.infer<typeof sendInvitationSchema>;
 export type InvitationsFilter = z.infer<typeof invitationsFilterSchema>;
+export type CancelInvitationInput = z.infer<typeof cancelInvitationSchema>;

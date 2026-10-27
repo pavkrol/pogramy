@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  closedByOtherParty,
   dayWindows,
   freeHours,
   invitationsOnDay,
+  teamCompleteOffers,
   weekDays,
   weekOffsetLabel,
   weekRange,
@@ -112,5 +114,88 @@ describe("invitationsOnDay", () => {
           end,
         ]),
     ).toEqual([["a", 19 * 60, 20 * 60 + 30]]);
+  });
+});
+
+const VIEWER = { id: "viewer" };
+const ANNA = { id: "anna" };
+const CLUB = { id: "club" };
+const SLOT = { slotStart: "2026-10-09T17:00:00.000Z", slotEnd: "2026-10-09T18:30:00.000Z" };
+
+const entry = (id: string, data: Record<string, unknown>) => ({
+  id,
+  status: "PENDING",
+  reason: null,
+  club: CLUB,
+  inviter: VIEWER,
+  invitee: ANNA,
+  ...SLOT,
+  ...data,
+});
+
+describe("closedByOtherParty (D-079)", () => {
+  const before = new Date("2026-10-09T10:00:00.000Z");
+
+  it("keeps what the other party cancelled, until the slot starts", () => {
+    const invitations = [
+      entry("game-by-anna", { status: "CANCELLED", reason: "BY_INVITEE" }),
+      entry("game-by-viewer", { status: "CANCELLED", reason: "BY_INVITER" }),
+      entry("withdrawn", {
+        status: "CANCELLED",
+        reason: "BY_INVITER",
+        inviter: ANNA,
+        invitee: VIEWER,
+      }),
+      entry("filled", {
+        status: "CANCELLED",
+        reason: "SLOT_FILLED",
+        inviter: ANNA,
+        invitee: VIEWER,
+      }),
+      entry("rescheduled", {
+        status: "CANCELLED",
+        reason: "RESCHEDULED",
+        inviter: ANNA,
+        invitee: VIEWER,
+      }),
+      entry("accepted", { status: "ACCEPTED" }),
+    ];
+    expect(closedByOtherParty(invitations, VIEWER.id, before).map(({ id }) => id)).toEqual([
+      "game-by-anna",
+      "withdrawn",
+      "filled",
+    ]);
+    expect(closedByOtherParty(invitations, VIEWER.id, new Date(SLOT.slotStart))).toEqual([]);
+  });
+});
+
+describe("teamCompleteOffers (GAME-07, D-040)", () => {
+  it("counts the viewer's pending invitations for the identical slot under their last game", () => {
+    const offers = teamCompleteOffers(
+      [
+        entry("game-1", { status: "ACCEPTED" }),
+        entry("game-2", { status: "ACCEPTED" }),
+        entry("waiting-1", {}),
+        entry("waiting-2", {}),
+        entry("other-time", { slotEnd: "2026-10-09T19:00:00.000Z" }),
+        entry("other-club", { club: { id: "other" } }),
+        entry("received", { inviter: ANNA, invitee: VIEWER }),
+      ],
+      VIEWER.id,
+    );
+    expect([...offers]).toEqual([["game-2", 2]]);
+  });
+
+  it("offers nothing for a received game or without pending invitations", () => {
+    expect(
+      teamCompleteOffers(
+        [
+          entry("received-game", { status: "ACCEPTED", inviter: ANNA, invitee: VIEWER }),
+          entry("waiting", {}),
+        ],
+        VIEWER.id,
+      ).size,
+    ).toBe(0);
+    expect(teamCompleteOffers([entry("game", { status: "ACCEPTED" })], VIEWER.id).size).toBe(0);
   });
 });

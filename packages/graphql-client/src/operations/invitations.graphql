@@ -8,6 +8,8 @@ mutation SendInvitation($input: SendInvitationInput!) {
 fragment InvitationCard on Invitation {
   id
   status
+  reason
+  cancellationMessage
   slotStart
   slotEnd
   isNew
@@ -47,4 +49,18 @@ mutation DeclineInvitation($id: ID!) {
 
 mutation MarkInvitationsSeen($ids: [ID!]!) {
   markInvitationsSeen(ids: $ids)
+}
+
+mutation CancelInvitation($id: ID!, $message: String) {
+  cancelInvitation(id: $id, message: $message) {
+    id
+    status
+  }
+}
+
+mutation CompleteTeam($acceptedInvitationId: ID!) {
+  completeTeam(acceptedInvitationId: $acceptedInvitationId) {
+    id
+    status
+  }
 }

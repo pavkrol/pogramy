@@ -11,6 +11,8 @@ export const FAILURE = {
   loadPlayer: "Nie udało się wczytać profilu. Sprawdź połączenie i spróbuj ponownie.",
   sendInvitation: "Nie udało się wysłać zaproszenia. Sprawdź połączenie i spróbuj ponownie.",
   answerInvitation: "Nie udało się odpowiedzieć na zaproszenie. Spróbuj ponownie.",
+  cancelInvitation: "Nie udało się odwołać. Spróbuj ponownie.",
+  completeTeam: "Nie udało się odwołać pozostałych zaproszeń. Spróbuj ponownie.",
 };
 
 // A screen names the business errors it explains in its own words; anything else gets the fallback.

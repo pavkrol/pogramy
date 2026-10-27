@@ -1,5 +1,7 @@
 import {
   AcceptInvitationDocument,
+  CancelInvitationDocument,
+  CompleteTeamDocument,
   DeclineInvitationDocument,
   MarkInvitationsSeenDocument,
   SendInvitationDocument,
@@ -32,7 +34,7 @@ export const useSendInvitation = () => {
   });
 };
 
-// An answer changes the schedule, the lists, the search and the dot in the menu.
+// An answer or a cancellation changes the schedule, the lists, the search and the dots in the menu.
 const useRefreshAfterAnswer = () => {
   const queryClient = useQueryClient();
   return () =>
@@ -57,6 +59,24 @@ export const useDeclineInvitation = () => {
   return useMutation({
     mutationFn: async (id: string) =>
       (await graphqlRequest(DeclineInvitationDocument, { id })).declineInvitation,
+    onSuccess: refresh,
+  });
+};
+
+export const useCancelInvitation = () => {
+  const refresh = useRefreshAfterAnswer();
+  return useMutation({
+    mutationFn: async (variables: { id: string; message?: string }) =>
+      (await graphqlRequest(CancelInvitationDocument, variables)).cancelInvitation,
+    onSuccess: refresh,
+  });
+};
+
+export const useCompleteTeam = () => {
+  const refresh = useRefreshAfterAnswer();
+  return useMutation({
+    mutationFn: async (acceptedInvitationId: string) =>
+      (await graphqlRequest(CompleteTeamDocument, { acceptedInvitationId })).completeTeam,
     onSuccess: refresh,
   });
 };

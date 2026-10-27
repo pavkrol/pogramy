@@ -79,7 +79,8 @@ const pendingInviteeIds = async (
       inviterId: viewerId,
       inviteeId: { in: playerIds },
       status: "PENDING",
-      slotStart: { lt: end },
+      // D-078: an invitation whose slot has started no longer waits for an answer.
+      slotStart: { lt: end, gt: new Date() },
       slotEnd: { gt: start },
     },
     select: { inviteeId: true },
