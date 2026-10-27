@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { dayWindows, freeHours, weekDays, weekOffsetLabel, weekRange } from "./schedule";
+import {
+  dayWindows,
+  freeHours,
+  invitationsOnDay,
+  weekDays,
+  weekOffsetLabel,
+  weekRange,
+  withoutGames,
+} from "./schedule";
 
 const friday = new Date(Date.UTC(2026, 9, 9));
 
@@ -75,5 +83,34 @@ describe("dayWindows", () => {
       { start: 480, end: 540, kind: "once" },
       { start: 540, end: 780, kind: "weekly" },
     ]);
+  });
+});
+
+describe("withoutGames (D-016)", () => {
+  it("cuts arranged games out of the free hours", () => {
+    expect(
+      withoutGames([{ start: 18 * 60, end: 21 * 60 }], [{ start: 19 * 60, end: 20 * 60 + 30 }]),
+    ).toEqual([
+      { start: 18 * 60, end: 19 * 60 },
+      { start: 20 * 60 + 30, end: 21 * 60 },
+    ]);
+  });
+});
+
+describe("invitationsOnDay", () => {
+  it("keeps the invitations starting on the day, in Warsaw minutes", () => {
+    const day = weekDays(0, new Date("2026-10-26T00:00:00Z"))[1];
+    const invitations = [
+      { id: "a", slotStart: "2026-10-27T18:00:00.000Z", slotEnd: "2026-10-27T19:30:00.000Z" },
+      { id: "b", slotStart: "2026-10-28T18:00:00.000Z", slotEnd: "2026-10-28T19:30:00.000Z" },
+    ];
+    expect(
+      day &&
+        invitationsOnDay(day, invitations).map(({ invitation, start, end }) => [
+          invitation.id,
+          start,
+          end,
+        ]),
+    ).toEqual([["a", 19 * 60, 20 * 60 + 30]]);
   });
 });

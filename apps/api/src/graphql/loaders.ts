@@ -26,6 +26,14 @@ export const createLoaders = (db: Db, viewerId: string | null) => {
   };
   return {
     relationsOfViewer,
+    player: new DataLoader(async (playerIds: readonly string[]) => {
+      const players = await db.player.findMany({ where: { id: { in: [...playerIds] } } });
+      return playerIds.map((playerId) => players.find((player) => player.id === playerId) ?? null);
+    }),
+    club: new DataLoader(async (clubIds: readonly string[]) => {
+      const clubs = await db.club.findMany({ where: { id: { in: [...clubIds] } } });
+      return clubIds.map((clubId) => clubs.find((club) => club.id === clubId) ?? null);
+    }),
     clubs: new DataLoader((playerIds: readonly string[]) => clubsOfPlayers(db, playerIds)),
     relationship: new DataLoader(async (playerIds: readonly string[]) =>
       relationshipsOf(db, requireViewer(viewerId), await relationsOfViewer(), playerIds),

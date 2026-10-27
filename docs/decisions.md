@@ -8,6 +8,20 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-078 · Answering invitations: in Terminarz and on „Zaproszenia”, „Nowe” until seen
+
+- **Date:** 2026-10-27
+- **Status:** accepted; details GAME-04, GAME-05 and GAME-09
+- **Decision:**
+  - a received invitation is answered on its card: „Odrzuć” and „Przyjmij”, one tap each, no confirmation, a toast afterwards; the card shows the inviter (avatar and name open the profile), the day and hours, the club. The same card will appear in the conversation (D-074, with „Napisz”) and in notifications,
+  - „Terminarz” shows, under each day's bar, arranged games of both players and the invitations the player has to answer; invitations the player sent are not shown there. A „Zaproszenia” row above the week says how many wait for an answer and leads to the invitations screen; it is hidden when none wait,
+  - a new screen „Zaproszenia” with two tabs: „Otrzymane” (received, with the answers) and „Wysłane” (sent, „Czeka na odpowiedź”); pending invitations only — closed ones need no action and games go to the game history (GAME-11). An empty tab says „Brak” and one sentence,
+  - „Zaproszenia” is a navigation item (sidebar and bottom bar, between „Terminarz” and „Dostępność”); the placeholder „Profil” item leaves the bottom bar until the own profile exists,
+  - a received invitation the player has not seen yet carries „Nowe”, and the navigation item shows a warning dot while any exists; an invitation counts as seen once its card has been shown in „Terminarz” or on „Otrzymane” (stored as `seenAt`). „Nowe” stays on screen for the rest of that visit,
+  - accepting runs in one transaction and declines the invitee's other pending invitations for an overlapping slot as `slotTaken` (D-027); the invitee's clash with another arranged game is `SLOT_TAKEN`.
+- **Reason:** answering where the invitation is seen keeps it to one tap; one list of pending invitations in both directions answers „what is waiting for whom” without a conversation. „Nowe” and the dot tell what has arrived since the last visit until notifications exist.
+- **Rejected options:** a separate invitation details screen (the conversation will take that role); a confirmation before declining (including only under 2 h before the slot); counters on the tabs and in the menu; sent invitations in Terminarz; closed invitations on the „Zaproszenia” screen.
+
 ## D-077 · Toasts and one handler for unexpected failures
 
 - **Date:** 2026-10-23

@@ -76,6 +76,19 @@ export const sendInvitationSchema = z
   })
   .refine(longEnough, LONG_ENOUGH);
 
+const localDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Wybierz dzień");
+
+// GAME-04, D-078: the viewer's invitations, optionally one direction, some statuses, a range of days.
+export const invitationsFilterSchema = z.object({
+  box: z.enum(["RECEIVED", "SENT"]).nullish(),
+  status: z
+    .array(z.enum(["PENDING", "ACCEPTED", "DECLINED", "CANCELLED", "EXPIRED"]))
+    .max(5)
+    .nullish(),
+  from: localDay.nullish(),
+  to: localDay.nullish(),
+});
+
 // GAME-02, D-073: no clubs = all of the viewer's clubs.
 export const clubPlayersSchema = z.object({
   clubIds: z.array(z.uuid()).min(1, "Wybierz co najmniej jeden klub").max(MAX_CLUBS).nullish(),
@@ -109,3 +122,4 @@ export type SaveOneOffWindowInput = z.infer<typeof saveOneOffWindowSchema>;
 export type AvailablePlayersInput = z.infer<typeof availablePlayersSchema>;
 export type ClubPlayersInput = z.infer<typeof clubPlayersSchema>;
 export type SendInvitationInput = z.infer<typeof sendInvitationSchema>;
+export type InvitationsFilter = z.infer<typeof invitationsFilterSchema>;

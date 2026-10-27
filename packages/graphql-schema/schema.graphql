@@ -287,6 +287,8 @@ type Me {
   following: [Player!]!
   blocked: [Player!]!
   referrals: [Referral!]!
+  "A received pending invitation the viewer has not seen yet (the dot at „Zaproszenia”, D-078)."
+  hasNewInvitations: Boolean!
   "Every notification type that can be turned off, with its state; all on by default (D-052, D-053)."
   notificationSettings: [NotificationSetting!]!
 }
@@ -349,6 +351,8 @@ type Invitation {
   messages: [Message!]!
   "False in final states and after the slot ends (D-021)."
   canWriteMessages: Boolean!
+  "Received and not seen by the viewer yet („Nowe”, D-078)."
+  isNew: Boolean!
   "The viewer's own rating for this invitation, if one was requested."
   myRating: AttendanceCheck
   createdAt: DateTime!
@@ -502,8 +506,12 @@ type Query {
   "An invitation where the viewer is a party."
   invitation(id: ID!): Invitation
 
-  "The viewer's invitations, newest slot first."
-  invitations(box: InvitationBox!, status: [InvitationStatus!]): [Invitation!]!
+  """
+  The viewer's invitations, earliest slot first (GAME-04, D-078). Without `box` both directions;
+  `from` and `to` (local days, inclusive) limit the slot's day. A pending invitation whose slot has
+  started is left out.
+  """
+  invitations(box: InvitationBox, status: [InvitationStatus!], from: Date, to: Date): [Invitation!]!
 
   "Past games (GAME-11)."
   gameHistory(first: Int = 20, after: String): GameHistoryPage!
@@ -581,6 +589,8 @@ type Mutation {
   acceptInvitation(id: ID!): Invitation!
   "GAME-05."
   declineInvitation(id: ID!): Invitation!
+  "The viewer saw these received invitations; others' invitations are ignored (D-078)."
+  markInvitationsSeen(ids: [ID!]!): Boolean!
   "GAME-06. Either party, before the slot starts. Optional sticker for the other party (D-050)."
   cancelInvitation(id: ID!, sticker: CancellationSticker): Invitation!
   "GAME-14. Inviter only; returns the new invitation (D-035)."

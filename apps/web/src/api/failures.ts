@@ -12,8 +12,7 @@ const statusOf = (error: unknown) =>
     ? error.status
     : undefined;
 
-// GraphQL and auth request errors carry `code` and `status`; fetch() rejects with a TypeError
-// when no response arrives.
+// Request errors carry `code` and `status`; fetch() rejects with a TypeError when nothing arrives.
 export const classifyFailure = (error: unknown, online = navigator.onLine): RequestFailure => {
   const status = statusOf(error);
   if (status) {
@@ -27,8 +26,7 @@ export const classifyFailure = (error: unknown, online = navigator.onLine): Requ
   return { kind: "server" };
 };
 
-// D-077: a code the API defines, or too many attempts, is explained by the screen next to its form;
-// everything else goes to the shared toast.
+// D-077: a defined code or too many attempts is shown by the form; everything else by the toast.
 export const isUnhandledFailure = (error: unknown) => {
   if (statusOf(error) === 429) {
     return false;

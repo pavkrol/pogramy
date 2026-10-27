@@ -139,6 +139,7 @@ erDiagram
         datetime createdAt
         datetime respondedAt "optional"
         datetime closedAt "optional"
+        datetime seenAt "optional, D-078"
         enum cancellationSticker "optional, D-050"
     }
     Conversation {

@@ -1,10 +1,14 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock, Mail } from "lucide-react";
 import { useState } from "react";
 
 import { availabilityQuery } from "@/api/availability/queries";
+import { invitationsQuery } from "@/api/invitations/queries";
 import { AppShell } from "@/shared/components/app-shell";
+import { NavRowLink } from "@/shared/components/nav-card";
+import { useNewInvitations } from "@/shared/hooks/use-new-invitations";
+import { pluralForm } from "@/shared/lib/plural";
 import { cn } from "@/shared/lib/utils";
 import { sessionQuery } from "@/shared/session/session";
 import { buttonVariants } from "@/shared/ui/button";
@@ -13,7 +17,17 @@ import { HourScale, Legend } from "../components/day-bar";
 import { DayRow } from "../components/day-row";
 import { HowItWorks } from "../components/how-it-works";
 import { WeekSwitcher } from "../components/week-switcher";
-import { dayWindows, freeHours, weekDays, weekOffsetLabel, weekRange } from "../lib/schedule";
+import {
+  dayWindows,
+  freeHours,
+  invitationsOnDay,
+  weekDays,
+  weekOffsetLabel,
+  weekRange,
+  withoutGames,
+} from "../lib/schedule";
+
+const WAITING = { one: "czeka", few: "czekają", many: "czeka" };
 
 const StartCard = () => (
   <section className="flex flex-col gap-3.5 rounded-lg bg-card p-5 shadow-card">
@@ -45,6 +59,18 @@ export const SchedulePage = ({ playerId, offset }: SchedulePageProps) => {
   const { data: session } = useQuery(sessionQuery);
   const { data: availability } = useSuspenseQuery(availabilityQuery(playerId));
   const days = weekDays(offset);
+  const { data: week = [] } = useQuery(
+    invitationsQuery({ status: ["PENDING", "ACCEPTED"], from: days[0]?.iso, to: days.at(-1)?.iso }),
+  );
+  const { data: waiting = [] } = useQuery(
+    invitationsQuery({ box: "RECEIVED", status: ["PENDING"] }),
+  );
+  const games = week.filter((invitation) => invitation.status === "ACCEPTED");
+  // D-078: Terminarz shows only the invitations the player has to answer.
+  const received = week.filter(
+    (invitation) => invitation.status === "PENDING" && invitation.invitee.id === playerId,
+  );
+  const newIds = useNewInvitations(received);
   const [openDay, setOpenDay] = useState<string | null>(null);
   const isEmpty =
     availability.recurringWindows.length === 0 && availability.oneOffWindows.length === 0;
@@ -70,6 +96,14 @@ export const SchedulePage = ({ playerId, offset }: SchedulePageProps) => {
             )}
           </header>
           {isEmpty && <StartCard />}
+          {waiting.length > 0 && (
+            <NavRowLink
+              to="/invitations"
+              icon={Mail}
+              title="Zaproszenia"
+              description={`${waiting.length} ${pluralForm(waiting.length, WAITING)} na odpowiedź`}
+            />
+          )}
           <WeekSwitcher offset={offset} range={weekRange(days)} label={weekOffsetLabel(offset)} />
           <div className="flex flex-col gap-3">
             <Legend />
@@ -79,8 +113,12 @@ export const SchedulePage = ({ playerId, offset }: SchedulePageProps) => {
                 <DayRow
                   key={day.iso}
                   day={day}
-                  free={freeHours(day, availability)}
+                  free={withoutGames(freeHours(day, availability), invitationsOnDay(day, games))}
                   windows={dayWindows(day, availability)}
+                  games={invitationsOnDay(day, games)}
+                  invitations={invitationsOnDay(day, received)}
+                  viewerId={playerId}
+                  newIds={newIds}
                   isOpen={openDay === day.iso}
                   onToggle={() => setOpenDay(openDay === day.iso ? null : day.iso)}
                 />

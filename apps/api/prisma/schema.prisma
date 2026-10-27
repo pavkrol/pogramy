@@ -442,6 +442,8 @@ model Invitation {
   previousInvitationId String?              @unique @map("previous_invitation_id") @db.Uuid
   createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   respondedAt          DateTime?            @map("responded_at") @db.Timestamptz(3)
+  /// When the invitee first saw it; until then it is marked „Nowe” (D-078).
+  seenAt               DateTime?            @map("seen_at") @db.Timestamptz(3)
   closedAt             DateTime?            @map("closed_at") @db.Timestamptz(3)
   updatedAt            DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
 

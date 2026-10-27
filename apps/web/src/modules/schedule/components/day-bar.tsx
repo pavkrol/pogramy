@@ -29,13 +29,32 @@ export const HourScale = () => (
   </div>
 );
 
-export const DayBar = ({ free }: { free: Interval[] }) => (
+const width = (interval: Interval) =>
+  `${((interval.end - interval.start) / (BAR_TO - BAR_FROM)) * 100}%`;
+
+const describe = (label: string, intervals: Interval[]) =>
+  intervals.length > 0
+    ? `${label}: ${intervals.map((interval) => formatRange(interval.start, interval.end)).join(", ")}`
+    : undefined;
+
+interface DayBarProps {
+  free: Interval[];
+  games?: Interval[];
+  invitations?: Interval[];
+}
+
+// D-069: free hours, arranged games (solid) and invitations waiting for an answer (outlined).
+export const DayBar = ({ free, games = [], invitations = [] }: DayBarProps) => (
   <span
     role="img"
     aria-label={
-      free.length > 0
-        ? `Możesz grać: ${free.map((interval) => formatRange(interval.start, interval.end)).join(", ")}`
-        : "Brak terminów"
+      [
+        describe("Możesz grać", free),
+        describe("Umówiona gra", games),
+        describe("Zaproszenie", invitations),
+      ]
+        .filter(Boolean)
+        .join("; ") || "Brak terminów"
     }
     className="relative block h-7 rounded-sm bg-availability-track"
   >
@@ -49,13 +68,26 @@ export const DayBar = ({ free }: { free: Interval[] }) => (
     ))}
     {free.map((interval) => (
       <span
-        key={interval.start}
+        key={`free-${interval.start}`}
         aria-hidden
         className="absolute inset-y-1 rounded-sm bg-availability-free"
-        style={{
-          left: position(interval.start),
-          width: `${((interval.end - interval.start) / (BAR_TO - BAR_FROM)) * 100}%`,
-        }}
+        style={{ left: position(interval.start), width: width(interval) }}
+      />
+    ))}
+    {games.map((interval) => (
+      <span
+        key={`game-${interval.start}`}
+        aria-hidden
+        className="absolute inset-y-1 rounded-sm bg-availability-slot"
+        style={{ left: position(interval.start), width: width(interval) }}
+      />
+    ))}
+    {invitations.map((interval) => (
+      <span
+        key={`invitation-${interval.start}`}
+        aria-hidden
+        className="absolute inset-y-1 rounded-sm border-2 border-pending-border bg-card"
+        style={{ left: position(interval.start), width: width(interval) }}
       />
     ))}
   </span>

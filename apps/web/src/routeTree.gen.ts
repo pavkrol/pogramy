@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AvailabilityRouteImport } from './routes/availability'
+import { Route as InvitationsRouteImport } from './routes/invitations'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as SearchRouteRouteImport } from './routes/search/route'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
@@ -38,6 +39,11 @@ const AuthRoute = AuthRouteImport.update({
 const AvailabilityRoute = AvailabilityRouteImport.update({
   id: '/availability',
   path: '/availability',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvitationsRoute = InvitationsRouteImport.update({
+  id: '/invitations',
+  path: '/invitations',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/search': typeof SearchRouteRouteWithChildren
   '/availability': typeof AvailabilityRoute
+  '/invitations': typeof InvitationsRoute
   '/onboarding': typeof OnboardingRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/magic-link': typeof AuthMagicLinkRoute
@@ -126,6 +133,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/availability': typeof AvailabilityRoute
+  '/invitations': typeof InvitationsRoute
   '/onboarding': typeof OnboardingRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/magic-link': typeof AuthMagicLinkRoute
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRouteRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
   '/availability': typeof AvailabilityRoute
+  '/invitations': typeof InvitationsRoute
   '/onboarding': typeof OnboardingRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/magic-link': typeof AuthMagicLinkRoute
@@ -164,6 +173,7 @@ export interface FileRouteTypes {
     | '/'
     | '/search'
     | '/availability'
+    | '/invitations'
     | '/onboarding'
     | '/forgot-password'
     | '/magic-link'
@@ -180,6 +190,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/availability'
+    | '/invitations'
     | '/onboarding'
     | '/forgot-password'
     | '/magic-link'
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/_auth'
     | '/availability'
+    | '/invitations'
     | '/onboarding'
     | '/_auth/forgot-password'
     | '/_auth/magic-link'
@@ -217,6 +229,7 @@ export interface RootRouteChildren {
   SearchRouteRoute: typeof SearchRouteRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
   AvailabilityRoute: typeof AvailabilityRoute
+  InvitationsRoute: typeof InvitationsRoute
   OnboardingRoute: typeof OnboardingRoute
   PlayersPlayerIdRoute: typeof PlayersPlayerIdRoute
 }
@@ -242,6 +255,13 @@ declare module '@tanstack/react-router' {
       path: '/availability'
       fullPath: '/availability'
       preLoaderRoute: typeof AvailabilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invitations': {
+      id: '/invitations'
+      path: '/invitations'
+      fullPath: '/invitations'
+      preLoaderRoute: typeof InvitationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -381,6 +401,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRouteRoute: SearchRouteRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   AvailabilityRoute: AvailabilityRoute,
+  InvitationsRoute: InvitationsRoute,
   OnboardingRoute: OnboardingRoute,
   PlayersPlayerIdRoute: PlayersPlayerIdRoute,
 }

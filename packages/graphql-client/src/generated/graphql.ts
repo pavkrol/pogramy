@@ -31,6 +31,12 @@ export type CompleteOnboardingInput = {
   tournamentExperience: TournamentExperience;
 };
 
+export type InvitationBox =
+  /** Invitations I received. */
+  | 'RECEIVED'
+  /** Invitations I sent. */
+  | 'SENT';
+
 export type InvitationStatus =
   | 'ACCEPTED'
   | 'CANCELLED'
@@ -143,10 +149,43 @@ export type SendInvitationMutationVariables = Exact<{
 
 export type SendInvitationMutation = { sendInvitation: { id: string, status: InvitationStatus } };
 
+export type InvitationCardFragment = { id: string, status: InvitationStatus, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string }, invitee: { id: string, displayName: string } };
+
+export type InvitationsQueryVariables = Exact<{
+  box?: InvitationBox | null | undefined;
+  status?: Array<InvitationStatus> | InvitationStatus | null | undefined;
+  from?: string | null | undefined;
+  to?: string | null | undefined;
+}>;
+
+
+export type InvitationsQuery = { invitations: Array<{ id: string, status: InvitationStatus, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string }, invitee: { id: string, displayName: string } }> };
+
+export type AcceptInvitationMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type AcceptInvitationMutation = { acceptInvitation: { id: string, status: InvitationStatus } };
+
+export type DeclineInvitationMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type DeclineInvitationMutation = { declineInvitation: { id: string, status: InvitationStatus } };
+
+export type MarkInvitationsSeenMutationVariables = Exact<{
+  ids: Array<string | number> | string | number;
+}>;
+
+
+export type MarkInvitationsSeenMutation = { markInvitationsSeen: boolean };
+
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MeQuery = { me: { id: string, onboardingCompleted: boolean, profile: { id: string, displayName: string } } };
+export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, profile: { id: string, displayName: string } } };
 
 export type CompleteOnboardingMutationVariables = Exact<{
   input: CompleteOnboardingInput;
@@ -216,6 +255,27 @@ export const AvailabilityFieldsFragmentDoc = new TypedDocumentString(`
   }
 }
     `, {"fragmentName":"AvailabilityFields"}) as unknown as TypedDocumentString<AvailabilityFieldsFragment, unknown>;
+export const InvitationCardFragmentDoc = new TypedDocumentString(`
+    fragment InvitationCard on Invitation {
+  id
+  status
+  slotStart
+  slotEnd
+  isNew
+  club {
+    id
+    name
+  }
+  inviter {
+    id
+    displayName
+  }
+  invitee {
+    id
+    displayName
+  }
+}
+    `, {"fragmentName":"InvitationCard"}) as unknown as TypedDocumentString<InvitationCardFragment, unknown>;
 export const MyAvailabilityDocument = new TypedDocumentString(`
     query MyAvailability {
   me {
@@ -393,11 +453,58 @@ export const SendInvitationDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<SendInvitationMutation, SendInvitationMutationVariables>;
+export const InvitationsDocument = new TypedDocumentString(`
+    query Invitations($box: InvitationBox, $status: [InvitationStatus!], $from: Date, $to: Date) {
+  invitations(box: $box, status: $status, from: $from, to: $to) {
+    ...InvitationCard
+  }
+}
+    fragment InvitationCard on Invitation {
+  id
+  status
+  slotStart
+  slotEnd
+  isNew
+  club {
+    id
+    name
+  }
+  inviter {
+    id
+    displayName
+  }
+  invitee {
+    id
+    displayName
+  }
+}`) as unknown as TypedDocumentString<InvitationsQuery, InvitationsQueryVariables>;
+export const AcceptInvitationDocument = new TypedDocumentString(`
+    mutation AcceptInvitation($id: ID!) {
+  acceptInvitation(id: $id) {
+    id
+    status
+  }
+}
+    `) as unknown as TypedDocumentString<AcceptInvitationMutation, AcceptInvitationMutationVariables>;
+export const DeclineInvitationDocument = new TypedDocumentString(`
+    mutation DeclineInvitation($id: ID!) {
+  declineInvitation(id: $id) {
+    id
+    status
+  }
+}
+    `) as unknown as TypedDocumentString<DeclineInvitationMutation, DeclineInvitationMutationVariables>;
+export const MarkInvitationsSeenDocument = new TypedDocumentString(`
+    mutation MarkInvitationsSeen($ids: [ID!]!) {
+  markInvitationsSeen(ids: $ids)
+}
+    `) as unknown as TypedDocumentString<MarkInvitationsSeenMutation, MarkInvitationsSeenMutationVariables>;
 export const MeDocument = new TypedDocumentString(`
     query Me {
   me {
     id
     onboardingCompleted
+    hasNewInvitations
     profile {
       id
       displayName

@@ -10,6 +10,7 @@ export const FAILURE = {
   loadPlayers: "Nie udało się wczytać graczy. Sprawdź połączenie i spróbuj ponownie.",
   loadPlayer: "Nie udało się wczytać profilu. Sprawdź połączenie i spróbuj ponownie.",
   sendInvitation: "Nie udało się wysłać zaproszenia. Sprawdź połączenie i spróbuj ponownie.",
+  answerInvitation: "Nie udało się odpowiedzieć na zaproszenie. Spróbuj ponownie.",
 };
 
 // A screen names the business errors it explains in its own words; anything else gets the fallback.
@@ -20,8 +21,7 @@ export const failureMessage = (
 ) =>
   (error instanceof GraphQLRequestError && error.code ? byCode[error.code] : undefined) ?? fallback;
 
-// D-077: after a failed action the screen explains only the errors with a code; network and server
-// failures already show in the shared toast, so this returns nothing for them.
+// D-077: only errors with a code get a message here; network and server failures go to the toast.
 export const inlineFailure = (
   error: unknown,
   fallback: string,

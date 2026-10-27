@@ -20,6 +20,7 @@ import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Calendar } from "@/shared/ui/calendar";
 import { FieldError } from "@/shared/ui/field";
+import { Tabs } from "@/shared/ui/tabs";
 
 import { type OneOffWindowItem, type RecurringGroup } from "../lib/windows";
 
@@ -229,30 +230,10 @@ const OnceForm = ({ oneOff, playerId, onDone }: FormProps & { oneOff?: OneOffWin
 
 type Kind = "weekly" | "once";
 
-const KindTabs = ({ kind, onChange }: { kind: Kind; onChange: (kind: Kind) => void }) => (
-  <div role="tablist" aria-label="Rodzaj terminu" className="flex rounded-full bg-selected p-1">
-    {(
-      [
-        ["weekly", "Co tydzień"],
-        ["once", "Jednorazowo"],
-      ] as const
-    ).map(([value, label]) => (
-      <button
-        key={value}
-        type="button"
-        role="tab"
-        aria-selected={kind === value}
-        className={cn(
-          "h-10 flex-1 rounded-full text-body-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          kind === value ? "bg-card shadow-card" : "text-muted-foreground",
-        )}
-        onClick={() => onChange(value)}
-      >
-        {label}
-      </button>
-    ))}
-  </div>
-);
+const KIND_OPTIONS = [
+  ["weekly", "Co tydzień"],
+  ["once", "Jednorazowo"],
+] as const;
 
 const DESCRIPTIONS: Record<WindowTarget["kind"], string | undefined> = {
   new: undefined,
@@ -288,7 +269,14 @@ export const WindowDialog = ({ target, playerId, onClose }: WindowDialogProps) =
       description={description}
     >
       <div className="flex flex-col gap-5">
-        {target?.kind === "new" && <KindTabs kind={kind} onChange={setKind} />}
+        {target?.kind === "new" && (
+          <Tabs
+            label="Rodzaj terminu"
+            options={KIND_OPTIONS}
+            value={kind}
+            onValueChange={setKind}
+          />
+        )}
         {target?.kind === "recurring" && (
           <WeeklyForm group={target.group} playerId={playerId} onDone={close} />
         )}

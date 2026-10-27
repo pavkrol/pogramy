@@ -18,8 +18,7 @@ export const queryClient = new QueryClient({
     mutations: { networkMode: "always" },
   },
   queryCache: new QueryCache({
-    // A first load that fails is shown by the screen (error page or list); a failed refresh keeps
-    // the old data on screen, so only the toast tells about it.
+    // A failed first load is shown by the screen; a failed refresh keeps old data, so it toasts.
     onError: (error, query) => {
       if (query.state.data !== undefined) {
         reportFailure(error);

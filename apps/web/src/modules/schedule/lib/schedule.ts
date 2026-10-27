@@ -1,5 +1,5 @@
 import type { Availability } from "@/api/availability/queries";
-import { warsawToday } from "@/shared/lib/dates";
+import { toWarsawTime, warsawToday } from "@/shared/lib/dates";
 import { toMinutes } from "@/shared/lib/time";
 
 export const MAX_WEEKS_AHEAD = 8;
@@ -104,3 +104,39 @@ export const dayWindows = (day: ScheduleDay, availability: Availability): DayWin
   ]
     .map(({ start, end, kind }) => ({ start: toMinutes(start), end: toMinutes(end), kind }))
     .sort((a, b) => a.start - b.start);
+
+// D-016: an arranged game takes its time out of the free hours.
+export const withoutGames = (free: Interval[], games: Interval[]) =>
+  games.reduce<Interval[]>(
+    (left, game) =>
+      left.flatMap((interval) =>
+        [
+          { start: interval.start, end: Math.min(interval.end, game.start) },
+          { start: Math.max(interval.start, game.end), end: interval.end },
+        ].filter((part) => part.end > part.start),
+      ),
+    free,
+  );
+
+export interface DayInvitation<T> extends Interval {
+  invitation: T;
+}
+
+interface SlotOf {
+  slotStart: string;
+  slotEnd: string;
+}
+
+// The invitations whose slot starts on the day, as Warsaw minutes on the bar.
+export const invitationsOnDay = <T extends SlotOf>(
+  day: ScheduleDay,
+  invitations: T[],
+): DayInvitation<T>[] =>
+  invitations.flatMap((invitation) => {
+    const start = toWarsawTime(invitation.slotStart);
+    if (start.date !== day.iso) {
+      return [];
+    }
+    const end = toWarsawTime(invitation.slotEnd);
+    return [{ invitation, start: start.minute, end: end.date === day.iso ? end.minute : BAR_TO }];
+  });

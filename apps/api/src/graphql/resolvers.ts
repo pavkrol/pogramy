@@ -3,6 +3,7 @@ import {
   clubIdsSchema,
   clubPlayersSchema,
   completeOnboardingSchema,
+  invitationsFilterSchema,
   saveOneOffWindowSchema,
   saveRecurringWindowsSchema,
   sendInvitationSchema,
@@ -19,7 +20,14 @@ import {
   setMyClubs,
 } from "../availability/service.js";
 import { activeClubs } from "../clubs/service.js";
-import { sendInvitation } from "../invitations/service.js";
+import {
+  acceptInvitation,
+  declineInvitation,
+  hasNewInvitations,
+  listInvitations,
+  markInvitationsSeen,
+  sendInvitation,
+} from "../invitations/service.js";
 import { completeOnboarding } from "../players/onboarding.js";
 import { playerProfile } from "../players/profile.js";
 import { availablePlayers, clubPlayers } from "../search/service.js";
@@ -27,6 +35,14 @@ import { viewerIdOf } from "./context.js";
 import { parseInput } from "./errors.js";
 import type { Resolvers } from "./generated/resolvers-types.js";
 import { DateScalar, DateTimeScalar, LocalTimeScalar } from "./scalars.js";
+
+// A foreign key always points at an existing row; null would mean a broken database.
+const requireLoaded = <T>(row: T | null): T => {
+  if (row === null) {
+    throw new Error("Missing related row");
+  }
+  return row;
+};
 
 export const resolvers: Resolvers = {
   DateTime: DateTimeScalar,
@@ -51,6 +67,8 @@ export const resolvers: Resolvers = {
         await context.loaders.relationsOfViewer(),
         parseInput(z.object({ id: z.uuid() }), { id }).id,
       ),
+    invitations: (_parent, args, context) =>
+      listInvitations(context.db, viewerIdOf(context), parseInput(invitationsFilterSchema, args)),
     clubPlayers: async (_parent, { input }, context) =>
       clubPlayers(
         context.db,
@@ -89,6 +107,24 @@ export const resolvers: Resolvers = {
       saveOneOffWindow(context.db, viewerIdOf(context), parseInput(saveOneOffWindowSchema, input)),
     sendInvitation: (_parent, { input }, context) =>
       sendInvitation(context.db, viewerIdOf(context), parseInput(sendInvitationSchema, input)),
+    acceptInvitation: (_parent, args, context) =>
+      acceptInvitation(
+        context.db,
+        viewerIdOf(context),
+        parseInput(z.object({ id: z.uuid() }), args).id,
+      ),
+    declineInvitation: (_parent, args, context) =>
+      declineInvitation(
+        context.db,
+        viewerIdOf(context),
+        parseInput(z.object({ id: z.uuid() }), args).id,
+      ),
+    markInvitationsSeen: (_parent, args, context) =>
+      markInvitationsSeen(
+        context.db,
+        viewerIdOf(context),
+        parseInput(z.object({ ids: z.array(z.uuid()).max(100) }), args).ids,
+      ),
     deleteOneOffWindow: (_parent, args, context) =>
       deleteOneOffWindow(
         context.db,
@@ -101,6 +137,7 @@ export const resolvers: Resolvers = {
     onboardingCompleted: (me) => me.onboardedAt !== null,
     profile: (me) => me,
     availability: (me, _args, { db }) => loadAvailability(db, me.id),
+    hasNewInvitations: (me, _args, { db }) => hasNewInvitations(db, me.id),
   },
 
   RecurringWindow: {
@@ -112,6 +149,17 @@ export const resolvers: Resolvers = {
     date: (window) => window.date.toISOString().slice(0, 10),
     start: (window) => window.startMinute,
     end: (window) => window.endMinute,
+  },
+
+  Invitation: {
+    inviter: async (invitation, _args, { loaders }) =>
+      requireLoaded(await loaders.player.load(invitation.inviterId)),
+    invitee: async (invitation, _args, { loaders }) =>
+      requireLoaded(await loaders.player.load(invitation.inviteeId)),
+    club: async (invitation, _args, { loaders }) =>
+      requireLoaded(await loaders.club.load(invitation.clubId)),
+    isNew: (invitation, _args, context) =>
+      invitation.inviteeId === viewerIdOf(context) && invitation.seenAt === null,
   },
 
   Player: {

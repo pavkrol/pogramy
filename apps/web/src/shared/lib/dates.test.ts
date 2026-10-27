@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDayWithDate, nextDays, toIsoDate, toLocalDate, warsawToday } from "./dates";
+import {
+  formatDayWithDate,
+  formatShortDay,
+  nextDays,
+  toIsoDate,
+  toLocalDate,
+  toWarsawTime,
+  warsawToday,
+} from "./dates";
 
 describe("warsawToday", () => {
   it("uses the Warsaw date, not UTC", () => {
@@ -36,5 +44,21 @@ describe("toLocalDate and toIsoDate", () => {
     const date = toLocalDate("2026-10-25");
     expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([2026, 9, 25]);
     expect(toIsoDate(date)).toBe("2026-10-25");
+  });
+});
+
+describe("toWarsawTime", () => {
+  it("reads an instant as the Warsaw day and minutes, also across midnight and DST", () => {
+    expect(toWarsawTime("2026-10-27T18:00:00.000Z")).toEqual({
+      date: "2026-10-27",
+      minute: 19 * 60,
+    });
+    expect(toWarsawTime("2026-07-01T22:30:00.000Z")).toEqual({ date: "2026-07-02", minute: 30 });
+  });
+});
+
+describe("formatShortDay", () => {
+  it("writes a short weekday and the date", () => {
+    expect(formatShortDay("2026-10-27")).toBe("Wt 27.10");
   });
 });

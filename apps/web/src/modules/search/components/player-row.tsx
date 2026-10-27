@@ -44,8 +44,7 @@ interface PlayerSummaryProps {
   details?: ReactNode;
 }
 
-// Shared top of the player cards in both searches; the name links to the profile and the link
-// covers the whole card (the card's <li> is `relative`), so buttons on it stay separate targets.
+// Shared top of the player cards; the name's link covers the whole card (its <li> is `relative`).
 export const PlayerSummary = ({ player, date, details }: PlayerSummaryProps) => (
   <div className="flex items-center gap-3">
     <Avatar className="size-11" />

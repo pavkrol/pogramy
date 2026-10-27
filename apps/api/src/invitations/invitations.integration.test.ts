@@ -233,3 +233,186 @@ describe("player (PRO-03)", () => {
     expect((await profile(suspendedId)).errors?.[0]?.extensions.code).toBe("NOT_FOUND");
   });
 });
+
+const LIST = `query ($box: InvitationBox, $status: [InvitationStatus!], $from: Date, $to: Date) {
+  invitations(box: $box, status: $status, from: $from, to: $to) {
+    id status isNew inviter { displayName } invitee { displayName } club { name }
+  }
+}`;
+
+interface ListedInvitation {
+  id: string;
+  status: string;
+  isNew: boolean;
+  inviter: { displayName: string };
+  invitee: { displayName: string };
+  club: { name: string };
+}
+
+const list = async (variables: Record<string, unknown> = {}) =>
+  (await graphql<{ invitations: ListedInvitation[] }>(t.app, LIST, variables, cookie)).data
+    ?.invitations ?? [];
+
+const respond = async (mutation: "acceptInvitation" | "declineInvitation", id: string) => {
+  const response = await graphql<Record<string, { status: string }>>(
+    t.app,
+    `mutation ($id: ID!) { ${mutation}(id: $id) { status } }`,
+    { id },
+    cookie,
+  );
+  return { status: response.data?.[mutation]?.status, code: response.errors?.[0]?.extensions.code };
+};
+
+// An invitation to the viewer from another player.
+const received = (inviterId: string, data: Record<string, unknown> = {}) =>
+  t.db.invitation.create({
+    data: {
+      inviterId,
+      inviteeId: viewerId,
+      clubId,
+      slotStart: warsawInstant(DATE, 19 * HOUR),
+      slotEnd: warsawInstant(DATE, 20 * HOUR + 30),
+      ...data,
+    },
+  });
+
+describe("invitations (GAME-04, D-078)", () => {
+  it("lists both directions, earliest first, with the parties and the club", async () => {
+    const annaId = await createPlayer("Anna");
+    const bartekId = await createPlayer("Bartek");
+    await received(annaId, {
+      slotStart: warsawInstant(DATE, 9 * HOUR),
+      slotEnd: warsawInstant(DATE, 10 * HOUR),
+    });
+    await invitation(bartekId);
+
+    const all = await list();
+    expect(all.map((entry) => [entry.inviter.displayName, entry.invitee.displayName])).toEqual([
+      ["Anna", expect.any(String)],
+      [expect.any(String), "Bartek"],
+    ]);
+    expect(all[0]?.club.name).toBe("Kortownia");
+    expect(await list({ box: "RECEIVED" })).toHaveLength(1);
+    expect(await list({ box: "SENT" })).toHaveLength(1);
+  });
+
+  it("leaves out pending invitations whose slot has started, and others' invitations", async () => {
+    const annaId = await createPlayer("Anna");
+    const bartekId = await createPlayer("Bartek");
+    await received(annaId, {
+      slotStart: new Date(Date.now() - HOUR * 60_000),
+      slotEnd: new Date(Date.now() + HOUR * 60_000),
+    });
+    await t.db.invitation.create({
+      data: {
+        inviterId: annaId,
+        inviteeId: bartekId,
+        clubId,
+        slotStart: warsawInstant(DATE, 19 * HOUR),
+        slotEnd: warsawInstant(DATE, 20 * HOUR),
+      },
+    });
+    expect(await list()).toEqual([]);
+  });
+
+  it("limits the list to a range of days", async () => {
+    const annaId = await createPlayer("Anna");
+    await received(annaId);
+    expect(await list({ from: DATE, to: DATE })).toHaveLength(1);
+    expect(await list({ from: dayFromToday(4), to: dayFromToday(10) })).toHaveLength(0);
+  });
+});
+
+describe("acceptInvitation and declineInvitation (GAME-04, GAME-05)", () => {
+  it("accepts and declines the viewer's overlapping pending invitations as slot taken (D-027)", async () => {
+    const annaId = await createPlayer("Anna");
+    const bartekId = await createPlayer("Bartek");
+    const accepted = await received(annaId);
+    const overlapping = await received(bartekId, {
+      slotStart: warsawInstant(DATE, 20 * HOUR),
+      slotEnd: warsawInstant(DATE, 21 * HOUR),
+    });
+
+    expect(await respond("acceptInvitation", accepted.id)).toEqual({
+      status: "ACCEPTED",
+      code: undefined,
+    });
+    const other = await t.db.invitation.findUniqueOrThrow({ where: { id: overlapping.id } });
+    expect([other.status, other.reason]).toEqual(["DECLINED", "SLOT_TAKEN"]);
+  });
+
+  it("refuses a second game at the same time (SLOT_TAKEN)", async () => {
+    const annaId = await createPlayer("Anna");
+    const bartekId = await createPlayer("Bartek");
+    await received(annaId, { status: "ACCEPTED" });
+    const pending = await t.db.invitation.create({
+      data: {
+        inviterId: bartekId,
+        inviteeId: viewerId,
+        clubId,
+        slotStart: warsawInstant(DATE, 19 * HOUR + 30),
+        slotEnd: warsawInstant(DATE, 21 * HOUR),
+      },
+    });
+    expect((await respond("acceptInvitation", pending.id)).code).toBe("SLOT_TAKEN");
+  });
+
+  it("declines as the invitee's own answer", async () => {
+    const annaId = await createPlayer("Anna");
+    const pending = await received(annaId);
+    expect((await respond("declineInvitation", pending.id)).status).toBe("DECLINED");
+    const declined = await t.db.invitation.findUniqueOrThrow({ where: { id: pending.id } });
+    expect(declined.reason).toBe("BY_INVITEE");
+    expect((await respond("acceptInvitation", pending.id)).code).toBe("INVALID_STATE");
+  });
+
+  it("does not let the inviter or a stranger answer (SR-AUTHZ-03)", async () => {
+    const annaId = await createPlayer("Anna");
+    const sent = await invitation(annaId);
+    expect((await respond("acceptInvitation", sent.id)).code).toBe("NOT_FOUND");
+    expect((await respond("declineInvitation", sent.id)).code).toBe("NOT_FOUND");
+  });
+
+  it("does not accept after the slot has started", async () => {
+    const annaId = await createPlayer("Anna");
+    const started = await received(annaId, {
+      slotStart: new Date(Date.now() - 60_000),
+      slotEnd: new Date(Date.now() + HOUR * 60_000),
+    });
+    expect((await respond("acceptInvitation", started.id)).code).toBe("SLOT_IN_PAST");
+  });
+});
+
+describe("new invitations (D-078)", () => {
+  const hasNew = async () =>
+    (
+      await graphql<{ me: { hasNewInvitations: boolean } }>(
+        t.app,
+        "{ me { hasNewInvitations } }",
+        {},
+        cookie,
+      )
+    ).data?.me.hasNewInvitations;
+
+  it("marks received invitations as new until the viewer sees them", async () => {
+    const annaId = await createPlayer("Anna");
+    const pending = await received(annaId);
+    const sent = await invitation(annaId, {
+      slotStart: warsawInstant(DATE, 9 * HOUR),
+      slotEnd: warsawInstant(DATE, 10 * HOUR),
+    });
+    expect(await hasNew()).toBe(true);
+    expect((await list()).map((entry) => entry.isNew)).toEqual([false, true]);
+
+    await graphql(
+      t.app,
+      "mutation ($ids: [ID!]!) { markInvitationsSeen(ids: $ids) }",
+      { ids: [pending.id, sent.id] },
+      cookie,
+    );
+    expect(await hasNew()).toBe(false);
+    expect((await list()).map((entry) => entry.isNew)).toEqual([false, false]);
+    const untouched = await t.db.invitation.findUniqueOrThrow({ where: { id: sent.id } });
+    expect(untouched.seenAt).toBeNull();
+  });
+});

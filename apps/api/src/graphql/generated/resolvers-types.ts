@@ -248,6 +248,8 @@ export type Invitation = {
   id: Scalars['ID']['output'];
   invitee: Player;
   inviter: Player;
+  /** Received and not seen by the viewer yet („Nowe”, D-078). */
+  isNew: Scalars['Boolean']['output'];
   /** Messages of the whole reschedule chain, oldest first (D-035). */
   messages: Array<Message>;
   /** The viewer's own rating for this invitation, if one was requested. */
@@ -308,6 +310,8 @@ export type Me = {
   following: Array<Player>;
   friendRequests: FriendRequests;
   friends: Array<Player>;
+  /** A received pending invitation the viewer has not seen yet (the dot at „Zaproszenia”, D-078). */
+  hasNewInvitations: Scalars['Boolean']['output'];
   id: Scalars['ID']['output'];
   /** Every notification type that can be turned off, with its state; all on by default (D-052, D-053). */
   notificationSettings: Array<NotificationSetting>;
@@ -359,6 +363,8 @@ export type Mutation = {
   disputeNoShow: Scalars['Boolean']['output'];
   /** REL-04. */
   follow: Player;
+  /** The viewer saw these received invitations; others' invitations are ignored (D-078). */
+  markInvitationsSeen: Scalars['Boolean']['output'];
   /** AVL-05. With declinePending, pending invitations in the period are declined (D-029). */
   pauseAvailability: Availability;
   /** GAME-10. `levelMatch` is required when `attended` is true. */
@@ -482,6 +488,11 @@ export type MutationDisputeNoShowArgs = {
 
 export type MutationFollowArgs = {
   playerId: Scalars['ID']['input'];
+};
+
+
+export type MutationMarkInvitationsSeenArgs = {
+  ids: Array<Scalars['ID']['input']>;
 };
 
 
@@ -727,7 +738,11 @@ export type Query = {
   gameHistory: GameHistoryPage;
   /** An invitation where the viewer is a party. */
   invitation?: Maybe<Invitation>;
-  /** The viewer's invitations, newest slot first. */
+  /**
+   * The viewer's invitations, earliest slot first (GAME-04, D-078). Without `box` both directions;
+   * `from` and `to` (local days, inclusive) limit the slot's day. A pending invitation whose slot has
+   * started is left out.
+   */
   invitations: Array<Invitation>;
   me: Me;
   /** A player's public profile (PRO-03). */
@@ -778,8 +793,10 @@ export type QueryInvitationArgs = {
 
 
 export type QueryInvitationsArgs = {
-  box: InvitationBox;
+  box?: InputMaybe<InvitationBox>;
+  from?: InputMaybe<Scalars['Date']['input']>;
   status?: InputMaybe<Array<InvitationStatus>>;
+  to?: InputMaybe<Scalars['Date']['input']>;
 };
 
 
@@ -1247,6 +1264,7 @@ export type InvitationResolvers<ContextType = GraphQLContext, ParentType extends
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   invitee?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
   inviter?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+  isNew?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   messages?: Resolver<Array<ResolversTypes['Message']>, ParentType, ContextType>;
   myRating?: Resolver<Maybe<ResolversTypes['AttendanceCheck']>, ParentType, ContextType>;
   nextInvitation?: Resolver<Maybe<ResolversTypes['Invitation']>, ParentType, ContextType>;
@@ -1275,6 +1293,7 @@ export type MeResolvers<ContextType = GraphQLContext, ParentType extends Resolve
   following?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
   friendRequests?: Resolver<ResolversTypes['FriendRequests'], ParentType, ContextType>;
   friends?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
+  hasNewInvitations?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   notificationSettings?: Resolver<Array<ResolversTypes['NotificationSetting']>, ParentType, ContextType>;
   onboardingCompleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -1307,6 +1326,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   deleteRecurringWindows?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationDeleteRecurringWindowsArgs, 'ids'>>;
   disputeNoShow?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDisputeNoShowArgs, 'attendanceCheckId'>>;
   follow?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationFollowArgs, 'playerId'>>;
+  markInvitationsSeen?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationMarkInvitationsSeenArgs, 'ids'>>;
   pauseAvailability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationPauseAvailabilityArgs, 'declinePending' | 'until'>>;
   rateInvitee?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviteeArgs, 'attendanceCheckId' | 'attended'>>;
   rateInviter?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviterArgs, 'attendanceCheckId' | 'levelMatch'>>;
@@ -1374,7 +1394,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   clubs?: Resolver<Array<ResolversTypes['Club']>, ParentType, ContextType, Partial<QueryClubsArgs>>;
   gameHistory?: Resolver<ResolversTypes['GameHistoryPage'], ParentType, ContextType, RequireFields<QueryGameHistoryArgs, 'first'>>;
   invitation?: Resolver<Maybe<ResolversTypes['Invitation']>, ParentType, ContextType, RequireFields<QueryInvitationArgs, 'id'>>;
-  invitations?: Resolver<Array<ResolversTypes['Invitation']>, ParentType, ContextType, RequireFields<QueryInvitationsArgs, 'box'>>;
+  invitations?: Resolver<Array<ResolversTypes['Invitation']>, ParentType, ContextType, Partial<QueryInvitationsArgs>>;
   me?: Resolver<ResolversTypes['Me'], ParentType, ContextType>;
   player?: Resolver<Maybe<ResolversTypes['Player']>, ParentType, ContextType, RequireFields<QueryPlayerArgs, 'id'>>;
   referral?: Resolver<ResolversTypes['ReferralPreview'], ParentType, ContextType, RequireFields<QueryReferralArgs, 'token'>>;

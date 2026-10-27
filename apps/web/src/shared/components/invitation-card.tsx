@@ -1,0 +1,104 @@
+import { Link } from "@tanstack/react-router";
+import { CalendarDays } from "lucide-react";
+
+import { FAILURE, inlineFailure } from "@/api/errors";
+import { useAcceptInvitation, useDeclineInvitation } from "@/api/invitations/mutations";
+import type { Invitation } from "@/api/invitations/queries";
+import { Avatar } from "@/shared/components/avatar";
+import { formatShortDay, toWarsawTime } from "@/shared/lib/dates";
+import { formatRange } from "@/shared/lib/time";
+import { showToast } from "@/shared/lib/toasts";
+import { Badge } from "@/shared/ui/badge";
+import { Button } from "@/shared/ui/button";
+
+const ANSWER_ERRORS = {
+  SLOT_TAKEN: "Masz już umówioną grę w tym czasie.",
+  INVALID_STATE: "To zaproszenie jest już nieaktualne.",
+  NOT_FOUND: "To zaproszenie jest już nieaktualne.",
+  SLOT_IN_PAST: "Ten termin już się zaczął.",
+};
+
+interface InvitationCardProps {
+  invitation: Invitation;
+  viewerId: string;
+  // On the invitations screen the card needs the day; in Terminarz the row already shows it.
+  hasDate: boolean;
+  // „Nowe” stays for the visit in which the invitation was first seen (D-078).
+  isNew: boolean;
+}
+
+// GAME-04, GAME-05, D-078: the same card will show in the conversation and in notifications.
+export const InvitationCard = ({ invitation, viewerId, hasDate, isNew }: InvitationCardProps) => {
+  const accept = useAcceptInvitation();
+  const decline = useDeclineInvitation();
+  const isReceived = invitation.invitee.id === viewerId;
+  const other = isReceived ? invitation.inviter : invitation.invitee;
+  const start = toWarsawTime(invitation.slotStart);
+  const end = toWarsawTime(invitation.slotEnd);
+  const range = formatRange(start.minute, end.minute);
+  const failure = inlineFailure(
+    accept.error ?? decline.error,
+    FAILURE.answerInvitation,
+    ANSWER_ERRORS,
+  );
+  const isPending = accept.isPending || decline.isPending;
+
+  return (
+    <article className="flex flex-col gap-2 rounded-md border-2 border-dashed border-pending-border bg-card p-3">
+      <div className="flex items-center gap-2.5">
+        <Link to="/players/$playerId" params={{ playerId: other.id }} tabIndex={-1} aria-hidden>
+          <Avatar className="size-11" />
+        </Link>
+        <span className="flex min-w-0 flex-col">
+          <span className="flex items-center gap-2">
+            <Link
+              to="/players/$playerId"
+              params={{ playerId: other.id }}
+              className="text-body-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {other.displayName}
+            </Link>
+            {isNew && <Badge>Nowe</Badge>}
+          </span>
+          <span className="text-body-sm text-muted-foreground">
+            {isReceived ? "Zaprasza Cię" : "Czeka na odpowiedź"} · {invitation.club.name}
+          </span>
+        </span>
+      </div>
+      <span className="flex items-center gap-1.5 text-body-sm font-bold tabular-nums">
+        <CalendarDays aria-hidden className="size-4 text-muted-foreground" />
+        {hasDate ? `${formatShortDay(start.date)}, ${range}` : range}
+      </span>
+      {isReceived && (
+        <>
+          <div className="flex gap-2">
+            <Button
+              variant="ghost"
+              className="flex-1"
+              disabled={isPending}
+              onClick={() =>
+                decline.mutate(invitation.id, {
+                  onSuccess: () => showToast({ tone: "success", title: "Zaproszenie odrzucone" }),
+                })
+              }
+            >
+              Odrzuć
+            </Button>
+            <Button
+              className="flex-1"
+              disabled={isPending}
+              onClick={() =>
+                accept.mutate(invitation.id, {
+                  onSuccess: () => showToast({ tone: "success", title: "Zaproszenie przyjęte" }),
+                })
+              }
+            >
+              Przyjmij
+            </Button>
+          </div>
+          {failure && <p className="text-body-sm text-error-text">{failure}</p>}
+        </>
+      )}
+    </article>
+  );
+};

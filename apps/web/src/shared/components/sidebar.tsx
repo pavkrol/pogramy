@@ -1,16 +1,18 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarClock, CalendarDays, LogOut, Search, UserRoundPlus } from "lucide-react";
+import { CalendarClock, CalendarDays, LogOut, Mail, Search, UserRoundPlus } from "lucide-react";
 
 import { Avatar } from "@/shared/components/avatar";
+import { NewDot } from "@/shared/components/new-dot";
 import { ThemeToggle } from "@/shared/components/theme-toggle";
 import { Wordmark } from "@/shared/components/wordmark";
 import { cn } from "@/shared/lib/utils";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
-export type AppSection = "schedule" | "availability" | "search";
+export type AppSection = "schedule" | "invitations" | "availability" | "search";
 
 const LINKS = [
   { id: "schedule", label: "Terminarz", icon: CalendarDays, to: "/" },
+  { id: "invitations", label: "Zaproszenia", icon: Mail, to: "/invitations" },
   { id: "availability", label: "Dostępność", icon: CalendarClock, to: "/availability" },
   { id: "search", label: "Szukam gracza", icon: Search, to: "/search" },
 ] as const;
@@ -22,10 +24,11 @@ interface SidebarProps {
   active: AppSection;
   name: string;
   email: string;
+  hasNewInvitations: boolean;
   onSignOut: () => void;
 }
 
-export const Sidebar = ({ active, name, email, onSignOut }: SidebarProps) => (
+export const Sidebar = ({ active, name, email, hasNewInvitations, onSignOut }: SidebarProps) => (
   <aside className="flex h-full w-58 shrink-0 flex-col gap-7 border-r border-border bg-nav px-3.5 pt-7 pb-4">
     <Wordmark className="px-2" />
     <nav aria-label="Główna nawigacja" className="flex flex-col gap-1">
@@ -41,6 +44,7 @@ export const Sidebar = ({ active, name, email, onSignOut }: SidebarProps) => (
         >
           <Icon className="size-4.5" aria-hidden />
           {label}
+          {id === "invitations" && hasNewInvitations && <NewDot className="ml-auto" />}
         </Link>
       ))}
       {UPCOMING.map(({ label, icon: Icon }) => (

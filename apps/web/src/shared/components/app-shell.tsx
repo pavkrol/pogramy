@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CalendarClock, CalendarDays, Search, UserRound } from "lucide-react";
+import { CalendarClock, CalendarDays, Mail, Search } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { meQuery } from "@/api/me/queries";
 import { PinnedAccountMenu } from "@/shared/components/account-menu";
+import { NewDot } from "@/shared/components/new-dot";
 import { type AppSection, Sidebar } from "@/shared/components/sidebar";
 import { cn } from "@/shared/lib/utils";
 import { sessionQuery } from "@/shared/session/session";
@@ -13,8 +15,13 @@ import { buttonVariants } from "@/shared/ui/button";
 const NAV_ITEM =
   "flex h-14 w-21 flex-col items-center justify-center gap-0.5 rounded-full text-tab-label outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
+interface BottomNavProps {
+  active: AppSection;
+  hasNewInvitations: boolean;
+}
+
 // D-067: it floats above the bottom edge, so iOS Safari keeps its own bar see-through.
-const BottomNav = ({ active }: { active: AppSection }) => (
+const BottomNav = ({ active, hasNewInvitations }: BottomNavProps) => (
   <div className="pointer-events-none fixed inset-x-0 bottom-6.5 z-30 lg:hidden">
     <div className="mx-auto flex w-full max-w-140 items-center justify-between gap-3 px-4 md:justify-center md:gap-4 md:px-0">
       <nav
@@ -33,6 +40,20 @@ const BottomNav = ({ active }: { active: AppSection }) => (
           Terminarz
         </Link>
         <Link
+          to="/invitations"
+          aria-current={active === "invitations" ? "page" : undefined}
+          className={cn(
+            NAV_ITEM,
+            active === "invitations" ? "bg-secondary font-bold" : "text-muted-foreground",
+          )}
+        >
+          <span className="relative">
+            <Mail className="size-5.5" aria-hidden />
+            {hasNewInvitations && <NewDot className="absolute -top-0.5 -right-1 ring-2 ring-nav" />}
+          </span>
+          Zaproszenia
+        </Link>
+        <Link
           to="/availability"
           aria-current={active === "availability" ? "page" : undefined}
           className={cn(
@@ -43,11 +64,6 @@ const BottomNav = ({ active }: { active: AppSection }) => (
           <CalendarClock className="size-5.5" aria-hidden />
           Dostępność
         </Link>
-        {/* Enabled with the profile screen. */}
-        <button type="button" disabled className={cn(NAV_ITEM, "text-muted-foreground opacity-40")}>
-          <UserRound className="size-5.5" aria-hidden />
-          Profil
-        </button>
       </nav>
       <Link
         to="/search"
@@ -68,6 +84,11 @@ interface AppShellProps {
 
 export const AppShell = ({ active, children }: AppShellProps) => {
   const { data: session } = useQuery(sessionQuery);
+  const { data: me } = useQuery({
+    ...meQuery(session?.user.id ?? ""),
+    enabled: session !== undefined && session !== null,
+  });
+  const hasNewInvitations = me?.hasNewInvitations ?? false;
   const onSignOut = useSignOutToStart();
 
   return (
@@ -77,6 +98,7 @@ export const AppShell = ({ active, children }: AppShellProps) => {
           active={active}
           name={session?.user.name ?? ""}
           email={session?.user.email ?? ""}
+          hasNewInvitations={hasNewInvitations}
           onSignOut={onSignOut}
         />
       </div>
@@ -84,7 +106,7 @@ export const AppShell = ({ active, children }: AppShellProps) => {
       <div className="mx-auto w-full max-w-140 px-5 pt-14 pb-36 md:px-0 lg:mx-0 lg:max-w-none lg:flex-1 lg:overflow-y-auto lg:pt-10 lg:pr-8 lg:pb-10">
         {children}
       </div>
-      <BottomNav active={active} />
+      <BottomNav active={active} hasNewInvitations={hasNewInvitations} />
     </div>
   );
 };

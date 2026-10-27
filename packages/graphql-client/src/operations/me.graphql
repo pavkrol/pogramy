@@ -2,6 +2,7 @@ query Me {
   me {
     id
     onboardingCompleted
+    hasNewInvitations
     profile {
       id
       displayName

@@ -4,3 +4,47 @@ mutation SendInvitation($input: SendInvitationInput!) {
     status
   }
 }
+
+fragment InvitationCard on Invitation {
+  id
+  status
+  slotStart
+  slotEnd
+  isNew
+  club {
+    id
+    name
+  }
+  inviter {
+    id
+    displayName
+  }
+  invitee {
+    id
+    displayName
+  }
+}
+
+query Invitations($box: InvitationBox, $status: [InvitationStatus!], $from: Date, $to: Date) {
+  invitations(box: $box, status: $status, from: $from, to: $to) {
+    ...InvitationCard
+  }
+}
+
+mutation AcceptInvitation($id: ID!) {
+  acceptInvitation(id: $id) {
+    id
+    status
+  }
+}
+
+mutation DeclineInvitation($id: ID!) {
+  declineInvitation(id: $id) {
+    id
+    status
+  }
+}
+
+mutation MarkInvitationsSeen($ids: [ID!]!) {
+  markInvitationsSeen(ids: $ids)
+}

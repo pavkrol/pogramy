@@ -1,13 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 
+import type { Invitation } from "@/api/invitations/queries";
+import { InvitationCard } from "@/shared/components/invitation-card";
 import { SHORT_WEEKDAYS } from "@/shared/lib/dates";
 import { formatRange } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
 import { buttonVariants } from "@/shared/ui/button";
 
-import type { DayWindow, Interval, ScheduleDay } from "../lib/schedule";
+import type { DayInvitation, DayWindow, Interval, ScheduleDay } from "../lib/schedule";
 import { DayBar } from "./day-bar";
+import { GameCard } from "./game-card";
 
 const KIND_LABEL = { weekly: "co tydzień", once: "jednorazowo" };
 
@@ -27,15 +30,29 @@ interface DayRowProps {
   day: ScheduleDay;
   free: Interval[];
   windows: DayWindow[];
+  games: DayInvitation<Invitation>[];
+  invitations: DayInvitation<Invitation>[];
+  viewerId: string;
+  newIds: ReadonlySet<string>;
   isOpen: boolean;
   onToggle: () => void;
 }
 
-export const DayRow = ({ day, free, windows, isOpen, onToggle }: DayRowProps) => {
+export const DayRow = ({
+  day,
+  free,
+  windows,
+  games,
+  invitations,
+  viewerId,
+  newIds,
+  isOpen,
+  onToggle,
+}: DayRowProps) => {
   const detailsId = `day-${day.iso}`;
   const bar = (
     <span className="min-w-0 flex-1 pt-1">
-      <DayBar free={free} />
+      <DayBar free={free} games={games} invitations={invitations} />
     </span>
   );
 
@@ -67,6 +84,25 @@ export const DayRow = ({ day, free, windows, isOpen, onToggle }: DayRowProps) =>
             )}
           />
         </button>
+      )}
+      {(games.length > 0 || invitations.length > 0) && (
+        <ul className="ml-13 flex flex-col gap-2">
+          {games.map(({ invitation, start, end }) => (
+            <li key={invitation.id}>
+              <GameCard invitation={invitation} viewerId={viewerId} start={start} end={end} />
+            </li>
+          ))}
+          {invitations.map(({ invitation }) => (
+            <li key={invitation.id}>
+              <InvitationCard
+                invitation={invitation}
+                viewerId={viewerId}
+                hasDate={false}
+                isNew={newIds.has(invitation.id)}
+              />
+            </li>
+          ))}
+        </ul>
       )}
       {isOpen && (
         <div
