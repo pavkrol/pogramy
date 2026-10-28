@@ -138,7 +138,7 @@ erDiagram
         enum reason "optional, see below"
         datetime createdAt
         datetime respondedAt "optional"
-        datetime closedAt "optional"
+        datetime closedAt "optional, also set on expiry (D-080)"
         datetime seenAt "optional, D-078, D-079"
         string cancellationMessage "optional, D-079"
     }

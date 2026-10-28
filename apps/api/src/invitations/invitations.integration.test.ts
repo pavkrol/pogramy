@@ -9,6 +9,7 @@ import {
   type TestApp,
 } from "../../test/harness.js";
 import { warsawInstant, warsawNow } from "../time.js";
+import { expireInvitations } from "./service.js";
 
 let t: TestApp;
 
@@ -620,5 +621,36 @@ describe("schedule updates (D-079)", () => {
       cookie,
     );
     expect((await t.db.invitation.findUniqueOrThrow({ where: { id: sent.id } })).seenAt).toBeNull();
+  });
+});
+
+describe("expireInvitations (SYS-01)", () => {
+  it("expires only pending invitations whose slot has started", async () => {
+    const annaId = await createPlayer("Anna");
+    const started = { slotStart: new Date(Date.now() - 60_000) };
+    const expiring = await invitation(annaId, started);
+    const future = await invitation(annaId, {
+      slotStart: warsawInstant(DATE, 9 * HOUR),
+      slotEnd: warsawInstant(DATE, 10 * HOUR),
+    });
+    const game = await received(annaId, { ...started, status: "ACCEPTED" });
+
+    expect(await expireInvitations(t.db)).toBe(1);
+    const rows = await t.db.invitation.findMany({
+      where: { id: { in: [expiring.id, future.id, game.id] } },
+    });
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    expect(byId.get(expiring.id)?.status).toBe("EXPIRED");
+    expect(byId.get(expiring.id)?.closedAt).not.toBeNull();
+    expect(byId.get(future.id)?.status).toBe("PENDING");
+    expect(byId.get(game.id)?.status).toBe("ACCEPTED");
+  });
+
+  it("moves the invitation from the pending lists to the expired ones", async () => {
+    const annaId = await createPlayer("Anna");
+    await invitation(annaId, { slotStart: new Date(Date.now() - 60_000) });
+    await expireInvitations(t.db);
+    expect(await list({ status: ["PENDING"] })).toEqual([]);
+    expect(await list({ status: ["EXPIRED"] })).toHaveLength(1);
   });
 });

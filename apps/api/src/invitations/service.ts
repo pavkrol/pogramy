@@ -250,6 +250,15 @@ export const completeTeam = (db: Db, viewerId: string, acceptedInvitationId: str
     return tx.invitation.findMany({ where: { id: { in: ids } }, orderBy: { createdAt: "asc" } });
   });
 
+// SYS-01: an unanswered invitation expires when its slot starts; nobody is notified.
+export const expireInvitations = async (db: Db, now = new Date()) =>
+  (
+    await db.invitation.updateMany({
+      where: { status: "PENDING", slotStart: { lte: now } },
+      data: { status: "EXPIRED", closedAt: now },
+    })
+  ).count;
+
 // D-078, D-079: only changes the viewer is to be notified of are marked.
 export const markInvitationsSeen = async (db: Db, viewerId: string, ids: string[]) => {
   const unseen = await db.invitation.findMany({

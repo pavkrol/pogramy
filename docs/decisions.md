@@ -8,6 +8,18 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-080 · Background jobs in the API process; invitations expire when slots can start
+
+- **Date:** 2026-10-27
+- **Status:** accepted; details SYS-01
+- **Decision:**
+  - background jobs run with pg-boss inside the API process (one Railway service); pg-boss keeps its tables in its own `pgboss` schema of the same database, creates and migrates them itself on start, and uses at most 2 connections. Jobs start in `server.ts`, not in `buildApp`, so tests start them only when they test them,
+  - SYS-01 runs on cron `0,30 6-23 * * *` in Europe/Warsaw: slots start only on the 30-minute step between 6:00 and 23:00 (`WINDOW_STEP_MINUTES`, `DAY_FIRST_MINUTE`, `DAY_LAST_MINUTE`), so 36 runs a day expire every invitation right when its slot starts and nothing runs at night. The cron is built from those constants; changing them changes the schedule. A run missed during a deploy is sent once afterwards,
+  - one `UPDATE` sets every `pending` invitation whose slot has started to `expired` with `closedAt`; nobody is notified,
+  - the queries that skip pending invitations whose slot has started (lists, „Nowe”, limits, duplicates, the pending mark in the slot search) keep that filter: between a slot start and the next run an invitation can still be `pending`.
+- **Reason:** pg-boss was already chosen for background jobs (`tech-stack.md`) and SYS-02, SYS-03, notifications and retention need it; running every minute or through the night would do nothing extra. The worker polls the queue every 30 s instead of 2 s, since nothing in it is urgent.
+- **Rejected options:** `setInterval` in the API (no protection against two instances, to be replaced at SYS-02); a run every minute; a separate worker service (a second Railway service for one query); expiring lazily only in queries (statuses in the database would stay wrong).
+
 ## D-079 · Cancelling a game or invitation, „Mam komplet” in Terminarz, a message instead of stickers
 
 - **Date:** 2026-10-27
