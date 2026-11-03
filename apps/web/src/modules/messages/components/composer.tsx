@@ -68,7 +68,7 @@ export const Composer = ({ playerId, waitingNote }: ComposerProps) => {
           aria-describedby={bodyError || failure ? "message-error" : undefined}
           rows={1}
           disabled={isDisabled}
-          className="field-sizing-content max-h-36 min-h-control-lg rounded-xl px-4.5 py-3.5 shadow-card"
+          className="field-sizing-content max-h-36 min-h-control-lg rounded-xl px-4.5 py-3.5 shadow-card disabled:opacity-100"
           onKeyDown={(event) => {
             // Enter sends on desktop; phones keep Enter for a new line.
             if (isDesktop && event.key === "Enter" && !event.shiftKey) {
@@ -85,7 +85,7 @@ export const Composer = ({ playerId, waitingNote }: ComposerProps) => {
           size="icon"
           aria-label="Wyślij"
           disabled={isDisabled || send.isPending}
-          className="size-control-lg shrink-0 shadow-card"
+          className="size-control-lg shrink-0 shadow-card disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100"
         >
           <Send className="size-5.5" aria-hidden />
         </Button>

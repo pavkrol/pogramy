@@ -99,7 +99,7 @@ export const ConversationView = ({ viewerId, playerId, isPane }: ConversationVie
       <div
         ref={scrollRef}
         onScroll={onScroll}
-        className="h-full overflow-y-auto overscroll-contain"
+        className="h-full overflow-y-auto overscroll-contain mask-fade-composer"
       >
         <div
           className={cn(
@@ -148,6 +148,12 @@ export const ConversationView = ({ viewerId, playerId, isPane }: ConversationVie
         <div className="pointer-events-auto inline-flex">
           <ConversationHeader otherPlayer={newest.otherPlayer} hasBackButton={!isPane} />
         </div>
+      </div>
+      {/* D-083: messages passing under the composer blur gradually instead of showing through. */}
+      <div aria-hidden className="pointer-events-none absolute -inset-x-8 bottom-0 h-32">
+        <div className="absolute inset-0 mask-t-from-60% mask-t-to-100% backdrop-blur-xs" />
+        <div className="absolute inset-0 mask-t-from-40% mask-t-to-75% backdrop-blur-sm" />
+        <div className="absolute inset-0 mask-t-from-20% mask-t-to-50% backdrop-blur-md" />
       </div>
       <div
         className={cn(

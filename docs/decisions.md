@@ -8,6 +8,22 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-083 · Messages blur under the composer
+
+- **Date:** 2026-11-03
+- **Status:** accepted; an exception to the transparent containers of D-060 for the conversation only
+- **Decision:** in a conversation, messages blur and fade out gradually just above the composer: three stacked blur layers of growing strength (each fading in smoothly) cover the bottom 128 px and reach past the conversation column, so no edge shows; the messages themselves fade to transparent between 160 and 80 px from the bottom (`mask-fade-composer`), so nothing shows under the field or the send button. The composer is opaque, also when disabled by the limit (the field keeps `card`, the button turns `secondary` with a muted icon instead of becoming translucent).
+- **Reason:** the translucent disabled composer let messages show through, and the send button has the same colour as the viewer's messages, so they merged while scrolling.
+- **Rejected options:** an opaque bar behind the composer (cuts the still background of D-060); one blur layer (a visible edge, and a blurred message of the send button's colour still merged with it); keeping the composer translucent when disabled.
+
+## D-082 · Lighter surfaces in the dark theme
+
+- **Date:** 2026-11-03
+- **Status:** accepted; complements D-015
+- **Decision:** the dark theme keeps its background (`background` #1C1614 and the gradient) and lifts the surfaces on it: `card`, `nav`, `popover` #332A2C; `secondary`, `selected`, `muted`, `accent`, `neutral-subtle` #3E3434; `border`, `availability-track` #473A3C; `neutral-border` #554845; `timeline-axis` #56474A. Text, `primary` and status colours stay.
+- **Reason:** cards, day bars and message bubbles blended with the background. Lifting only the surfaces makes them stand out more than lifting the background would, and the theme stays as dark as before.
+- **Rejected options:** a lighter background with surfaces lifted by the same amount (two variants, compared on the canvas page „Ciemny motyw”): the difference between background and surfaces stayed the same and the theme drifted towards grey.
+
 ## D-081 · Conversations: limits, storage, retention, invitation entries
 
 - **Date:** 2026-10-28

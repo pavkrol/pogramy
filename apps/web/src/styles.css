@@ -62,3 +62,12 @@
     );
   }
 }
+
+/* D-083: messages fade out just above the floating composer, so nothing shows through under it. */
+@utility mask-fade-composer {
+  mask-image: linear-gradient(
+    to top,
+    transparent calc(var(--spacing) * 20),
+    black calc(var(--spacing) * 40)
+  );
+}
