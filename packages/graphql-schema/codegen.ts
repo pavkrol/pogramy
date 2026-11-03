@@ -23,6 +23,7 @@ const config: CodegenConfig = {
           OneOffWindow: "../../generated/prisma/client.js#OneOffWindow",
           Invitation: "../../generated/prisma/client.js#Invitation",
           Message: "../../generated/prisma/client.js#Message",
+          Conversation: "../../conversations/service.js#ConversationView",
           AttendanceCheck: "../../generated/prisma/client.js#AttendanceCheck",
           FriendRequest: "../../generated/prisma/client.js#FriendRequest",
           Referral: "../../generated/prisma/client.js#Referral",

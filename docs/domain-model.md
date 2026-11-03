@@ -37,7 +37,7 @@ erDiagram
     Invitation |o--o| Invitation : "rescheduled as"
     Player ||--o{ Conversation : "takes part (2)"
     Conversation ||--o{ Message : "messages"
-    Conversation ||--o{ Invitation : "shows"
+    Conversation ||--o{ Invitation : "shows (same pair)"
     Player ||--o{ Message : "writes"
     Invitation ||--o{ AttendanceCheck : "0..2 ratings"
 
@@ -144,11 +144,15 @@ erDiagram
     }
     Conversation {
         uuid id PK
+        uuid playerLowId FK "smaller id of the pair"
+        uuid playerHighId FK "larger id of the pair"
+        datetime lowLastReadAt "optional"
+        datetime highLastReadAt "optional"
         datetime lastActivityAt
     }
     Message {
         uuid id PK
-        string body
+        string body "at most 1000 characters, null after the author's account is deleted"
         datetime createdAt
     }
     AttendanceCheck {
@@ -208,12 +212,12 @@ A player matches a search for a slot and a club when they declared that club (or
 
 ### Game loop
 
-| Entity            | What it is                                                      | Cardinality and rules                                                                                                                                                                                                                                            |
-| ----------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Invitation`      | A game invitation for a slot (`slotStart`–`slotEnd`) at a club. | Exactly 1 inviter, 1 invitee (different players), 1 club. The club is agreed between the players; the app does not book courts (D-005, D-036). Previous invitation 0..1 and next 0..1 — the reschedule chain (D-035). Statuses and reasons: `state-diagrams.md`. |
-| `Conversation`    | A one-to-one conversation between two players (D-074).          | Exactly 2 players, at most one conversation per pair; created by the first message or the first game invitation between them. Game invitations between the two show in it. Read-only for both after a block (D-020).                                             |
-| `Message`         | A message in a conversation (D-074).                            | Belongs to 1 conversation; the author is one of its two players. Deleted at once when the author deletes their account; how long bodies are kept otherwise is open (D-048, D-074).                                                                               |
-| `AttendanceCheck` | A post-game rating (D-031).                                     | 0..2 per invitation, at most one of each `kind`. Who rates whom follows from `kind` and the invitation's parties, so there are no separate links to a player. `attended` only for `inviterRatesInvitee`.                                                         |
+| Entity            | What it is                                                      | Cardinality and rules                                                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Invitation`      | A game invitation for a slot (`slotStart`–`slotEnd`) at a club. | Exactly 1 inviter, 1 invitee (different players), 1 club. The club is agreed between the players; the app does not book courts (D-005, D-036). Previous invitation 0..1 and next 0..1 — the reschedule chain (D-035). Statuses and reasons: `state-diagrams.md`.                                                                                                                                          |
+| `Conversation`    | A one-to-one conversation between two players (D-074).          | Exactly 2 players stored as `playerLowId` < `playerHighId` (CHECK), unique per pair; each side has its own `lastReadAt`. Created by the first message. Game invitations between the two show in it as entries, linked by the pair, not by an id (D-081). Read-only after a block (D-020) or after the other account was deleted; deleted with its messages after 12 months without a new message (D-081). |
+| `Message`         | A message in a conversation (D-074).                            | Belongs to 1 conversation; the author is one of its two players. Plain text, at most 1000 characters, never edited. The body is deleted at once when the author deletes their account („Wiadomość usunięta”); otherwise it goes with the conversation (D-048, D-081).                                                                                                                                     |
+| `AttendanceCheck` | A post-game rating (D-031).                                     | 0..2 per invitation, at most one of each `kind`. Who rates whom follows from `kind` and the invitation's parties, so there are no separate links to a player. `attended` only for `inviterRatesInvitee`.                                                                                                                                                                                                  |
 
 `Invitation.reason`: `byInvitee`, `slotTaken` (for `declined`); `byInviter`, `byInvitee`, `slotFilled`, `rescheduled`, `blocked`, `accountClosed` (for `cancelled`).
 
@@ -225,9 +229,9 @@ A player matches a search for a slot and a club when they declared that club (or
 
 ### Safety
 
-| Entity   | What it is                                           | Cardinality and rules                                                                                                                                                                                                                                              |
-| -------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Report` | A player report or a no-show dispute (D-020, D-032). | Submitted by 1 player, about 1 player. Optionally points to a conversation (report from a conversation) or a rating (`noShowDispute`). A report from a conversation stores a copy of it at the time of the report; deleted 12 months after it is resolved (D-048). |
+| Entity   | What it is                                           | Cardinality and rules                                                                                                                                                                                                                                                                |
+| -------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Report` | A player report or a no-show dispute (D-020, D-032). | Submitted by 1 player, about 1 player. Optionally points to a conversation (report from a conversation, `conversationId`) or a rating (`noShowDispute`). A report from a conversation stores a copy of it at the time of the report; deleted 12 months after it is resolved (D-048). |
 
 ## Derived values (not stored)
 
@@ -240,9 +244,10 @@ A player matches a search for a slot and a club when they declared that club (or
 | Level match on the profile                         | `submitted` ratings of both kinds, aggregate only (D-031)                                                                                                                                       |
 | Game history                                       | Invitations with status `accepted` whose slot has ended (rescheduled ones are `cancelled`, so they drop out on their own)                                                                       |
 | „Zwykle odwołuje z dużym wyprzedzeniem" (D-049)    | Invitations `cancelled` by the player (`byInviter` / `byInvitee`) that had been accepted (`respondedAt` set), slot in the last 90 days: at least 3, and most with `slotStart − closedAt` ≥ 12 h |
+| Unread messages (D-081)                            | The other player's messages in a conversation newer than the viewer's `lastReadAt`                                                                                                              |
 | Forgotten partner (D-051)                          | Last game of a pair from game history + overlapping windows of both players in the next 7 days − blocks − paused and closed accounts                                                            |
 
 ## Open
 
-1. **`Referral` expiry** (D-014), **messages of a deleted player** (D-019), **message retention in conversations** (D-074), **report categories** and **whether a suspended player sees the reason** (D-020) — fields marked as open.
+1. **`Referral` expiry** (D-014), **report categories** and **whether a suspended player sees the reason** (D-020) — fields marked as open.
 2. **Grouping clubs by area** (later) — `Club.city` holds the real locality, so clubs just outside a city (e.g. Pruszcz Gdański for Gdańsk, Piaseczno for Warszawa) do not show up under it. Candidates: an area (agglomeration) on `Club`, and approximate club coordinates to list clubs by distance from the city the player picks in a filter — not from the player's own location.

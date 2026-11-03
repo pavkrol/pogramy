@@ -1,5 +1,6 @@
 import type { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
 import type { Player as PlayerModel, Club as ClubModel, RecurringWindow as RecurringWindowModel, OneOffWindow as OneOffWindowModel, Invitation as InvitationModel, Message as MessageModel, AttendanceCheck as AttendanceCheckModel, FriendRequest as FriendRequestModel, Referral as ReferralModel, ClubSuggestion as ClubSuggestionModel, Report as ReportModel } from '../../generated/prisma/client.js';
+import type { ConversationView as ConversationViewModel } from '../../conversations/service.js';
 import type { GraphQLContext } from '../context.js';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
@@ -152,6 +153,60 @@ export type CompleteOnboardingInput = {
   tournamentExperience: TournamentExperience;
 };
 
+/**
+ * The viewer's conversation with another player (D-074, D-081). Before the first message it exists
+ * only in the API: `id` and `lastActivityAt` are null, and invitations between the two already show.
+ */
+export type Conversation = {
+  __typename?: 'Conversation';
+  /** False after a block either way and when the other account is deleted or suspended. */
+  canWrite: Scalars['Boolean']['output'];
+  /** Messages and invitations of the pair, newest page first; `before` is a cursor from the previous page. */
+  entries: ConversationEntryPage;
+  /** Entries newer than the cursor, oldest first; for refreshing an open conversation. */
+  entriesAfter: Array<ConversationEntry>;
+  /** A message from the other player is newer than the viewer's last read. */
+  hasUnread: Scalars['Boolean']['output'];
+  id?: Maybe<Scalars['ID']['output']>;
+  /** Three messages wait for the first reply and the two are not friends and have no accepted game (WAITING_FOR_REPLY). */
+  isWaitingForReply: Scalars['Boolean']['output'];
+  lastActivityAt?: Maybe<Scalars['DateTime']['output']>;
+  lastMessage?: Maybe<Message>;
+  otherPlayer: Player;
+};
+
+
+/**
+ * The viewer's conversation with another player (D-074, D-081). Before the first message it exists
+ * only in the API: `id` and `lastActivityAt` are null, and invitations between the two already show.
+ */
+export type ConversationEntriesArgs = {
+  before?: InputMaybe<Scalars['String']['input']>;
+  first?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+/**
+ * The viewer's conversation with another player (D-074, D-081). Before the first message it exists
+ * only in the API: `id` and `lastActivityAt` are null, and invitations between the two already show.
+ */
+export type ConversationEntriesAfterArgs = {
+  after: Scalars['String']['input'];
+};
+
+/** A message, or an invitation between the two shown as an entry without status (D-081). */
+export type ConversationEntry = Invitation | Message;
+
+export type ConversationEntryPage = {
+  __typename?: 'ConversationEntryPage';
+  /** Oldest first. */
+  entries: Array<ConversationEntry>;
+  /** Cursor of the newest entry, for `entriesAfter`. */
+  newestCursor?: Maybe<Scalars['String']['output']>;
+  /** Cursor of the oldest entry, to load older ones; null when there are none. */
+  olderCursor?: Maybe<Scalars['String']['output']>;
+};
+
 export type DevicePlatform =
   | 'ANDROID'
   | 'IOS';
@@ -185,7 +240,9 @@ export type ErrorCode =
   /** The inviter already has 3 pending invitations to this player (D-076). */
   | 'TOO_MANY_PENDING_INVITATIONS'
   | 'UNAUTHENTICATED'
-  | 'VALIDATION_FAILED';
+  | 'VALIDATION_FAILED'
+  /** Three messages wait for the first reply (D-081). */
+  | 'WAITING_FOR_REPLY';
 
 export type FreeTime = {
   __typename?: 'FreeTime';
@@ -230,8 +287,6 @@ export type GameHistoryPage = {
 
 export type Invitation = {
   __typename?: 'Invitation';
-  /** False in final states and after the slot ends (D-021). */
-  canWriteMessages: Scalars['Boolean']['output'];
   /** Only for CANCELLED by a party (BY_INVITER, BY_INVITEE); at most 200 characters (D-079). */
   cancellationMessage?: Maybe<Scalars['String']['output']>;
   club: Club;
@@ -241,8 +296,6 @@ export type Invitation = {
   inviter: Player;
   /** The viewer is the party to notify of the last change and has not seen it yet („Nowe”, D-078, D-079). */
   isNew: Scalars['Boolean']['output'];
-  /** Messages of the whole reschedule chain, oldest first (D-035). */
-  messages: Array<Message>;
   /** The viewer's own rating for this invitation, if one was requested. */
   myRating?: Maybe<AttendanceCheck>;
   /** The invitation that replaced this one (D-035). */
@@ -305,6 +358,8 @@ export type Me = {
   hasNewInvitations: Scalars['Boolean']['output'];
   /** An accepted or cancelled game the viewer has not seen yet, before its slot (the dot at „Terminarz”, D-079). */
   hasScheduleUpdates: Scalars['Boolean']['output'];
+  /** A conversation has a message from the other player the viewer has not read (the dot at „Wiadomości”, D-081). */
+  hasUnreadMessages: Scalars['Boolean']['output'];
   id: Scalars['ID']['output'];
   /** Every notification type that can be turned off, with its state; all on by default (D-052, D-053). */
   notificationSettings: Array<NotificationSetting>;
@@ -318,7 +373,8 @@ export type Me = {
 export type Message = {
   __typename?: 'Message';
   author: Player;
-  body: Scalars['String']['output'];
+  /** Null once the author's account is deleted („Wiadomość usunięta”, D-081). */
+  body?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['ID']['output'];
 };
@@ -356,6 +412,8 @@ export type Mutation = {
   disputeNoShow: Scalars['Boolean']['output'];
   /** REL-04. */
   follow: Player;
+  /** MSG-02. The viewer opened the conversation. */
+  markConversationRead: Scalars['Boolean']['output'];
   /** The viewer saw these changes; invitations where the viewer is not the party to notify are ignored (D-078, D-079). */
   markInvitationsSeen: Scalars['Boolean']['output'];
   /** AVL-05. With declinePending, pending invitations in the period are declined (D-029). */
@@ -393,7 +451,7 @@ export type Mutation = {
   sendFriendRequest: FriendRequest;
   /** GAME-03. At most 30 sent in an hour and 3 pending to the same player (D-076). */
   sendInvitation: Invitation;
-  /** GAME-08. */
+  /** MSG-01, MSG-02. Creates the conversation with the first message (D-081). */
   sendMessage: Message;
   /** AVL-01. Replaces the declared clubs: 1–10 active clubs (D-064). */
   setMyClubs: Availability;
@@ -480,6 +538,11 @@ export type MutationDisputeNoShowArgs = {
 
 
 export type MutationFollowArgs = {
+  playerId: Scalars['ID']['input'];
+};
+
+
+export type MutationMarkConversationReadArgs = {
   playerId: Scalars['ID']['input'];
 };
 
@@ -581,7 +644,7 @@ export type MutationSendInvitationArgs = {
 
 export type MutationSendMessageArgs = {
   body: Scalars['String']['input'];
-  invitationId: Scalars['ID']['input'];
+  playerId: Scalars['ID']['input'];
 };
 
 
@@ -670,6 +733,8 @@ export type Player = {
   /** Aggregate only; individual ratings are never exposed (D-031). */
   attendance: AttendanceSummary;
   avatarUrl?: Maybe<Scalars['String']['output']>;
+  /** The viewer may write to this player (MSG-01, D-074, D-081, SR-AUTHZ-07). */
+  canMessage: Scalars['Boolean']['output'];
   clubs: Array<Club>;
   displayName: Scalars['String']['output'];
   /** Whether the viewer follows this player. */
@@ -677,6 +742,8 @@ export type Player = {
   /** Number of past games the viewer played with this player (game history). */
   gamesWithMe: Scalars['Int']['output'];
   id: Scalars['ID']['output'];
+  /** The account was deleted; the profile is anonymised (D-019). */
+  isDeleted: Scalars['Boolean']['output'];
   level?: Maybe<PlayerLevel>;
   levelMatch: LevelMatchSummary;
   /** First day of the month the player started playing (D-065). */
@@ -727,6 +794,10 @@ export type Query = {
   clubSuggestions: Array<ClubSuggestion>;
   /** Active clubs, optionally filtered by city (AVL-01). Public. */
   clubs: Array<Club>;
+  /** The viewer's conversation with a player, also before the first message (MSG-01, MSG-02). */
+  conversation: Conversation;
+  /** The viewer's conversations, newest activity first (MSG-03). */
+  conversations: Array<Conversation>;
   /** Past games (GAME-11). */
   gameHistory: GameHistoryPage;
   /** An invitation where the viewer is a party. */
@@ -771,6 +842,11 @@ export type QueryClubSuggestionsArgs = {
 
 export type QueryClubsArgs = {
   city?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryConversationArgs = {
+  playerId: Scalars['ID']['input'];
 };
 
 
@@ -853,10 +929,10 @@ export type Report = {
   attendanceCheck?: Maybe<AttendanceCheck>;
   body?: Maybe<Scalars['String']['output']>;
   category?: Maybe<Scalars['String']['output']>;
+  /** Conversation the report came from; its copy at report time is attached (SEC-02). */
+  conversation?: Maybe<Conversation>;
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['ID']['output'];
-  /** Invitation the report came from, with its thread (SEC-02). */
-  invitation?: Maybe<Invitation>;
   reported: Player;
   reporter: Player;
   resolvedAt?: Maybe<Scalars['DateTime']['output']>;
@@ -867,8 +943,8 @@ export type Report = {
 export type ReportPlayerInput = {
   body?: InputMaybe<Scalars['String']['input']>;
   category?: InputMaybe<Scalars['String']['input']>;
-  /** Set when reporting from a thread; the thread content is attached (SEC-02). */
-  invitationId?: InputMaybe<Scalars['ID']['input']>;
+  /** Set when reporting from a conversation; its content is attached (SEC-02). */
+  fromConversation?: InputMaybe<Scalars['Boolean']['input']>;
   playerId: Scalars['ID']['input'];
 };
 
@@ -1027,6 +1103,13 @@ export type DirectiveResolverFn<TResult = Record<PropertyKey, never>, TParent = 
 
 
 
+/** Mapping of union types */
+export type ResolversUnionTypes<_RefType extends Record<string, unknown>> = {
+  ConversationEntry:
+    | ( InvitationModel )
+    | ( MessageModel )
+  ;
+};
 
 
 /** Mapping between all available schema types and the resolvers types */
@@ -1047,6 +1130,9 @@ export type ResolversTypes = {
   ClubSuggestion: ResolverTypeWrapper<ClubSuggestionModel>;
   ClubSuggestionStatus: ClubSuggestionStatus;
   CompleteOnboardingInput: CompleteOnboardingInput;
+  Conversation: ResolverTypeWrapper<ConversationViewModel>;
+  ConversationEntry: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['ConversationEntry']>;
+  ConversationEntryPage: ResolverTypeWrapper<Omit<ConversationEntryPage, 'entries'> & { entries: Array<ResolversTypes['ConversationEntry']> }>;
   Date: ResolverTypeWrapper<Scalars['Date']['output']>;
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
   DevicePlatform: DevicePlatform;
@@ -1113,6 +1199,9 @@ export type ResolversParentTypes = {
   ClubPlayersInput: ClubPlayersInput;
   ClubSuggestion: ClubSuggestionModel;
   CompleteOnboardingInput: CompleteOnboardingInput;
+  Conversation: ConversationViewModel;
+  ConversationEntry: ResolversUnionTypes<ResolversParentTypes>['ConversationEntry'];
+  ConversationEntryPage: Omit<ConversationEntryPage, 'entries'> & { entries: Array<ResolversParentTypes['ConversationEntry']> };
   Date: Scalars['Date']['output'];
   DateTime: Scalars['DateTime']['output'];
   FreeTime: FreeTime;
@@ -1212,6 +1301,28 @@ export type ClubSuggestionResolvers<ContextType = GraphQLContext, ParentType ext
   submittedBy?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
 };
 
+export type ConversationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Conversation'] = ResolversParentTypes['Conversation']> = {
+  canWrite?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  entries?: Resolver<ResolversTypes['ConversationEntryPage'], ParentType, ContextType, RequireFields<ConversationEntriesArgs, 'first'>>;
+  entriesAfter?: Resolver<Array<ResolversTypes['ConversationEntry']>, ParentType, ContextType, RequireFields<ConversationEntriesAfterArgs, 'after'>>;
+  hasUnread?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  id?: Resolver<Maybe<ResolversTypes['ID']>, ParentType, ContextType>;
+  isWaitingForReply?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  lastActivityAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  lastMessage?: Resolver<Maybe<ResolversTypes['Message']>, ParentType, ContextType>;
+  otherPlayer?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+};
+
+export type ConversationEntryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ConversationEntry'] = ResolversParentTypes['ConversationEntry']> = {
+  __resolveType: TypeResolveFn<'Invitation' | 'Message', ParentType, ContextType>;
+};
+
+export type ConversationEntryPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ConversationEntryPage'] = ResolversParentTypes['ConversationEntryPage']> = {
+  entries?: Resolver<Array<ResolversTypes['ConversationEntry']>, ParentType, ContextType>;
+  newestCursor?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  olderCursor?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+};
+
 export interface DateScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['Date'], any> {
   name: 'Date';
 }
@@ -1249,7 +1360,6 @@ export type GameHistoryPageResolvers<ContextType = GraphQLContext, ParentType ex
 };
 
 export type InvitationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Invitation'] = ResolversParentTypes['Invitation']> = {
-  canWriteMessages?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   cancellationMessage?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   club?: Resolver<ResolversTypes['Club'], ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
@@ -1257,7 +1367,6 @@ export type InvitationResolvers<ContextType = GraphQLContext, ParentType extends
   invitee?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
   inviter?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
   isNew?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  messages?: Resolver<Array<ResolversTypes['Message']>, ParentType, ContextType>;
   myRating?: Resolver<Maybe<ResolversTypes['AttendanceCheck']>, ParentType, ContextType>;
   nextInvitation?: Resolver<Maybe<ResolversTypes['Invitation']>, ParentType, ContextType>;
   phase?: Resolver<Maybe<ResolversTypes['InvitationPhase']>, ParentType, ContextType>;
@@ -1266,6 +1375,7 @@ export type InvitationResolvers<ContextType = GraphQLContext, ParentType extends
   slotEnd?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   slotStart?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['InvitationStatus'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type LevelMatchSummaryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['LevelMatchSummary'] = ResolversParentTypes['LevelMatchSummary']> = {
@@ -1287,6 +1397,7 @@ export type MeResolvers<ContextType = GraphQLContext, ParentType extends Resolve
   friends?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
   hasNewInvitations?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   hasScheduleUpdates?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  hasUnreadMessages?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   notificationSettings?: Resolver<Array<ResolversTypes['NotificationSetting']>, ParentType, ContextType>;
   onboardingCompleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -1297,9 +1408,10 @@ export type MeResolvers<ContextType = GraphQLContext, ParentType extends Resolve
 
 export type MessageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Message'] = ResolversParentTypes['Message']> = {
   author?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
-  body?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  body?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type MutationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
@@ -1319,6 +1431,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   deleteRecurringWindows?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationDeleteRecurringWindowsArgs, 'ids'>>;
   disputeNoShow?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDisputeNoShowArgs, 'attendanceCheckId'>>;
   follow?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationFollowArgs, 'playerId'>>;
+  markConversationRead?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationMarkConversationReadArgs, 'playerId'>>;
   markInvitationsSeen?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationMarkInvitationsSeenArgs, 'ids'>>;
   pauseAvailability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationPauseAvailabilityArgs, 'declinePending' | 'until'>>;
   rateInvitee?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviteeArgs, 'attendanceCheckId' | 'attended'>>;
@@ -1337,7 +1450,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   saveRecurringWindows?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationSaveRecurringWindowsArgs, 'input'>>;
   sendFriendRequest?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationSendFriendRequestArgs, 'playerId'>>;
   sendInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationSendInvitationArgs, 'input'>>;
-  sendMessage?: Resolver<ResolversTypes['Message'], ParentType, ContextType, RequireFields<MutationSendMessageArgs, 'body' | 'invitationId'>>;
+  sendMessage?: Resolver<ResolversTypes['Message'], ParentType, ContextType, RequireFields<MutationSendMessageArgs, 'body' | 'playerId'>>;
   setMyClubs?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationSetMyClubsArgs, 'clubIds'>>;
   setNotificationEnabled?: Resolver<Array<ResolversTypes['NotificationSetting']>, ParentType, ContextType, RequireFields<MutationSetNotificationEnabledArgs, 'enabled' | 'type'>>;
   suggestClub?: Resolver<ResolversTypes['ClubSuggestion'], ParentType, ContextType, RequireFields<MutationSuggestClubArgs, 'input'>>;
@@ -1364,11 +1477,13 @@ export type OneOffWindowResolvers<ContextType = GraphQLContext, ParentType exten
 export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Player'] = ResolversParentTypes['Player']> = {
   attendance?: Resolver<ResolversTypes['AttendanceSummary'], ParentType, ContextType>;
   avatarUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  canMessage?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   clubs?: Resolver<Array<ResolversTypes['Club']>, ParentType, ContextType>;
   displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   followedByMe?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   gamesWithMe?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  isDeleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   level?: Resolver<Maybe<ResolversTypes['PlayerLevel']>, ParentType, ContextType>;
   levelMatch?: Resolver<ResolversTypes['LevelMatchSummary'], ParentType, ContextType>;
   playingSince?: Resolver<Maybe<ResolversTypes['Date']>, ParentType, ContextType>;
@@ -1385,6 +1500,8 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   clubPlayers?: Resolver<Array<ResolversTypes['ClubPlayer']>, ParentType, ContextType, RequireFields<QueryClubPlayersArgs, 'input'>>;
   clubSuggestions?: Resolver<Array<ResolversTypes['ClubSuggestion']>, ParentType, ContextType, RequireFields<QueryClubSuggestionsArgs, 'status'>>;
   clubs?: Resolver<Array<ResolversTypes['Club']>, ParentType, ContextType, Partial<QueryClubsArgs>>;
+  conversation?: Resolver<ResolversTypes['Conversation'], ParentType, ContextType, RequireFields<QueryConversationArgs, 'playerId'>>;
+  conversations?: Resolver<Array<ResolversTypes['Conversation']>, ParentType, ContextType>;
   gameHistory?: Resolver<ResolversTypes['GameHistoryPage'], ParentType, ContextType, RequireFields<QueryGameHistoryArgs, 'first'>>;
   invitation?: Resolver<Maybe<ResolversTypes['Invitation']>, ParentType, ContextType, RequireFields<QueryInvitationArgs, 'id'>>;
   invitations?: Resolver<Array<ResolversTypes['Invitation']>, ParentType, ContextType, Partial<QueryInvitationsArgs>>;
@@ -1421,9 +1538,9 @@ export type ReportResolvers<ContextType = GraphQLContext, ParentType extends Res
   attendanceCheck?: Resolver<Maybe<ResolversTypes['AttendanceCheck']>, ParentType, ContextType>;
   body?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   category?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  conversation?: Resolver<Maybe<ResolversTypes['Conversation']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  invitation?: Resolver<Maybe<ResolversTypes['Invitation']>, ParentType, ContextType>;
   reported?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
   reporter?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
   resolvedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
@@ -1453,6 +1570,9 @@ export type Resolvers<ContextType = GraphQLContext> = {
   Club?: ClubResolvers<ContextType>;
   ClubPlayer?: ClubPlayerResolvers<ContextType>;
   ClubSuggestion?: ClubSuggestionResolvers<ContextType>;
+  Conversation?: ConversationResolvers<ContextType>;
+  ConversationEntry?: ConversationEntryResolvers<ContextType>;
+  ConversationEntryPage?: ConversationEntryPageResolvers<ContextType>;
   Date?: GraphQLScalarType;
   DateTime?: GraphQLScalarType;
   FreeTime?: FreeTimeResolvers<ContextType>;

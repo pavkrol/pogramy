@@ -64,7 +64,7 @@ Every transition clears `seenAt`; the party who did not make the change — the 
 
 ### Conversation
 
-An invitation has no thread of its own: it appears as a card in the conversation between its two parties, which does not depend on the invitation's state and stays open after the slot (D-074). After a reschedule both invitations of the chain show in the same conversation (D-035). Nobody can write after a block between the two (D-020).
+An invitation has no thread of its own: it appears as an entry, without status or actions, in the conversation between its two parties at the moment it was sent; the conversation does not depend on the invitation's state and stays open after the slot (D-074, D-081). After a reschedule both invitations of the chain show in the same conversation (D-035). Nobody can write after a block between the two (D-020) or after the other account was deleted (D-081). A conversation without a new message for 12 months is deleted (D-081).
 
 ## Post-game rating (`AttendanceCheck`)
 

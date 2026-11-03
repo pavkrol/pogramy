@@ -94,14 +94,14 @@ Inviter and Invitee are roles of the same account, not separate users.
 
 ### Messages (MSG)
 
-To be built after GAME-03 (D-074).
+D-074, D-081. MSG-04 comes later.
 
-| ID     | Use case                            | Actor  | Notes                                                                                                                               |
-| ------ | ----------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| MSG-01 | Start a conversation                | Player | From a player's profile, with a player of the viewer's clubs, a friend or a followed player; never across a block (D-074, D-075).   |
-| MSG-02 | Write in a conversation             | Player | One to one, text only. Game invitations between the two appear in the conversation as cards; push for a new message (D-047, D-074). |
-| MSG-03 | View messages („Wiadomości”)        | Player | Conversations, newest activity first, unread ones marked; the navigation item shows that something is unread (D-074).               |
-| MSG-04 | Block or report from a conversation | Player | Opens SEC-01 or SEC-02; after a block nobody can write in the conversation (D-020, D-074).                                          |
+| ID     | Use case                            | Actor  | Notes                                                                                                                                                                                                      |
+| ------ | ----------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MSG-01 | Start a conversation                | Player | „Napisz” in a player's profile or on an invitation card, with a player of the viewer's clubs, a friend or a followed player; never across a block (D-074, D-075, D-081). Scenario below.                   |
+| MSG-02 | Write in a conversation             | Player | One to one, plain text up to 1000 characters, no editing or deleting. Invitations between the two appear as entries without status. Limits against spam; push later (D-047, D-074, D-081). Scenario below. |
+| MSG-03 | View messages („Wiadomości”)        | Player | Conversations, newest activity first, unread ones marked; the navigation item (desktop for now) shows that something is unread (D-074, D-081).                                                             |
+| MSG-04 | Block or report from a conversation | Player | Opens SEC-01 or SEC-02; after a block nobody can write in the conversation (D-020, D-074).                                                                                                                 |
 
 ### Safety (SEC)
 
@@ -353,6 +353,28 @@ flowchart LR
   3. In one transaction the system sets all of this inviter's pending invitations with the same club, start and end to `cancelled` with reason `slotFilled` (D-040). A toast confirms it.
   4. Each invitee sees a greyed card „Skład już pełny” ("The team is already complete") in „Terminarz”, marked „Nowe” until seen. Later also a push.
 - **Notes:** accepted invitations stay. The inviter cancels extra accepted ones manually (GAME-06), with a message. Invitations for another time or club stay pending.
+
+### MSG-01 Start a conversation
+
+- **Preconditions:** the other player is in the viewer's clubs, a friend, followed, or has a game invitation with the viewer; no block between them; both accounts are active (D-081).
+- **Main scenario:**
+  1. The player chooses „Napisz” in the other player's profile or on an invitation card.
+  2. The system opens their conversation; if the pair has none yet, an empty one is shown and created with the first message (D-081).
+- **Alternative scenarios:**
+  - 1a. The other player is not visible to the viewer (other clubs, not a friend or followed) or blocks the viewer: „Napisz” is not shown; the API answers `NOT_FOUND` (SR-AUTHZ-07, D-046).
+
+### MSG-02 Write in a conversation
+
+- **Preconditions:** the conversation belongs to the viewer; no block; the other account is not deleted.
+- **Main scenario:**
+  1. The conversation shows the 20 newest messages and invitation entries, the viewer's on the right, the other player's on the left; scrolling to the top loads 20 older ones.
+  2. Opening it marks the other player's messages as read.
+  3. The player writes up to 1000 characters and sends.
+  4. The message appears at the bottom; the other player sees it within about 5 s if the conversation is open, otherwise as unread on „Wiadomości”. Push comes later.
+- **Alternative scenarios:**
+  - 3a. The message is empty or longer than 1000 characters: the field shows the error.
+  - 4a. Three messages wait for the first reply and the two are not friends and have no accepted game (`WAITING_FOR_REPLY`), or a rate limit is reached (`RATE_LIMITED`): the message is not sent and the composer says why.
+  - 4b. The other account was deleted: the conversation is read-only, with „Usunięte konto” and „Wiadomość usunięta” (D-081).
 
 ## Business rules
 

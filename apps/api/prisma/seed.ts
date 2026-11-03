@@ -147,6 +147,24 @@ const FOLLOWS: [string, string][] = [
 const PENDING_FRIEND_REQUESTS: [string, string][] = [["tomek", "marta"]];
 const BLOCKS: [string, string][] = [["zosia", "bartek"]];
 
+// D-081: a conversation per pair with [author, body, minutes ago], oldest first.
+const CONVERSATIONS: { pair: [string, string]; messages: [string, string, number][] }[] = [
+  {
+    pair: ["ola", "kuba"],
+    messages: [
+      ["kuba", "Hej! Grasz we wtorki w Gdyni? Szukamy czwartego na stałe.", 2 * 24 * 60],
+      ["kuba", "Poziom mamy podobny, C1/B3.", 2 * 24 * 60 - 1],
+      ["ola", "Cześć! Brzmi dobrze, a o której zwykle gracie?", 2 * 24 * 60 - 20],
+      ["kuba", "Najczęściej 19:00–20:30 w Gdynia Padel Club.", 2 * 24 * 60 - 25],
+      ["kuba", "To widzimy się we wtorek o 19?", 30],
+    ],
+  },
+  {
+    pair: ["ola", "ania"],
+    messages: [["ania", "Dzięki za grę, było super!", 24 * 60]],
+  },
+];
+
 const required = (ids: Map<string, string>, key: string): string => {
   const id = ids.get(key);
   if (!id) {
@@ -265,6 +283,38 @@ const seedRelationships = async (db: Db, ids: Map<string, string>): Promise<void
   });
 };
 
+const seedConversations = async (db: Db, ids: Map<string, string>): Promise<void> => {
+  const id = (key: string) => required(ids, key);
+  const seeded = [...ids.values()];
+  await db.conversation.deleteMany({
+    where: { playerLowId: { in: seeded }, playerHighId: { in: seeded } },
+  });
+  for (const { pair, messages } of CONVERSATIONS) {
+    const [first, second] = pair.map(id);
+    if (!first || !second) {
+      continue;
+    }
+    const [playerLowId, playerHighId] = first < second ? [first, second] : [second, first];
+    const at = (minutesAgo: number) => new Date(Date.now() - minutesAgo * 60_000);
+    const newest = messages.at(-1)?.[2] ?? 0;
+    await db.conversation.create({
+      data: {
+        playerLowId,
+        playerHighId,
+        lastActivityAt: at(newest),
+        createdAt: at(messages[0]?.[2] ?? newest),
+        messages: {
+          create: messages.map(([author, body, minutesAgo]) => ({
+            authorId: id(author),
+            body,
+            createdAt: at(minutesAgo),
+          })),
+        },
+      },
+    });
+  }
+};
+
 const main = async (): Promise<void> => {
   if (process.env.NODE_ENV === "production") {
     throw new Error("The dev seed never runs in production");
@@ -279,6 +329,7 @@ const main = async (): Promise<void> => {
     const clubIds = await seedClubs(db);
     const playerIds = await seedPlayers(db, clubIds);
     await seedRelationships(db, playerIds);
+    await seedConversations(db, playerIds);
     console.log(
       `Seeded ${clubIds.size} clubs and ${playerIds.size} players (password: ${DEV_PASSWORD}).`,
     );

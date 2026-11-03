@@ -173,6 +173,8 @@ enum ErrorCode {
   REINVITE_NOT_ALLOWED
   "The invitee already has an accepted invitation for an overlapping slot (D-027)."
   SLOT_TAKEN
+  "Three messages wait for the first reply (D-081)."
+  WAITING_FOR_REPLY
   "The inviter already has 3 pending invitations to this player (D-076)."
   TOO_MANY_PENDING_INVITATIONS
   "Too many actions in a short time, e.g. more than 30 invitations in an hour (SR-API-04)."
@@ -214,6 +216,10 @@ type Player {
   recurringWindows: [WeeklyTime!]!
   "Number of past games the viewer played with this player (game history)."
   gamesWithMe: Int!
+  "The viewer may write to this player (MSG-01, D-074, D-081, SR-AUTHZ-07)."
+  canMessage: Boolean!
+  "The account was deleted; the profile is anonymised (D-019)."
+  isDeleted: Boolean!
 }
 
 "A player free for the searched slot (GAME-01)."
@@ -279,6 +285,8 @@ type Me {
   referrals: [Referral!]!
   "A received pending invitation the viewer has not seen yet (the dot at „Zaproszenia”, D-078)."
   hasNewInvitations: Boolean!
+  "A conversation has a message from the other player the viewer has not read (the dot at „Wiadomości”, D-081)."
+  hasUnreadMessages: Boolean!
   "An accepted or cancelled game the viewer has not seen yet, before its slot (the dot at „Terminarz”, D-079)."
   hasScheduleUpdates: Boolean!
   "Every notification type that can be turned off, with its state; all on by default (D-052, D-053)."
@@ -339,10 +347,6 @@ type Invitation {
   previousInvitation: Invitation
   "The invitation that replaced this one (D-035)."
   nextInvitation: Invitation
-  "Messages of the whole reschedule chain, oldest first (D-035)."
-  messages: [Message!]!
-  "False in final states and after the slot ends (D-021)."
-  canWriteMessages: Boolean!
   "The viewer is the party to notify of the last change and has not seen it yet („Nowe”, D-078, D-079)."
   isNew: Boolean!
   "The viewer's own rating for this invitation, if one was requested."
@@ -353,8 +357,42 @@ type Invitation {
 type Message {
   id: ID!
   author: Player!
-  body: String!
+  "Null once the author's account is deleted („Wiadomość usunięta”, D-081)."
+  body: String
   createdAt: DateTime!
+}
+
+"""
+The viewer's conversation with another player (D-074, D-081). Before the first message it exists
+only in the API: `id` and `lastActivityAt` are null, and invitations between the two already show.
+"""
+type Conversation {
+  id: ID
+  otherPlayer: Player!
+  lastMessage: Message
+  lastActivityAt: DateTime
+  "A message from the other player is newer than the viewer's last read."
+  hasUnread: Boolean!
+  "False after a block either way and when the other account is deleted or suspended."
+  canWrite: Boolean!
+  "Three messages wait for the first reply and the two are not friends and have no accepted game (WAITING_FOR_REPLY)."
+  isWaitingForReply: Boolean!
+  "Messages and invitations of the pair, newest page first; `before` is a cursor from the previous page."
+  entries(before: String, first: Int = 20): ConversationEntryPage!
+  "Entries newer than the cursor, oldest first; for refreshing an open conversation."
+  entriesAfter(after: String!): [ConversationEntry!]!
+}
+
+"A message, or an invitation between the two shown as an entry without status (D-081)."
+union ConversationEntry = Message | Invitation
+
+type ConversationEntryPage {
+  "Oldest first."
+  entries: [ConversationEntry!]!
+  "Cursor of the oldest entry, to load older ones; null when there are none."
+  olderCursor: String
+  "Cursor of the newest entry, for `entriesAfter`."
+  newestCursor: String
 }
 
 "A rating the viewer gives. Only the rater ever sees an individual rating (D-031)."
@@ -448,8 +486,8 @@ type Report {
   category: String
   body: String
   status: ReportStatus!
-  "Invitation the report came from, with its thread (SEC-02)."
-  invitation: Invitation
+  "Conversation the report came from; its copy at report time is attached (SEC-02)."
+  conversation: Conversation
   "The disputed rating (GAME-13)."
   attendanceCheck: AttendanceCheck
   createdAt: DateTime!
@@ -504,6 +542,11 @@ type Query {
   started is left out.
   """
   invitations(box: InvitationBox, status: [InvitationStatus!], from: Date, to: Date): [Invitation!]!
+
+  "The viewer's conversations, newest activity first (MSG-03)."
+  conversations: [Conversation!]!
+  "The viewer's conversation with a player, also before the first message (MSG-01, MSG-02)."
+  conversation(playerId: ID!): Conversation!
 
   "Past games (GAME-11)."
   gameHistory(first: Int = 20, after: String): GameHistoryPage!
@@ -589,8 +632,11 @@ type Mutation {
   rescheduleInvitation(id: ID!, input: RescheduleInvitationInput!): Invitation!
   "GAME-07. Cancels the inviter's pending invitations for the same club and identical slot as the given accepted invitation (D-040). Returns the cancelled invitations."
   completeTeam(acceptedInvitationId: ID!): [Invitation!]!
-  "GAME-08."
-  sendMessage(invitationId: ID!, body: String!): Message!
+  # Messages
+  "MSG-01, MSG-02. Creates the conversation with the first message (D-081)."
+  sendMessage(playerId: ID!, body: String!): Message!
+  "MSG-02. The viewer opened the conversation."
+  markConversationRead(playerId: ID!): Boolean!
 
   # Ratings
   "GAME-10. `levelMatch` is required when `attended` is true."
@@ -706,8 +752,8 @@ input RescheduleInvitationInput {
 
 input ReportPlayerInput {
   playerId: ID!
-  "Set when reporting from a thread; the thread content is attached (SEC-02)."
-  invitationId: ID
+  "Set when reporting from a conversation; its content is attached (SEC-02)."
+  fromConversation: Boolean
   category: String
   body: String
 }

@@ -163,8 +163,10 @@ model Player {
   createdReferrals       Referral[]      @relation("ReferralCreator")
   redeemedReferrals      Referral[]      @relation("ReferralRedeemer")
 
-  sentInvitations     Invitation[] @relation("InvitationInviter")
-  receivedInvitations Invitation[] @relation("InvitationInvitee")
+  sentInvitations     Invitation[]   @relation("InvitationInviter")
+  receivedInvitations Invitation[]   @relation("InvitationInvitee")
+  conversationsAsLow  Conversation[] @relation("ConversationPlayerLow")
+  conversationsAsHigh Conversation[] @relation("ConversationPlayerHigh")
   messages            Message[]
 
   reportsSubmitted Report[] @relation("ReportReporter")
@@ -422,24 +424,24 @@ model Referral {
 
 /// Game invitation for a slot at a club. Lifecycle: docs/state-diagrams.md.
 model Invitation {
-  id                   String               @id @default(uuid(7)) @db.Uuid
-  inviterId            String               @map("inviter_id") @db.Uuid
-  inviteeId            String               @map("invitee_id") @db.Uuid
-  clubId               String               @map("club_id") @db.Uuid
-  slotStart            DateTime             @map("slot_start") @db.Timestamptz(3)
-  slotEnd              DateTime             @map("slot_end") @db.Timestamptz(3)
-  status               InvitationStatus     @default(PENDING)
+  id                   String            @id @default(uuid(7)) @db.Uuid
+  inviterId            String            @map("inviter_id") @db.Uuid
+  inviteeId            String            @map("invitee_id") @db.Uuid
+  clubId               String            @map("club_id") @db.Uuid
+  slotStart            DateTime          @map("slot_start") @db.Timestamptz(3)
+  slotEnd              DateTime          @map("slot_end") @db.Timestamptz(3)
+  status               InvitationStatus  @default(PENDING)
   reason               InvitationReason?
   /// Only for CANCELLED with BY_INVITER or BY_INVITEE, at most 200 characters (D-079; CHECK in SQL).
-  cancellationMessage  String?              @map("cancellation_message")
+  cancellationMessage  String?           @map("cancellation_message")
   /// Reschedule chain (D-035): the invitation this one replaced.
-  previousInvitationId String?              @unique @map("previous_invitation_id") @db.Uuid
-  createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
-  respondedAt          DateTime?            @map("responded_at") @db.Timestamptz(3)
+  previousInvitationId String?           @unique @map("previous_invitation_id") @db.Uuid
+  createdAt            DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  respondedAt          DateTime?         @map("responded_at") @db.Timestamptz(3)
   /// When the party to notify of the last change saw it; until then „Nowe” (D-078, D-079).
-  seenAt               DateTime?            @map("seen_at") @db.Timestamptz(3)
-  closedAt             DateTime?            @map("closed_at") @db.Timestamptz(3)
-  updatedAt            DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  seenAt               DateTime?         @map("seen_at") @db.Timestamptz(3)
+  closedAt             DateTime?         @map("closed_at") @db.Timestamptz(3)
+  updatedAt            DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   inviter            Player      @relation("InvitationInviter", fields: [inviterId], references: [id])
   invitee            Player      @relation("InvitationInvitee", fields: [inviteeId], references: [id])
@@ -447,10 +449,10 @@ model Invitation {
   previousInvitation Invitation? @relation("InvitationReschedule", fields: [previousInvitationId], references: [id])
   nextInvitation     Invitation? @relation("InvitationReschedule")
 
-  messages         Message[]
   attendanceChecks AttendanceCheck[]
-  reports          Report[]
 
+  // Entries in the pair's conversation (D-081).
+  @@index([inviterId, inviteeId, createdAt])
   // Invitee's inbox and conflict checks (D-027).
   @@index([inviteeId, status, slotStart])
   // Inviter's list and "Team complete" (same club, identical slot, D-040).
@@ -461,18 +463,40 @@ model Invitation {
   @@map("invitations")
 }
 
-/// Message in an invitation thread (D-021). The author must be one of the invitation's parties.
+/// One-to-one conversation of a pair (D-074, D-081): the smaller player id is always "low" (CHECK in SQL).
+model Conversation {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  playerLowId    String    @map("player_low_id") @db.Uuid
+  playerHighId   String    @map("player_high_id") @db.Uuid
+  lowLastReadAt  DateTime? @map("low_last_read_at") @db.Timestamptz(3)
+  highLastReadAt DateTime? @map("high_last_read_at") @db.Timestamptz(3)
+  lastActivityAt DateTime  @default(now()) @map("last_activity_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  playerLow  Player    @relation("ConversationPlayerLow", fields: [playerLowId], references: [id])
+  playerHigh Player    @relation("ConversationPlayerHigh", fields: [playerHighId], references: [id])
+  messages   Message[]
+  reports    Report[]
+
+  @@unique([playerLowId, playerHighId])
+  @@index([playerHighId, lastActivityAt])
+  // Retention: conversations without a new message for 12 months (D-081).
+  @@index([lastActivityAt])
+  @@map("conversations")
+}
+
+/// Plain text, at most 1000 characters (D-081; CHECK in SQL). The body is null once the author's account is deleted.
 model Message {
-  id           String   @id @default(uuid(7)) @db.Uuid
-  invitationId String   @map("invitation_id") @db.Uuid
-  authorId     String   @map("author_id") @db.Uuid
-  body         String
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  id             String   @id @default(uuid(7)) @db.Uuid
+  conversationId String   @map("conversation_id") @db.Uuid
+  authorId       String   @map("author_id") @db.Uuid
+  body           String?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  invitation Invitation @relation(fields: [invitationId], references: [id])
-  author     Player     @relation(fields: [authorId], references: [id])
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  author       Player       @relation(fields: [authorId], references: [id])
 
-  @@index([invitationId, createdAt])
+  @@index([conversationId, createdAt, id])
   @@map("messages")
 }
 
@@ -501,26 +525,26 @@ model AttendanceCheck {
 
 /// Player report or no-show dispute (D-020, D-032).
 model Report {
-  id                String       @id @default(uuid(7)) @db.Uuid
-  reporterId        String       @map("reporter_id") @db.Uuid
-  reportedId        String       @map("reported_id") @db.Uuid
-  type              ReportType
+  id                   String       @id @default(uuid(7)) @db.Uuid
+  reporterId           String       @map("reporter_id") @db.Uuid
+  reportedId           String       @map("reported_id") @db.Uuid
+  type                 ReportType
   /// Categories are still open (D-020); free text until they are defined.
-  category          String?
-  body              String?
-  status            ReportStatus @default(OPEN)
-  /// Report sent from an invitation thread.
-  invitationId      String?      @map("invitation_id") @db.Uuid
+  category             String?
+  body                 String?
+  status               ReportStatus @default(OPEN)
+  /// Report sent from a conversation (SEC-02).
+  conversationId       String?      @map("conversation_id") @db.Uuid
   /// The disputed rating (NO_SHOW_DISPUTE).
-  attendanceCheckId String?      @map("attendance_check_id") @db.Uuid
-  /// Copy of the thread at report time, independent of message retention (D-048).
-  threadSnapshot    Json?        @map("thread_snapshot")
-  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  resolvedAt        DateTime?    @map("resolved_at") @db.Timestamptz(3)
+  attendanceCheckId    String?      @map("attendance_check_id") @db.Uuid
+  /// Copy of the conversation at report time, independent of message retention (D-048).
+  conversationSnapshot Json?        @map("conversation_snapshot")
+  createdAt            DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt           DateTime?    @map("resolved_at") @db.Timestamptz(3)
 
   reporter        Player           @relation("ReportReporter", fields: [reporterId], references: [id])
   reported        Player           @relation("ReportReported", fields: [reportedId], references: [id])
-  invitation      Invitation?      @relation(fields: [invitationId], references: [id])
+  conversation    Conversation?    @relation(fields: [conversationId], references: [id], onDelete: SetNull)
   attendanceCheck AttendanceCheck? @relation(fields: [attendanceCheckId], references: [id])
 
   @@index([status, createdAt])

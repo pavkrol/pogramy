@@ -8,6 +8,7 @@ import {
   saveOneOffWindowSchema,
   saveRecurringWindowsSchema,
   sendInvitationSchema,
+  sendMessageSchema,
   windowIdsSchema,
 } from "@pogramy/validation";
 import { z } from "zod";
@@ -21,6 +22,21 @@ import {
   setMyClubs,
 } from "../availability/service.js";
 import { activeClubs } from "../clubs/service.js";
+import { isInvitationEntry } from "../conversations/entries.js";
+import {
+  canWriteTo,
+  conversationWith,
+  entriesAfter,
+  entriesBefore,
+  findConversation,
+  hasUnread,
+  hasUnreadMessages,
+  isWaitingForReply,
+  lastMessageOf,
+  listConversations,
+  markConversationRead,
+  sendMessage,
+} from "../conversations/service.js";
 import { notifiedPartyId } from "../invitations/notified-party.js";
 import {
   acceptInvitation,
@@ -74,6 +90,14 @@ export const resolvers: Resolvers = {
       ),
     invitations: (_parent, args, context) =>
       listInvitations(context.db, viewerIdOf(context), parseInput(invitationsFilterSchema, args)),
+    conversations: (_parent, _args, context) => listConversations(context.db, viewerIdOf(context)),
+    conversation: async (_parent, args, context) =>
+      conversationWith(
+        context.db,
+        viewerIdOf(context),
+        await context.loaders.relationsOfViewer(),
+        parseInput(z.object({ playerId: z.uuid() }), args).playerId,
+      ),
     clubPlayers: async (_parent, { input }, context) =>
       clubPlayers(
         context.db,
@@ -138,6 +162,19 @@ export const resolvers: Resolvers = {
         viewerIdOf(context),
         parseInput(z.object({ acceptedInvitationId: z.uuid() }), args).acceptedInvitationId,
       ),
+    sendMessage: async (_parent, args, context) =>
+      sendMessage(
+        context.db,
+        viewerIdOf(context),
+        await context.loaders.relationsOfViewer(),
+        parseInput(sendMessageSchema, args),
+      ),
+    markConversationRead: (_parent, args, context) =>
+      markConversationRead(
+        context.db,
+        viewerIdOf(context),
+        parseInput(z.object({ playerId: z.uuid() }), args).playerId,
+      ),
     deleteOneOffWindow: (_parent, args, context) =>
       deleteOneOffWindow(
         context.db,
@@ -152,6 +189,7 @@ export const resolvers: Resolvers = {
     availability: (me, _args, { db }) => loadAvailability(db, me.id),
     hasNewInvitations: (me, _args, { db }) => hasNewInvitations(db, me.id),
     hasScheduleUpdates: (me, _args, { db }) => hasScheduleUpdates(db, me.id),
+    hasUnreadMessages: (me, _args, { db }) => hasUnreadMessages(db, me.id),
   },
 
   RecurringWindow: {
@@ -176,11 +214,65 @@ export const resolvers: Resolvers = {
       notifiedPartyId(invitation) === viewerIdOf(context) && invitation.seenAt === null,
   },
 
+  Conversation: {
+    id: (view) => view.row?.id ?? null,
+    otherPlayer: async (view, _args, { loaders }) =>
+      requireLoaded(await loaders.player.load(view.otherId)),
+    lastMessage: (view, _args, { db }) => lastMessageOf(db, view),
+    lastActivityAt: (view) => view.row?.lastActivityAt ?? null,
+    hasUnread: (view, _args, { db }) => hasUnread(db, view),
+    canWrite: async (view, _args, { db, loaders }) =>
+      canWriteTo(
+        db,
+        view.viewerId,
+        await loaders.relationsOfViewer(),
+        requireLoaded(await loaders.player.load(view.otherId)),
+        view.row,
+      ),
+    isWaitingForReply: async (view, _args, { db, loaders }) =>
+      isWaitingForReply(
+        db,
+        view.viewerId,
+        await loaders.relationsOfViewer(),
+        view.row,
+        view.otherId,
+      ),
+    entries: (view, args, { db }) =>
+      entriesBefore(
+        db,
+        view,
+        args.before,
+        parseInput(z.object({ first: z.number().int().min(1).max(50) }), { first: args.first })
+          .first,
+      ),
+    entriesAfter: (view, args, { db }) => entriesAfter(db, view, args.after),
+  },
+
+  ConversationEntry: {
+    __resolveType: (entry) => (isInvitationEntry(entry) ? "Invitation" : "Message"),
+  },
+
+  Message: {
+    author: async (message, _args, { loaders }) =>
+      requireLoaded(await loaders.player.load(message.authorId)),
+  },
+
   Player: {
     playingSince: (player) => player.playingSince?.toISOString().slice(0, 10) ?? null,
     clubs: (player, _args, { loaders }) => loaders.clubs.load(player.id),
     relationship: (player, _args, { loaders }) => loaders.relationship.load(player.id),
     followedByMe: (player, _args, { loaders }) => loaders.followedByMe.load(player.id),
     recurringWindows: (player, _args, { loaders }) => loaders.recurringWindows.load(player.id),
+    canMessage: async (player, _args, context) => {
+      const viewerId = viewerIdOf(context);
+      return canWriteTo(
+        context.db,
+        viewerId,
+        await context.loaders.relationsOfViewer(),
+        player,
+        await findConversation(context.db, viewerId, player.id),
+      );
+    },
+    isDeleted: (player) => player.deletedAt !== null,
   },
 };

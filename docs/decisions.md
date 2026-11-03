@@ -8,6 +8,25 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-081 · Conversations: limits, storage, retention, invitation entries
+
+- **Date:** 2026-10-28
+- **Status:** accepted; settles the open points of D-074 and changes how invitations show in a conversation; MSG-04 (block and report from a conversation) comes later
+- **Decision:**
+  - a message is plain text of at most 1000 characters (zod and a CHECK in SQL, column `text`); no editing or deleting of messages,
+  - limits: at most 3 messages to a player who has not replied yet, unless they are friends or have an accepted game together (`WAITING_FOR_REPLY`); at most 20 new conversations a day, 30 messages a minute and 300 an hour per player (`RATE_LIMITED`). A first message from a stranger goes to the ordinary list — no separate requests box,
+  - besides players of the viewer's clubs, friends and followed players (D-074), a player can write to anyone they have a game invitation with, in either direction, since that invitation already shows in their conversation,
+  - a conversation is a pair of players: one row with `playerLowId` < `playerHighId` (CHECK) and a unique pair, each side with its own `lastReadAt`; which side is the viewer is decided in one place in the service,
+  - a message is read when its conversation is opened: opening sets the viewer's `lastReadAt`; the other party's newer messages are unread; „Wiadomości” and the conversation list show unread ones,
+  - an invitation between the two shows in their conversation as an entry at the moment it was sent (who, slot, club) — no status and no actions; its current state is on „Zaproszenia”. Invitations have no conversation id: the pair links them,
+  - message bodies are kept while the conversation is in use: a conversation without a new message for 12 months is deleted with its messages by the daily retention job (pg-boss). A report keeps its own copy (D-048),
+  - a deleted account: the other party keeps the conversation, sees „Usunięte konto” and „Wiadomość usunięta” instead of that player's messages (deleted at once, D-019, D-048); nobody can write in it,
+  - the conversation loads the 20 newest messages and 20 older ones each time the player scrolls to the top (cursor on `createdAt`, `id`); an open conversation asks every 5 s only for newer messages; the web renders the list with `@tanstack/react-virtual`, the mobile app with a native inverted list,
+  - messages are left-aligned for the other player and right-aligned for the viewer,
+  - „Napisz” is in the player profile and as an icon on invitation cards (mockups FP5, FP7); „Wiadomości” is a navigation item on desktop only until the mobile menu is redesigned; no push yet — the unread mark and refreshing instead.
+- **Reason:** 1000 characters is several paragraphs, enough for arranging games, and keeps a page of messages small. The limits stop automated spam and pestering without a requests box. One row per pair lets the database guarantee one conversation per pair, which D-074 requires, without duplicated keys; there are no group conversations. 12 months of inactivity keeps history while it is used and limits storage (GDPR).
+- **Rejected options:** a separate box for messages from strangers; a participants table (better for groups, but the unique pair needs an extra key); invitation cards with status and actions in the conversation (the state lives on „Zaproszenia”); deleting messages 90 days after the last slot (D-048, written for the invitation thread); loading the whole conversation at once.
+
 ## D-080 · Background jobs in the API process; invitations expire when slots can start
 
 - **Date:** 2026-10-27
@@ -89,7 +108,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-074 · Conversations between players („Wiadomości”)
 
 - **Date:** 2026-10-21
-- **Status:** accepted; brings chat into v1 (it was out of scope in `product-scope.md`) and supersedes the invitation thread of D-021; to be built after GAME-03
+- **Status:** accepted; brings chat into v1 (it was out of scope in `product-scope.md`) and supersedes the invitation thread of D-021; open points settled and invitation cards changed to plain entries by D-081
 - **Decision:**
   - two players have at most one conversation („rozmowa”), one to one; it starts with the first message or the first game invitation between them,
   - a player can write first to anyone they can see in the searches: players of their clubs, friends and followed players (D-071, D-073); the other party can always reply. Never across a block: after a block nobody can write in the conversation,
@@ -389,7 +408,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 - **Decision:** a daily background job (pg-boss) removes data that is no longer needed:
   - accepted game invitations (played games) are kept without a time limit — game history and attendance depend on them (D-031); they hold no personal data beyond player ids, club and time, and point to an anonymised player after deletion (D-019),
   - game invitations that never became a game (`declined`, `cancelled`, `expired`) are deleted 90 days after their slot ends, except those in a reschedule chain that ends in an accepted invitation (D-035) and those referenced by an open report,
-  - message bodies are deleted 90 days after the slot of the chain's last invitation ends; the thread then shows that older messages were removed,
+  - message bodies are deleted 90 days after the slot of the chain's last invitation ends; the thread then shows that older messages were removed (replaced by D-081: a conversation without a new message for 12 months is deleted),
   - when an account is deleted, the bodies of that player's messages are deleted at once; the other party sees „Wiadomość usunięta" ("Message deleted"),
   - a report created from a thread stores a copy of the thread at the time of the report, so moderation does not depend on the messages; reports are deleted 12 months after they are resolved,
   - expired sessions and verification tokens (magic link, email verification, password reset) are deleted daily,
