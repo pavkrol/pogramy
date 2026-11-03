@@ -1,0 +1,17 @@
+mutation BlockPlayer($playerId: ID!) {
+  block(playerId: $playerId) {
+    id
+    isBlockedByMe
+  }
+}
+
+mutation UnblockPlayer($playerId: ID!) {
+  unblock(playerId: $playerId) {
+    id
+    isBlockedByMe
+  }
+}
+
+mutation ReportPlayer($input: ReportPlayerInput!) {
+  reportPlayer(input: $input)
+}

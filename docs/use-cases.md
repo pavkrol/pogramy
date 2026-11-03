@@ -94,21 +94,21 @@ Inviter and Invitee are roles of the same account, not separate users.
 
 ### Messages (MSG)
 
-D-074, D-081. MSG-04 comes later.
+D-074, D-081, D-086.
 
-| ID     | Use case                            | Actor  | Notes                                                                                                                                                                                                                 |
-| ------ | ----------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MSG-01 | Start a conversation                | Player | „Napisz” in a player's profile or on an invitation card, with a player of the viewer's clubs, a friend or a followed player; never across a block (D-074, D-075, D-081). Scenario below.                              |
-| MSG-02 | Write in a conversation             | Player | One to one, plain text up to 1000 characters, no editing or deleting. Invitations between the two appear as entries with their current status. Limits against spam; push later (D-047, D-074, D-081). Scenario below. |
-| MSG-03 | View messages („Wiadomości”)        | Player | Conversations, newest activity first, unread ones marked; the navigation item shows that something is unread (D-074, D-081).                                                                                          |
-| MSG-04 | Block or report from a conversation | Player | Opens SEC-01 or SEC-02; after a block nobody can write in the conversation (D-020, D-074).                                                                                                                            |
+| ID     | Use case                            | Actor  | Notes                                                                                                                                                                                                                                   |
+| ------ | ----------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MSG-01 | Start a conversation                | Player | „Napisz” in a player's profile or on an invitation card, with a player of the viewer's clubs, a friend or a followed player; never across a block (D-074, D-075, D-081). Scenario below.                                                |
+| MSG-02 | Write in a conversation             | Player | One to one, plain text up to 1000 characters, no editing or deleting. Invitations between the two appear as entries with their current status. Limits against spam; push later (D-047, D-074, D-081). Scenario below.                   |
+| MSG-03 | View messages („Wiadomości”)        | Player | Conversations, newest activity first, unread ones marked; the navigation item shows that something is unread (D-074, D-081).                                                                                                            |
+| MSG-04 | Block or report from a conversation | Player | „Zablokuj” and „Zgłoś” in the „⋯” menu (phones, tablets) or the header (desktop); a report carries a copy of the conversation. After a block the conversation is read-only for both; only the blocker learns why (D-020, D-046, D-086). |
 
 ### Safety (SEC)
 
-| ID     | Use case                  | Actor  | Notes                                                                                                                                                                                                      |
-| ------ | ------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SEC-01 | Block or unblock a player | Player | The blocked player is not told about the block; removes relationships and cancels pending and accepted invitations between the two, with an "invitation cancelled" push to the other party (D-020, D-037). |
-| SEC-02 | Report a player           | Player | From a profile or a conversation; a report from a conversation includes its content (D-020, D-074).                                                                                                        |
+| ID     | Use case                  | Actor  | Notes                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------ | ------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SEC-01 | Block or unblock a player | Player | From the profile or the conversation, after a confirmation. The blocked player is not told; removes relationships and cancels pending and accepted invitations between the two in one transaction; the other party sees an ordinary cancellation, later also a push. „Odblokuj” on the reduced profile or in the conversation; no list of blocked players (D-020, D-037, D-046, D-086). |
+| SEC-02 | Report a player           | Player | From a profile or a conversation: a reason (radio), a description up to 500 characters (required for „Inne”), optionally „Zablokuj też tego gracza”. A report from a conversation includes a copy of it; stored for the admin panel (D-020, D-048, D-086).                                                                                                                              |
 
 ### Admin panel (ADM)
 

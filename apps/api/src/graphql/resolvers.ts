@@ -6,6 +6,7 @@ import {
   completeOnboardingSchema,
   freeTogetherSchema,
   invitationsFilterSchema,
+  reportPlayerSchema,
   saveOneOffWindowSchema,
   saveRecurringWindowsSchema,
   sendInvitationSchema,
@@ -38,7 +39,7 @@ import {
   markConversationRead,
   sendMessage,
 } from "../conversations/service.js";
-import { notifiedPartyId } from "../invitations/notified-party.js";
+import { notifiedPartyId, visibleReason } from "../invitations/notified-party.js";
 import {
   acceptInvitation,
   cancelInvitation,
@@ -52,6 +53,7 @@ import {
 } from "../invitations/service.js";
 import { completeOnboarding } from "../players/onboarding.js";
 import { playerProfile } from "../players/profile.js";
+import { blockPlayer, reportPlayer, unblockPlayer } from "../safety/service.js";
 import { availablePlayers, clubPlayers, freeTogether } from "../search/service.js";
 import { viewerIdOf } from "./context.js";
 import { parseInput } from "./errors.js";
@@ -183,6 +185,20 @@ export const resolvers: Resolvers = {
         viewerIdOf(context),
         parseInput(z.object({ playerId: z.uuid() }), args).playerId,
       ),
+    block: (_parent, args, context) =>
+      blockPlayer(
+        context.db,
+        viewerIdOf(context),
+        parseInput(z.object({ playerId: z.uuid() }), args).playerId,
+      ),
+    unblock: (_parent, args, context) =>
+      unblockPlayer(
+        context.db,
+        viewerIdOf(context),
+        parseInput(z.object({ playerId: z.uuid() }), args).playerId,
+      ),
+    reportPlayer: (_parent, { input }, context) =>
+      reportPlayer(context.db, viewerIdOf(context), parseInput(reportPlayerSchema, input)),
     deleteOneOffWindow: (_parent, args, context) =>
       deleteOneOffWindow(
         context.db,
@@ -218,6 +234,7 @@ export const resolvers: Resolvers = {
       requireLoaded(await loaders.player.load(invitation.inviteeId)),
     club: async (invitation, _args, { loaders }) =>
       requireLoaded(await loaders.club.load(invitation.clubId)),
+    reason: (invitation, _args, context) => visibleReason(invitation, viewerIdOf(context)),
     isNew: (invitation, _args, context) =>
       notifiedPartyId(invitation) === viewerIdOf(context) && invitation.seenAt === null,
   },
@@ -282,5 +299,8 @@ export const resolvers: Resolvers = {
       );
     },
     isDeleted: (player) => player.deletedAt !== null,
+    isUnavailable: (player) => player.deletedAt !== null || player.suspendedAt !== null,
+    isBlockedByMe: async (player, _args, { loaders }) =>
+      (await loaders.relationsOfViewer()).blockedByMeIds.has(player.id),
   },
 };

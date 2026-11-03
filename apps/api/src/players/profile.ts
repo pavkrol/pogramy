@@ -2,7 +2,7 @@ import type { Db } from "../db.js";
 import { DomainError } from "../graphql/errors.js";
 import type { ViewerRelations } from "./relationships.js";
 
-// PRO-03: the public profile of an active player; never across a block (D-046, SR-AUTHZ-04).
+// PRO-03: the public profile of an active player; never for a player who blocked the viewer (D-046, D-086, SR-AUTHZ-04).
 export const playerProfile = async (
   db: Db,
   viewerId: string,
@@ -18,7 +18,9 @@ export const playerProfile = async (
   if (!viewer.onboardedAt) {
     throw new DomainError("ONBOARDING_REQUIRED");
   }
-  if (!player || relations.blockedIds.includes(playerId)) {
+  const isBlockedByThem =
+    relations.blockedIds.includes(playerId) && !relations.blockedByMeIds.has(playerId);
+  if (!player || isBlockedByThem) {
     throw new DomainError("NOT_FOUND");
   }
   return player;

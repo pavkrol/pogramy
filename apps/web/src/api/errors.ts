@@ -14,6 +14,9 @@ export const FAILURE = {
   cancelInvitation: "Nie udało się odwołać. Spróbuj ponownie.",
   completeTeam: "Nie udało się odwołać pozostałych zaproszeń. Spróbuj ponownie.",
   sendMessage: "Nie udało się wysłać wiadomości. Spróbuj ponownie.",
+  block: "Nie udało się zablokować gracza. Spróbuj ponownie.",
+  unblock: "Nie udało się odblokować gracza. Spróbuj ponownie.",
+  report: "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.",
 };
 
 // A screen names the business errors it explains in its own words; anything else gets the fallback.

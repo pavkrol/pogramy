@@ -70,13 +70,14 @@ One concept = one name in the UI, in the docs and in the code. The UI is Polish-
 
 ## Safety and account
 
-| Term (EN)          | UI (PL)            | In code                            | Definition                                                                                                                                               |
-| ------------------ | ------------------ | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Block              | Blokada            | `Block`                            | A player blocks another; the blocked player is not told. The players do not see each other among available players and cannot invite each other (D-020). |
-| Player report      | Zgłoszenie gracza  | `Report`                           | A report of inappropriate behaviour, sent to the admin panel (D-020).                                                                                    |
-| No-show dispute    | Zgłoszenie pomyłki | `Report` (type `noShowDispute`)    | „To pomyłka" ("That's a mistake") after being marked as absent; the admin can void the rating (D-032).                                                   |
-| Account suspension | Zawieszenie konta  | `Player.suspendedAt`               | A reversible account lock by the admin (D-020). Cancels invitations like account deletion (`accountClosed`, D-034).                                      |
-| Account deletion   | Usunięcie konta    | `Player.deletedAt` + anonymisation | Personal data deleted; game history and ratings on other players' side stay, without identifying data (D-019).                                           |
+| Term (EN)           | UI (PL)            | In code                            | Definition                                                                                                                                                                                                                  |
+| ------------------- | ------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Block               | Blokada            | `Block`                            | A player blocks another; the blocked player is not told. The players do not see each other among available players and cannot invite each other; the blocker unblocks on the profile or in the conversation (D-020, D-086). |
+| Player report       | Zgłoszenie gracza  | `Report`                           | A report of inappropriate behaviour with a reason („Nękanie lub obraźliwe wiadomości”, „Spam lub oszustwo”, „Fałszywe konto”, „Inne”), for the admin panel (D-020, D-086).                                                  |
+| Unavailable account | Konto niedostępne  | `Player.isUnavailable`             | A suspended account as other players see it in a conversation; a deleted one shows „Usunięte konto” (D-086).                                                                                                                |
+| No-show dispute     | Zgłoszenie pomyłki | `Report` (type `noShowDispute`)    | „To pomyłka" ("That's a mistake") after being marked as absent; the admin can void the rating (D-032).                                                                                                                      |
+| Account suspension  | Zawieszenie konta  | `Player.suspendedAt`               | A reversible account lock by the admin (D-020). Cancels invitations like account deletion (`accountClosed`, D-034).                                                                                                         |
+| Account deletion    | Usunięcie konta    | `Player.deletedAt` + anonymisation | Personal data deleted; game history and ratings on other players' side stay, without identifying data (D-019).                                                                                                              |
 
 ## Words we avoid
 

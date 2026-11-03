@@ -8,6 +8,22 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-086 · Blocking and reporting players
+
+- **Date:** 2026-11-03
+- **Status:** accepted; settles the open points of D-020 (report categories, whether a suspended player sees the reason)
+- **Decision:**
+  - „Zablokuj” and „Zgłoś” are on the player's profile and in the conversation: in the „⋯” menu on phones and tablets, as buttons on desktop (the profile card, the conversation header),
+  - a block asks first („Zablokować gracza Kuba?”, what it does, „Kuba nie dostanie informacji o blokadzie.”). In one transaction it removes the friendship and follows both ways, cancels pending friend requests, and cancels pending and accepted game invitations between the two whose slot has not started (`cancelled`, `blocked`, with who blocked in `blockedById`). The other party sees an ordinary cancellation by the blocker, marked „Nowe” (D-046),
+  - the blocker keeps the blocked player's profile, reduced to the name, „Zablokowane” and „Odblokuj”; the blocked player gets `NOT_FOUND` for the blocker's profile. Their conversation stays for both, read-only: the blocker sees „Ten gracz jest zablokowany, więc nie można już pisać w tej rozmowie.”, the other player the neutral „W tej rozmowie nie można już pisać.”,
+  - there is no list of blocked players: „Odblokuj” is on the profile and in the conversation. A player blocked without a conversation can be found again only through a direct link to the profile. Unblocking removes only the block; relationships and cancelled invitations do not come back,
+  - a report has a reason chosen with radio buttons — „Nękanie lub obraźliwe wiadomości”, „Spam lub oszustwo”, „Fałszywe konto”, „Inne” — and a description of up to 500 characters, required for „Inne”. „Zablokuj też tego gracza” is unchecked. A report from a conversation stores a copy of its last 500 messages (D-048). Reports are only stored until the admin panel exists (ADM-03); a toast confirms the report,
+  - limits: 20 blocks an hour and 10 reports a day per player (SR-API-04),
+  - a suspended account is shown as „Konto niedostępne” in conversations, with its messages kept, since suspension can be lifted; a deleted account follows D-048. Suspended and deleted players cannot be blocked or reported,
+  - a suspended player will see the reason for the suspension (ADM-04), as the EU Digital Services Act requires (art. 17).
+- **Reason:** the App Store requires blocking and reporting in an app where strangers write to each other (D-020), and the DSA requires a way to report and a confirmation for the reporter (art. 16). A list of blocked players adds a screen for something done rarely; whoever blocked someone without ever talking to them does not want contact. Keeping a suspended player's messages keeps the history of the other player, who may be the one harassed.
+- **Rejected options:** a list of blocked players under „Ty”; an email to the admin about every report (the admin panel comes soon); reasons as pills (`FilterChips` neither wrap nor read as a form); the „⋯” menu on desktop, where there is room for the buttons; hiding a suspended player's messages.
+
 ## D-085 · „Start” replaces „Terminarz”: tiles and a continuous timeline
 
 - **Date:** 2026-11-03
@@ -770,7 +786,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
   - the admin can suspend an account (reversibly) or delete it.
 - **Reason:** the app connects strangers and lets them message each other; the App Store (Guideline 1.2) requires blocking and reporting in such apps. Suspension is a milder, reversible response to a report than deletion.
 - **Rejected options:** notifying the blocked player; no blocking in MVP.
-- **To clarify:** report categories; whether a suspended player sees the reason. ~~What happens to a suspended player's invitations~~ — resolved in D-034.
+- **To clarify:** ~~report categories; whether a suspended player sees the reason~~ — resolved in D-086. ~~What happens to a suspended player's invitations~~ — resolved in D-034.
 
 ## D-019 · Account deletion with anonymisation
 

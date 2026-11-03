@@ -7,6 +7,7 @@ import { NewDot } from "@/shared/components/new-dot";
 import { cn } from "@/shared/lib/utils";
 
 import { activityLabel, previewOf } from "../lib/entries";
+import { otherPlayerName } from "../lib/other-player";
 
 interface ConversationRowProps {
   conversation: ConversationSummary;
@@ -27,12 +28,15 @@ const ConversationRow = ({ conversation, viewerId, isSelected }: ConversationRow
       )}
     >
       <Avatar
-        className={cn("size-11", otherPlayer.isDeleted && "bg-neutral-subtle text-neutral-border")}
+        className={cn(
+          "size-11",
+          otherPlayer.isUnavailable && "bg-neutral-subtle text-neutral-border",
+        )}
       />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-baseline gap-2">
           <span className="flex-1 truncate text-body font-bold">
-            {otherPlayer.isDeleted ? "Usunięte konto" : otherPlayer.displayName}
+            {otherPlayerName(otherPlayer)}
           </span>
           {lastActivityAt && (
             <span

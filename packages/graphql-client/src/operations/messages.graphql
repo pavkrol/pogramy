@@ -33,6 +33,7 @@ query Conversations {
       id
       displayName
       isDeleted
+      isUnavailable
     }
     lastMessage {
       ...ConversationMessage
@@ -49,6 +50,8 @@ query Conversation($playerId: ID!, $before: String) {
       id
       displayName
       isDeleted
+      isUnavailable
+      isBlockedByMe
     }
     entries(before: $before) {
       olderCursor

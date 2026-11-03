@@ -9,6 +9,7 @@ query Player($id: ID!) {
     relationship
     followedByMe
     canMessage
+    isBlockedByMe
     clubs {
       id
       name

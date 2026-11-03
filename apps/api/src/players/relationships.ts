@@ -5,6 +5,8 @@ export interface ViewerRelations {
   friendIds: Set<string>;
   followedIds: Set<string>;
   blockedIds: string[];
+  // Only the players the viewer blocked (D-086).
+  blockedByMeIds: Set<string>;
 }
 
 // Read once per request and shared by the searches and the Player field loaders.
@@ -21,6 +23,9 @@ export const viewerRelations = async (db: Db, viewerId: string): Promise<ViewerR
     followedIds: new Set(follows.map((follow) => follow.followedId)),
     blockedIds: blocks.map((block) =>
       block.blockerId === viewerId ? block.blockedId : block.blockerId,
+    ),
+    blockedByMeIds: new Set(
+      blocks.filter((block) => block.blockerId === viewerId).map((block) => block.blockedId),
     ),
   };
 };

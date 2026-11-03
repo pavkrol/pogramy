@@ -360,7 +360,6 @@ export type LevelMatchSummary = {
 export type Me = {
   __typename?: 'Me';
   availability: Availability;
-  blocked: Array<Player>;
   email: Scalars['String']['output'];
   emailVerified: Scalars['Boolean']['output'];
   following: Array<Player>;
@@ -397,8 +396,8 @@ export type Mutation = {
   acceptInvitation: Invitation;
   /** REF-04. Signed-in player opens a link: sends a friend request to its creator. */
   acceptReferralAsFriend: FriendRequest;
-  /** SEC-01. Cancels pending and accepted invitations between the two (D-037). */
-  block: Scalars['Boolean']['output'];
+  /** SEC-01. Removes the relationships and cancels pending and accepted invitations between the two, in one transaction (D-020, D-037, D-086). */
+  block: Player;
   cancelFriendRequest: FriendRequest;
   /** GAME-06. Pending: the inviter; accepted: either party, before the slot starts. Optional message for the other party (D-079). */
   cancelInvitation: Invitation;
@@ -438,7 +437,7 @@ export type Mutation = {
   registerPushDevice: Scalars['Boolean']['output'];
   /** REL-03. */
   removeFriend: Scalars['Boolean']['output'];
-  /** SEC-02. */
+  /** SEC-02. Stored for the admin; from a conversation with a copy of it (D-086). */
   reportPlayer: Scalars['Boolean']['output'];
   /** GAME-14. Inviter only; returns the new invitation (D-035). */
   rescheduleInvitation: Invitation;
@@ -473,7 +472,8 @@ export type Mutation = {
   suggestClub: ClubSuggestion;
   /** ADM-04. Suspension cancels the player's invitations (D-034, D-037). */
   suspendPlayer: AdminPlayer;
-  unblock: Scalars['Boolean']['output'];
+  /** SEC-01. Removes only the block; relationships and invitations stay as they are (D-086). */
+  unblock: Player;
   unfollow: Player;
   unregisterPushDevice: Scalars['Boolean']['output'];
   updateClub: Club;
@@ -754,8 +754,12 @@ export type Player = {
   /** Number of past games the viewer played with this player (game history). */
   gamesWithMe: Scalars['Int']['output'];
   id: Scalars['ID']['output'];
+  /** The viewer blocked this player; their profile then offers only „Odblokuj” (SEC-01, D-086). */
+  isBlockedByMe: Scalars['Boolean']['output'];
   /** The account was deleted; the profile is anonymised (D-019). */
   isDeleted: Scalars['Boolean']['output'];
+  /** The account is suspended or deleted; its conversation shows „Konto niedostępne” or „Usunięte konto” (D-086). */
+  isUnavailable: Scalars['Boolean']['output'];
   level?: Maybe<PlayerLevel>;
   levelMatch: LevelMatchSummary;
   /** First day of the month the player started playing (D-065). */
@@ -948,7 +952,8 @@ export type Report = {
   /** The disputed rating (GAME-13). */
   attendanceCheck?: Maybe<AttendanceCheck>;
   body?: Maybe<Scalars['String']['output']>;
-  category?: Maybe<Scalars['String']['output']>;
+  /** Set on every ABUSE report. */
+  category?: Maybe<ReportCategory>;
   /** Conversation the report came from; its copy at report time is attached (SEC-02). */
   conversation?: Maybe<Conversation>;
   createdAt: Scalars['DateTime']['output'];
@@ -960,9 +965,17 @@ export type Report = {
   type: ReportType;
 };
 
+/** SEC-02, D-086. */
+export type ReportCategory =
+  | 'FAKE_ACCOUNT'
+  | 'HARASSMENT'
+  | 'OTHER'
+  | 'SPAM';
+
 export type ReportPlayerInput = {
+  /** At most 500 characters; required for OTHER (D-086). */
   body?: InputMaybe<Scalars['String']['input']>;
-  category?: InputMaybe<Scalars['String']['input']>;
+  category: ReportCategory;
   /** Set when reporting from a conversation; its content is attached (SEC-02). */
   fromConversation?: InputMaybe<Scalars['Boolean']['input']>;
   playerId: Scalars['ID']['input'];
@@ -1189,6 +1202,7 @@ export type ResolversTypes = {
   RegisterPushDeviceInput: RegisterPushDeviceInput;
   Relationship: Relationship;
   Report: ResolverTypeWrapper<ReportModel>;
+  ReportCategory: ReportCategory;
   ReportPlayerInput: ReportPlayerInput;
   ReportStatus: ReportStatus;
   ReportType: ReportType;
@@ -1418,7 +1432,6 @@ export interface LocalTimeScalarConfig extends GraphQLScalarTypeConfig<Resolvers
 
 export type MeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Me'] = ResolversParentTypes['Me']> = {
   availability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType>;
-  blocked?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
   email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   emailVerified?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   following?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
@@ -1446,7 +1459,7 @@ export type MessageResolvers<ContextType = GraphQLContext, ParentType extends Re
 export type MutationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
   acceptInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationAcceptInvitationArgs, 'id'>>;
   acceptReferralAsFriend?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationAcceptReferralAsFriendArgs, 'token'>>;
-  block?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationBlockArgs, 'playerId'>>;
+  block?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationBlockArgs, 'playerId'>>;
   cancelFriendRequest?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationCancelFriendRequestArgs, 'id'>>;
   cancelInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationCancelInvitationArgs, 'id'>>;
   completeOnboarding?: Resolver<ResolversTypes['Me'], ParentType, ContextType, RequireFields<MutationCompleteOnboardingArgs, 'input'>>;
@@ -1484,7 +1497,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   setNotificationEnabled?: Resolver<Array<ResolversTypes['NotificationSetting']>, ParentType, ContextType, RequireFields<MutationSetNotificationEnabledArgs, 'enabled' | 'type'>>;
   suggestClub?: Resolver<ResolversTypes['ClubSuggestion'], ParentType, ContextType, RequireFields<MutationSuggestClubArgs, 'input'>>;
   suspendPlayer?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType, RequireFields<MutationSuspendPlayerArgs, 'id'>>;
-  unblock?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnblockArgs, 'playerId'>>;
+  unblock?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationUnblockArgs, 'playerId'>>;
   unfollow?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationUnfollowArgs, 'playerId'>>;
   unregisterPushDevice?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnregisterPushDeviceArgs, 'expoPushToken'>>;
   updateClub?: Resolver<ResolversTypes['Club'], ParentType, ContextType, RequireFields<MutationUpdateClubArgs, 'id' | 'input'>>;
@@ -1512,7 +1525,9 @@ export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends Res
   followedByMe?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   gamesWithMe?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  isBlockedByMe?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   isDeleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  isUnavailable?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   level?: Resolver<Maybe<ResolversTypes['PlayerLevel']>, ParentType, ContextType>;
   levelMatch?: Resolver<ResolversTypes['LevelMatchSummary'], ParentType, ContextType>;
   playingSince?: Resolver<Maybe<ResolversTypes['Date']>, ParentType, ContextType>;
@@ -1567,7 +1582,7 @@ export type ReferralPreviewResolvers<ContextType = GraphQLContext, ParentType ex
 export type ReportResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Report'] = ResolversParentTypes['Report']> = {
   attendanceCheck?: Resolver<Maybe<ResolversTypes['AttendanceCheck']>, ParentType, ContextType>;
   body?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
-  category?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  category?: Resolver<Maybe<ResolversTypes['ReportCategory']>, ParentType, ContextType>;
   conversation?: Resolver<Maybe<ResolversTypes['Conversation']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;

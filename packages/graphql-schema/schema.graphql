@@ -120,6 +120,14 @@ enum ReportType {
   NO_SHOW_DISPUTE
 }
 
+"SEC-02, D-086."
+enum ReportCategory {
+  HARASSMENT
+  SPAM
+  FAKE_ACCOUNT
+  OTHER
+}
+
 enum ReportStatus {
   OPEN
   RESOLVED
@@ -220,6 +228,10 @@ type Player {
   canMessage: Boolean!
   "The account was deleted; the profile is anonymised (D-019)."
   isDeleted: Boolean!
+  "The account is suspended or deleted; its conversation shows „Konto niedostępne” or „Usunięte konto” (D-086)."
+  isUnavailable: Boolean!
+  "The viewer blocked this player; their profile then offers only „Odblokuj” (SEC-01, D-086)."
+  isBlockedByMe: Boolean!
 }
 
 """
@@ -292,7 +304,6 @@ type Me {
   friendRequests: FriendRequests!
   friends: [Player!]!
   following: [Player!]!
-  blocked: [Player!]!
   referrals: [Referral!]!
   "A received pending invitation the viewer has not seen yet (the dot at „Zaproszenia”, D-078)."
   hasNewInvitations: Boolean!
@@ -494,7 +505,8 @@ type Report {
   type: ReportType!
   reporter: Player!
   reported: Player!
-  category: String
+  "Set on every ABUSE report."
+  category: ReportCategory
   body: String
   status: ReportStatus!
   "Conversation the report came from; its copy at report time is attached (SEC-02)."
@@ -681,10 +693,11 @@ type Mutation {
   acceptReferralAsFriend(token: String!): FriendRequest!
 
   # Safety
-  "SEC-01. Cancels pending and accepted invitations between the two (D-037)."
-  block(playerId: ID!): Boolean!
-  unblock(playerId: ID!): Boolean!
-  "SEC-02."
+  "SEC-01. Removes the relationships and cancels pending and accepted invitations between the two, in one transaction (D-020, D-037, D-086)."
+  block(playerId: ID!): Player!
+  "SEC-01. Removes only the block; relationships and invitations stay as they are (D-086)."
+  unblock(playerId: ID!): Player!
+  "SEC-02. Stored for the admin; from a conversation with a copy of it (D-086)."
   reportPlayer(input: ReportPlayerInput!): Boolean!
 
   # Admin only
@@ -768,7 +781,8 @@ input ReportPlayerInput {
   playerId: ID!
   "Set when reporting from a conversation; its content is attached (SEC-02)."
   fromConversation: Boolean
-  category: String
+  category: ReportCategory!
+  "At most 500 characters; required for OTHER (D-086)."
   body: String
 }
 

@@ -234,12 +234,12 @@ describe("player (PRO-03)", () => {
     expect(stranger.player?.recurringWindows).toEqual([]);
   });
 
-  it("is not found across a block in either direction (SR-AUTHZ-04)", async () => {
+  it("is not found for a player who blocked the viewer, but stays for the blocker (SR-AUTHZ-04, D-086)", async () => {
     const blockedId = await createPlayer("Anna");
     const blockerId = await createPlayer("Bartek");
     await t.db.block.create({ data: { blockerId: viewerId, blockedId } });
     await t.db.block.create({ data: { blockerId, blockedId: viewerId } });
-    expect((await profile(blockedId)).errors?.[0]?.extensions.code).toBe("NOT_FOUND");
+    expect((await profile(blockedId)).player?.displayName).toBe("Anna");
     expect((await profile(blockerId)).errors?.[0]?.extensions.code).toBe("NOT_FOUND");
   });
 

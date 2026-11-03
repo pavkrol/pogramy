@@ -7,6 +7,7 @@ import { conversationQuery, entriesAfterQuery } from "@/api/messages/queries";
 import { cn } from "@/shared/lib/utils";
 
 import { toTimeline } from "../lib/entries";
+import { closedNote } from "../lib/other-player";
 import { Composer } from "./composer";
 import { ConversationHeader } from "./conversation-header";
 import { DaySeparator, InvitationEntry, MessageBubble } from "./timeline-items";
@@ -145,9 +146,7 @@ export const ConversationView = ({ viewerId, playerId, isPane }: ConversationVie
           isPane ? "inset-x-1 top-10" : "inset-x-5 top-6 md:inset-x-0",
         )}
       >
-        <div className="pointer-events-auto inline-flex">
-          <ConversationHeader otherPlayer={newest.otherPlayer} hasBackButton={!isPane} />
-        </div>
+        <ConversationHeader otherPlayer={newest.otherPlayer} hasBackButton={!isPane} />
       </div>
       {/* D-083: messages passing under the composer blur gradually instead of showing through. */}
       <div aria-hidden className="pointer-events-none absolute -inset-x-8 bottom-0 h-32">
@@ -165,7 +164,7 @@ export const ConversationView = ({ viewerId, playerId, isPane }: ConversationVie
           <Composer playerId={playerId} waitingNote={waitingNote} />
         ) : (
           <p className="py-3.5 text-center text-body-sm text-muted-foreground">
-            W tej rozmowie nie można już pisać.
+            {closedNote(newest.otherPlayer)}
           </p>
         )}
       </div>

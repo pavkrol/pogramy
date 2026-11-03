@@ -8,8 +8,10 @@ import { playerQuery } from "@/api/players/queries";
 import { AppShell } from "@/shared/components/app-shell";
 import { Avatar } from "@/shared/components/avatar";
 import { InviteSheet } from "@/shared/components/invite-sheet";
+import { PlayerSafetyActions, UnblockButton } from "@/shared/components/player-safety-actions";
 import { RecurringWindows } from "@/shared/components/recurring-windows";
 import { playerMeta, TOURNAMENT_LABELS } from "@/shared/lib/player";
+import { Badge } from "@/shared/ui/badge";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
 import { ProfileSection, ValueRow } from "../components/profile-section";
@@ -44,7 +46,7 @@ interface ProfilePageProps {
   date?: string;
 }
 
-// PRO-03, D-075: the parts with data so far; attendance, follows and blocks come later.
+// PRO-03, D-075, D-086: the parts with data so far; attendance and follows come later.
 export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
   const { data: player } = useSuspenseQuery(playerQuery(playerId));
   const { data: availability } = useSuspenseQuery(availabilityQuery(viewerId));
@@ -57,8 +59,16 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
   return (
     <AppShell active="search">
       <main className="flex w-full flex-col gap-5 lg:max-w-240">
-        <div>
+        <div className="flex items-center justify-between">
           <BackButton />
+          {!isViewer && !player.isBlockedByMe && (
+            <PlayerSafetyActions
+              player={player}
+              variant="menu"
+              isFromConversation={false}
+              className="lg:hidden"
+            />
+          )}
         </div>
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
           <section
@@ -68,9 +78,16 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
             <div className="flex flex-col items-center gap-1.5 text-center">
               <Avatar className="size-22" />
               <h1 className="mt-2 text-title-1">{player.displayName}</h1>
-              <span className="text-body text-muted-foreground">{playerMeta(player)}</span>
+              {player.isBlockedByMe ? (
+                <Badge tone="neutral" className="mt-1">
+                  Zablokowane
+                </Badge>
+              ) : (
+                <span className="text-body text-muted-foreground">{playerMeta(player)}</span>
+              )}
             </div>
-            {!isViewer && (
+            {player.isBlockedByMe && <UnblockButton playerId={player.id} />}
+            {!isViewer && !player.isBlockedByMe && (
               <Button size="lg" onClick={() => setIsInviteOpen(true)}>
                 <CalendarPlus aria-hidden />
                 Zaproś do gry
@@ -86,33 +103,46 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
                 Napisz
               </Link>
             )}
-          </section>
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <ProfileSection title="O graczu">
-              <dl>
-                {player.playingSince && (
-                  <ValueRow
-                    label="Gra od"
-                    value={MONTH_YEAR.format(new Date(`${player.playingSince}T00:00:00Z`))}
-                  />
-                )}
-                {player.tournamentExperience && (
-                  <ValueRow
-                    label="Turnieje"
-                    value={TOURNAMENT_LABELS[player.tournamentExperience]}
-                  />
-                )}
-                <ValueRow label="Kluby" value={player.clubs.map((club) => club.name).join(", ")} />
-              </dl>
-            </ProfileSection>
-            {player.recurringWindows.length > 0 && (
-              <ProfileSection title="Stałe terminy">
-                <div className="pt-2 pb-3">
-                  <RecurringWindows windows={player.recurringWindows} />
-                </div>
-              </ProfileSection>
+            {!isViewer && !player.isBlockedByMe && (
+              <PlayerSafetyActions
+                player={player}
+                variant="buttons"
+                isFromConversation={false}
+                className="hidden justify-center border-t border-border pt-3 lg:flex"
+              />
             )}
-          </div>
+          </section>
+          {!player.isBlockedByMe && (
+            <div className="flex min-w-0 flex-1 flex-col gap-3">
+              <ProfileSection title="O graczu">
+                <dl>
+                  {player.playingSince && (
+                    <ValueRow
+                      label="Gra od"
+                      value={MONTH_YEAR.format(new Date(`${player.playingSince}T00:00:00Z`))}
+                    />
+                  )}
+                  {player.tournamentExperience && (
+                    <ValueRow
+                      label="Turnieje"
+                      value={TOURNAMENT_LABELS[player.tournamentExperience]}
+                    />
+                  )}
+                  <ValueRow
+                    label="Kluby"
+                    value={player.clubs.map((club) => club.name).join(", ")}
+                  />
+                </dl>
+              </ProfileSection>
+              {player.recurringWindows.length > 0 && (
+                <ProfileSection title="Stałe terminy">
+                  <div className="pt-2 pb-3">
+                    <RecurringWindows windows={player.recurringWindows} />
+                  </div>
+                </ProfileSection>
+              )}
+            </div>
+          )}
         </div>
       </main>
       {isInviteOpen && (

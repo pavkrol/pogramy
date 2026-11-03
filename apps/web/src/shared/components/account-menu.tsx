@@ -1,13 +1,13 @@
 import { Menu } from "@base-ui/react/menu";
 import { Link } from "@tanstack/react-router";
 import { CalendarClock, ChevronRight, LogOut } from "lucide-react";
-import type { ReactNode } from "react";
 
 import { ThemeIcon } from "@/shared/components/theme-toggle";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { cn } from "@/shared/lib/utils";
 
 import { Avatar } from "./avatar";
+import { MenuItem, MenuItemIcon, MenuSeparator } from "./menu-items";
 
 const ITEM_CLASS_NAME =
   "flex h-control-md items-center gap-2.5 rounded-full px-4 text-body-sm font-bold outline-none data-highlighted:bg-selected";
@@ -58,17 +58,6 @@ export const PinnedAccountMenu = ({ onSignOut, className }: AccountMenuProps) =>
   </div>
 );
 
-const NAV_ITEM_CLASS_NAME =
-  "flex min-h-13 items-center gap-3.5 rounded-md px-1 text-body font-bold outline-none data-highlighted:bg-selected";
-
-const ItemIcon = ({ children }: { children: ReactNode }) => (
-  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-selected">
-    {children}
-  </span>
-);
-
-const Separator = () => <span aria-hidden className="ml-13.5 h-px bg-border" />;
-
 interface NavAccountMenuProps {
   name: string;
   email: string;
@@ -106,27 +95,27 @@ export const NavAccountMenu = ({
                 <span className="truncate text-body-sm text-muted-foreground">{email}</span>
               </span>
             </div>
-            <Menu.Item render={<Link to="/availability" />} className={NAV_ITEM_CLASS_NAME}>
-              <ItemIcon>
+            <MenuItem render={<Link to="/availability" />}>
+              <MenuItemIcon>
                 <CalendarClock className="size-5" aria-hidden />
-              </ItemIcon>
+              </MenuItemIcon>
               <span className="flex-1">Dostępność</span>
               <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
-            </Menu.Item>
-            <Separator />
-            <Menu.Item onClick={toggle} className={NAV_ITEM_CLASS_NAME}>
-              <ItemIcon>
+            </MenuItem>
+            <MenuSeparator />
+            <MenuItem onClick={toggle}>
+              <MenuItemIcon>
                 <ThemeIcon theme={theme} className="size-5" />
-              </ItemIcon>
+              </MenuItemIcon>
               {label}
-            </Menu.Item>
-            <Separator />
-            <Menu.Item onClick={onSignOut} className={NAV_ITEM_CLASS_NAME}>
-              <ItemIcon>
+            </MenuItem>
+            <MenuSeparator />
+            <MenuItem onClick={onSignOut}>
+              <MenuItemIcon>
                 <LogOut className="size-5" aria-hidden />
-              </ItemIcon>
+              </MenuItemIcon>
               Wyloguj się
-            </Menu.Item>
+            </MenuItem>
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>

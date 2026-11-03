@@ -73,6 +73,22 @@ export type Relationship =
   | 'FRIEND_REQUEST_SENT'
   | 'NONE';
 
+/** SEC-02, D-086. */
+export type ReportCategory =
+  | 'FAKE_ACCOUNT'
+  | 'HARASSMENT'
+  | 'OTHER'
+  | 'SPAM';
+
+export type ReportPlayerInput = {
+  /** At most 500 characters; required for OTHER (D-086). */
+  body?: string | null | undefined;
+  category: ReportCategory;
+  /** Set when reporting from a conversation; its content is attached (SEC-02). */
+  fromConversation?: boolean | null | undefined;
+  playerId: string | number;
+};
+
 /** Times as in SaveRecurringWindowsInput. */
 export type SaveOneOffWindowInput = {
   date: string;
@@ -218,7 +234,7 @@ export type ConversationInvitationFragment = { id: string, status: InvitationSta
 export type ConversationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ConversationsQuery = { conversations: Array<{ id: string | null, lastActivityAt: string | null, hasUnread: boolean, otherPlayer: { id: string, displayName: string, isDeleted: boolean }, lastMessage: { id: string, body: string | null, createdAt: string, author: { id: string } } | null }> };
+export type ConversationsQuery = { conversations: Array<{ id: string | null, lastActivityAt: string | null, hasUnread: boolean, otherPlayer: { id: string, displayName: string, isDeleted: boolean, isUnavailable: boolean }, lastMessage: { id: string, body: string | null, createdAt: string, author: { id: string } } | null }> };
 
 export type ConversationQueryVariables = Exact<{
   playerId: string | number;
@@ -226,7 +242,7 @@ export type ConversationQueryVariables = Exact<{
 }>;
 
 
-export type ConversationQuery = { conversation: { id: string | null, canWrite: boolean, isWaitingForReply: boolean, otherPlayer: { id: string, displayName: string, isDeleted: boolean }, entries: { olderCursor: string | null, newestCursor: string | null, entries: Array<
+export type ConversationQuery = { conversation: { id: string | null, canWrite: boolean, isWaitingForReply: boolean, otherPlayer: { id: string, displayName: string, isDeleted: boolean, isUnavailable: boolean, isBlockedByMe: boolean }, entries: { olderCursor: string | null, newestCursor: string | null, entries: Array<
         | { __typename: 'Invitation', id: string, status: InvitationStatus, reason: InvitationReason | null, createdAt: string, slotStart: string, slotEnd: string, inviter: { id: string, displayName: string }, club: { id: string, name: string } }
         | { __typename: 'Message', id: string, body: string | null, createdAt: string, author: { id: string } }
       > } } };
@@ -269,7 +285,28 @@ export type PlayerQueryVariables = Exact<{
 }>;
 
 
-export type PlayerQuery = { player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, playingSince: string | null, tournamentExperience: TournamentExperience | null, relationship: Relationship | null, followedByMe: boolean, canMessage: boolean, clubs: Array<{ id: string, name: string }>, recurringWindows: Array<{ weekday: number, start: string, end: string }> } | null };
+export type PlayerQuery = { player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, playingSince: string | null, tournamentExperience: TournamentExperience | null, relationship: Relationship | null, followedByMe: boolean, canMessage: boolean, isBlockedByMe: boolean, clubs: Array<{ id: string, name: string }>, recurringWindows: Array<{ weekday: number, start: string, end: string }> } | null };
+
+export type BlockPlayerMutationVariables = Exact<{
+  playerId: string | number;
+}>;
+
+
+export type BlockPlayerMutation = { block: { id: string, isBlockedByMe: boolean } };
+
+export type UnblockPlayerMutationVariables = Exact<{
+  playerId: string | number;
+}>;
+
+
+export type UnblockPlayerMutation = { unblock: { id: string, isBlockedByMe: boolean } };
+
+export type ReportPlayerMutationVariables = Exact<{
+  input: ReportPlayerInput;
+}>;
+
+
+export type ReportPlayerMutation = { reportPlayer: boolean };
 
 export type AvailablePlayersQueryVariables = Exact<{
   input: AvailablePlayersInput;
@@ -650,6 +687,7 @@ export const ConversationsDocument = new TypedDocumentString(`
       id
       displayName
       isDeleted
+      isUnavailable
     }
     lastMessage {
       ...ConversationMessage
@@ -674,6 +712,8 @@ export const ConversationDocument = new TypedDocumentString(`
       id
       displayName
       isDeleted
+      isUnavailable
+      isBlockedByMe
     }
     entries(before: $before) {
       olderCursor
@@ -776,6 +816,7 @@ export const PlayerDocument = new TypedDocumentString(`
     relationship
     followedByMe
     canMessage
+    isBlockedByMe
     clubs {
       id
       name
@@ -788,6 +829,27 @@ export const PlayerDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<PlayerQuery, PlayerQueryVariables>;
+export const BlockPlayerDocument = new TypedDocumentString(`
+    mutation BlockPlayer($playerId: ID!) {
+  block(playerId: $playerId) {
+    id
+    isBlockedByMe
+  }
+}
+    `) as unknown as TypedDocumentString<BlockPlayerMutation, BlockPlayerMutationVariables>;
+export const UnblockPlayerDocument = new TypedDocumentString(`
+    mutation UnblockPlayer($playerId: ID!) {
+  unblock(playerId: $playerId) {
+    id
+    isBlockedByMe
+  }
+}
+    `) as unknown as TypedDocumentString<UnblockPlayerMutation, UnblockPlayerMutationVariables>;
+export const ReportPlayerDocument = new TypedDocumentString(`
+    mutation ReportPlayer($input: ReportPlayerInput!) {
+  reportPlayer(input: $input)
+}
+    `) as unknown as TypedDocumentString<ReportPlayerMutation, ReportPlayerMutationVariables>;
 export const AvailablePlayersDocument = new TypedDocumentString(`
     query AvailablePlayers($input: AvailablePlayersInput!) {
   availablePlayers(input: $input) {

@@ -93,6 +93,14 @@ enum ReportType {
   NO_SHOW_DISPUTE
 }
 
+/// SEC-02, D-086.
+enum ReportCategory {
+  HARASSMENT
+  SPAM
+  FAKE_ACCOUNT
+  OTHER
+}
+
 enum ReportStatus {
   OPEN
   RESOLVED
@@ -165,6 +173,7 @@ model Player {
 
   sentInvitations     Invitation[]   @relation("InvitationInviter")
   receivedInvitations Invitation[]   @relation("InvitationInvitee")
+  blockedInvitations  Invitation[]   @relation("InvitationBlockedBy")
   conversationsAsLow  Conversation[] @relation("ConversationPlayerLow")
   conversationsAsHigh Conversation[] @relation("ConversationPlayerHigh")
   messages            Message[]
@@ -434,6 +443,8 @@ model Invitation {
   reason               InvitationReason?
   /// Only for CANCELLED with BY_INVITER or BY_INVITEE, at most 200 characters (D-079; CHECK in SQL).
   cancellationMessage  String?           @map("cancellation_message")
+  /// Only for CANCELLED with BLOCKED: who blocked, so the other party sees an ordinary cancellation (D-046; CHECK in SQL).
+  blockedById          String?           @map("blocked_by_id") @db.Uuid
   /// Reschedule chain (D-035): the invitation this one replaced.
   previousInvitationId String?           @unique @map("previous_invitation_id") @db.Uuid
   createdAt            DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -444,6 +455,7 @@ model Invitation {
   updatedAt            DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   inviter            Player      @relation("InvitationInviter", fields: [inviterId], references: [id])
+  blockedBy          Player?     @relation("InvitationBlockedBy", fields: [blockedById], references: [id], onDelete: Restrict)
   invitee            Player      @relation("InvitationInvitee", fields: [inviteeId], references: [id])
   club               Club        @relation(fields: [clubId], references: [id])
   previousInvitation Invitation? @relation("InvitationReschedule", fields: [previousInvitationId], references: [id])
@@ -529,8 +541,9 @@ model Report {
   reporterId           String       @map("reporter_id") @db.Uuid
   reportedId           String       @map("reported_id") @db.Uuid
   type                 ReportType
-  /// Categories are still open (D-020); free text until they are defined.
-  category             String?
+  /// Required for ABUSE; OTHER requires a body (D-086; CHECK in SQL).
+  category             ReportCategory?
+  /// At most 500 characters (CHECK in SQL).
   body                 String?
   status               ReportStatus @default(OPEN)
   /// Report sent from a conversation (SEC-02).
@@ -549,6 +562,8 @@ model Report {
 
   @@index([status, createdAt])
   @@index([reportedId])
+  // SR-API-04: reports per reporter in the last day.
+  @@index([reporterId, createdAt])
   @@map("reports")
 }
 
