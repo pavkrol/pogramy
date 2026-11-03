@@ -94,9 +94,11 @@ const BottomNav = ({ active, hasNewInvitations, hasScheduleUpdates }: BottomNavP
 interface AppShellProps {
   active: AppSection;
   children: ReactNode;
+  // A conversation fills the screen with its own scrolling and replaces the bottom navigation.
+  isFullScreen?: boolean;
 }
 
-export const AppShell = ({ active, children }: AppShellProps) => {
+export const AppShell = ({ active, children, isFullScreen = false }: AppShellProps) => {
   const { data: session } = useQuery(sessionQuery);
   const { data: me } = useQuery({
     ...meQuery(session?.user.id ?? ""),
@@ -104,6 +106,7 @@ export const AppShell = ({ active, children }: AppShellProps) => {
   });
   const hasNewInvitations = me?.hasNewInvitations ?? false;
   const hasScheduleUpdates = me?.hasScheduleUpdates ?? false;
+  const hasUnreadMessages = me?.hasUnreadMessages ?? false;
   const onSignOut = useSignOutToStart();
 
   return (
@@ -115,18 +118,28 @@ export const AppShell = ({ active, children }: AppShellProps) => {
           email={session?.user.email ?? ""}
           hasNewInvitations={hasNewInvitations}
           hasScheduleUpdates={hasScheduleUpdates}
+          hasUnreadMessages={hasUnreadMessages}
           onSignOut={onSignOut}
         />
       </div>
       <PinnedAccountMenu onSignOut={onSignOut} className="pt-14 lg:hidden" />
-      <div className="mx-auto w-full max-w-140 px-5 pt-14 pb-36 md:px-0 lg:mx-0 lg:max-w-none lg:flex-1 lg:overflow-y-auto lg:pt-10 lg:pr-8 lg:pb-10">
+      <div
+        className={cn(
+          "w-full lg:min-w-0 lg:flex-1",
+          isFullScreen
+            ? "h-dvh lg:pr-8"
+            : "mx-auto max-w-140 px-5 pt-14 pb-36 md:px-0 lg:mx-0 lg:max-w-none lg:overflow-y-auto lg:pt-10 lg:pr-8 lg:pb-10",
+        )}
+      >
         {children}
       </div>
-      <BottomNav
-        active={active}
-        hasNewInvitations={hasNewInvitations}
-        hasScheduleUpdates={hasScheduleUpdates}
-      />
+      {!isFullScreen && (
+        <BottomNav
+          active={active}
+          hasNewInvitations={hasNewInvitations}
+          hasScheduleUpdates={hasScheduleUpdates}
+        />
+      )}
     </div>
   );
 };

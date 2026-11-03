@@ -209,7 +209,53 @@ export type CompleteTeamMutation = { completeTeam: Array<{ id: string, status: I
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, profile: { id: string, displayName: string } } };
+export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, profile: { id: string, displayName: string } } };
+
+export type ConversationMessageFragment = { id: string, body: string | null, createdAt: string, author: { id: string } };
+
+export type ConversationInvitationFragment = { id: string, status: InvitationStatus, reason: InvitationReason | null, createdAt: string, slotStart: string, slotEnd: string, inviter: { id: string, displayName: string }, club: { id: string, name: string } };
+
+export type ConversationsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ConversationsQuery = { conversations: Array<{ id: string | null, lastActivityAt: string | null, hasUnread: boolean, otherPlayer: { id: string, displayName: string, isDeleted: boolean }, lastMessage: { id: string, body: string | null, createdAt: string, author: { id: string } } | null }> };
+
+export type ConversationQueryVariables = Exact<{
+  playerId: string | number;
+  before?: string | null | undefined;
+}>;
+
+
+export type ConversationQuery = { conversation: { id: string | null, canWrite: boolean, isWaitingForReply: boolean, otherPlayer: { id: string, displayName: string, isDeleted: boolean }, entries: { olderCursor: string | null, newestCursor: string | null, entries: Array<
+        | { __typename: 'Invitation', id: string, status: InvitationStatus, reason: InvitationReason | null, createdAt: string, slotStart: string, slotEnd: string, inviter: { id: string, displayName: string }, club: { id: string, name: string } }
+        | { __typename: 'Message', id: string, body: string | null, createdAt: string, author: { id: string } }
+      > } } };
+
+export type ConversationEntriesAfterQueryVariables = Exact<{
+  playerId: string | number;
+  after: string;
+}>;
+
+
+export type ConversationEntriesAfterQuery = { conversation: { entriesAfter: Array<
+      | { __typename: 'Invitation', id: string, status: InvitationStatus, reason: InvitationReason | null, createdAt: string, slotStart: string, slotEnd: string, inviter: { id: string, displayName: string }, club: { id: string, name: string } }
+      | { __typename: 'Message', id: string, body: string | null, createdAt: string, author: { id: string } }
+    > } };
+
+export type SendMessageMutationVariables = Exact<{
+  playerId: string | number;
+  body: string;
+}>;
+
+
+export type SendMessageMutation = { sendMessage: { id: string } };
+
+export type MarkConversationReadMutationVariables = Exact<{
+  playerId: string | number;
+}>;
+
+
+export type MarkConversationReadMutation = { markConversationRead: boolean };
 
 export type CompleteOnboardingMutationVariables = Exact<{
   input: CompleteOnboardingInput;
@@ -223,7 +269,7 @@ export type PlayerQueryVariables = Exact<{
 }>;
 
 
-export type PlayerQuery = { player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, playingSince: string | null, tournamentExperience: TournamentExperience | null, relationship: Relationship | null, followedByMe: boolean, clubs: Array<{ id: string, name: string }>, recurringWindows: Array<{ weekday: number, start: string, end: string }> } | null };
+export type PlayerQuery = { player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, playingSince: string | null, tournamentExperience: TournamentExperience | null, relationship: Relationship | null, followedByMe: boolean, canMessage: boolean, clubs: Array<{ id: string, name: string }>, recurringWindows: Array<{ weekday: number, start: string, end: string }> } | null };
 
 export type AvailablePlayersQueryVariables = Exact<{
   input: AvailablePlayersInput;
@@ -302,6 +348,34 @@ export const InvitationCardFragmentDoc = new TypedDocumentString(`
   }
 }
     `, {"fragmentName":"InvitationCard"}) as unknown as TypedDocumentString<InvitationCardFragment, unknown>;
+export const ConversationMessageFragmentDoc = new TypedDocumentString(`
+    fragment ConversationMessage on Message {
+  id
+  body
+  createdAt
+  author {
+    id
+  }
+}
+    `, {"fragmentName":"ConversationMessage"}) as unknown as TypedDocumentString<ConversationMessageFragment, unknown>;
+export const ConversationInvitationFragmentDoc = new TypedDocumentString(`
+    fragment ConversationInvitation on Invitation {
+  id
+  status
+  reason
+  createdAt
+  slotStart
+  slotEnd
+  inviter {
+    id
+    displayName
+  }
+  club {
+    id
+    name
+  }
+}
+    `, {"fragmentName":"ConversationInvitation"}) as unknown as TypedDocumentString<ConversationInvitationFragment, unknown>;
 export const MyAvailabilityDocument = new TypedDocumentString(`
     query MyAvailability {
   me {
@@ -550,6 +624,7 @@ export const MeDocument = new TypedDocumentString(`
     onboardingCompleted
     hasNewInvitations
     hasScheduleUpdates
+    hasUnreadMessages
     profile {
       id
       displayName
@@ -557,6 +632,122 @@ export const MeDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<MeQuery, MeQueryVariables>;
+export const ConversationsDocument = new TypedDocumentString(`
+    query Conversations {
+  conversations {
+    id
+    lastActivityAt
+    hasUnread
+    otherPlayer {
+      id
+      displayName
+      isDeleted
+    }
+    lastMessage {
+      ...ConversationMessage
+    }
+  }
+}
+    fragment ConversationMessage on Message {
+  id
+  body
+  createdAt
+  author {
+    id
+  }
+}`) as unknown as TypedDocumentString<ConversationsQuery, ConversationsQueryVariables>;
+export const ConversationDocument = new TypedDocumentString(`
+    query Conversation($playerId: ID!, $before: String) {
+  conversation(playerId: $playerId) {
+    id
+    canWrite
+    isWaitingForReply
+    otherPlayer {
+      id
+      displayName
+      isDeleted
+    }
+    entries(before: $before) {
+      olderCursor
+      newestCursor
+      entries {
+        __typename
+        ...ConversationMessage
+        ...ConversationInvitation
+      }
+    }
+  }
+}
+    fragment ConversationMessage on Message {
+  id
+  body
+  createdAt
+  author {
+    id
+  }
+}
+fragment ConversationInvitation on Invitation {
+  id
+  status
+  reason
+  createdAt
+  slotStart
+  slotEnd
+  inviter {
+    id
+    displayName
+  }
+  club {
+    id
+    name
+  }
+}`) as unknown as TypedDocumentString<ConversationQuery, ConversationQueryVariables>;
+export const ConversationEntriesAfterDocument = new TypedDocumentString(`
+    query ConversationEntriesAfter($playerId: ID!, $after: String!) {
+  conversation(playerId: $playerId) {
+    entriesAfter(after: $after) {
+      __typename
+      ...ConversationMessage
+      ...ConversationInvitation
+    }
+  }
+}
+    fragment ConversationMessage on Message {
+  id
+  body
+  createdAt
+  author {
+    id
+  }
+}
+fragment ConversationInvitation on Invitation {
+  id
+  status
+  reason
+  createdAt
+  slotStart
+  slotEnd
+  inviter {
+    id
+    displayName
+  }
+  club {
+    id
+    name
+  }
+}`) as unknown as TypedDocumentString<ConversationEntriesAfterQuery, ConversationEntriesAfterQueryVariables>;
+export const SendMessageDocument = new TypedDocumentString(`
+    mutation SendMessage($playerId: ID!, $body: String!) {
+  sendMessage(playerId: $playerId, body: $body) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<SendMessageMutation, SendMessageMutationVariables>;
+export const MarkConversationReadDocument = new TypedDocumentString(`
+    mutation MarkConversationRead($playerId: ID!) {
+  markConversationRead(playerId: $playerId)
+}
+    `) as unknown as TypedDocumentString<MarkConversationReadMutation, MarkConversationReadMutationVariables>;
 export const CompleteOnboardingDocument = new TypedDocumentString(`
     mutation CompleteOnboarding($input: CompleteOnboardingInput!) {
   completeOnboarding(input: $input) {
@@ -576,6 +767,7 @@ export const PlayerDocument = new TypedDocumentString(`
     tournamentExperience
     relationship
     followedByMe
+    canMessage
     clubs {
       id
       name

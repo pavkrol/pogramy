@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { notFound, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
-import { CalendarPlus, ChevronLeft } from "lucide-react";
+import { Link, notFound, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
+import { CalendarPlus, ChevronLeft, MessageSquareText } from "lucide-react";
 import { useState } from "react";
 
 import { availabilityQuery } from "@/api/availability/queries";
@@ -10,7 +10,7 @@ import { Avatar } from "@/shared/components/avatar";
 import { InviteSheet } from "@/shared/components/invite-sheet";
 import { RecurringWindows } from "@/shared/components/recurring-windows";
 import { playerMeta, TOURNAMENT_LABELS } from "@/shared/lib/player";
-import { Button } from "@/shared/ui/button";
+import { Button, buttonVariants } from "@/shared/ui/button";
 
 import { ProfileSection, ValueRow } from "../components/profile-section";
 
@@ -44,7 +44,7 @@ interface ProfilePageProps {
   date?: string;
 }
 
-// PRO-03, D-075: the parts with data so far; attendance, messages, follows and blocks come later.
+// PRO-03, D-075: the parts with data so far; attendance, follows and blocks come later.
 export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
   const { data: player } = useSuspenseQuery(playerQuery(playerId));
   const { data: availability } = useSuspenseQuery(availabilityQuery(viewerId));
@@ -75,6 +75,16 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
                 <CalendarPlus aria-hidden />
                 Zaproś do gry
               </Button>
+            )}
+            {player.canMessage && (
+              <Link
+                to="/messages/$playerId"
+                params={{ playerId: player.id }}
+                className={buttonVariants({ variant: "secondary" })}
+              >
+                <MessageSquareText aria-hidden />
+                Napisz
+              </Link>
             )}
           </section>
           <div className="flex min-w-0 flex-1 flex-col gap-3">

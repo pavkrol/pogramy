@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, MessageSquareText } from "lucide-react";
 import { useState } from "react";
 
 import { FAILURE, inlineFailure } from "@/api/errors";
@@ -10,8 +10,9 @@ import { CancelSheet } from "@/shared/components/cancel-sheet";
 import { formatShortDay, toWarsawTime } from "@/shared/lib/dates";
 import { formatRange } from "@/shared/lib/time";
 import { showToast } from "@/shared/lib/toasts";
+import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
-import { Button } from "@/shared/ui/button";
+import { Button, buttonVariants } from "@/shared/ui/button";
 
 const ANSWER_ERRORS = {
   SLOT_TAKEN: "Masz już umówioną grę w tym czasie.",
@@ -67,6 +68,14 @@ export const InvitationCard = ({ invitation, viewerId, hasDate, isNew }: Invitat
             {isReceived ? "Zaprasza Cię" : "Czeka na odpowiedź"} · {invitation.club.name}
           </span>
         </span>
+        <Link
+          to="/messages/$playerId"
+          params={{ playerId: other.id }}
+          aria-label={`Napisz do: ${other.displayName}`}
+          className={cn(buttonVariants({ variant: "secondary", size: "icon" }), "ml-auto shrink-0")}
+        >
+          <MessageSquareText className="size-5" aria-hidden />
+        </Link>
       </div>
       <span className="flex items-center gap-1.5 text-body-sm font-bold tabular-nums">
         <CalendarDays aria-hidden className="size-4 text-muted-foreground" />

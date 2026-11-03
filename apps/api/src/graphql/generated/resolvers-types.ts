@@ -168,7 +168,7 @@ export type Conversation = {
   /** A message from the other player is newer than the viewer's last read. */
   hasUnread: Scalars['Boolean']['output'];
   id?: Maybe<Scalars['ID']['output']>;
-  /** Three messages wait for the first reply and the two are not friends and have no accepted game (WAITING_FOR_REPLY). */
+  /** Ten messages wait for the first reply and the two are not friends and have no accepted game (WAITING_FOR_REPLY). */
   isWaitingForReply: Scalars['Boolean']['output'];
   lastActivityAt?: Maybe<Scalars['DateTime']['output']>;
   lastMessage?: Maybe<Message>;
@@ -194,7 +194,7 @@ export type ConversationEntriesAfterArgs = {
   after: Scalars['String']['input'];
 };
 
-/** A message, or an invitation between the two shown as an entry without status (D-081). */
+/** A message, or an invitation between the two shown as an entry with its status (D-081). */
 export type ConversationEntry = Invitation | Message;
 
 export type ConversationEntryPage = {
@@ -241,7 +241,7 @@ export type ErrorCode =
   | 'TOO_MANY_PENDING_INVITATIONS'
   | 'UNAUTHENTICATED'
   | 'VALIDATION_FAILED'
-  /** Three messages wait for the first reply (D-081). */
+  /** Ten messages wait for the first reply (D-081). */
   | 'WAITING_FOR_REPLY';
 
 export type FreeTime = {

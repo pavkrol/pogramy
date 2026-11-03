@@ -173,7 +173,7 @@ enum ErrorCode {
   REINVITE_NOT_ALLOWED
   "The invitee already has an accepted invitation for an overlapping slot (D-027)."
   SLOT_TAKEN
-  "Three messages wait for the first reply (D-081)."
+  "Ten messages wait for the first reply (D-081)."
   WAITING_FOR_REPLY
   "The inviter already has 3 pending invitations to this player (D-076)."
   TOO_MANY_PENDING_INVITATIONS
@@ -375,7 +375,7 @@ type Conversation {
   hasUnread: Boolean!
   "False after a block either way and when the other account is deleted or suspended."
   canWrite: Boolean!
-  "Three messages wait for the first reply and the two are not friends and have no accepted game (WAITING_FOR_REPLY)."
+  "Ten messages wait for the first reply and the two are not friends and have no accepted game (WAITING_FOR_REPLY)."
   isWaitingForReply: Boolean!
   "Messages and invitations of the pair, newest page first; `before` is a cursor from the previous page."
   entries(before: String, first: Int = 20): ConversationEntryPage!
@@ -383,7 +383,7 @@ type Conversation {
   entriesAfter(after: String!): [ConversationEntry!]!
 }
 
-"A message, or an invitation between the two shown as an entry without status (D-081)."
+"A message, or an invitation between the two shown as an entry with its status (D-081)."
 union ConversationEntry = Message | Invitation
 
 type ConversationEntryPage {

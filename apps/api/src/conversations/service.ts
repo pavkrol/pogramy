@@ -7,7 +7,7 @@ import type { ViewerRelations } from "../players/relationships.js";
 import { decodeCursor, type Entry, entryCursor, mergeNewestFirst } from "./entries.js";
 
 // D-081, SR-API-04: protection against spam and pestering.
-export const MAX_MESSAGES_BEFORE_REPLY = 3;
+export const MAX_MESSAGES_BEFORE_REPLY = 10;
 export const MAX_NEW_CONVERSATIONS_PER_DAY = 20;
 export const MAX_MESSAGES_PER_MINUTE = 30;
 export const MAX_MESSAGES_PER_HOUR = 300;

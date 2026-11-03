@@ -8,6 +8,7 @@ query Player($id: ID!) {
     tournamentExperience
     relationship
     followedByMe
+    canMessage
     clubs {
       id
       name

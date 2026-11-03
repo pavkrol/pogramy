@@ -1,0 +1,83 @@
+fragment ConversationMessage on Message {
+  id
+  body
+  createdAt
+  author {
+    id
+  }
+}
+
+fragment ConversationInvitation on Invitation {
+  id
+  status
+  reason
+  createdAt
+  slotStart
+  slotEnd
+  inviter {
+    id
+    displayName
+  }
+  club {
+    id
+    name
+  }
+}
+
+query Conversations {
+  conversations {
+    id
+    lastActivityAt
+    hasUnread
+    otherPlayer {
+      id
+      displayName
+      isDeleted
+    }
+    lastMessage {
+      ...ConversationMessage
+    }
+  }
+}
+
+query Conversation($playerId: ID!, $before: String) {
+  conversation(playerId: $playerId) {
+    id
+    canWrite
+    isWaitingForReply
+    otherPlayer {
+      id
+      displayName
+      isDeleted
+    }
+    entries(before: $before) {
+      olderCursor
+      newestCursor
+      entries {
+        __typename
+        ...ConversationMessage
+        ...ConversationInvitation
+      }
+    }
+  }
+}
+
+query ConversationEntriesAfter($playerId: ID!, $after: String!) {
+  conversation(playerId: $playerId) {
+    entriesAfter(after: $after) {
+      __typename
+      ...ConversationMessage
+      ...ConversationInvitation
+    }
+  }
+}
+
+mutation SendMessage($playerId: ID!, $body: String!) {
+  sendMessage(playerId: $playerId, body: $body) {
+    id
+  }
+}
+
+mutation MarkConversationRead($playerId: ID!) {
+  markConversationRead(playerId: $playerId)
+}

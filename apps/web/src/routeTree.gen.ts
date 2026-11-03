@@ -19,6 +19,8 @@ import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-pa
 import { Route as AuthMagicLinkRouteImport } from './routes/_auth/magic-link'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
+import { Route as MessagesIndexRouteImport } from './routes/messages/index'
+import { Route as MessagesPlayerIdRouteImport } from './routes/messages/$playerId'
 import { Route as PlayersPlayerIdRouteImport } from './routes/players/$playerId'
 import { Route as SearchIndexRouteImport } from './routes/search/index'
 import { Route as SearchClubPlayersRouteImport } from './routes/search/club-players'
@@ -76,6 +78,16 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => AuthRoute,
 } as any)
+const MessagesIndexRoute = MessagesIndexRouteImport.update({
+  id: '/messages/',
+  path: '/messages/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesPlayerIdRoute = MessagesPlayerIdRouteImport.update({
+  id: '/messages/$playerId',
+  path: '/messages/$playerId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlayersPlayerIdRoute = PlayersPlayerIdRouteImport.update({
   id: '/players/$playerId',
   path: '/players/$playerId',
@@ -122,9 +134,11 @@ export interface FileRoutesByFullPath {
   '/magic-link': typeof AuthMagicLinkRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
+  '/messages/$playerId': typeof MessagesPlayerIdRoute
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/search/club-players': typeof SearchClubPlayersRoute
   '/search/slot': typeof SearchSlotRoute
+  '/messages/': typeof MessagesIndexRoute
   '/search/': typeof SearchIndexRoute
   '/auth/magic-link': typeof AuthAuthMagicLinkRoute
   '/auth/reset-password': typeof AuthAuthResetPasswordRoute
@@ -139,9 +153,11 @@ export interface FileRoutesByTo {
   '/magic-link': typeof AuthMagicLinkRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
+  '/messages/$playerId': typeof MessagesPlayerIdRoute
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/search/club-players': typeof SearchClubPlayersRoute
   '/search/slot': typeof SearchSlotRoute
+  '/messages': typeof MessagesIndexRoute
   '/search': typeof SearchIndexRoute
   '/auth/magic-link': typeof AuthAuthMagicLinkRoute
   '/auth/reset-password': typeof AuthAuthResetPasswordRoute
@@ -159,9 +175,11 @@ export interface FileRoutesById {
   '/_auth/magic-link': typeof AuthMagicLinkRoute
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_auth/sign-up': typeof AuthSignUpRoute
+  '/messages/$playerId': typeof MessagesPlayerIdRoute
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/search/club-players': typeof SearchClubPlayersRoute
   '/search/slot': typeof SearchSlotRoute
+  '/messages/': typeof MessagesIndexRoute
   '/search/': typeof SearchIndexRoute
   '/_auth/auth/magic-link': typeof AuthAuthMagicLinkRoute
   '/_auth/auth/reset-password': typeof AuthAuthResetPasswordRoute
@@ -179,9 +197,11 @@ export interface FileRouteTypes {
     | '/magic-link'
     | '/sign-in'
     | '/sign-up'
+    | '/messages/$playerId'
     | '/players/$playerId'
     | '/search/club-players'
     | '/search/slot'
+    | '/messages/'
     | '/search/'
     | '/auth/magic-link'
     | '/auth/reset-password'
@@ -196,9 +216,11 @@ export interface FileRouteTypes {
     | '/magic-link'
     | '/sign-in'
     | '/sign-up'
+    | '/messages/$playerId'
     | '/players/$playerId'
     | '/search/club-players'
     | '/search/slot'
+    | '/messages'
     | '/search'
     | '/auth/magic-link'
     | '/auth/reset-password'
@@ -215,9 +237,11 @@ export interface FileRouteTypes {
     | '/_auth/magic-link'
     | '/_auth/sign-in'
     | '/_auth/sign-up'
+    | '/messages/$playerId'
     | '/players/$playerId'
     | '/search/club-players'
     | '/search/slot'
+    | '/messages/'
     | '/search/'
     | '/_auth/auth/magic-link'
     | '/_auth/auth/reset-password'
@@ -231,7 +255,9 @@ export interface RootRouteChildren {
   AvailabilityRoute: typeof AvailabilityRoute
   InvitationsRoute: typeof InvitationsRoute
   OnboardingRoute: typeof OnboardingRoute
+  MessagesPlayerIdRoute: typeof MessagesPlayerIdRoute
   PlayersPlayerIdRoute: typeof PlayersPlayerIdRoute
+  MessagesIndexRoute: typeof MessagesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -305,6 +331,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/sign-up'
       preLoaderRoute: typeof AuthSignUpRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/messages/': {
+      id: '/messages/'
+      path: '/messages'
+      fullPath: '/messages/'
+      preLoaderRoute: typeof MessagesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages/$playerId': {
+      id: '/messages/$playerId'
+      path: '/messages/$playerId'
+      fullPath: '/messages/$playerId'
+      preLoaderRoute: typeof MessagesPlayerIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/players/$playerId': {
       id: '/players/$playerId'
@@ -403,7 +443,9 @@ const rootRouteChildren: RootRouteChildren = {
   AvailabilityRoute: AvailabilityRoute,
   InvitationsRoute: InvitationsRoute,
   OnboardingRoute: OnboardingRoute,
+  MessagesPlayerIdRoute: MessagesPlayerIdRoute,
   PlayersPlayerIdRoute: PlayersPlayerIdRoute,
+  MessagesIndexRoute: MessagesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -13,6 +13,7 @@ export const FAILURE = {
   answerInvitation: "Nie udało się odpowiedzieć na zaproszenie. Spróbuj ponownie.",
   cancelInvitation: "Nie udało się odwołać. Spróbuj ponownie.",
   completeTeam: "Nie udało się odwołać pozostałych zaproszeń. Spróbuj ponownie.",
+  sendMessage: "Nie udało się wysłać wiadomości. Spróbuj ponownie.",
 };
 
 // A screen names the business errors it explains in its own words; anything else gets the fallback.

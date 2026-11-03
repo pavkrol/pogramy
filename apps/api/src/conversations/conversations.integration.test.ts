@@ -9,6 +9,7 @@ import {
 } from "../../test/harness.js";
 import {
   deleteInactiveConversations,
+  MAX_MESSAGES_BEFORE_REPLY,
   MAX_MESSAGES_PER_MINUTE,
   MAX_NEW_CONVERSATIONS_PER_DAY,
   pairOf,
@@ -219,19 +220,19 @@ describe("sendMessage and conversations (MSG-01, MSG-02, MSG-03)", () => {
   });
 
   it("limits messages before the first reply, unless friends or with an accepted game (D-081)", async () => {
-    for (const body of ["Raz", "Dwa", "Trzy"]) {
-      expect((await send(annaId, body)).code).toBeUndefined();
+    for (let index = 1; index <= MAX_MESSAGES_BEFORE_REPLY; index += 1) {
+      expect((await send(annaId, `Wiadomość ${index}`)).code).toBeUndefined();
     }
     expect((await conversation(annaId)).conversation?.isWaitingForReply).toBe(true);
-    expect((await send(annaId, "Cztery")).code).toBe("WAITING_FOR_REPLY");
+    expect((await send(annaId, "Jeszcze jedna")).code).toBe("WAITING_FOR_REPLY");
 
     await send(viewerId, "Hej!", annaCookie);
-    expect((await send(annaId, "Cztery")).code).toBeUndefined();
+    expect((await send(annaId, "Jeszcze jedna")).code).toBeUndefined();
 
     const bartekId = await createPlayer("Bartek", [clubId]);
     await t.db.friendship.create({ data: pairOfFriends(viewerId, bartekId) });
-    for (const body of ["Raz", "Dwa", "Trzy", "Cztery"]) {
-      expect((await send(bartekId, body)).code).toBeUndefined();
+    for (let index = 0; index <= MAX_MESSAGES_BEFORE_REPLY; index += 1) {
+      expect((await send(bartekId, `Wiadomość ${index}`)).code).toBeUndefined();
     }
   });
 

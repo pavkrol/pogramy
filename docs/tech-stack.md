@@ -38,6 +38,7 @@ packages/
 | Components | shadcn/ui (Base UI); `class-variance-authority` for component variants and `tw-animate-css` for open/close animations, both required by shadcn/ui                                                                                                |
 | Calendar   | `react-day-picker` — accessible keyboard date grid with the Polish locale, styled in `shared/ui/calendar.tsx`; Base UI has no date picker                                                                                                        |
 | Styling    | Tailwind CSS v4; theme generated from `packages/tokens/tokens.json` (design system), dark theme follows the system; Hanken Grotesk self-hosted (`@fontsource`)                                                                                   |
+| Long lists | `@tanstack/react-virtual` — renders only the visible messages of a conversation and keeps the position when older ones load above (D-081)                                                                                                        |
 | Forms      | React Hook Form + `@hookform/resolvers` (zod), schemas from `packages/validation`                                                                                                                                                                |
 | Hosting    | Cloudflare (static SPA)                                                                                                                                                                                                                          |
 

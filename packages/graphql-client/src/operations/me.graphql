@@ -4,6 +4,7 @@ query Me {
     onboardingCompleted
     hasNewInvitations
     hasScheduleUpdates
+    hasUnreadMessages
     profile {
       id
       displayName

@@ -1,5 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarClock, CalendarDays, LogOut, Mail, Search, UserRoundPlus } from "lucide-react";
+import {
+  CalendarClock,
+  CalendarDays,
+  LogOut,
+  Mail,
+  MessageSquareText,
+  Search,
+  UserRoundPlus,
+} from "lucide-react";
 
 import { Avatar } from "@/shared/components/avatar";
 import { NewDot } from "@/shared/components/new-dot";
@@ -8,11 +16,12 @@ import { Wordmark } from "@/shared/components/wordmark";
 import { cn } from "@/shared/lib/utils";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
-export type AppSection = "schedule" | "invitations" | "availability" | "search";
+export type AppSection = "schedule" | "invitations" | "messages" | "availability" | "search";
 
 const LINKS = [
   { id: "schedule", label: "Terminarz", icon: CalendarDays, to: "/" },
   { id: "invitations", label: "Zaproszenia", icon: Mail, to: "/invitations" },
+  { id: "messages", label: "Wiadomości", icon: MessageSquareText, to: "/messages" },
   { id: "availability", label: "Dostępność", icon: CalendarClock, to: "/availability" },
   { id: "search", label: "Szukam gracza", icon: Search, to: "/search" },
 ] as const;
@@ -26,6 +35,7 @@ interface SidebarProps {
   email: string;
   hasNewInvitations: boolean;
   hasScheduleUpdates: boolean;
+  hasUnreadMessages: boolean;
   onSignOut: () => void;
 }
 
@@ -35,6 +45,7 @@ export const Sidebar = ({
   email,
   hasNewInvitations,
   hasScheduleUpdates,
+  hasUnreadMessages,
   onSignOut,
 }: SidebarProps) => (
   <aside className="flex h-full w-58 shrink-0 flex-col gap-7 border-r border-border bg-nav px-3.5 pt-7 pb-4">
@@ -57,6 +68,9 @@ export const Sidebar = ({
           )}
           {id === "schedule" && hasScheduleUpdates && (
             <NewDot label="Zmiany w terminarzu" className="ml-auto" />
+          )}
+          {id === "messages" && hasUnreadMessages && (
+            <NewDot label="Nieprzeczytane wiadomości" className="ml-auto" />
           )}
         </Link>
       ))}
