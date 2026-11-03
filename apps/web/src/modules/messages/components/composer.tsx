@@ -33,12 +33,21 @@ export const Composer = ({ playerId, waitingNote }: ComposerProps) => {
   const bodyError = form.formState.errors.body;
   const isDisabled = waitingNote !== undefined;
 
-  const submit = form.handleSubmit(({ body }) =>
+  // The field empties at once, so text typed while sending stays; a failed message comes back.
+  const submit = form.handleSubmit(({ body }) => {
+    if (send.isPending) {
+      return;
+    }
+    form.setValue("body", "");
     send.mutate(body, {
-      onSuccess: () => form.reset(),
-      onError: (error) => applyFieldErrors(form, error),
-    }),
-  );
+      onError: (error) => {
+        if (!form.getValues("body")) {
+          form.setValue("body", body);
+        }
+        applyFieldErrors(form, error);
+      },
+    });
+  });
 
   return (
     <form className="flex flex-col gap-2" onSubmit={submit} noValidate>
@@ -64,7 +73,9 @@ export const Composer = ({ playerId, waitingNote }: ComposerProps) => {
             // Enter sends on desktop; phones keep Enter for a new line.
             if (isDesktop && event.key === "Enter" && !event.shiftKey) {
               event.preventDefault();
-              void submit();
+              if (form.getValues("body").trim()) {
+                void submit();
+              }
             }
           }}
           {...form.register("body")}
