@@ -1,6 +1,6 @@
 import { expo } from "@better-auth/expo";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@pogramy/validation";
-import { betterAuth } from "better-auth";
+import { APIError, betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { magicLink } from "better-auth/plugins";
 
@@ -107,14 +107,20 @@ export const createAuth = (env: Env, db: Db, email: EmailSender) => {
     databaseHooks: {
       session: {
         create: {
-          // SR-AUTH-11; the client gets a generic error.
+          // SR-AUTH-11; after the right credentials a suspended player learns why (D-087).
           before: async (session) => {
             const player = await db.player.findUnique({
               where: { id: session.userId },
               select: { suspendedAt: true, deletedAt: true },
             });
-            if (!player || player.suspendedAt || player.deletedAt) {
+            if (!player || player.deletedAt) {
               return false;
+            }
+            if (player.suspendedAt) {
+              throw new APIError("FORBIDDEN", {
+                code: "ACCOUNT_SUSPENDED",
+                message: "The account is suspended",
+              });
             }
             return { data: session };
           },

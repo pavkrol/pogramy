@@ -160,7 +160,7 @@ Full stack: `tech-stack.md`. The most important:
 - [ ] How friends differ from followed players beyond mutuality (e.g. list priority, notifications) — decide later.
 - [ ] Order of the available players list — decide later.
 - [ ] "Club players": order (no algorithm) and filters (D-025).
-- [ ] Admin panel: scope and form (proposal: `/admin` routes in `apps/web`, a role on the account) (D-018).
+- [x] Admin panel: scope and form — `/admin` in `apps/web`, desktop only, role on the account (D-087).
 - [ ] Account deletion: what happens to message content in conversations; grace period (D-019).
 - [ ] Player reports: categories; whether a suspended player sees the reason (D-020).
 - [ ] When the single rating reminder is sent (D-033).

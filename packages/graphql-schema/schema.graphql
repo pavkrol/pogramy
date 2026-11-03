@@ -128,10 +128,33 @@ enum ReportCategory {
   OTHER
 }
 
+"D-087: CONFIRMED — the player broke the rules; REJECTED — no violation."
 enum ReportStatus {
   OPEN
-  RESOLVED
+  CONFIRMED
   REJECTED
+}
+
+"Admin view of an account's state (D-087)."
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+"Audit log entries (D-087)."
+enum AdminActionType {
+  REPORT_CONFIRMED
+  REPORT_REJECTED
+  REPORT_CONVERSATION_VIEWED
+  PLAYER_SUSPENDED
+  PLAYER_RESTORED
+  CLUB_CREATED
+  CLUB_UPDATED
+  CLUB_HIDDEN
+  CLUB_SHOWN
+  ADMIN_GRANTED
+  ADMIN_REVOKED
 }
 
 "Notification types (D-052). RATING_REQUEST and MARKED_ABSENT cannot be turned off (D-053). Sign-in emails are not notifications."
@@ -189,6 +212,8 @@ enum ErrorCode {
   RATE_LIMITED
   "The invitation is no longer in a state that allows this action."
   INVALID_STATE
+  "A club with this name already exists in this city (ADM-01)."
+  DUPLICATE_CLUB
   "Team complete needs an accepted invitation for the same club and slot (D-040)."
   NO_ACCEPTED_INVITATION
   "The invite link is used, revoked or expired (D-014)."
@@ -313,6 +338,8 @@ type Me {
   hasScheduleUpdates: Boolean!
   "Every notification type that can be turned off, with its state; all on by default (D-052, D-053)."
   notificationSettings: [NotificationSetting!]!
+  "Admins only, null for players: what waits in the panel (the dot at „Admin”, D-087)."
+  adminAlerts: AdminAlerts
 }
 
 type Club {
@@ -503,29 +530,107 @@ type ClubSuggestion {
 type Report {
   id: ID!
   type: ReportType!
-  reporter: Player!
-  reported: Player!
+  reporter: AdminPlayer!
+  reported: AdminPlayer!
   "Set on every ABUSE report."
   category: ReportCategory
   body: String
   status: ReportStatus!
-  "Conversation the report came from; its copy at report time is attached (SEC-02)."
-  conversation: Conversation
+  "Messages in the attached copy of the conversation; the copy itself is `reportConversation` (D-087)."
+  conversationMessageCount: Int!
   "The disputed rating (GAME-13)."
   attendanceCheck: AttendanceCheck
+  adminNote: String
+  reporterMessage: String
+  resolvedBy: AdminPlayer
   createdAt: DateTime!
   resolvedAt: DateTime
 }
 
-"Admin view of an account."
+"A message from the copy of a conversation attached to a report (D-048)."
+type ReportMessage {
+  author: AdminPlayer!
+  "Null once the author's account is deleted."
+  body: String
+  createdAt: DateTime!
+}
+
+"Admin view of an account (D-087)."
 type AdminPlayer {
   id: ID!
-  email: String!
-  profile: Player!
+  "Null once the account is deleted."
+  email: String
+  displayName: String!
   role: Role!
+  status: AccountStatus!
+  clubs: [Club!]!
   suspendedAt: DateTime
-  deletedAt: DateTime
+  suspensionReason: ReportCategory
+  suspensionDetails: String
   createdAt: DateTime!
+  "Reports against this player, newest first."
+  reportsAgainst: [Report!]!
+  "How many times the account was suspended, from the audit log."
+  suspensionCount: Int!
+}
+
+"An admin and who made them one; null for the first admin, set in the database (D-087)."
+type Admin {
+  player: AdminPlayer!
+  grantedAt: DateTime
+  grantedBy: AdminPlayer
+}
+
+type AdminClub {
+  id: ID!
+  name: String!
+  city: String!
+  address: String
+  active: Boolean!
+  playerCount: Int!
+}
+
+"An audit log entry (D-087)."
+type AdminAction {
+  id: ID!
+  admin: AdminPlayer!
+  action: AdminActionType!
+  targetPlayer: AdminPlayer
+  targetReport: Report
+  targetClub: AdminClub
+  "The suspension reason (PLAYER_SUSPENDED)."
+  reason: ReportCategory
+  "The admin note (REPORT_CONFIRMED, REPORT_REJECTED, PLAYER_SUSPENDED from a report)."
+  note: String
+  "Changed club fields: name, city, address (CLUB_UPDATED)."
+  changedFields: [String!]!
+  createdAt: DateTime!
+}
+
+type AdminAlerts {
+  openReports: Int!
+  pendingClubSuggestions: Int!
+}
+
+"Admin lists are paged by 25; `total` counts every match (D-087)."
+type ReportPage {
+  items: [Report!]!
+  total: Int!
+}
+
+type AdminPlayerPage {
+  items: [AdminPlayer!]!
+  total: Int!
+}
+
+type AdminClubPage {
+  items: [AdminClub!]!
+  total: Int!
+}
+
+type AdminActionPage {
+  items: [AdminAction!]!
+  total: Int!
 }
 
 # ─── Queries ──────────────────────────────────────────────────────────────────
@@ -582,10 +687,20 @@ type Query {
 
   "Admin only (ADM-02)."
   clubSuggestions(status: ClubSuggestionStatus = PENDING): [ClubSuggestion!]!
+  "Admin only (ADM-03). Without status: every report. `search` matches the name or email of either player."
+  adminReports(status: ReportStatus, search: String, page: Int = 1): ReportPage!
   "Admin only (ADM-03)."
-  reports(status: ReportStatus = OPEN): [Report!]!
-  "Admin only (ADM-04, ADM-05)."
-  adminPlayer(id: ID!): AdminPlayer
+  adminReport(id: ID!): Report!
+  "Admin only (ADM-03). The copy of the conversation; every call is written to the audit log (SR-PRIV-14)."
+  reportConversation(id: ID!): [ReportMessage!]!
+  "Admin only (ADM-04, ADM-05). `search` matches the name or email."
+  adminPlayers(status: AccountStatus, search: String, page: Int = 1): AdminPlayerPage!
+  "Admin only (ADM-01)."
+  adminClubs(search: String, page: Int = 1): AdminClubPage!
+  "Admin only (ADM-06)."
+  admins: [Admin!]!
+  "Admin only (ADM-07), newest first. `search` matches the name or email of the admin or the player."
+  adminActions(search: String, page: Int = 1): AdminActionPage!
 }
 
 """
@@ -702,15 +817,22 @@ type Mutation {
 
   # Admin only
   "ADM-01."
-  createClub(input: ClubInput!): Club!
-  updateClub(id: ID!, input: ClubInput!, active: Boolean): Club!
+  createClub(input: ClubInput!): AdminClub!
+  updateClub(id: ID!, input: ClubInput!): AdminClub!
+  "ADM-01. Hidden clubs disappear from players' lists and keep their history (D-018)."
+  setClubActive(id: ID!, active: Boolean!): AdminClub!
   "ADM-02. With `accept`, creates the club from the suggestion (optionally edited)."
   resolveClubSuggestion(id: ID!, accept: Boolean!, club: ClubInput): ClubSuggestion!
-  "ADM-03. For NO_SHOW_DISPUTE, `voidNoShow` voids the disputed rating (D-032)."
-  resolveReport(id: ID!, status: ReportStatus!, voidNoShow: Boolean = false): Report!
-  "ADM-04. Suspension cancels the player's invitations (D-034, D-037)."
-  suspendPlayer(id: ID!): AdminPlayer!
+  "ADM-03. Open reports only; the reported player is not told (D-087)."
+  confirmReport(id: ID!, input: ReportDecisionInput!): Report!
+  rejectReport(id: ID!, input: ReportDecisionInput!): Report!
+  "ADM-04. Cancels the player's invitations, signs them out and emails the reason; from a report it confirms the report too (D-034, D-087)."
+  suspendPlayer(id: ID!, input: SuspendPlayerInput!): AdminPlayer!
+  "ADM-04. Cancelled invitations stay cancelled."
   restorePlayer(id: ID!): AdminPlayer!
+  "ADM-06. Never the viewer's own role, never the last admin (D-087)."
+  grantAdmin(playerId: ID!): Admin!
+  revokeAdmin(playerId: ID!): Boolean!
   "ADM-05."
   deletePlayer(id: ID!): Boolean!
 }
@@ -790,4 +912,20 @@ input ClubInput {
   name: String!
   city: String!
   address: String
+}
+
+"D-087: the note stays in the panel; the message goes to the reporter with the notifications module."
+input ReportDecisionInput {
+  adminNote: String!
+  reporterMessage: String
+}
+
+input SuspendPlayerInput {
+  reason: ReportCategory!
+  "Sent to the player; required for OTHER, at most 500 characters."
+  details: String
+  "Set when suspending from a report: the report is confirmed with the note and message below."
+  reportId: ID
+  adminNote: String
+  reporterMessage: String
 }

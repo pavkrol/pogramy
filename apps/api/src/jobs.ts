@@ -2,12 +2,19 @@ import { DAY_FIRST_MINUTE, DAY_LAST_MINUTE, WINDOW_STEP_MINUTES } from "@pogramy
 import type { FastifyBaseLogger } from "fastify";
 import { PgBoss } from "pg-boss";
 
+import { notifyAdminsOfReports } from "./admin/digest.js";
+import { deleteOldActions } from "./admin/log.js";
 import { deleteInactiveConversations } from "./conversations/service.js";
 import type { Db } from "./db.js";
+import type { EmailSender } from "./email/email.js";
 import { expireInvitations } from "./invitations/service.js";
 
 export const EXPIRE_INVITATIONS = "expire-invitations";
 export const DELETE_INACTIVE_CONVERSATIONS = "delete-inactive-conversations";
+export const DELETE_OLD_ADMIN_ACTIONS = "delete-old-admin-actions";
+export const NOTIFY_ADMINS_OF_REPORTS = "notify-admins-of-reports";
+// D-087: at most one email an hour about new reports.
+export const HOURLY_CRON = "0 * * * *";
 // D-081: daily, at night (Warsaw).
 export const RETENTION_CRON = "0 4 * * *";
 
@@ -20,7 +27,13 @@ const stepMinutes = Array.from(
 export const SLOT_STARTS_CRON = `${stepMinutes.join(",")} ${DAY_FIRST_MINUTE / 60}-${DAY_LAST_MINUTE / 60 - 1} * * *`;
 
 // D-080: background jobs run in the API process; pg-boss keeps its own schema in the same database.
-export const startJobs = async (databaseUrl: string, db: Db, log: FastifyBaseLogger) => {
+export const startJobs = async (
+  databaseUrl: string,
+  db: Db,
+  log: FastifyBaseLogger,
+  email: EmailSender,
+  webUrl: string,
+) => {
   const boss = new PgBoss({ connectionString: databaseUrl, max: 2 });
   boss.on("error", (error) => log.error(error, "background jobs failed"));
   await boss.start();
@@ -43,6 +56,26 @@ export const startJobs = async (databaseUrl: string, db: Db, log: FastifyBaseLog
   await boss.work(DELETE_INACTIVE_CONVERSATIONS, { pollingIntervalSeconds: 30 }, async () => {
     const count = await deleteInactiveConversations(db);
     log.info({ count }, "inactive conversations deleted");
+  });
+
+  await boss.createQueue(DELETE_OLD_ADMIN_ACTIONS);
+  await boss.schedule(DELETE_OLD_ADMIN_ACTIONS, RETENTION_CRON, null, {
+    tz: "Europe/Warsaw",
+    missed: "once",
+  });
+  await boss.work(DELETE_OLD_ADMIN_ACTIONS, { pollingIntervalSeconds: 30 }, async () => {
+    const count = await deleteOldActions(db);
+    log.info({ count }, "old admin actions deleted");
+  });
+
+  await boss.createQueue(NOTIFY_ADMINS_OF_REPORTS);
+  await boss.schedule(NOTIFY_ADMINS_OF_REPORTS, HOURLY_CRON, null, {
+    tz: "Europe/Warsaw",
+    missed: "once",
+  });
+  await boss.work(NOTIFY_ADMINS_OF_REPORTS, { pollingIntervalSeconds: 30 }, async () => {
+    const count = await notifyAdminsOfReports(db, email, webUrl);
+    log.info({ count }, "admins notified of new reports");
   });
 
   return () => boss.stop({ graceful: true });

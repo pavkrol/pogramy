@@ -2,6 +2,7 @@ import { config } from "dotenv";
 
 import { buildApp } from "./app.js";
 import { createDb } from "./db.js";
+import { createEmailSender } from "./email/email.js";
 import { parseEnv } from "./env.js";
 import { startJobs } from "./jobs.js";
 
@@ -10,7 +11,13 @@ config({ quiet: true });
 const env = parseEnv();
 const db = createDb(env.DATABASE_URL);
 const app = await buildApp(env, db);
-const stopJobs = await startJobs(env.DATABASE_URL, db, app.log);
+const stopJobs = await startJobs(
+  env.DATABASE_URL,
+  db,
+  app.log,
+  createEmailSender(env, app.log),
+  env.WEB_URL,
+);
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {

@@ -45,6 +45,7 @@ erDiagram
     Player ||--o{ Report : "is reported"
     Report }o--o| Conversation : "from conversation"
     Report }o--o| AttendanceCheck : "no-show dispute"
+    Player ||--o{ AdminAction : "performs (admin)"
 
     Player {
         uuid id PK
@@ -62,6 +63,8 @@ erDiagram
         enum[] disabledNotificationTypes "D-052"
         datetime onboardedAt "optional, D-024"
         datetime suspendedAt "optional, D-020"
+        enum suspensionReason "optional, report categories, D-087"
+        string suspensionDetails "optional, required for other"
         datetime deletedAt "optional, anonymised D-019"
         datetime createdAt
     }
@@ -170,9 +173,21 @@ erDiagram
         enum type "abuse | noShowDispute"
         enum category "harassment | spam | fakeAccount | other, abuse only, D-086"
         string body "optional, at most 500 characters, required for other"
-        enum status "open | resolved | rejected"
+        enum status "open | confirmed | rejected, D-087"
+        string adminNote "required when closed, D-087"
+        string reporterMessage "optional, for the reporter's notification"
         datetime createdAt
         datetime resolvedAt "optional"
+    }
+    AdminAction {
+        uuid id PK
+        uuid adminId FK
+        enum action "e.g. playerSuspended, reportResolved, conversationCopyViewed"
+        uuid targetPlayerId "optional"
+        uuid targetReportId "optional"
+        uuid targetClubId "optional"
+        json details "optional, e.g. the suspension reason"
+        datetime createdAt
     }
 ```
 
@@ -231,9 +246,10 @@ A player matches a search for a slot and a club when they declared that club (or
 
 ### Safety
 
-| Entity   | What it is                                           | Cardinality and rules                                                                                                                                                                                                                                                                |
-| -------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Report` | A player report or a no-show dispute (D-020, D-032). | Submitted by 1 player, about 1 player. Optionally points to a conversation (report from a conversation, `conversationId`) or a rating (`noShowDispute`). A report from a conversation stores a copy of it at the time of the report; deleted 12 months after it is resolved (D-048). |
+| Entity        | What it is                                           | Cardinality and rules                                                                                                                                                                                                                                                                |
+| ------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Report`      | A player report or a no-show dispute (D-020, D-032). | Submitted by 1 player, about 1 player. Optionally points to a conversation (report from a conversation, `conversationId`) or a rating (`noShowDispute`). A report from a conversation stores a copy of it at the time of the report; deleted 12 months after it is resolved (D-048). |
+| `AdminAction` | An entry of the audit log (D-087).                   | Written by 1 admin in the same transaction as the action; points to the player, report or club it concerns. Append-only; deleted after 2 years.                                                                                                                                      |
 
 ## Derived values (not stored)
 

@@ -38,7 +38,8 @@ export const buildApp = async (
     trustProxy: (_address: string, hop: number) => hop < env.TRUST_PROXY_HOPS,
   });
 
-  const auth = createAuth(env, db, options.email ?? createEmailSender(env, app.log));
+  const email = options.email ?? createEmailSender(env, app.log);
+  const auth = createAuth(env, db, email);
 
   await app.register(cors, {
     origin: [env.WEB_URL], // SR-API-05
@@ -74,7 +75,7 @@ export const buildApp = async (
       // A surviving session of a suspended or deleted player counts as signed out (SR-AUTH-11).
       const active = player && !player.suspendedAt && !player.deletedAt;
       const viewerId = active ? player.id : null;
-      return { db, viewerId, loaders: createLoaders(db, viewerId) };
+      return { db, viewerId, loaders: createLoaders(db, viewerId), email, log: request.log };
     },
   });
 

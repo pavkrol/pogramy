@@ -29,6 +29,10 @@ const config: CodegenConfig = {
           Referral: "../../generated/prisma/client.js#Referral",
           ClubSuggestion: "../../generated/prisma/client.js#ClubSuggestion",
           Report: "../../generated/prisma/client.js#Report",
+          ReportMessage: "../../admin/reports.js#ReportMessageView",
+          AdminClub: "../../generated/prisma/client.js#Club",
+          AdminAction: "../../generated/prisma/client.js#AdminAction",
+          Admin: "../../admin/players.js#AdminView",
         },
         // Implemented in apps/api/src/graphql/scalars.ts.
         scalars: {

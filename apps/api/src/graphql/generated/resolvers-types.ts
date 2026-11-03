@@ -1,6 +1,8 @@
 import type { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
-import type { Player as PlayerModel, Club as ClubModel, RecurringWindow as RecurringWindowModel, OneOffWindow as OneOffWindowModel, Invitation as InvitationModel, Message as MessageModel, AttendanceCheck as AttendanceCheckModel, FriendRequest as FriendRequestModel, Referral as ReferralModel, ClubSuggestion as ClubSuggestionModel, Report as ReportModel } from '../../generated/prisma/client.js';
+import type { Player as PlayerModel, Club as ClubModel, RecurringWindow as RecurringWindowModel, OneOffWindow as OneOffWindowModel, Invitation as InvitationModel, Message as MessageModel, AttendanceCheck as AttendanceCheckModel, FriendRequest as FriendRequestModel, Referral as ReferralModel, ClubSuggestion as ClubSuggestionModel, Report as ReportModel, AdminAction as AdminActionModel } from '../../generated/prisma/client.js';
 import type { ConversationView as ConversationViewModel } from '../../conversations/service.js';
+import type { ReportMessageView as ReportMessageViewModel } from '../../admin/reports.js';
+import type { AdminView as AdminViewModel } from '../../admin/players.js';
 import type { GraphQLContext } from '../context.js';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
@@ -18,16 +20,104 @@ export type Scalars = {
   LocalTime: { input: number; output: number; }
 };
 
-/** Admin view of an account. */
+/** Admin view of an account's state (D-087). */
+export type AccountStatus =
+  | 'ACTIVE'
+  | 'DELETED'
+  | 'SUSPENDED';
+
+/** An admin and who made them one; null for the first admin, set in the database (D-087). */
+export type Admin = {
+  __typename?: 'Admin';
+  grantedAt?: Maybe<Scalars['DateTime']['output']>;
+  grantedBy?: Maybe<AdminPlayer>;
+  player: AdminPlayer;
+};
+
+/** An audit log entry (D-087). */
+export type AdminAction = {
+  __typename?: 'AdminAction';
+  action: AdminActionType;
+  admin: AdminPlayer;
+  /** Changed club fields: name, city, address (CLUB_UPDATED). */
+  changedFields: Array<Scalars['String']['output']>;
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  /** The admin note (REPORT_CONFIRMED, REPORT_REJECTED, PLAYER_SUSPENDED from a report). */
+  note?: Maybe<Scalars['String']['output']>;
+  /** The suspension reason (PLAYER_SUSPENDED). */
+  reason?: Maybe<ReportCategory>;
+  targetClub?: Maybe<AdminClub>;
+  targetPlayer?: Maybe<AdminPlayer>;
+  targetReport?: Maybe<Report>;
+};
+
+export type AdminActionPage = {
+  __typename?: 'AdminActionPage';
+  items: Array<AdminAction>;
+  total: Scalars['Int']['output'];
+};
+
+/** Audit log entries (D-087). */
+export type AdminActionType =
+  | 'ADMIN_GRANTED'
+  | 'ADMIN_REVOKED'
+  | 'CLUB_CREATED'
+  | 'CLUB_HIDDEN'
+  | 'CLUB_SHOWN'
+  | 'CLUB_UPDATED'
+  | 'PLAYER_RESTORED'
+  | 'PLAYER_SUSPENDED'
+  | 'REPORT_CONFIRMED'
+  | 'REPORT_CONVERSATION_VIEWED'
+  | 'REPORT_REJECTED';
+
+export type AdminAlerts = {
+  __typename?: 'AdminAlerts';
+  openReports: Scalars['Int']['output'];
+  pendingClubSuggestions: Scalars['Int']['output'];
+};
+
+export type AdminClub = {
+  __typename?: 'AdminClub';
+  active: Scalars['Boolean']['output'];
+  address?: Maybe<Scalars['String']['output']>;
+  city: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  playerCount: Scalars['Int']['output'];
+};
+
+export type AdminClubPage = {
+  __typename?: 'AdminClubPage';
+  items: Array<AdminClub>;
+  total: Scalars['Int']['output'];
+};
+
+/** Admin view of an account (D-087). */
 export type AdminPlayer = {
   __typename?: 'AdminPlayer';
+  clubs: Array<Club>;
   createdAt: Scalars['DateTime']['output'];
-  deletedAt?: Maybe<Scalars['DateTime']['output']>;
-  email: Scalars['String']['output'];
+  displayName: Scalars['String']['output'];
+  /** Null once the account is deleted. */
+  email?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
-  profile: Player;
+  /** Reports against this player, newest first. */
+  reportsAgainst: Array<Report>;
   role: Role;
+  status: AccountStatus;
   suspendedAt?: Maybe<Scalars['DateTime']['output']>;
+  /** How many times the account was suspended, from the audit log. */
+  suspensionCount: Scalars['Int']['output'];
+  suspensionDetails?: Maybe<Scalars['String']['output']>;
+  suspensionReason?: Maybe<ReportCategory>;
+};
+
+export type AdminPlayerPage = {
+  __typename?: 'AdminPlayerPage';
+  items: Array<AdminPlayer>;
+  total: Scalars['Int']['output'];
 };
 
 /** A rating the viewer gives. Only the rater ever sees an individual rating (D-031). */
@@ -218,6 +308,8 @@ export type ErrorCode =
    * is not revealed (D-046).
    */
   | 'BLOCKED'
+  /** A club with this name already exists in this city (ADM-01). */
+  | 'DUPLICATE_CLUB'
   /** The inviter already has a pending invitation to this player for an overlapping slot. */
   | 'DUPLICATE_INVITATION'
   | 'FORBIDDEN'
@@ -359,6 +451,8 @@ export type LevelMatchSummary = {
 /** The signed-in player, including private fields. */
 export type Me = {
   __typename?: 'Me';
+  /** Admins only, null for players: what waits in the panel (the dot at „Admin”, D-087). */
+  adminAlerts?: Maybe<AdminAlerts>;
   availability: Availability;
   email: Scalars['String']['output'];
   emailVerified: Scalars['Boolean']['output'];
@@ -405,8 +499,10 @@ export type Mutation = {
   completeOnboarding: Me;
   /** GAME-07. Cancels the inviter's pending invitations for the same club and identical slot as the given accepted invitation (D-040). Returns the cancelled invitations. */
   completeTeam: Array<Invitation>;
+  /** ADM-03. Open reports only; the reported player is not told (D-087). */
+  confirmReport: Report;
   /** ADM-01. */
-  createClub: Club;
+  createClub: AdminClub;
   /** REF-01. */
   createReferral: Referral;
   /** GAME-05. */
@@ -423,6 +519,8 @@ export type Mutation = {
   disputeNoShow: Scalars['Boolean']['output'];
   /** REL-04. */
   follow: Player;
+  /** ADM-06. Never the viewer's own role, never the last admin (D-087). */
+  grantAdmin: Admin;
   /** MSG-02. The viewer opened the conversation. */
   markConversationRead: Scalars['Boolean']['output'];
   /** The viewer saw these changes; invitations where the viewer is not the party to notify are ignored (D-078, D-079). */
@@ -435,6 +533,7 @@ export type Mutation = {
   rateInviter: AttendanceCheck;
   /** ACC-07. */
   registerPushDevice: Scalars['Boolean']['output'];
+  rejectReport: Report;
   /** REL-03. */
   removeFriend: Scalars['Boolean']['output'];
   /** SEC-02. Stored for the admin; from a conversation with a copy of it (D-086). */
@@ -443,12 +542,12 @@ export type Mutation = {
   rescheduleInvitation: Invitation;
   /** ADM-02. With `accept`, creates the club from the suggestion (optionally edited). */
   resolveClubSuggestion: ClubSuggestion;
-  /** ADM-03. For NO_SHOW_DISPUTE, `voidNoShow` voids the disputed rating (D-032). */
-  resolveReport: Report;
   /** REL-02. */
   respondToFriendRequest: FriendRequest;
+  /** ADM-04. Cancelled invitations stay cancelled. */
   restorePlayer: AdminPlayer;
   resumeAvailability: Availability;
+  revokeAdmin: Scalars['Boolean']['output'];
   /** REF-02. */
   revokeReferral: Referral;
   /** AVL-04. A window on one day, today or later; with replaceWindowId that window is replaced. Overlaps are merged (D-068). */
@@ -464,19 +563,21 @@ export type Mutation = {
   sendInvitation: Invitation;
   /** MSG-01, MSG-02. Creates the conversation with the first message (D-081). */
   sendMessage: Message;
+  /** ADM-01. Hidden clubs disappear from players' lists and keep their history (D-018). */
+  setClubActive: AdminClub;
   /** AVL-01. Replaces the declared clubs: 1–10 active clubs (D-064). */
   setMyClubs: Availability;
   /** ACC-08. Applies to push and the email fallback (D-052). RATING_REQUEST and MARKED_ABSENT fail with VALIDATION_FAILED (D-053). */
   setNotificationEnabled: Array<NotificationSetting>;
   /** AVL-02. */
   suggestClub: ClubSuggestion;
-  /** ADM-04. Suspension cancels the player's invitations (D-034, D-037). */
+  /** ADM-04. Cancels the player's invitations, signs them out and emails the reason; from a report it confirms the report too (D-034, D-087). */
   suspendPlayer: AdminPlayer;
   /** SEC-01. Removes only the block; relationships and invitations stay as they are (D-086). */
   unblock: Player;
   unfollow: Player;
   unregisterPushDevice: Scalars['Boolean']['output'];
-  updateClub: Club;
+  updateClub: AdminClub;
   /** PRO-02. */
   updateProfile: Me;
 };
@@ -518,6 +619,12 @@ export type MutationCompleteTeamArgs = {
 };
 
 
+export type MutationConfirmReportArgs = {
+  id: Scalars['ID']['input'];
+  input: ReportDecisionInput;
+};
+
+
 export type MutationCreateClubArgs = {
   input: ClubInput;
 };
@@ -550,6 +657,11 @@ export type MutationDisputeNoShowArgs = {
 
 
 export type MutationFollowArgs = {
+  playerId: Scalars['ID']['input'];
+};
+
+
+export type MutationGrantAdminArgs = {
   playerId: Scalars['ID']['input'];
 };
 
@@ -588,6 +700,12 @@ export type MutationRegisterPushDeviceArgs = {
 };
 
 
+export type MutationRejectReportArgs = {
+  id: Scalars['ID']['input'];
+  input: ReportDecisionInput;
+};
+
+
 export type MutationRemoveFriendArgs = {
   playerId: Scalars['ID']['input'];
 };
@@ -611,13 +729,6 @@ export type MutationResolveClubSuggestionArgs = {
 };
 
 
-export type MutationResolveReportArgs = {
-  id: Scalars['ID']['input'];
-  status: ReportStatus;
-  voidNoShow?: InputMaybe<Scalars['Boolean']['input']>;
-};
-
-
 export type MutationRespondToFriendRequestArgs = {
   accept: Scalars['Boolean']['input'];
   id: Scalars['ID']['input'];
@@ -626,6 +737,11 @@ export type MutationRespondToFriendRequestArgs = {
 
 export type MutationRestorePlayerArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationRevokeAdminArgs = {
+  playerId: Scalars['ID']['input'];
 };
 
 
@@ -660,6 +776,12 @@ export type MutationSendMessageArgs = {
 };
 
 
+export type MutationSetClubActiveArgs = {
+  active: Scalars['Boolean']['input'];
+  id: Scalars['ID']['input'];
+};
+
+
 export type MutationSetMyClubsArgs = {
   clubIds: Array<Scalars['ID']['input']>;
 };
@@ -678,6 +800,7 @@ export type MutationSuggestClubArgs = {
 
 export type MutationSuspendPlayerArgs = {
   id: Scalars['ID']['input'];
+  input: SuspendPlayerInput;
 };
 
 
@@ -697,7 +820,6 @@ export type MutationUnregisterPushDeviceArgs = {
 
 
 export type MutationUpdateClubArgs = {
-  active?: InputMaybe<Scalars['Boolean']['input']>;
   id: Scalars['ID']['input'];
   input: ClubInput;
 };
@@ -792,8 +914,18 @@ export type PreferredSide =
 
 export type Query = {
   __typename?: 'Query';
-  /** Admin only (ADM-04, ADM-05). */
-  adminPlayer?: Maybe<AdminPlayer>;
+  /** Admin only (ADM-07), newest first. `search` matches the name or email of the admin or the player. */
+  adminActions: AdminActionPage;
+  /** Admin only (ADM-01). */
+  adminClubs: AdminClubPage;
+  /** Admin only (ADM-04, ADM-05). `search` matches the name or email. */
+  adminPlayers: AdminPlayerPage;
+  /** Admin only (ADM-03). */
+  adminReport: Report;
+  /** Admin only (ADM-03). Without status: every report. `search` matches the name or email of either player. */
+  adminReports: ReportPage;
+  /** Admin only (ADM-06). */
+  admins: Array<Admin>;
   /**
    * Players free for the whole slot (or at any time of the day without hours) at the viewer's clubs,
    * plus free friends and followed players from any club; with clubIds only players of those clubs,
@@ -831,15 +963,41 @@ export type Query = {
   player?: Maybe<Player>;
   /** Preview of an invite link before sign-up or when signed in (REF-03, REF-04). Public. */
   referral: ReferralPreview;
-  /** Admin only (ADM-03). */
-  reports: Array<Report>;
+  /** Admin only (ADM-03). The copy of the conversation; every call is written to the audit log (SR-PRIV-14). */
+  reportConversation: Array<ReportMessage>;
   /** Today screen (GAME-09). */
   today: Today;
 };
 
 
-export type QueryAdminPlayerArgs = {
+export type QueryAdminActionsArgs = {
+  page?: InputMaybe<Scalars['Int']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryAdminClubsArgs = {
+  page?: InputMaybe<Scalars['Int']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryAdminPlayersArgs = {
+  page?: InputMaybe<Scalars['Int']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<AccountStatus>;
+};
+
+
+export type QueryAdminReportArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type QueryAdminReportsArgs = {
+  page?: InputMaybe<Scalars['Int']['input']>;
+  search?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<ReportStatus>;
 };
 
 
@@ -903,8 +1061,8 @@ export type QueryReferralArgs = {
 };
 
 
-export type QueryReportsArgs = {
-  status?: InputMaybe<ReportStatus>;
+export type QueryReportConversationArgs = {
+  id: Scalars['ID']['input'];
 };
 
 export type RecurringWindow = {
@@ -949,18 +1107,21 @@ export type Relationship =
 
 export type Report = {
   __typename?: 'Report';
+  adminNote?: Maybe<Scalars['String']['output']>;
   /** The disputed rating (GAME-13). */
   attendanceCheck?: Maybe<AttendanceCheck>;
   body?: Maybe<Scalars['String']['output']>;
   /** Set on every ABUSE report. */
   category?: Maybe<ReportCategory>;
-  /** Conversation the report came from; its copy at report time is attached (SEC-02). */
-  conversation?: Maybe<Conversation>;
+  /** Messages in the attached copy of the conversation; the copy itself is `reportConversation` (D-087). */
+  conversationMessageCount: Scalars['Int']['output'];
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['ID']['output'];
-  reported: Player;
-  reporter: Player;
+  reported: AdminPlayer;
+  reporter: AdminPlayer;
+  reporterMessage?: Maybe<Scalars['String']['output']>;
   resolvedAt?: Maybe<Scalars['DateTime']['output']>;
+  resolvedBy?: Maybe<AdminPlayer>;
   status: ReportStatus;
   type: ReportType;
 };
@@ -972,6 +1133,28 @@ export type ReportCategory =
   | 'OTHER'
   | 'SPAM';
 
+/** D-087: the note stays in the panel; the message goes to the reporter with the notifications module. */
+export type ReportDecisionInput = {
+  adminNote: Scalars['String']['input'];
+  reporterMessage?: InputMaybe<Scalars['String']['input']>;
+};
+
+/** A message from the copy of a conversation attached to a report (D-048). */
+export type ReportMessage = {
+  __typename?: 'ReportMessage';
+  author: AdminPlayer;
+  /** Null once the author's account is deleted. */
+  body?: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['DateTime']['output'];
+};
+
+/** Admin lists are paged by 25; `total` counts every match (D-087). */
+export type ReportPage = {
+  __typename?: 'ReportPage';
+  items: Array<Report>;
+  total: Scalars['Int']['output'];
+};
+
 export type ReportPlayerInput = {
   /** At most 500 characters; required for OTHER (D-086). */
   body?: InputMaybe<Scalars['String']['input']>;
@@ -981,10 +1164,11 @@ export type ReportPlayerInput = {
   playerId: Scalars['ID']['input'];
 };
 
+/** D-087: CONFIRMED — the player broke the rules; REJECTED — no violation. */
 export type ReportStatus =
+  | 'CONFIRMED'
   | 'OPEN'
-  | 'REJECTED'
-  | 'RESOLVED';
+  | 'REJECTED';
 
 export type ReportType =
   | 'ABUSE'
@@ -1030,6 +1214,16 @@ export type SendInvitationInput = {
 export type SuggestClubInput = {
   city: Scalars['String']['input'];
   name: Scalars['String']['input'];
+};
+
+export type SuspendPlayerInput = {
+  adminNote?: InputMaybe<Scalars['String']['input']>;
+  /** Sent to the player; required for OTHER, at most 500 characters. */
+  details?: InputMaybe<Scalars['String']['input']>;
+  reason: ReportCategory;
+  /** Set when suspending from a report: the report is confirmed with the note and message below. */
+  reportId?: InputMaybe<Scalars['ID']['input']>;
+  reporterMessage?: InputMaybe<Scalars['String']['input']>;
 };
 
 /** The Today screen (GAME-09). */
@@ -1147,7 +1341,16 @@ export type ResolversUnionTypes<_RefType extends Record<string, unknown>> = {
 
 /** Mapping between all available schema types and the resolvers types */
 export type ResolversTypes = {
+  AccountStatus: AccountStatus;
+  Admin: ResolverTypeWrapper<AdminViewModel>;
+  AdminAction: ResolverTypeWrapper<AdminActionModel>;
+  AdminActionPage: ResolverTypeWrapper<Omit<AdminActionPage, 'items'> & { items: Array<ResolversTypes['AdminAction']> }>;
+  AdminActionType: AdminActionType;
+  AdminAlerts: ResolverTypeWrapper<AdminAlerts>;
+  AdminClub: ResolverTypeWrapper<ClubModel>;
+  AdminClubPage: ResolverTypeWrapper<Omit<AdminClubPage, 'items'> & { items: Array<ResolversTypes['AdminClub']> }>;
   AdminPlayer: ResolverTypeWrapper<PlayerModel>;
+  AdminPlayerPage: ResolverTypeWrapper<Omit<AdminPlayerPage, 'items'> & { items: Array<ResolversTypes['AdminPlayer']> }>;
   AttendanceCheck: ResolverTypeWrapper<AttendanceCheckModel>;
   AttendanceCheckKind: AttendanceCheckKind;
   AttendanceCheckStatus: AttendanceCheckStatus;
@@ -1203,6 +1406,9 @@ export type ResolversTypes = {
   Relationship: Relationship;
   Report: ResolverTypeWrapper<ReportModel>;
   ReportCategory: ReportCategory;
+  ReportDecisionInput: ReportDecisionInput;
+  ReportMessage: ResolverTypeWrapper<ReportMessageViewModel>;
+  ReportPage: ResolverTypeWrapper<Omit<ReportPage, 'items'> & { items: Array<ResolversTypes['Report']> }>;
   ReportPlayerInput: ReportPlayerInput;
   ReportStatus: ReportStatus;
   ReportType: ReportType;
@@ -1213,6 +1419,7 @@ export type ResolversTypes = {
   SendInvitationInput: SendInvitationInput;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   SuggestClubInput: SuggestClubInput;
+  SuspendPlayerInput: SuspendPlayerInput;
   Today: ResolverTypeWrapper<Omit<Today, 'arrangedGames' | 'awaitingMyResponse' | 'awaitingTheirResponse' | 'pendingRatings'> & { arrangedGames: Array<ResolversTypes['Invitation']>, awaitingMyResponse: Array<ResolversTypes['Invitation']>, awaitingTheirResponse: Array<ResolversTypes['Invitation']>, pendingRatings: Array<ResolversTypes['AttendanceCheck']> }>;
   TournamentExperience: TournamentExperience;
   UpdateProfileInput: UpdateProfileInput;
@@ -1221,7 +1428,14 @@ export type ResolversTypes = {
 
 /** Mapping between all available schema types and the resolvers parents */
 export type ResolversParentTypes = {
+  Admin: AdminViewModel;
+  AdminAction: AdminActionModel;
+  AdminActionPage: Omit<AdminActionPage, 'items'> & { items: Array<ResolversParentTypes['AdminAction']> };
+  AdminAlerts: AdminAlerts;
+  AdminClub: ClubModel;
+  AdminClubPage: Omit<AdminClubPage, 'items'> & { items: Array<ResolversParentTypes['AdminClub']> };
   AdminPlayer: PlayerModel;
+  AdminPlayerPage: Omit<AdminPlayerPage, 'items'> & { items: Array<ResolversParentTypes['AdminPlayer']> };
   AttendanceCheck: AttendanceCheckModel;
   AttendanceSummary: AttendanceSummary;
   Availability: Omit<Availability, 'clubs' | 'oneOffWindows' | 'recurringWindows'> & { clubs: Array<ResolversParentTypes['Club']>, oneOffWindows: Array<ResolversParentTypes['OneOffWindow']>, recurringWindows: Array<ResolversParentTypes['RecurringWindow']> };
@@ -1262,6 +1476,9 @@ export type ResolversParentTypes = {
   ReferralPreview: Omit<ReferralPreview, 'creator'> & { creator?: Maybe<ResolversParentTypes['Player']> };
   RegisterPushDeviceInput: RegisterPushDeviceInput;
   Report: ReportModel;
+  ReportDecisionInput: ReportDecisionInput;
+  ReportMessage: ReportMessageViewModel;
+  ReportPage: Omit<ReportPage, 'items'> & { items: Array<ResolversParentTypes['Report']> };
   ReportPlayerInput: ReportPlayerInput;
   RescheduleInvitationInput: RescheduleInvitationInput;
   SaveOneOffWindowInput: SaveOneOffWindowInput;
@@ -1269,19 +1486,73 @@ export type ResolversParentTypes = {
   SendInvitationInput: SendInvitationInput;
   String: Scalars['String']['output'];
   SuggestClubInput: SuggestClubInput;
+  SuspendPlayerInput: SuspendPlayerInput;
   Today: Omit<Today, 'arrangedGames' | 'awaitingMyResponse' | 'awaitingTheirResponse' | 'pendingRatings'> & { arrangedGames: Array<ResolversParentTypes['Invitation']>, awaitingMyResponse: Array<ResolversParentTypes['Invitation']>, awaitingTheirResponse: Array<ResolversParentTypes['Invitation']>, pendingRatings: Array<ResolversParentTypes['AttendanceCheck']> };
   UpdateProfileInput: UpdateProfileInput;
   WeeklyTime: WeeklyTime;
 };
 
-export type AdminPlayerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminPlayer'] = ResolversParentTypes['AdminPlayer']> = {
+export type AdminResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Admin'] = ResolversParentTypes['Admin']> = {
+  grantedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  grantedBy?: Resolver<Maybe<ResolversTypes['AdminPlayer']>, ParentType, ContextType>;
+  player?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType>;
+};
+
+export type AdminActionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminAction'] = ResolversParentTypes['AdminAction']> = {
+  action?: Resolver<ResolversTypes['AdminActionType'], ParentType, ContextType>;
+  admin?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType>;
+  changedFields?: Resolver<Array<ResolversTypes['String']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  deletedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
-  email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  profile?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+  note?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  reason?: Resolver<Maybe<ResolversTypes['ReportCategory']>, ParentType, ContextType>;
+  targetClub?: Resolver<Maybe<ResolversTypes['AdminClub']>, ParentType, ContextType>;
+  targetPlayer?: Resolver<Maybe<ResolversTypes['AdminPlayer']>, ParentType, ContextType>;
+  targetReport?: Resolver<Maybe<ResolversTypes['Report']>, ParentType, ContextType>;
+};
+
+export type AdminActionPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminActionPage'] = ResolversParentTypes['AdminActionPage']> = {
+  items?: Resolver<Array<ResolversTypes['AdminAction']>, ParentType, ContextType>;
+  total?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
+export type AdminAlertsResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminAlerts'] = ResolversParentTypes['AdminAlerts']> = {
+  openReports?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  pendingClubSuggestions?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
+export type AdminClubResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminClub'] = ResolversParentTypes['AdminClub']> = {
+  active?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  address?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  city?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  playerCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
+export type AdminClubPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminClubPage'] = ResolversParentTypes['AdminClubPage']> = {
+  items?: Resolver<Array<ResolversTypes['AdminClub']>, ParentType, ContextType>;
+  total?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
+export type AdminPlayerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminPlayer'] = ResolversParentTypes['AdminPlayer']> = {
+  clubs?: Resolver<Array<ResolversTypes['Club']>, ParentType, ContextType>;
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  email?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  reportsAgainst?: Resolver<Array<ResolversTypes['Report']>, ParentType, ContextType>;
   role?: Resolver<ResolversTypes['Role'], ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['AccountStatus'], ParentType, ContextType>;
   suspendedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  suspensionCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  suspensionDetails?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  suspensionReason?: Resolver<Maybe<ResolversTypes['ReportCategory']>, ParentType, ContextType>;
+};
+
+export type AdminPlayerPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminPlayerPage'] = ResolversParentTypes['AdminPlayerPage']> = {
+  items?: Resolver<Array<ResolversTypes['AdminPlayer']>, ParentType, ContextType>;
+  total?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 
 export type AttendanceCheckResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AttendanceCheck'] = ResolversParentTypes['AttendanceCheck']> = {
@@ -1431,6 +1702,7 @@ export interface LocalTimeScalarConfig extends GraphQLScalarTypeConfig<Resolvers
 }
 
 export type MeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Me'] = ResolversParentTypes['Me']> = {
+  adminAlerts?: Resolver<Maybe<ResolversTypes['AdminAlerts']>, ParentType, ContextType>;
   availability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType>;
   email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   emailVerified?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -1464,7 +1736,8 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   cancelInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationCancelInvitationArgs, 'id'>>;
   completeOnboarding?: Resolver<ResolversTypes['Me'], ParentType, ContextType, RequireFields<MutationCompleteOnboardingArgs, 'input'>>;
   completeTeam?: Resolver<Array<ResolversTypes['Invitation']>, ParentType, ContextType, RequireFields<MutationCompleteTeamArgs, 'acceptedInvitationId'>>;
-  createClub?: Resolver<ResolversTypes['Club'], ParentType, ContextType, RequireFields<MutationCreateClubArgs, 'input'>>;
+  confirmReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<MutationConfirmReportArgs, 'id' | 'input'>>;
+  createClub?: Resolver<ResolversTypes['AdminClub'], ParentType, ContextType, RequireFields<MutationCreateClubArgs, 'input'>>;
   createReferral?: Resolver<ResolversTypes['Referral'], ParentType, ContextType>;
   declineInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationDeclineInvitationArgs, 'id'>>;
   deleteAccount?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -1473,34 +1746,37 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   deleteRecurringWindows?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationDeleteRecurringWindowsArgs, 'ids'>>;
   disputeNoShow?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDisputeNoShowArgs, 'attendanceCheckId'>>;
   follow?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationFollowArgs, 'playerId'>>;
+  grantAdmin?: Resolver<ResolversTypes['Admin'], ParentType, ContextType, RequireFields<MutationGrantAdminArgs, 'playerId'>>;
   markConversationRead?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationMarkConversationReadArgs, 'playerId'>>;
   markInvitationsSeen?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationMarkInvitationsSeenArgs, 'ids'>>;
   pauseAvailability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationPauseAvailabilityArgs, 'declinePending' | 'until'>>;
   rateInvitee?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviteeArgs, 'attendanceCheckId' | 'attended'>>;
   rateInviter?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviterArgs, 'attendanceCheckId' | 'levelMatch'>>;
   registerPushDevice?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRegisterPushDeviceArgs, 'input'>>;
+  rejectReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<MutationRejectReportArgs, 'id' | 'input'>>;
   removeFriend?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRemoveFriendArgs, 'playerId'>>;
   reportPlayer?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationReportPlayerArgs, 'input'>>;
   rescheduleInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationRescheduleInvitationArgs, 'id' | 'input'>>;
   resolveClubSuggestion?: Resolver<ResolversTypes['ClubSuggestion'], ParentType, ContextType, RequireFields<MutationResolveClubSuggestionArgs, 'accept' | 'id'>>;
-  resolveReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<MutationResolveReportArgs, 'id' | 'status' | 'voidNoShow'>>;
   respondToFriendRequest?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationRespondToFriendRequestArgs, 'accept' | 'id'>>;
   restorePlayer?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType, RequireFields<MutationRestorePlayerArgs, 'id'>>;
   resumeAvailability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType>;
+  revokeAdmin?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRevokeAdminArgs, 'playerId'>>;
   revokeReferral?: Resolver<ResolversTypes['Referral'], ParentType, ContextType, RequireFields<MutationRevokeReferralArgs, 'id'>>;
   saveOneOffWindow?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationSaveOneOffWindowArgs, 'input'>>;
   saveRecurringWindows?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationSaveRecurringWindowsArgs, 'input'>>;
   sendFriendRequest?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationSendFriendRequestArgs, 'playerId'>>;
   sendInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationSendInvitationArgs, 'input'>>;
   sendMessage?: Resolver<ResolversTypes['Message'], ParentType, ContextType, RequireFields<MutationSendMessageArgs, 'body' | 'playerId'>>;
+  setClubActive?: Resolver<ResolversTypes['AdminClub'], ParentType, ContextType, RequireFields<MutationSetClubActiveArgs, 'active' | 'id'>>;
   setMyClubs?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationSetMyClubsArgs, 'clubIds'>>;
   setNotificationEnabled?: Resolver<Array<ResolversTypes['NotificationSetting']>, ParentType, ContextType, RequireFields<MutationSetNotificationEnabledArgs, 'enabled' | 'type'>>;
   suggestClub?: Resolver<ResolversTypes['ClubSuggestion'], ParentType, ContextType, RequireFields<MutationSuggestClubArgs, 'input'>>;
-  suspendPlayer?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType, RequireFields<MutationSuspendPlayerArgs, 'id'>>;
+  suspendPlayer?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType, RequireFields<MutationSuspendPlayerArgs, 'id' | 'input'>>;
   unblock?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationUnblockArgs, 'playerId'>>;
   unfollow?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationUnfollowArgs, 'playerId'>>;
   unregisterPushDevice?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnregisterPushDeviceArgs, 'expoPushToken'>>;
-  updateClub?: Resolver<ResolversTypes['Club'], ParentType, ContextType, RequireFields<MutationUpdateClubArgs, 'id' | 'input'>>;
+  updateClub?: Resolver<ResolversTypes['AdminClub'], ParentType, ContextType, RequireFields<MutationUpdateClubArgs, 'id' | 'input'>>;
   updateProfile?: Resolver<ResolversTypes['Me'], ParentType, ContextType, RequireFields<MutationUpdateProfileArgs, 'input'>>;
 };
 
@@ -1539,7 +1815,12 @@ export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends Res
 };
 
 export type QueryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
-  adminPlayer?: Resolver<Maybe<ResolversTypes['AdminPlayer']>, ParentType, ContextType, RequireFields<QueryAdminPlayerArgs, 'id'>>;
+  adminActions?: Resolver<ResolversTypes['AdminActionPage'], ParentType, ContextType, RequireFields<QueryAdminActionsArgs, 'page'>>;
+  adminClubs?: Resolver<ResolversTypes['AdminClubPage'], ParentType, ContextType, RequireFields<QueryAdminClubsArgs, 'page'>>;
+  adminPlayers?: Resolver<ResolversTypes['AdminPlayerPage'], ParentType, ContextType, RequireFields<QueryAdminPlayersArgs, 'page'>>;
+  adminReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<QueryAdminReportArgs, 'id'>>;
+  adminReports?: Resolver<ResolversTypes['ReportPage'], ParentType, ContextType, RequireFields<QueryAdminReportsArgs, 'page'>>;
+  admins?: Resolver<Array<ResolversTypes['Admin']>, ParentType, ContextType>;
   availablePlayers?: Resolver<Array<ResolversTypes['AvailablePlayer']>, ParentType, ContextType, RequireFields<QueryAvailablePlayersArgs, 'input'>>;
   clubPlayers?: Resolver<Array<ResolversTypes['ClubPlayer']>, ParentType, ContextType, RequireFields<QueryClubPlayersArgs, 'input'>>;
   clubSuggestions?: Resolver<Array<ResolversTypes['ClubSuggestion']>, ParentType, ContextType, RequireFields<QueryClubSuggestionsArgs, 'status'>>;
@@ -1553,7 +1834,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   me?: Resolver<ResolversTypes['Me'], ParentType, ContextType>;
   player?: Resolver<Maybe<ResolversTypes['Player']>, ParentType, ContextType, RequireFields<QueryPlayerArgs, 'id'>>;
   referral?: Resolver<ResolversTypes['ReferralPreview'], ParentType, ContextType, RequireFields<QueryReferralArgs, 'token'>>;
-  reports?: Resolver<Array<ResolversTypes['Report']>, ParentType, ContextType, RequireFields<QueryReportsArgs, 'status'>>;
+  reportConversation?: Resolver<Array<ResolversTypes['ReportMessage']>, ParentType, ContextType, RequireFields<QueryReportConversationArgs, 'id'>>;
   today?: Resolver<ResolversTypes['Today'], ParentType, ContextType>;
 };
 
@@ -1580,17 +1861,31 @@ export type ReferralPreviewResolvers<ContextType = GraphQLContext, ParentType ex
 };
 
 export type ReportResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Report'] = ResolversParentTypes['Report']> = {
+  adminNote?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   attendanceCheck?: Resolver<Maybe<ResolversTypes['AttendanceCheck']>, ParentType, ContextType>;
   body?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   category?: Resolver<Maybe<ResolversTypes['ReportCategory']>, ParentType, ContextType>;
-  conversation?: Resolver<Maybe<ResolversTypes['Conversation']>, ParentType, ContextType>;
+  conversationMessageCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  reported?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
-  reporter?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
+  reported?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType>;
+  reporter?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType>;
+  reporterMessage?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   resolvedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  resolvedBy?: Resolver<Maybe<ResolversTypes['AdminPlayer']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['ReportStatus'], ParentType, ContextType>;
   type?: Resolver<ResolversTypes['ReportType'], ParentType, ContextType>;
+};
+
+export type ReportMessageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ReportMessage'] = ResolversParentTypes['ReportMessage']> = {
+  author?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType>;
+  body?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+};
+
+export type ReportPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ReportPage'] = ResolversParentTypes['ReportPage']> = {
+  items?: Resolver<Array<ResolversTypes['Report']>, ParentType, ContextType>;
+  total?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 
 export type TodayResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Today'] = ResolversParentTypes['Today']> = {
@@ -1607,7 +1902,14 @@ export type WeeklyTimeResolvers<ContextType = GraphQLContext, ParentType extends
 };
 
 export type Resolvers<ContextType = GraphQLContext> = {
+  Admin?: AdminResolvers<ContextType>;
+  AdminAction?: AdminActionResolvers<ContextType>;
+  AdminActionPage?: AdminActionPageResolvers<ContextType>;
+  AdminAlerts?: AdminAlertsResolvers<ContextType>;
+  AdminClub?: AdminClubResolvers<ContextType>;
+  AdminClubPage?: AdminClubPageResolvers<ContextType>;
   AdminPlayer?: AdminPlayerResolvers<ContextType>;
+  AdminPlayerPage?: AdminPlayerPageResolvers<ContextType>;
   AttendanceCheck?: AttendanceCheckResolvers<ContextType>;
   AttendanceSummary?: AttendanceSummaryResolvers<ContextType>;
   Availability?: AvailabilityResolvers<ContextType>;
@@ -1640,6 +1942,8 @@ export type Resolvers<ContextType = GraphQLContext> = {
   Referral?: ReferralResolvers<ContextType>;
   ReferralPreview?: ReferralPreviewResolvers<ContextType>;
   Report?: ReportResolvers<ContextType>;
+  ReportMessage?: ReportMessageResolvers<ContextType>;
+  ReportPage?: ReportPageResolvers<ContextType>;
   Today?: TodayResolvers<ContextType>;
   WeeklyTime?: WeeklyTimeResolvers<ContextType>;
 };

@@ -1,4 +1,7 @@
+import type { FastifyBaseLogger } from "fastify";
+
 import type { Db } from "../db.js";
+import type { EmailSender } from "../email/email.js";
 import { DomainError } from "./errors.js";
 import type { Loaders } from "./loaders.js";
 
@@ -6,6 +9,8 @@ export interface GraphQLContext {
   db: Db;
   viewerId: string | null;
   loaders: Loaders;
+  email: EmailSender;
+  log: FastifyBaseLogger;
 }
 
 // requireSession already rejects private operations without a session; this narrows the type.

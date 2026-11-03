@@ -176,7 +176,9 @@ describe("sessions", () => {
     const cookie = sessionCookie(await signIn("gracz@example.com"));
     await t.db.player.updateMany({ data: { suspendedAt: new Date() } });
 
-    expect((await signIn("gracz@example.com")).statusCode).not.toBe(200);
+    const response = await signIn("gracz@example.com");
+    expect(response.statusCode).toBe(403);
+    expect(response.json<{ code: string }>().code).toBe("ACCOUNT_SUSPENDED");
     expect(await isSignedIn(t.app, cookie)).toBe(false);
   });
 

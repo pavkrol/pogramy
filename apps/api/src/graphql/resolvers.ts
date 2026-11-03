@@ -1,20 +1,44 @@
 import {
+  adminListSchema,
   availablePlayersSchema,
   cancelInvitationSchema,
   clubIdsSchema,
   clubPlayersSchema,
+  clubSchema,
   completeOnboardingSchema,
   freeTogetherSchema,
   invitationsFilterSchema,
+  reportDecisionSchema,
   reportPlayerSchema,
   saveOneOffWindowSchema,
   saveRecurringWindowsSchema,
   sendInvitationSchema,
   sendMessageSchema,
+  suspendPlayerSchema,
   windowIdsSchema,
 } from "@pogramy/validation";
 import { z } from "zod";
 
+import { createClub, listClubs, setClubActive, updateClub } from "../admin/clubs.js";
+import { suspensionEmail } from "../admin/emails.js";
+import { adminOnly } from "../admin/guard.js";
+import { detailsOf, listActions } from "../admin/log.js";
+import {
+  grantAdmin,
+  listAdmins,
+  listPlayers,
+  restorePlayer,
+  revokeAdmin,
+  statusOf,
+  suspendPlayer,
+} from "../admin/players.js";
+import {
+  decideReport,
+  getReport,
+  listReports,
+  reportConversation,
+  snapshotLength,
+} from "../admin/reports.js";
 import {
   deleteOneOffWindow,
   deleteRecurringWindows,
@@ -59,6 +83,9 @@ import { viewerIdOf } from "./context.js";
 import { parseInput } from "./errors.js";
 import type { Resolvers } from "./generated/resolvers-types.js";
 import { DateScalar, DateTimeScalar, LocalTimeScalar } from "./scalars.js";
+
+const idArgs = z.object({ id: z.uuid() });
+const playerIdArgs = z.object({ playerId: z.uuid() });
 
 // A foreign key always points at an existing row; null would mean a broken database.
 const requireLoaded = <T>(row: T | null): T => {
@@ -108,6 +135,23 @@ export const resolvers: Resolvers = {
         await context.loaders.relationsOfViewer(),
         parseInput(freeTogetherSchema, args),
       ),
+    adminReports: adminOnly((_adminId, args, { db }) =>
+      listReports(db, { ...parseInput(adminListSchema, args), status: args.status }),
+    ),
+    adminReport: adminOnly((_adminId, args, { db }) => getReport(db, parseInput(idArgs, args).id)),
+    reportConversation: adminOnly((adminId, args, { db }) =>
+      reportConversation(db, adminId, parseInput(idArgs, args).id),
+    ),
+    adminPlayers: adminOnly((_adminId, args, { db }) =>
+      listPlayers(db, { ...parseInput(adminListSchema, args), status: args.status }),
+    ),
+    adminClubs: adminOnly((_adminId, args, { db }) =>
+      listClubs(db, parseInput(adminListSchema, args)),
+    ),
+    admins: adminOnly((_adminId, _args, { db }) => listAdmins(db)),
+    adminActions: adminOnly((_adminId, args, { db }) =>
+      listActions(db, parseInput(adminListSchema, args)),
+    ),
     clubPlayers: async (_parent, { input }, context) =>
       clubPlayers(
         context.db,
@@ -199,6 +243,51 @@ export const resolvers: Resolvers = {
       ),
     reportPlayer: (_parent, { input }, context) =>
       reportPlayer(context.db, viewerIdOf(context), parseInput(reportPlayerSchema, input)),
+    confirmReport: adminOnly((adminId, args, { db }) =>
+      decideReport(
+        db,
+        adminId,
+        parseInput(idArgs, args).id,
+        "CONFIRMED",
+        parseInput(reportDecisionSchema, args.input),
+      ),
+    ),
+    rejectReport: adminOnly((adminId, args, { db }) =>
+      decideReport(
+        db,
+        adminId,
+        parseInput(idArgs, args).id,
+        "REJECTED",
+        parseInput(reportDecisionSchema, args.input),
+      ),
+    ),
+    suspendPlayer: adminOnly(async (adminId, args, { db, email, log }) => {
+      const input = parseInput(suspendPlayerSchema, args.input);
+      const player = await suspendPlayer(db, adminId, parseInput(idArgs, args).id, input);
+      // The suspension stands even if the email fails; the admin can still reach the player.
+      await email
+        .send(suspensionEmail(player.email, input.reason, input.details))
+        .catch((error: unknown) => log.error(error, "suspension email failed"));
+      return player;
+    }),
+    restorePlayer: adminOnly((adminId, args, { db }) =>
+      restorePlayer(db, adminId, parseInput(idArgs, args).id),
+    ),
+    grantAdmin: adminOnly((adminId, args, { db }) =>
+      grantAdmin(db, adminId, parseInput(playerIdArgs, args).playerId),
+    ),
+    revokeAdmin: adminOnly((adminId, args, { db }) =>
+      revokeAdmin(db, adminId, parseInput(playerIdArgs, args).playerId),
+    ),
+    createClub: adminOnly((adminId, args, { db }) =>
+      createClub(db, adminId, parseInput(clubSchema, args.input)),
+    ),
+    updateClub: adminOnly((adminId, args, { db }) =>
+      updateClub(db, adminId, parseInput(idArgs, args).id, parseInput(clubSchema, args.input)),
+    ),
+    setClubActive: adminOnly((adminId, args, { db }) =>
+      setClubActive(db, adminId, parseInput(idArgs, args).id, args.active),
+    ),
     deleteOneOffWindow: (_parent, args, context) =>
       deleteOneOffWindow(
         context.db,
@@ -214,6 +303,69 @@ export const resolvers: Resolvers = {
     hasNewInvitations: (me, _args, { db }) => hasNewInvitations(db, me.id),
     hasScheduleUpdates: (me, _args, { db }) => hasScheduleUpdates(db, me.id),
     hasUnreadMessages: (me, _args, { db }) => hasUnreadMessages(db, me.id),
+    adminAlerts: async (me, _args, { db }) =>
+      me.role === "ADMIN"
+        ? {
+            openReports: await db.report.count({ where: { status: "OPEN" } }),
+            pendingClubSuggestions: await db.clubSuggestion.count({ where: { status: "PENDING" } }),
+          }
+        : null,
+  },
+
+  Report: {
+    reporter: async (report, _args, { loaders }) =>
+      requireLoaded(await loaders.player.load(report.reporterId)),
+    reported: async (report, _args, { loaders }) =>
+      requireLoaded(await loaders.player.load(report.reportedId)),
+    resolvedBy: async (report, _args, { loaders }) =>
+      report.resolvedById ? loaders.player.load(report.resolvedById) : null,
+    conversationMessageCount: (report) => snapshotLength(report),
+  },
+
+  ReportMessage: {
+    author: async (message, _args, { loaders }) =>
+      requireLoaded(await loaders.player.load(message.authorId)),
+  },
+
+  AdminPlayer: {
+    email: (player) => (player.deletedAt ? null : player.email),
+    status: (player) => statusOf(player),
+    clubs: (player, _args, { loaders }) => loaders.clubs.load(player.id),
+    reportsAgainst: (player, _args, { db }) =>
+      db.report.findMany({ where: { reportedId: player.id }, orderBy: { createdAt: "desc" } }),
+    suspensionCount: (player, _args, { db }) =>
+      db.adminAction.count({ where: { action: "PLAYER_SUSPENDED", targetPlayerId: player.id } }),
+  },
+
+  Admin: {
+    grantedBy: (view, _args, { loaders }) =>
+      view.grantedById ? loaders.player.load(view.grantedById) : null,
+  },
+
+  AdminClub: {
+    playerCount: (club, _args, { db }) => db.playerClub.count({ where: { clubId: club.id } }),
+  },
+
+  AdminAction: {
+    admin: async (action, _args, { loaders }) =>
+      requireLoaded(await loaders.player.load(action.adminId)),
+    targetPlayer: (action, _args, { loaders }) =>
+      action.targetPlayerId ? loaders.player.load(action.targetPlayerId) : null,
+    targetReport: (action, _args, { db }) =>
+      action.targetReportId ? db.report.findUnique({ where: { id: action.targetReportId } }) : null,
+    targetClub: (action, _args, { loaders }) =>
+      action.targetClubId ? loaders.club.load(action.targetClubId) : null,
+    reason: (action) => {
+      const { reason } = detailsOf(action.details);
+      return reason === "HARASSMENT" ||
+        reason === "SPAM" ||
+        reason === "FAKE_ACCOUNT" ||
+        reason === "OTHER"
+        ? reason
+        : null;
+    },
+    note: (action) => detailsOf(action.details).note ?? null,
+    changedFields: (action) => detailsOf(action.details).changedFields ?? [],
   },
 
   RecurringWindow: {

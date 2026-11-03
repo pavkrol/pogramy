@@ -103,8 +103,23 @@ enum ReportCategory {
 
 enum ReportStatus {
   OPEN
-  RESOLVED
+  CONFIRMED
   REJECTED
+}
+
+/// Audit log entries (D-087).
+enum AdminActionType {
+  REPORT_CONFIRMED
+  REPORT_REJECTED
+  REPORT_CONVERSATION_VIEWED
+  PLAYER_SUSPENDED
+  PLAYER_RESTORED
+  CLUB_CREATED
+  CLUB_UPDATED
+  CLUB_HIDDEN
+  CLUB_SHOWN
+  ADMIN_GRANTED
+  ADMIN_REVOKED
 }
 
 /// Fixed list, provisional until the cancel screen is designed (D-050).
@@ -148,6 +163,9 @@ model Player {
   disabledNotificationTypes NotificationType[]    @default([]) @map("disabled_notification_types")
   onboardedAt               DateTime?             @map("onboarded_at") @db.Timestamptz(3)
   suspendedAt               DateTime?             @map("suspended_at") @db.Timestamptz(3)
+  /// Report categories; OTHER needs details, at most 500 characters (D-087; CHECK in SQL).
+  suspensionReason          ReportCategory?       @map("suspension_reason")
+  suspensionDetails         String?               @map("suspension_details")
   deletedAt                 DateTime?             @map("deleted_at") @db.Timestamptz(3)
   createdAt                 DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                 DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -178,8 +196,11 @@ model Player {
   conversationsAsHigh Conversation[] @relation("ConversationPlayerHigh")
   messages            Message[]
 
-  reportsSubmitted Report[] @relation("ReportReporter")
-  reportsReceived  Report[] @relation("ReportReported")
+  reportsSubmitted Report[]      @relation("ReportReporter")
+  reportsReceived  Report[]      @relation("ReportReported")
+  reportsResolved  Report[]      @relation("ReportResolvedBy")
+  adminActions     AdminAction[] @relation("AdminActionAdmin")
+  adminActionsOn   AdminAction[] @relation("AdminActionTargetPlayer")
 
   @@map("players")
 }
@@ -279,9 +300,10 @@ model Club {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  players     PlayerClub[]
-  invitations Invitation[]
-  suggestions ClubSuggestion[]
+  players      PlayerClub[]
+  invitations  Invitation[]
+  suggestions  ClubSuggestion[]
+  adminActions AdminAction[]
 
   @@unique([name, city])
   @@map("clubs")
@@ -537,26 +559,35 @@ model AttendanceCheck {
 
 /// Player report or no-show dispute (D-020, D-032).
 model Report {
-  id                   String       @id @default(uuid(7)) @db.Uuid
-  reporterId           String       @map("reporter_id") @db.Uuid
-  reportedId           String       @map("reported_id") @db.Uuid
+  id                   String          @id @default(uuid(7)) @db.Uuid
+  reporterId           String          @map("reporter_id") @db.Uuid
+  reportedId           String          @map("reported_id") @db.Uuid
   type                 ReportType
   /// Required for ABUSE; OTHER requires a body (D-086; CHECK in SQL).
   category             ReportCategory?
   /// At most 500 characters (CHECK in SQL).
   body                 String?
-  status               ReportStatus @default(OPEN)
+  status               ReportStatus    @default(OPEN)
   /// Report sent from a conversation (SEC-02).
-  conversationId       String?      @map("conversation_id") @db.Uuid
+  conversationId       String?         @map("conversation_id") @db.Uuid
   /// The disputed rating (NO_SHOW_DISPUTE).
-  attendanceCheckId    String?      @map("attendance_check_id") @db.Uuid
+  attendanceCheckId    String?         @map("attendance_check_id") @db.Uuid
   /// Copy of the conversation at report time, independent of message retention (D-048).
-  conversationSnapshot Json?        @map("conversation_snapshot")
-  createdAt            DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  resolvedAt           DateTime?    @map("resolved_at") @db.Timestamptz(3)
+  conversationSnapshot Json?           @map("conversation_snapshot")
+  /// Required once the report is closed, at most 1000 characters (D-087; CHECK in SQL).
+  adminNote            String?         @map("admin_note")
+  /// For the reporter's notification; without it a standard text (D-087).
+  reporterMessage      String?         @map("reporter_message")
+  resolvedById         String?         @map("resolved_by_id") @db.Uuid
+  /// The hourly email to admins counted this report (D-087).
+  adminsNotifiedAt     DateTime?       @map("admins_notified_at") @db.Timestamptz(3)
+  createdAt            DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  resolvedAt           DateTime?       @map("resolved_at") @db.Timestamptz(3)
 
   reporter        Player           @relation("ReportReporter", fields: [reporterId], references: [id])
   reported        Player           @relation("ReportReported", fields: [reportedId], references: [id])
+  resolvedBy      Player?          @relation("ReportResolvedBy", fields: [resolvedById], references: [id], onDelete: Restrict)
+  adminActions    AdminAction[]
   conversation    Conversation?    @relation(fields: [conversationId], references: [id], onDelete: SetNull)
   attendanceCheck AttendanceCheck? @relation(fields: [attendanceCheckId], references: [id])
 
@@ -565,6 +596,29 @@ model Report {
   // SR-API-04: reports per reporter in the last day.
   @@index([reporterId, createdAt])
   @@map("reports")
+}
+
+/// Audit log (D-087): written in the same transaction as the action, never edited, deleted after 2 years.
+model AdminAction {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  adminId        String          @map("admin_id") @db.Uuid
+  action         AdminActionType
+  targetPlayerId String?         @map("target_player_id") @db.Uuid
+  targetReportId String?         @map("target_report_id") @db.Uuid
+  targetClubId   String?         @map("target_club_id") @db.Uuid
+  /// E.g. the suspension reason or the admin note.
+  details        Json?
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  admin        Player  @relation("AdminActionAdmin", fields: [adminId], references: [id], onDelete: Restrict)
+  targetPlayer Player? @relation("AdminActionTargetPlayer", fields: [targetPlayerId], references: [id], onDelete: Restrict)
+  targetReport Report? @relation(fields: [targetReportId], references: [id], onDelete: SetNull)
+  targetClub   Club?   @relation(fields: [targetClubId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@index([adminId, createdAt])
+  @@index([targetPlayerId, createdAt])
+  @@map("admin_actions")
 }
 
 // CHECK, partial unique and exclusion constraints live in hand-written migrations.

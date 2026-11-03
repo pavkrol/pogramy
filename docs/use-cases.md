@@ -112,13 +112,17 @@ D-074, D-081, D-086.
 
 ### Admin panel (ADM)
 
-| ID     | Use case                      | Actor | Notes                                                                                                      |
-| ------ | ----------------------------- | ----- | ---------------------------------------------------------------------------------------------------------- |
-| ADM-01 | Manage clubs                  | Admin | Add and edit (D-018).                                                                                      |
-| ADM-02 | Review club suggestions       | Admin | Create the club or reject (D-018).                                                                         |
-| ADM-03 | Review player reports         | Admin | Including no-show disputes; can void a no-show rating (D-020, D-032).                                      |
-| ADM-04 | Suspend or restore an account | Admin | Suspension cancels pending and accepted invitations like account closure (`accountClosed`) (D-020, D-034). |
-| ADM-05 | Delete a player's account     | Admin | Anonymisation as in ACC-06 (D-019).                                                                        |
+D-018, D-087. Desktop only, under `/admin`; every action goes to the audit log.
+
+| ID     | Use case                       | Actor | Notes                                                                                                                                                                                                                                                 |
+| ------ | ------------------------------ | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ADM-01 | Manage clubs                   | Admin | „Kluby”: add and edit name, city, address; hide (`active = false`) without confirmation (D-018, D-087).                                                                                                                                               |
+| ADM-02 | Review club suggestions        | Admin | Create the club (optionally edited) or reject; built together with suggesting a club (D-018, D-087).                                                                                                                                                  |
+| ADM-03 | Review player reports          | Admin | „Zgłoszenia”: „Potwierdzone” or „Odrzucone” with a required admin note and an optional message to the reporter, or „Zawieś konto”; opening the conversation copy is logged. No-show disputes come with ratings (D-020, D-032, D-087). Scenario below. |
+| ADM-04 | Suspend or restore an account  | Admin | From „Gracze” or a report: reason from the report list, no end date; cancels invitations (`accountClosed`), signs out, emails the reason and how to appeal (reply to the email) (D-020, D-034, D-087). Scenario below.                                |
+| ADM-05 | Delete a player's account      | Admin | Anonymisation as in ACC-06; built together with ACC-06 (D-019, D-087).                                                                                                                                                                                |
+| ADM-06 | Grant or revoke the admin role | Admin | From „Gracze”, with a confirmation; never the own role or the last admin (D-087).                                                                                                                                                                     |
+| ADM-07 | View the audit log             | Admin | „Dziennik”: every admin action and every opened conversation copy, filtered by admin or player; kept 2 years (D-087).                                                                                                                                 |
 
 ### Scheduler (SYS)
 
@@ -375,6 +379,31 @@ flowchart LR
   - 3a. The message is empty or longer than 1000 characters: the field shows the error.
   - 4a. Ten messages wait for the first reply and the two are not friends and have no accepted game (`WAITING_FOR_REPLY`), or a rate limit is reached (`RATE_LIMITED`): the message is not sent and the composer says why.
   - 4b. The other account was deleted: the conversation is read-only, with „Usunięte konto” and „Wiadomość usunięta” (D-081).
+
+### ADM-03 Review a player report
+
+- **Preconditions:** the viewer is an admin, on desktop.
+- **Main scenario:**
+  1. „Zgłoszenia” lists open reports, oldest first: reported player, reason, reporter, date.
+  2. The admin opens one: reason, description, the copy of the conversation (opening it is logged), earlier reports against the player and earlier suspensions.
+  3. The admin chooses „Potwierdzone” (the player broke the rules) or „Odrzucone” (no violation), writes „Notatka dla adminów” (required) and optionally „Wiadomość do zgłaszającego”.
+  4. The report leaves „Otwarte”; a confirmed one counts in the player's history; the audit log gets the entry. The reported player is not told and their account does not change.
+- **Alternative scenarios:**
+  - 3a. The admin suspends the reported player from the report (ADM-04), with the same two fields; the report is confirmed with it.
+  - 4a. Later: the reporter gets a notification with the message, or a standard text for the decision (notifications module).
+
+### ADM-04 Suspend an account
+
+- **Preconditions:** the viewer is an admin; the account is active.
+- **Main scenario:**
+  1. From „Gracze” or a report the admin chooses „Zawieś konto”.
+  2. The admin picks a reason („Nękanie lub obraźliwe wiadomości”, „Spam lub oszustwo”, „Fałszywe konto”, „Inne” with a description) and confirms.
+  3. In one transaction: the account is suspended, its pending and accepted invitations are cancelled (`accountClosed`), its sessions are revoked, the audit log gets the entry.
+  4. The player gets an email with the reason and that they can appeal by replying to it.
+- **Alternative scenarios:**
+  - 1a. The account belongs to an admin: the role is taken away first (ADM-06).
+  - 2a. „Inne” without a description: the form asks for it.
+  - 4a. After an appeal the admin chooses „Przywróć”; the account is active again, cancelled invitations stay cancelled.
 
 ## Business rules
 
