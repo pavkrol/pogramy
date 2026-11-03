@@ -143,7 +143,7 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
           "w-full lg:min-w-0 lg:flex-1",
           isFullScreen
             ? "h-dvh lg:pr-8"
-            : "mx-auto max-w-140 px-5 pt-14 pb-36 md:px-0 lg:mx-0 lg:max-w-none lg:overflow-y-auto lg:pt-10 lg:pr-8 lg:pb-10",
+            : "mx-auto max-w-140 px-5 pt-6 pb-36 md:px-0 lg:mx-0 lg:max-w-none lg:overflow-y-auto lg:pt-10 lg:pr-8 lg:pb-10",
         )}
       >
         {children}

@@ -103,7 +103,7 @@ export const ConversationView = ({ viewerId, playerId, isPane }: ConversationVie
       >
         <div
           className={cn(
-            "flex min-h-full flex-col justify-end pt-30 pb-30",
+            "flex min-h-full flex-col justify-end pt-22 pb-30",
             !isPane && "px-5 md:px-0",
           )}
         >
@@ -142,7 +142,7 @@ export const ConversationView = ({ viewerId, playerId, isPane }: ConversationVie
       <div
         className={cn(
           "pointer-events-none absolute",
-          isPane ? "inset-x-1 top-10" : "inset-x-5 top-14 md:inset-x-0",
+          isPane ? "inset-x-1 top-10" : "inset-x-5 top-6 md:inset-x-0",
         )}
       >
         <div className="pointer-events-auto inline-flex">
