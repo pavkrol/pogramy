@@ -1,4 +1,9 @@
-import type { AvailablePlayersInput, ClubPlayersInput } from "@pogramy/validation";
+import {
+  type AvailablePlayersInput,
+  type ClubPlayersInput,
+  type FreeTogetherInput,
+  WINDOW_MIN_MINUTES,
+} from "@pogramy/validation";
 
 import type { Interval } from "../availability/merge.js";
 import type { Db } from "../db.js";
@@ -281,5 +286,101 @@ export const clubPlayers = async (
     (a, b) =>
       Number(a.recurringWindows.length === 0) - Number(b.recurringWindows.length === 0) ||
       byRelation(a, b),
+  );
+};
+
+const daysBetween = (from: string, to: string) => {
+  const days: string[] = [];
+  for (let day = toDate(from); day <= toDate(to); day.setUTCDate(day.getUTCDate() + 1)) {
+    days.push(day.toISOString().slice(0, 10));
+  }
+  return days;
+};
+
+const overlap = (a: Interval, b: Interval) =>
+  Math.max(0, Math.min(a.end, b.end) - Math.max(a.start, b.start));
+
+interface WithWindows {
+  recurringWindows: { weekday: number; startMinute: number; endMinute: number }[];
+  oneOffWindows: { date: Date; startMinute: number; endMinute: number }[];
+}
+
+const windowsOn = (player: WithWindows, date: string) =>
+  mergeIntervals(
+    [
+      ...player.recurringWindows.filter((window) => window.weekday === isoWeekday(date)),
+      ...player.oneOffWindows.filter((window) => window.date.toISOString().slice(0, 10) === date),
+    ].map((window) => ({ start: window.startMinute, end: window.endMinute })),
+  );
+
+// D-085: the viewer's free time per day and how many players they can see share at least an hour of it.
+export const freeTogether = async (
+  db: Db,
+  viewerId: string,
+  relations: ViewerRelations,
+  input: FreeTogetherInput,
+) => {
+  const viewer = await viewerContext(db, viewerId, relations);
+  const start = warsawInstant(input.from, 0);
+  const end = warsawInstant(input.to, DAY_MINUTES);
+  const windowsInRange = {
+    recurringWindows: true,
+    oneOffWindows: { where: { date: { gte: toDate(input.from), lte: toDate(input.to) } } },
+  };
+  const [self, others] = await Promise.all([
+    db.player.findUniqueOrThrow({ where: { id: viewerId }, include: windowsInRange }),
+    db.player.findMany({
+      where: {
+        id: { notIn: [viewerId, ...viewer.blockedIds] },
+        onboardedAt: { not: null },
+        suspendedAt: null,
+        deletedAt: null,
+        OR: [
+          { clubs: { some: { clubId: { in: viewer.clubIds } } } },
+          { id: { in: [...viewer.friendIds, ...viewer.followedIds] } },
+        ],
+      },
+      include: windowsInRange,
+    }),
+  ]);
+  const games = await db.invitation.findMany({
+    where: {
+      status: "ACCEPTED",
+      slotStart: { lt: end },
+      slotEnd: { gt: start },
+      OR: [
+        { inviterId: { in: [viewerId, ...others.map((other) => other.id)] } },
+        { inviteeId: { in: [viewerId, ...others.map((other) => other.id)] } },
+      ],
+    },
+    select: { inviterId: true, inviteeId: true, slotStart: true, slotEnd: true },
+  });
+  const now = warsawNow();
+  const freeOn = (player: WithWindows & { id: string }, date: string) => {
+    const busy = games
+      .filter((game) => game.inviterId === player.id || game.inviteeId === player.id)
+      .map((game) => ({
+        start: minuteOnDay(game.slotStart, date),
+        end: minuteOnDay(game.slotEnd, date),
+      }));
+    const past = date === now.date ? [{ start: 0, end: now.minute }] : [];
+    return subtractIntervals(windowsOn(player, date), [...busy, ...past]);
+  };
+  const isPaused = (player: { availabilityPausedUntil: Date | null }, date: string) =>
+    player.availabilityPausedUntil !== null && player.availabilityPausedUntil >= toDate(date);
+
+  return daysBetween(input.from, input.to).flatMap((date) =>
+    freeOn(self, date)
+      .filter((interval) => interval.end - interval.start >= WINDOW_MIN_MINUTES)
+      .map((interval) => ({
+        date,
+        start: interval.start,
+        end: interval.end,
+        players: others.filter(
+          (other) =>
+            !isPaused(other, date) &&
+            freeOn(other, date).some((free) => overlap(free, interval) >= WINDOW_MIN_MINUTES),
+        ).length,
+      })),
   );
 };

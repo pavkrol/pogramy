@@ -24,7 +24,7 @@ const ANSWER_ERRORS = {
 interface InvitationCardProps {
   invitation: Invitation;
   viewerId: string;
-  // On the invitations screen the card needs the day; in Terminarz the row already shows it.
+  // On the invitations screen the card needs the day; on Start the timeline day shows it.
   hasDate: boolean;
   // „Nowe” stays for the visit in which the invitation was first seen (D-078).
   isNew: boolean;

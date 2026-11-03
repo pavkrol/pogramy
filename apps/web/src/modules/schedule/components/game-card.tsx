@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FAILURE, inlineFailure } from "@/api/errors";
 import { useCompleteTeam } from "@/api/invitations/mutations";
 import type { Invitation } from "@/api/invitations/queries";
+import { Avatar } from "@/shared/components/avatar";
 import { CancelSheet } from "@/shared/components/cancel-sheet";
 import { pluralForm } from "@/shared/lib/plural";
 import { formatRange } from "@/shared/lib/time";
@@ -61,45 +62,52 @@ interface GameCardProps {
   viewerId: string;
   start: number;
   end: number;
+  isToday: boolean;
   isNew: boolean;
   // The inviter's pending invitations for the same slot (GAME-07).
   waiting: number;
 }
 
-// D-016, D-079: an accepted invitation, for both players; the other player's name opens the profile.
-export const GameCard = ({ invitation, viewerId, start, end, isNew, waiting }: GameCardProps) => {
+// D-016, D-079, D-085: an accepted invitation, for both players; the other player opens the profile.
+export const GameCard = ({
+  invitation,
+  viewerId,
+  start,
+  end,
+  isToday,
+  isNew,
+  waiting,
+}: GameCardProps) => {
   const [isCancelling, setIsCancelling] = useState(false);
   const other = invitation.inviter.id === viewerId ? invitation.invitee : invitation.inviter;
   return (
-    <article className="flex flex-col gap-2.5 rounded-md bg-card py-2.5 pr-2 pl-3 shadow-card">
-      <div className="flex items-center gap-2.5">
+    <article className="flex flex-col gap-2 rounded-lg bg-card px-4 pt-3.5 pb-2 shadow-card">
+      <div className="flex items-center gap-3">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex items-center gap-2 text-body-sm font-bold">
-            <span>
-              <span className="tabular-nums">{formatRange(start, end)}</span> ·{" "}
-              <Link
-                to="/players/$playerId"
-                params={{ playerId: other.id }}
-                className="outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {other.displayName}
-              </Link>
-            </span>
+          <span className="flex items-center gap-2 text-caption font-bold text-muted-foreground">
+            {isToday ? "Dziś · umówiona gra" : "Umówiona gra"}
             {isNew && <Badge>Nowe</Badge>}
           </span>
-          <span className="text-caption text-muted-foreground">
-            Umówiona gra · {invitation.club.name}
+          <span className="text-game-time tabular-nums">{formatRange(start, end)}</span>
+          <span className="text-body-sm">
+            <Link
+              to="/players/$playerId"
+              params={{ playerId: other.id }}
+              className="outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {other.displayName}
+            </Link>{" "}
+            · {invitation.club.name}
           </span>
         </span>
-        <Button variant="ghost" size="sm" onClick={() => setIsCancelling(true)}>
-          Odwołaj
-        </Button>
+        <Link to="/players/$playerId" params={{ playerId: other.id }} tabIndex={-1} aria-hidden>
+          <Avatar className="size-11" />
+        </Link>
       </div>
-      {waiting > 0 && (
-        <div className="pr-1">
-          <TeamComplete gameId={invitation.id} waiting={waiting} />
-        </div>
-      )}
+      <Button variant="ghost" size="sm" className="self-end" onClick={() => setIsCancelling(true)}>
+        Odwołaj
+      </Button>
+      {waiting > 0 && <TeamComplete gameId={invitation.id} waiting={waiting} />}
       {isCancelling && (
         <CancelSheet
           invitation={invitation}

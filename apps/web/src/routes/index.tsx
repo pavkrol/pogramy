@@ -3,23 +3,16 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { availabilityQuery } from "@/api/availability/queries";
 import { WelcomePage } from "@/modules/auth/pages/welcome-page";
-import { MAX_WEEKS_AHEAD } from "@/modules/schedule/lib/schedule";
-import { SchedulePage } from "@/modules/schedule/pages/schedule-page";
+import { StartPage } from "@/modules/schedule/pages/start-page";
 import { loadSession, requireOnboarding } from "@/shared/session/guards";
 import { sessionQuery } from "@/shared/session/session";
 
 const IndexRoute = () => {
   const { data: session } = useQuery(sessionQuery);
-  const { week } = Route.useSearch();
-  return session ? <SchedulePage playerId={session.user.id} offset={week ?? 0} /> : <WelcomePage />;
+  return session ? <StartPage playerId={session.user.id} /> : <WelcomePage />;
 };
 
 export const Route = createFileRoute("/")({
-  // D-069: ?week=1…8 shows a later week; anything else falls back to the current one.
-  validateSearch: (search: Record<string, unknown>): { week?: number } => {
-    const week = Number(search.week);
-    return Number.isInteger(week) && week > 0 && week <= MAX_WEEKS_AHEAD ? { week } : {};
-  },
   beforeLoad: async ({ context }) => {
     const session = await loadSession(context.queryClient);
     if (session) {

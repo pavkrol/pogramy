@@ -3,7 +3,7 @@ import { DAY_FIRST_MINUTE, DAY_LAST_MINUTE } from "@pogramy/validation";
 import { type Interval } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
 
-// The same 6–24 scale on every bar, as in Terminarz, so bars of different players compare.
+// The same 6–24 scale on every bar, so bars of different players compare.
 const SPAN = DAY_LAST_MINUTE - DAY_FIRST_MINUTE;
 const TICK_HOURS = [6, 12, 18, 24];
 

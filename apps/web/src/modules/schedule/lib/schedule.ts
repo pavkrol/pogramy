@@ -1,10 +1,8 @@
-import type { Availability } from "@/api/availability/queries";
 import { toWarsawTime, warsawToday } from "@/shared/lib/dates";
-import { toMinutes } from "@/shared/lib/time";
 
+// D-085: the timeline loads weeks as it scrolls, up to eight after the current one.
 export const MAX_WEEKS_AHEAD = 8;
-export const BAR_FROM = 6 * 60;
-export const BAR_TO = 24 * 60;
+const END_OF_DAY = 24 * 60;
 
 export interface ScheduleDay {
   date: Date;
@@ -14,14 +12,14 @@ export interface ScheduleDay {
   today: boolean;
 }
 
-export interface Interval {
+interface Interval {
   start: number;
   end: number;
 }
 
 const iso = (date: Date) => date.toISOString().slice(0, 10);
 
-// D-069: weeks run Monday to Sunday; offset 0 is the current week.
+// D-085: weeks run Monday to Sunday; offset 0 is the current week.
 export const weekDays = (offset: number, today = warsawToday()): ScheduleDay[] => {
   const monday = new Date(today);
   monday.setUTCDate(today.getUTCDate() - ((today.getUTCDay() + 6) % 7) + offset * 7);
@@ -36,6 +34,14 @@ export const weekDays = (offset: number, today = warsawToday()): ScheduleDay[] =
       today: iso(date) === iso(today),
     };
   });
+};
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Which week of the timeline a day ("YYYY-MM-DD") falls in; 0 is the current one.
+export const weekOffsetOf = (isoDate: string, today = warsawToday()) => {
+  const monday = weekDays(0, today)[0]?.date ?? today;
+  return Math.floor((new Date(`${isoDate}T00:00:00Z`).getTime() - monday.getTime()) / WEEK_MS);
 };
 
 const dayAndMonth = new Intl.DateTimeFormat("pl-PL", {
@@ -56,67 +62,17 @@ export const weekRange = (days: ScheduleDay[]) => {
     : `${dayAndMonth.format(first)} – ${dayAndMonth.format(last)}`;
 };
 
-export const weekOffsetLabel = (offset: number) => {
+// D-085: the next weeks after these two are named by their dates only.
+export const weekHeading = (offset: number, days: ScheduleDay[]) => {
+  const range = weekRange(days);
   if (offset === 0) {
-    return "ten tydzień";
+    return { title: "Ten tydzień", range };
   }
   if (offset === 1) {
-    return "przyszły tydzień";
+    return { title: "Przyszły tydzień", range };
   }
-  return `za ${offset} ${offset < 5 ? "tygodnie" : "tygodni"}`;
+  return { title: range, range: null };
 };
-
-const merge = (intervals: Interval[]) =>
-  [...intervals]
-    .sort((a, b) => a.start - b.start)
-    .reduce<Interval[]>((merged, interval) => {
-      const last = merged.at(-1);
-      if (last && interval.start <= last.end) {
-        last.end = Math.max(last.end, interval.end);
-      } else {
-        merged.push({ ...interval });
-      }
-      return merged;
-    }, []);
-
-// Recurring windows of the weekday plus one-off windows on the date, as one set of free hours.
-export const freeHours = (day: ScheduleDay, availability: Availability) =>
-  merge(
-    [
-      ...availability.recurringWindows.filter((window) => window.weekday === day.weekday),
-      ...availability.oneOffWindows.filter((window) => window.date === day.iso),
-    ].map((window) => ({ start: toMinutes(window.start), end: toMinutes(window.end) })),
-  );
-
-export interface DayWindow extends Interval {
-  kind: "weekly" | "once";
-}
-
-// The separate windows behind a day's bar, for its details.
-export const dayWindows = (day: ScheduleDay, availability: Availability): DayWindow[] =>
-  [
-    ...availability.recurringWindows
-      .filter((window) => window.weekday === day.weekday)
-      .map((window) => ({ ...window, kind: "weekly" as const })),
-    ...availability.oneOffWindows
-      .filter((window) => window.date === day.iso)
-      .map((window) => ({ ...window, kind: "once" as const })),
-  ]
-    .map(({ start, end, kind }) => ({ start: toMinutes(start), end: toMinutes(end), kind }))
-    .sort((a, b) => a.start - b.start);
-
-// D-016: an arranged game takes its time out of the free hours.
-export const withoutGames = (free: Interval[], games: Interval[]) =>
-  games.reduce<Interval[]>(
-    (left, game) =>
-      left.flatMap((interval) =>
-        [
-          { start: interval.start, end: Math.min(interval.end, game.start) },
-          { start: Math.max(interval.start, game.end), end: interval.end },
-        ].filter((part) => part.end > part.start),
-      ),
-    free,
-  );
 
 export interface DayInvitation<T> extends Interval {
   invitation: T;
@@ -127,7 +83,7 @@ interface SlotOf {
   slotEnd: string;
 }
 
-// The invitations whose slot starts on the day, as Warsaw minutes on the bar.
+// The invitations whose slot starts on the day, as Warsaw minutes.
 export const invitationsOnDay = <T extends SlotOf>(
   day: ScheduleDay,
   invitations: T[],
@@ -138,7 +94,9 @@ export const invitationsOnDay = <T extends SlotOf>(
       return [];
     }
     const end = toWarsawTime(invitation.slotEnd);
-    return [{ invitation, start: start.minute, end: end.date === day.iso ? end.minute : BAR_TO }];
+    return [
+      { invitation, start: start.minute, end: end.date === day.iso ? end.minute : END_OF_DAY },
+    ];
   });
 
 interface ScheduleInvitation extends SlotOf {
@@ -150,7 +108,7 @@ interface ScheduleInvitation extends SlotOf {
   invitee: { id: string };
 }
 
-// D-079: what the other party cancelled stays in Terminarz, greyed, until the slot starts.
+// D-079: what the other party cancelled stays on the timeline, greyed, until the slot starts.
 export const closedByOtherParty = <T extends ScheduleInvitation>(
   invitations: T[],
   viewerId: string,

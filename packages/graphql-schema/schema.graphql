@@ -222,6 +222,17 @@ type Player {
   isDeleted: Boolean!
 }
 
+"""
+A stretch of the viewer's free time on one day, after their arranged games, and how many players
+they can see in the searches are free for at least an hour of it; a count only (D-085, SR-PRIV-12).
+"""
+type FreeTogether {
+  date: Date!
+  start: LocalTime!
+  end: LocalTime!
+  players: Int!
+}
+
 "A player free for the searched slot (GAME-01)."
 type AvailablePlayer {
   player: Player!
@@ -542,6 +553,9 @@ type Query {
   started is left out.
   """
   invitations(box: InvitationBox, status: [InvitationStatus!], from: Date, to: Date): [Invitation!]!
+
+  "The viewer's free time from `from` to `to` (local days, at most 62) for the timeline on Start (D-085)."
+  freeTogether(from: Date!, to: Date!): [FreeTogether!]!
 
   "The viewer's conversations, newest activity first (MSG-03)."
   conversations: [Conversation!]!

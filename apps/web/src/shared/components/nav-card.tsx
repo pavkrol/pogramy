@@ -1,6 +1,6 @@
 import { createLink } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { ComponentProps } from "react";
 
 import { cn } from "@/shared/lib/utils";
@@ -33,21 +33,48 @@ interface NavCardContent {
   description: string;
 }
 
+interface NavCardProps {
+  // Start shows smaller tiles that report a state, one line per fact (D-085).
+  size?: "md" | "lg";
+  tone?: "brand" | "warning";
+  description: string | string[];
+}
+
 const NavCardAnchor = ({
   icon,
   title,
   description,
+  size = "lg",
+  tone,
   className,
   ...props
-}: ComponentProps<"a"> & NavCardContent) => (
-  <a className={cn(CARD, "flex-1 flex-col gap-5 p-5 md:p-6", className)} {...props}>
+}: ComponentProps<"a"> & Omit<NavCardContent, "description"> & NavCardProps) => (
+  <a
+    className={cn(
+      CARD,
+      "flex-1 flex-col",
+      size === "lg" ? "gap-5 p-5 md:p-6" : "gap-3 p-4.5",
+      className,
+    )}
+    {...props}
+  >
     <span className="flex items-start justify-between">
-      <IconTile icon={icon} />
+      <IconTile icon={icon} tone={tone} />
       <ArrowRight className="size-5 text-muted-foreground" aria-hidden />
     </span>
-    <span className="flex flex-col gap-1">
-      <span className="text-title-2">{title}</span>
-      <span className="text-body-sm text-muted-foreground">{description}</span>
+    <span className={cn("flex flex-col", size === "lg" ? "gap-1" : "gap-0.5")}>
+      <span className={size === "lg" ? "text-title-2" : "text-title-3"}>{title}</span>
+      {[description].flat().map((line) => (
+        <span
+          key={line}
+          className={cn(
+            "text-muted-foreground",
+            size === "lg" ? "text-body-sm" : "text-caption font-medium",
+          )}
+        >
+          {line}
+        </span>
+      ))}
     </span>
   </a>
 );
@@ -69,23 +96,3 @@ export const NavRow = ({
     <ArrowRight className="size-5 text-muted-foreground" aria-hidden />
   </button>
 );
-
-const NavRowAnchor = ({
-  icon,
-  title,
-  description,
-  className,
-  ...props
-}: ComponentProps<"a"> & NavCardContent) => (
-  <a className={cn(CARD, "items-center gap-3.5 px-4.5 py-4", className)} {...props}>
-    <IconTile icon={icon} tone="warning" />
-    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <span className="text-body-lg">{title}</span>
-      <span className="text-caption text-muted-foreground">{description}</span>
-    </span>
-    <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
-  </a>
-);
-
-// A state row that links to its section, e.g. invitations waiting for an answer in Terminarz.
-export const NavRowLink = createLink(NavRowAnchor);

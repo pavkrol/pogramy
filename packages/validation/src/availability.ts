@@ -89,6 +89,17 @@ export const invitationsFilterSchema = z.object({
   to: localDay.nullish(),
 });
 
+export const FREE_TOGETHER_MAX_DAYS = 62;
+
+// D-085: the timeline asks for the viewer's free time and how many others share it, from today on.
+export const freeTogetherSchema = z
+  .object({ from: localDay, to: localDay })
+  .refine(({ from }) => from >= warsawDate(), { message: "Ten dzień już minął", path: ["from"] })
+  .refine(({ from, to }) => to >= from && to <= addDays(from, FREE_TOGETHER_MAX_DAYS), {
+    message: "Za długi zakres dni",
+    path: ["to"],
+  });
+
 export const MAX_CANCELLATION_MESSAGE = 200;
 
 // GAME-06, D-079: an optional message for the other party.
@@ -139,3 +150,4 @@ export type ClubPlayersInput = z.infer<typeof clubPlayersSchema>;
 export type SendInvitationInput = z.infer<typeof sendInvitationSchema>;
 export type InvitationsFilter = z.infer<typeof invitationsFilterSchema>;
 export type CancelInvitationInput = z.infer<typeof cancelInvitationSchema>;
+export type FreeTogetherInput = z.infer<typeof freeTogetherSchema>;

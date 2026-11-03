@@ -1,0 +1,93 @@
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
+
+import { availabilityQuery } from "@/api/availability/queries";
+import { invitationsQuery } from "@/api/invitations/queries";
+import { conversationsQuery } from "@/api/messages/queries";
+import { AppShell } from "@/shared/components/app-shell";
+import { useNewInvitations } from "@/shared/hooks/use-new-invitations";
+import { toWarsawTime } from "@/shared/lib/dates";
+import { sessionQuery } from "@/shared/session/session";
+
+import { StartTiles } from "../components/start-tiles";
+import { WeekSection } from "../components/week-section";
+import { MAX_WEEKS_AHEAD, weekDays, weekOffsetOf } from "../lib/schedule";
+import { startTiles } from "../lib/start-tiles";
+
+const FIRST_WEEKS = 2;
+
+// D-085: tiles with what needs attention, then the timeline from today.
+export const StartPage = ({ playerId }: { playerId: string }) => {
+  const { data: session } = useQuery(sessionQuery);
+  const { data: availability } = useSuspenseQuery(availabilityQuery(playerId));
+  const [today] = weekDays(0).filter((day) => !day.past);
+  const lastDay = weekDays(MAX_WEEKS_AHEAD).at(-1);
+  const { data: received = [] } = useQuery(
+    invitationsQuery({ box: "RECEIVED", status: ["PENDING"] }),
+  );
+  const { data: sent = [] } = useQuery(invitationsQuery({ box: "SENT", status: ["PENDING"] }));
+  const { data: conversations = [] } = useQuery(conversationsQuery);
+  const { data: games = [] } = useQuery(
+    invitationsQuery({ status: ["ACCEPTED", "CANCELLED"], from: today?.iso, to: lastDay?.iso }),
+  );
+  const newIds = useNewInvitations([...games, ...received]);
+  // D-079: changes stay on the tile for the visit, also after they are marked as seen.
+  const changes = games
+    .filter((game) => (game.isNew || newIds.has(game.id)) && new Date(game.slotStart) > new Date())
+    .sort((a, b) => a.slotStart.localeCompare(b.slotStart));
+  const hasAvailability =
+    availability.recurringWindows.length > 0 || availability.oneOffWindows.length > 0;
+  const tiles = startTiles({
+    received: received.length,
+    sent: sent.length,
+    unreadConversations: conversations.filter((conversation) => conversation.hasUnread).length,
+    changes,
+    hasAvailability,
+  });
+
+  const [loadedWeeks, setLoadedWeeks] = useState(FIRST_WEEKS);
+  const [firstChange] = changes;
+  // The changes tile scrolls to its day, so that week is loaded with the ones before it.
+  const weekCount = Math.max(
+    loadedWeeks,
+    firstChange ? weekOffsetOf(toWarsawTime(firstChange.slotStart).date) + 1 : 0,
+  );
+  const loadNextWeek = () => setLoadedWeeks((count) => count + 1);
+
+  return (
+    <AppShell active="start">
+      <div className="flex gap-8">
+        <main className="flex w-full max-w-150 flex-col gap-5.5 lg:gap-6">
+          <header className="flex flex-col gap-1">
+            <span className="text-body-sm text-muted-foreground">
+              Cześć, {session?.user.name ?? ""}
+            </span>
+            <h1 className="text-title-1">Start</h1>
+          </header>
+          {tiles.length > 0 && <StartTiles tiles={tiles} className="lg:hidden" />}
+          <div className="flex flex-col gap-3.5">
+            {Array.from({ length: weekCount }, (_, offset) => (
+              <WeekSection
+                key={offset}
+                offset={offset}
+                viewerId={playerId}
+                hasAvailability={hasAvailability}
+                newIds={newIds}
+                onReachEnd={
+                  offset === weekCount - 1 && weekCount <= MAX_WEEKS_AHEAD
+                    ? loadNextWeek
+                    : undefined
+                }
+              />
+            ))}
+          </div>
+        </main>
+        {tiles.length > 0 && (
+          <aside className="hidden w-85 shrink-0 pt-18 lg:block">
+            <StartTiles tiles={tiles} />
+          </aside>
+        )}
+      </div>
+    </AppShell>
+  );
+};

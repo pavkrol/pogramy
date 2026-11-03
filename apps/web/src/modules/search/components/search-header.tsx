@@ -9,7 +9,7 @@ export const SearchHeader = ({ title }: { title: string }) => (
       to="/search"
       activeOptions={{ exact: true }}
       aria-label="Wróć do wyszukiwania"
-      className={buttonVariants({ variant: "ghost", size: "icon", className: "-ml-2.5" })}
+      className={buttonVariants({ variant: "ghost", size: "icon", className: "-ml-2.5 lg:ml-0" })}
     >
       <ChevronLeft className="size-6" aria-hidden />
     </Link>

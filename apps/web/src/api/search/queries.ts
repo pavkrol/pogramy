@@ -3,6 +3,8 @@ import {
   type AvailablePlayersQuery,
   ClubPlayersDocument,
   type ClubPlayersQuery,
+  FreeTogetherDocument,
+  type FreeTogetherQuery,
 } from "@pogramy/graphql-client";
 import { queryOptions, skipToken } from "@tanstack/react-query";
 
@@ -12,6 +14,7 @@ import { graphqlRequest } from "../client";
 
 export type AvailablePlayer = AvailablePlayersQuery["availablePlayers"][number];
 export type ClubPlayer = ClubPlayersQuery["clubPlayers"][number];
+export type FreeTime = FreeTogetherQuery["freeTogether"][number];
 
 export interface SlotSearch {
   date: string;
@@ -46,5 +49,13 @@ export const clubPlayersQuery = (clubIds: string[] | undefined) =>
     queryKey: ["club-players", clubIds ?? null],
     queryFn: async () =>
       (await graphqlRequest(ClubPlayersDocument, { input: { clubIds } })).clubPlayers,
+    staleTime: 30_000,
+  });
+
+// D-085: the viewer's free time on the timeline and how many visible players are free then too.
+export const freeTogetherQuery = (from: string, to: string) =>
+  queryOptions({
+    queryKey: ["free-together", from, to],
+    queryFn: async () => (await graphqlRequest(FreeTogetherDocument, { from, to })).freeTogether,
     staleTime: 30_000,
   });

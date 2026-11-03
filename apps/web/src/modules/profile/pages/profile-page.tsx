@@ -29,7 +29,7 @@ const BackButton = () => {
       variant="ghost"
       size="icon"
       aria-label="Wróć"
-      className="-ml-2.5"
+      className="-ml-2.5 lg:ml-0"
       onClick={() => (canGoBack ? router.history.back() : void navigate({ to: "/search" }))}
     >
       <ChevronLeft className="size-6" aria-hidden />

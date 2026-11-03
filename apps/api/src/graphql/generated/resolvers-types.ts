@@ -250,6 +250,18 @@ export type FreeTime = {
   start: Scalars['LocalTime']['output'];
 };
 
+/**
+ * A stretch of the viewer's free time on one day, after their arranged games, and how many players
+ * they can see in the searches are free for at least an hour of it; a count only (D-085, SR-PRIV-12).
+ */
+export type FreeTogether = {
+  __typename?: 'FreeTogether';
+  date: Scalars['Date']['output'];
+  end: Scalars['LocalTime']['output'];
+  players: Scalars['Int']['output'];
+  start: Scalars['LocalTime']['output'];
+};
+
 export type FriendRequest = {
   __typename?: 'FriendRequest';
   createdAt: Scalars['DateTime']['output'];
@@ -798,6 +810,8 @@ export type Query = {
   conversation: Conversation;
   /** The viewer's conversations, newest activity first (MSG-03). */
   conversations: Array<Conversation>;
+  /** The viewer's free time from `from` to `to` (local days, at most 62) for the timeline on Start (D-085). */
+  freeTogether: Array<FreeTogether>;
   /** Past games (GAME-11). */
   gameHistory: GameHistoryPage;
   /** An invitation where the viewer is a party. */
@@ -847,6 +861,12 @@ export type QueryClubsArgs = {
 
 export type QueryConversationArgs = {
   playerId: Scalars['ID']['input'];
+};
+
+
+export type QueryFreeTogetherArgs = {
+  from: Scalars['Date']['input'];
+  to: Scalars['Date']['input'];
 };
 
 
@@ -1138,6 +1158,7 @@ export type ResolversTypes = {
   DevicePlatform: DevicePlatform;
   ErrorCode: ErrorCode;
   FreeTime: ResolverTypeWrapper<FreeTime>;
+  FreeTogether: ResolverTypeWrapper<FreeTogether>;
   FriendRequest: ResolverTypeWrapper<FriendRequestModel>;
   FriendRequestStatus: FriendRequestStatus;
   FriendRequests: ResolverTypeWrapper<Omit<FriendRequests, 'incoming' | 'outgoing'> & { incoming: Array<ResolversTypes['FriendRequest']>, outgoing: Array<ResolversTypes['FriendRequest']> }>;
@@ -1205,6 +1226,7 @@ export type ResolversParentTypes = {
   Date: Scalars['Date']['output'];
   DateTime: Scalars['DateTime']['output'];
   FreeTime: FreeTime;
+  FreeTogether: FreeTogether;
   FriendRequest: FriendRequestModel;
   FriendRequests: Omit<FriendRequests, 'incoming' | 'outgoing'> & { incoming: Array<ResolversParentTypes['FriendRequest']>, outgoing: Array<ResolversParentTypes['FriendRequest']> };
   GameHistoryEntry: Omit<GameHistoryEntry, 'invitation' | 'player'> & { invitation: ResolversParentTypes['Invitation'], player: ResolversParentTypes['Player'] };
@@ -1333,6 +1355,13 @@ export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversT
 
 export type FreeTimeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FreeTime'] = ResolversParentTypes['FreeTime']> = {
   end?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
+  start?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
+};
+
+export type FreeTogetherResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FreeTogether'] = ResolversParentTypes['FreeTogether']> = {
+  date?: Resolver<ResolversTypes['Date'], ParentType, ContextType>;
+  end?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
+  players?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   start?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
 };
 
@@ -1502,6 +1531,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   clubs?: Resolver<Array<ResolversTypes['Club']>, ParentType, ContextType, Partial<QueryClubsArgs>>;
   conversation?: Resolver<ResolversTypes['Conversation'], ParentType, ContextType, RequireFields<QueryConversationArgs, 'playerId'>>;
   conversations?: Resolver<Array<ResolversTypes['Conversation']>, ParentType, ContextType>;
+  freeTogether?: Resolver<Array<ResolversTypes['FreeTogether']>, ParentType, ContextType, RequireFields<QueryFreeTogetherArgs, 'from' | 'to'>>;
   gameHistory?: Resolver<ResolversTypes['GameHistoryPage'], ParentType, ContextType, RequireFields<QueryGameHistoryArgs, 'first'>>;
   invitation?: Resolver<Maybe<ResolversTypes['Invitation']>, ParentType, ContextType, RequireFields<QueryInvitationArgs, 'id'>>;
   invitations?: Resolver<Array<ResolversTypes['Invitation']>, ParentType, ContextType, Partial<QueryInvitationsArgs>>;
@@ -1576,6 +1606,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   Date?: GraphQLScalarType;
   DateTime?: GraphQLScalarType;
   FreeTime?: FreeTimeResolvers<ContextType>;
+  FreeTogether?: FreeTogetherResolvers<ContextType>;
   FriendRequest?: FriendRequestResolvers<ContextType>;
   FriendRequests?: FriendRequestsResolvers<ContextType>;
   GameHistoryEntry?: GameHistoryEntryResolvers<ContextType>;

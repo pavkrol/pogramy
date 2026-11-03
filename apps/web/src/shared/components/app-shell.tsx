@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, type LucideIcon, Mail, MessageSquareText, Search } from "lucide-react";
+import { House, type LucideIcon, Mail, MessageSquareText, Search } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { meQuery } from "@/api/me/queries";
@@ -66,10 +66,10 @@ const BottomNav = ({
       >
         <NavItem
           to="/"
-          label="Terminarz"
-          icon={CalendarDays}
-          isActive={active === "schedule"}
-          dotLabel={hasScheduleUpdates ? "Zmiany w terminarzu" : undefined}
+          label="Start"
+          icon={House}
+          isActive={active === "start"}
+          dotLabel={hasScheduleUpdates ? "Zmiany w grach" : undefined}
         />
         <NavItem
           to="/invitations"

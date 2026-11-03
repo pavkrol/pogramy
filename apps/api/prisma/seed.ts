@@ -1,13 +1,17 @@
+import { warsawDate } from "@pogramy/validation";
 import { hashPassword } from "better-auth/crypto";
 import { config } from "dotenv";
 
 import { createDb, type Db } from "../src/db.js";
 import type {
+  InvitationReason,
+  InvitationStatus,
   PlayerLevel,
   PreferredSide,
   Role,
   TournamentExperience,
 } from "../src/generated/prisma/client.js";
+import { warsawInstant } from "../src/time.js";
 import { CLUBS } from "./clubs.js";
 
 config({ quiet: true });
@@ -50,6 +54,20 @@ const PLAYERS: DevPlayer[] = [
     clubs: ["Gdynia Padel Club", "Baltic Padel Club"],
     windows: [
       { weekday: 2, from: "18:00", to: "21:00" },
+      { weekday: 6, from: "09:00", to: "13:00" },
+    ],
+  },
+  {
+    email: "ewa@example.com",
+    displayName: "Ewa",
+    preferredSide: "RIGHT",
+    level: "C3_C2",
+    playingSince: new Date("2024-03-01"),
+    tournamentExperience: "A_FEW_TIMES",
+    clubs: ["Gdynia Padel Club", "Baltic Padel Club"],
+    windows: [
+      { weekday: 2, from: "18:00", to: "21:00" },
+      { weekday: 4, from: "18:00", to: "21:00" },
       { weekday: 6, from: "09:00", to: "13:00" },
     ],
   },
@@ -136,6 +154,7 @@ const PLAYERS: DevPlayer[] = [
 
 const FRIENDS: [string, string][] = [
   ["ola", "kuba"],
+  ["ewa", "kuba"],
   ["ola", "marta"],
   ["kuba", "tomek"],
   ["piotr", "zosia"],
@@ -162,6 +181,98 @@ const CONVERSATIONS: { pair: [string, string]; messages: [string, string, number
   {
     pair: ["ola", "ania"],
     messages: [["ania", "Dzięki za grę, było super!", 24 * 60]],
+  },
+  {
+    pair: ["ewa", "kuba"],
+    messages: [
+      ["ewa", "Gramy jutro o 19?", 3 * 60],
+      ["kuba", "Tak, kort już zarezerwowany.", 2 * 60],
+    ],
+  },
+  {
+    pair: ["ewa", "ania"],
+    messages: [["ania", "Wysłałam Ci zaproszenie na środę, dasz radę?", 90]],
+  },
+  {
+    pair: ["ewa", "tomek"],
+    messages: [["tomek", "Cześć! Szukam kogoś na stałe w poniedziałki.", 45]],
+  },
+];
+
+// D-085: Ewa's Start shows tiles and a few days on the timeline; days count from today in Warsaw.
+const EWA_INVITATIONS: {
+  inviter: string;
+  invitee: string;
+  club: ClubName;
+  day: number;
+  from: string;
+  to: string;
+  status: InvitationStatus;
+  reason?: InvitationReason;
+  cancellationMessage?: string;
+  isSeen: boolean;
+}[] = [
+  {
+    inviter: "ewa",
+    invitee: "kuba",
+    club: "Gdynia Padel Club",
+    day: 1,
+    from: "19:00",
+    to: "20:30",
+    status: "ACCEPTED",
+    isSeen: false,
+  },
+  {
+    inviter: "ania",
+    invitee: "ewa",
+    club: "Baltic Padel Club",
+    day: 2,
+    from: "19:00",
+    to: "20:30",
+    status: "PENDING",
+    isSeen: false,
+  },
+  {
+    inviter: "piotr",
+    invitee: "ewa",
+    club: "Loba Padel",
+    day: 4,
+    from: "18:00",
+    to: "19:30",
+    status: "CANCELLED",
+    reason: "BY_INVITER",
+    cancellationMessage: "Przepraszam, wypadł mi wyjazd służbowy.",
+    isSeen: false,
+  },
+  {
+    inviter: "ewa",
+    invitee: "marta",
+    club: "Padbox Stadion",
+    day: 5,
+    from: "10:00",
+    to: "11:30",
+    status: "PENDING",
+    isSeen: true,
+  },
+  {
+    inviter: "tomek",
+    invitee: "ewa",
+    club: "Kortownia",
+    day: 8,
+    from: "20:00",
+    to: "21:30",
+    status: "PENDING",
+    isSeen: false,
+  },
+  {
+    inviter: "zosia",
+    invitee: "ewa",
+    club: "Loba Padel",
+    day: 10,
+    from: "19:00",
+    to: "20:30",
+    status: "ACCEPTED",
+    isSeen: true,
   },
 ];
 
@@ -315,6 +426,39 @@ const seedConversations = async (db: Db, ids: Map<string, string>): Promise<void
   }
 };
 
+const seedInvitations = async (
+  db: Db,
+  ids: Map<string, string>,
+  clubIds: Map<string, string>,
+): Promise<void> => {
+  const id = (key: string) => required(ids, key);
+  await db.invitation.deleteMany({
+    where: { OR: [{ inviterId: id("ewa") }, { inviteeId: id("ewa") }] },
+  });
+  const today = new Date(`${warsawDate()}T00:00:00Z`);
+  const now = new Date();
+  for (const invitation of EWA_INVITATIONS) {
+    const day = new Date(today);
+    day.setUTCDate(today.getUTCDate() + invitation.day);
+    const date = day.toISOString().slice(0, 10);
+    await db.invitation.create({
+      data: {
+        inviterId: id(invitation.inviter),
+        inviteeId: id(invitation.invitee),
+        clubId: required(clubIds, invitation.club),
+        slotStart: warsawInstant(date, minutes(invitation.from)),
+        slotEnd: warsawInstant(date, minutes(invitation.to)),
+        status: invitation.status,
+        reason: invitation.reason,
+        cancellationMessage: invitation.cancellationMessage,
+        respondedAt: invitation.status === "ACCEPTED" ? now : null,
+        closedAt: invitation.status === "CANCELLED" ? now : null,
+        seenAt: invitation.isSeen ? now : null,
+      },
+    });
+  }
+};
+
 const main = async (): Promise<void> => {
   if (process.env.NODE_ENV === "production") {
     throw new Error("The dev seed never runs in production");
@@ -330,6 +474,7 @@ const main = async (): Promise<void> => {
     const playerIds = await seedPlayers(db, clubIds);
     await seedRelationships(db, playerIds);
     await seedConversations(db, playerIds);
+    await seedInvitations(db, playerIds, clubIds);
     console.log(
       `Seeded ${clubIds.size} clubs and ${playerIds.size} players (password: ${DEV_PASSWORD}).`,
     );

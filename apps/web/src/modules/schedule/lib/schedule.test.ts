@@ -2,19 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import {
   closedByOtherParty,
-  dayWindows,
-  freeHours,
   invitationsOnDay,
   teamCompleteOffers,
   weekDays,
-  weekOffsetLabel,
+  weekHeading,
+  weekOffsetOf,
   weekRange,
-  withoutGames,
 } from "./schedule";
 
 const friday = new Date(Date.UTC(2026, 9, 9));
 
-describe("weekDays (D-069)", () => {
+describe("weekDays (D-085)", () => {
   it("runs Monday to Sunday and marks today and past days", () => {
     const days = weekDays(0, friday);
     expect(days.map((day) => day.iso)).toEqual([
@@ -35,67 +33,30 @@ describe("weekDays (D-069)", () => {
     expect(weekRange(weekDays(3, friday))).toBe("26 października – 1 listopada");
   });
 
-  it.each([
-    [0, "ten tydzień"],
-    [1, "przyszły tydzień"],
-    [3, "za 3 tygodnie"],
-    [6, "za 6 tygodni"],
-  ])("labels offset %i as %s", (offset, label) => {
-    expect(weekOffsetLabel(offset)).toBe(label);
-  });
-});
-
-describe("freeHours", () => {
-  it("joins recurring and one-off windows of the day", () => {
-    const saturday = weekDays(0, friday)[5];
-    if (!saturday) {
-      throw new Error("no Saturday");
-    }
-    const hours = freeHours(saturday, {
-      clubs: [],
-      recurringWindows: [
-        { id: "a", weekday: 6, start: "09:00", end: "13:00" },
-        { id: "b", weekday: 2, start: "18:00", end: "21:00" },
-      ],
-      oneOffWindows: [
-        { id: "c", date: "2026-10-10", start: "12:00", end: "14:00" },
-        { id: "d", date: "2026-10-10", start: "18:00", end: "20:00" },
-      ],
+  it("names the current and next week, later ones by their dates", () => {
+    expect(weekHeading(0, weekDays(0, friday))).toEqual({
+      title: "Ten tydzień",
+      range: "5–11 października",
     });
-    expect(hours).toEqual([
-      { start: 540, end: 840 },
-      { start: 1080, end: 1200 },
-    ]);
+    expect(weekHeading(1, weekDays(1, friday))).toEqual({
+      title: "Przyszły tydzień",
+      range: "12–18 października",
+    });
+    expect(weekHeading(3, weekDays(3, friday))).toEqual({
+      title: "26 października – 1 listopada",
+      range: null,
+    });
   });
 });
 
-describe("dayWindows", () => {
-  it("lists the day's weekly and one-off windows separately, by start", () => {
-    const saturday = weekDays(0, friday)[5];
-    if (!saturday) {
-      throw new Error("no Saturday");
-    }
-    expect(
-      dayWindows(saturday, {
-        clubs: [],
-        recurringWindows: [{ id: "a", weekday: 6, start: "09:00", end: "13:00" }],
-        oneOffWindows: [{ id: "c", date: "2026-10-10", start: "08:00", end: "09:00" }],
-      }),
-    ).toEqual([
-      { start: 480, end: 540, kind: "once" },
-      { start: 540, end: 780, kind: "weekly" },
-    ]);
-  });
-});
-
-describe("withoutGames (D-016)", () => {
-  it("cuts arranged games out of the free hours", () => {
-    expect(
-      withoutGames([{ start: 18 * 60, end: 21 * 60 }], [{ start: 19 * 60, end: 20 * 60 + 30 }]),
-    ).toEqual([
-      { start: 18 * 60, end: 19 * 60 },
-      { start: 20 * 60 + 30, end: 21 * 60 },
-    ]);
+describe("weekOffsetOf", () => {
+  it.each([
+    ["2026-10-05", 0],
+    ["2026-10-11", 0],
+    ["2026-10-12", 1],
+    ["2026-11-02", 4],
+  ])("puts %s in week %i", (day, offset) => {
+    expect(weekOffsetOf(day, friday)).toBe(offset);
   });
 });
 

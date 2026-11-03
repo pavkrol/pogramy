@@ -285,6 +285,14 @@ export type ClubPlayersQueryVariables = Exact<{
 
 export type ClubPlayersQuery = { clubPlayers: Array<{ player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship: Relationship | null, followedByMe: boolean, clubs: Array<{ id: string, name: string }> }, recurringWindows: Array<{ weekday: number, start: string, end: string }> }> };
 
+export type FreeTogetherQueryVariables = Exact<{
+  from: string;
+  to: string;
+}>;
+
+
+export type FreeTogetherQuery = { freeTogether: Array<{ date: string, start: string, end: string, players: number }> };
+
 export class TypedDocumentString<TResult, TVariables>
   extends String
   implements DocumentTypeDecoration<TResult, TVariables>
@@ -822,3 +830,13 @@ export const ClubPlayersDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<ClubPlayersQuery, ClubPlayersQueryVariables>;
+export const FreeTogetherDocument = new TypedDocumentString(`
+    query FreeTogether($from: Date!, $to: Date!) {
+  freeTogether(from: $from, to: $to) {
+    date
+    start
+    end
+    players
+  }
+}
+    `) as unknown as TypedDocumentString<FreeTogetherQuery, FreeTogetherQueryVariables>;

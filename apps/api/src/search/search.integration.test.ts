@@ -497,3 +497,69 @@ describe("clubPlayers (GAME-02)", () => {
     expect(errors?.[0]?.extensions.code).toBe("ONBOARDING_REQUIRED");
   });
 });
+
+describe("freeTogether (D-085)", () => {
+  const FREE = `query ($from: Date!, $to: Date!) {
+    freeTogether(from: $from, to: $to) { date start end players }
+  }`;
+
+  const freeTogether = async (from = DATE, to = DATE) => {
+    const response = await graphql<{
+      freeTogether: { date: string; start: string; end: string; players: number }[];
+    }>(t.app, FREE, { from, to }, cookie);
+    return { rows: response.data?.freeTogether, code: response.errors?.[0]?.extensions.code };
+  };
+
+  const viewerWindow = (start: number, end: number) =>
+    t.db.recurringWindow.create({
+      data: { playerId: viewerId, weekday: WEEKDAY, startMinute: start, endMinute: end },
+    });
+
+  it("counts visible players free for at least an hour of the viewer's free time (SR-PRIV-12)", async () => {
+    await viewerWindow(18 * HOUR, 21 * HOUR);
+    await createPlayer("Anna", [clubA]);
+    await createPlayer("Bartek", [clubA], { start: 20 * HOUR, end: 22 * HOUR });
+    await createPlayer("Celina", [clubA], { start: 20 * HOUR + 30, end: 22 * HOUR });
+    await createPlayer("Darek", [clubB]);
+    const blockerId = await createPlayer("Ewa", [clubA]);
+    await t.db.block.create({ data: { blockerId, blockedId: viewerId } });
+    const blockedId = await createPlayer("Filip", [clubA]);
+    await t.db.block.create({ data: { blockerId: viewerId, blockedId } });
+    await createPlayer("Gosia", [clubA], undefined, {
+      availabilityPausedUntil: new Date(`${DATE}T00:00:00Z`),
+    });
+
+    expect((await freeTogether()).rows).toEqual([
+      { date: DATE, start: "18:00", end: "21:00", players: 2 },
+    ]);
+  });
+
+  it("takes arranged games out of both sides", async () => {
+    await viewerWindow(18 * HOUR, 21 * HOUR);
+    const annaId = await createPlayer("Anna", [clubA]);
+    const bartekId = await createPlayer("Bartek", [clubA]);
+    await invitation(viewerId, annaId, "ACCEPTED");
+    const celinaId = await createPlayer("Celina", [clubB], null);
+    await t.db.invitation.create({
+      data: {
+        inviterId: bartekId,
+        inviteeId: celinaId,
+        clubId: clubA,
+        slotStart: warsawInstant(DATE, 17 * HOUR + 30),
+        slotEnd: warsawInstant(DATE, 19 * HOUR),
+        status: "ACCEPTED",
+      },
+    });
+
+    expect((await freeTogether()).rows).toEqual([
+      { date: DATE, start: "18:00", end: "19:00", players: 1 },
+    ]);
+  });
+
+  it("returns nothing for a day without the viewer's windows and refuses past or long ranges", async () => {
+    await createPlayer("Anna", [clubA]);
+    expect((await freeTogether()).rows).toEqual([]);
+    expect((await freeTogether(dayFromToday(-1), DATE)).code).toBe("VALIDATION_FAILED");
+    expect((await freeTogether(DATE, dayFromToday(70))).code).toBe("VALIDATION_FAILED");
+  });
+});

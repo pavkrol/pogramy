@@ -195,6 +195,10 @@
   --text-display--line-height: 56px;
   --text-display--font-weight: 800;
   --text-display--letter-spacing: -0.04em;
+  --text-game-time: 28px;
+  --text-game-time--line-height: 32px;
+  --text-game-time--font-weight: 800;
+  --text-game-time--letter-spacing: -0.02em;
   --text-title-1: 34px;
   --text-title-1--line-height: 40px;
   --text-title-1--font-weight: 800;

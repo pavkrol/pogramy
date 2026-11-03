@@ -37,3 +37,12 @@ query ClubPlayers($input: ClubPlayersInput!) {
     }
   }
 }
+
+query FreeTogether($from: Date!, $to: Date!) {
+  freeTogether(from: $from, to: $to) {
+    date
+    start
+    end
+    players
+  }
+}

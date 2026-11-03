@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+
+import { describeChange, startTiles } from "./start-tiles";
+
+const none = { received: 0, sent: 0, unreadConversations: 0, changes: [], hasAvailability: true };
+
+describe("startTiles (D-085)", () => {
+  it("shows nothing when there is nothing to report", () => {
+    expect(startTiles(none)).toEqual([]);
+  });
+
+  it("puts tiles asking for action first", () => {
+    const tiles = startTiles({
+      received: 2,
+      sent: 1,
+      unreadConversations: 3,
+      changes: [{ status: "ACCEPTED", slotStart: "2026-11-03T18:00:00.000Z" }],
+      hasAvailability: false,
+    });
+    expect(tiles.map((tile) => [tile.kind, tile.tone])).toEqual([
+      ["invitations", "warning"],
+      ["changes", "warning"],
+      ["availability", "warning"],
+      ["messages", "brand"],
+    ]);
+    expect(tiles[0]?.lines).toEqual([
+      "Otrzymane: 2 czekają na Twoją odpowiedź",
+      "Wysłane: 1 bez odpowiedzi",
+    ]);
+    expect(tiles[3]?.lines).toEqual(["3 nieprzeczytane"]);
+  });
+
+  it("links sent invitations alone to their tab, after the rest", () => {
+    expect(startTiles({ ...none, sent: 1, unreadConversations: 1 })).toEqual([
+      { kind: "messages", tone: "brand", lines: ["1 nieprzeczytana"] },
+      { kind: "invitations", tone: "brand", lines: ["Wysłane: 1 bez odpowiedzi"], tab: "sent" },
+    ]);
+  });
+
+  it("counts several changes and points at the first one's day", () => {
+    expect(
+      startTiles({
+        ...none,
+        changes: [
+          { status: "CANCELLED", reason: "BY_INVITER", slotStart: "2026-11-05T18:00:00.000Z" },
+          { status: "ACCEPTED", slotStart: "2026-11-07T08:00:00.000Z" },
+        ],
+      }),
+    ).toEqual([
+      { kind: "changes", tone: "warning", lines: ["2 zmiany w Twoich grach"], day: "2026-11-05" },
+    ]);
+  });
+});
+
+describe("describeChange (D-079)", () => {
+  it.each([
+    [{ status: "ACCEPTED" }, "Przyjęte zaproszenie: cz 5.11, 19:00"],
+    [{ status: "CANCELLED", reason: "BY_INVITEE" }, "Odwołane: cz 5.11, 19:00"],
+    [{ status: "CANCELLED", reason: "SLOT_FILLED" }, "Skład już pełny: cz 5.11, 19:00"],
+  ])("names %o", (change, label) => {
+    expect(describeChange({ ...change, slotStart: "2026-11-05T18:00:00.000Z" })).toBe(label);
+  });
+});

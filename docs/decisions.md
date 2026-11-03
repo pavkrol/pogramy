@@ -8,6 +8,25 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-085 · „Start” replaces „Terminarz”: tiles and a continuous timeline
+
+- **Date:** 2026-11-03
+- **Status:** accepted; supersedes D-069; the first item of the bottom bar and the sidebar of D-084 becomes „Start”
+- **Decision:**
+  - the start screen for signed-in players is „Start” (house icon); under „Cześć, {imię}” and the title come tiles, then the timeline. On desktop the tiles sit in a column to the right of the timeline,
+  - tiles show only when they have something to report, those asking for action first, at most four; two per row on phones and tablets, an odd last tile takes the whole row:
+    - „Zaproszenia” („2 czekają na Twoją odpowiedź”, `warning`, opens „Otrzymane”); with sent ones too, two lines „Otrzymane: …” and „Wysłane: 1 bez odpowiedzi”; sent ones alone: `brand`, opens „Wysłane”,
+    - „Zmiany w grach”: changes from D-079 not yet seen (one: „Odwołane: cz 5.11, 19:00”, „Przyjęte zaproszenie: …”, „Skład już pełny: …”; more: „3 zmiany w Twoich grach”), scrolls to the day; it stays for the visit,
+    - „Dostępność”: only without any window, „Nie masz ustawionych terminów”,
+    - „Wiadomości”: „3 nieprzeczytane” (conversations with an unread message),
+  - the timeline runs from today without week navigation, with headers „Ten tydzień 2–8 listopada”, „Przyszły tydzień 9–15 listopada”, then the range alone („16–22 listopada”). Further weeks load while scrolling, at most 8 weeks after the current one,
+  - a day with something on it shows, by start time: arranged games (large time, „Odwołaj” on the card), invitations to answer, greyed cancellations (D-079) and the free time left after games, „Możesz grać 18:00–21:00”, with „4 osoby z Twoich klubów też mają wtedy wolne. Pokaż” (the whole-day search for that day). A day with nothing on it is one short line: the date and a dot,
+  - without any availability the current week says „Brak wydarzeń w tym tygodniu. Ustaw dostępność, żeby inni mogli Cię znaleźć.”,
+  - the counter comes from `Query.freeTogether`: players the viewer can see in search (own clubs, friends, followed; not blocked, not paused), free for at least 60 minutes of that time after their own games. Only the number is returned,
+  - more tiles come with their features: „Gracze z wolnym czasem”, „Oceń grę”, „Zaproszenia do znajomych”, „Dawno nie graliście”.
+- **Reason:** „Terminarz” with bars and week arrows showed availability well but did not say what needs attention now; the bars needed a legend, and empty days took as much room as busy ones. A continuous list reads like a feed of the coming days, and the free-time hint turns availability into a reason to invite someone.
+- **Rejected options:** a large „Najbliższa gra” card with shortcut rows (variant B: repeats the game that the timeline shows anyway); a row of small chips above the timeline (variant C: too little room for two kinds of invitations); keeping the day bars.
+
 ## D-084 · Bottom navigation: five items, „Szukaj” in the middle, „Ty” menu
 
 - **Date:** 2026-11-03
@@ -202,7 +221,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-069 · „Terminarz" instead of „Twój tydzień", with week navigation
 
 - **Date:** 2026-10-09
-- **Status:** accepted; renames the GAME-09 screen of D-055
+- **Status:** superseded by D-085; renamed the GAME-09 screen of D-055
 - **Decision:**
   - the start screen for signed-in players is „Terminarz" ("Schedule"); the navigation item „Tydzień" becomes „Terminarz",
   - it shows one calendar week, Monday to Sunday, with arrows to the next and previous week and the range („5–11 października", "ten tydzień"). It goes back no further than the current week and at most 8 weeks ahead,

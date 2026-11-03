@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import {
   CalendarClock,
-  CalendarDays,
+  House,
   LogOut,
   Mail,
   MessageSquareText,
@@ -16,10 +16,10 @@ import { Wordmark } from "@/shared/components/wordmark";
 import { cn } from "@/shared/lib/utils";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
-export type AppSection = "schedule" | "invitations" | "messages" | "availability" | "search";
+export type AppSection = "start" | "invitations" | "messages" | "availability" | "search";
 
 const LINKS = [
-  { id: "schedule", label: "Terminarz", icon: CalendarDays, to: "/" },
+  { id: "start", label: "Start", icon: House, to: "/" },
   { id: "invitations", label: "Zaproszenia", icon: Mail, to: "/invitations" },
   { id: "messages", label: "Wiadomości", icon: MessageSquareText, to: "/messages" },
   { id: "availability", label: "Dostępność", icon: CalendarClock, to: "/availability" },
@@ -66,8 +66,8 @@ export const Sidebar = ({
           {id === "invitations" && hasNewInvitations && (
             <NewDot label="Nowe zaproszenia" className="ml-auto" />
           )}
-          {id === "schedule" && hasScheduleUpdates && (
-            <NewDot label="Zmiany w terminarzu" className="ml-auto" />
+          {id === "start" && hasScheduleUpdates && (
+            <NewDot label="Zmiany w grach" className="ml-auto" />
           )}
           {id === "messages" && hasUnreadMessages && (
             <NewDot label="Nieprzeczytane wiadomości" className="ml-auto" />

@@ -4,6 +4,7 @@ import {
   clubIdsSchema,
   clubPlayersSchema,
   completeOnboardingSchema,
+  freeTogetherSchema,
   invitationsFilterSchema,
   saveOneOffWindowSchema,
   saveRecurringWindowsSchema,
@@ -51,7 +52,7 @@ import {
 } from "../invitations/service.js";
 import { completeOnboarding } from "../players/onboarding.js";
 import { playerProfile } from "../players/profile.js";
-import { availablePlayers, clubPlayers } from "../search/service.js";
+import { availablePlayers, clubPlayers, freeTogether } from "../search/service.js";
 import { viewerIdOf } from "./context.js";
 import { parseInput } from "./errors.js";
 import type { Resolvers } from "./generated/resolvers-types.js";
@@ -97,6 +98,13 @@ export const resolvers: Resolvers = {
         viewerIdOf(context),
         await context.loaders.relationsOfViewer(),
         parseInput(z.object({ playerId: z.uuid() }), args).playerId,
+      ),
+    freeTogether: async (_parent, args, context) =>
+      freeTogether(
+        context.db,
+        viewerIdOf(context),
+        await context.loaders.relationsOfViewer(),
+        parseInput(freeTogetherSchema, args),
       ),
     clubPlayers: async (_parent, { input }, context) =>
       clubPlayers(
