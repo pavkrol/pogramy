@@ -87,7 +87,7 @@ export const SchedulePage = ({ playerId, offset }: SchedulePageProps) => {
     <AppShell active="schedule">
       <div className="flex gap-12">
         <main className="flex w-full max-w-150 flex-col gap-6">
-          <header className="flex items-end justify-between gap-3 pr-14 lg:pr-0">
+          <header className="flex items-end justify-between gap-3">
             <div className="flex flex-col gap-1">
               <span className="text-body-sm text-muted-foreground">
                 Cześć, {session?.user.name ?? ""}

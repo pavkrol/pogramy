@@ -4,7 +4,7 @@ import { ChevronLeft } from "lucide-react";
 import { buttonVariants } from "@/shared/ui/button";
 
 export const SearchHeader = ({ title }: { title: string }) => (
-  <div className="flex items-center gap-2 pr-14 lg:pr-0">
+  <div className="flex items-center gap-2">
     <Link
       to="/search"
       activeOptions={{ exact: true }}

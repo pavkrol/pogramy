@@ -30,7 +30,7 @@ export const AvailabilityPage = ({ playerId }: { playerId: string }) => {
     <AppShell active="availability">
       <div className="flex gap-12">
         <main className="flex w-full max-w-150 flex-col gap-6">
-          <div className="flex flex-col gap-2 pr-14 lg:pr-0">
+          <div className="flex flex-col gap-2">
             <h1 className="text-title-1">Kiedy możesz pograć?</h1>
             <p className="font-medium text-muted-foreground">
               W tych terminach inni zobaczą Cię, gdy będzie im brakowało gracza. Dotyczy wszystkich

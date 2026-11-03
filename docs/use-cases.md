@@ -100,7 +100,7 @@ D-074, D-081. MSG-04 comes later.
 | ------ | ----------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | MSG-01 | Start a conversation                | Player | „Napisz” in a player's profile or on an invitation card, with a player of the viewer's clubs, a friend or a followed player; never across a block (D-074, D-075, D-081). Scenario below.                              |
 | MSG-02 | Write in a conversation             | Player | One to one, plain text up to 1000 characters, no editing or deleting. Invitations between the two appear as entries with their current status. Limits against spam; push later (D-047, D-074, D-081). Scenario below. |
-| MSG-03 | View messages („Wiadomości”)        | Player | Conversations, newest activity first, unread ones marked; the navigation item (desktop for now) shows that something is unread (D-074, D-081).                                                                        |
+| MSG-03 | View messages („Wiadomości”)        | Player | Conversations, newest activity first, unread ones marked; the navigation item shows that something is unread (D-074, D-081).                                                                                          |
 | MSG-04 | Block or report from a conversation | Player | Opens SEC-01 or SEC-02; after a block nobody can write in the conversation (D-020, D-074).                                                                                                                            |
 
 ### Safety (SEC)

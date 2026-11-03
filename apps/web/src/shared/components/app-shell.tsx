@@ -1,92 +1,108 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { CalendarClock, CalendarDays, Mail, Search } from "lucide-react";
+import { CalendarDays, type LucideIcon, Mail, MessageSquareText, Search } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { meQuery } from "@/api/me/queries";
-import { PinnedAccountMenu } from "@/shared/components/account-menu";
+import { NavAccountMenu } from "@/shared/components/account-menu";
 import { NewDot } from "@/shared/components/new-dot";
 import { type AppSection, Sidebar } from "@/shared/components/sidebar";
 import { cn } from "@/shared/lib/utils";
 import { sessionQuery } from "@/shared/session/session";
 import { useSignOutToStart } from "@/shared/session/use-sign-out";
-import { buttonVariants } from "@/shared/ui/button";
 
 const NAV_ITEM =
-  "flex h-14 w-21 flex-col items-center justify-center gap-0.5 rounded-full text-tab-label outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "flex h-13.5 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-tab-label whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+interface NavItemProps {
+  to: "/" | "/invitations" | "/messages";
+  label: string;
+  icon: LucideIcon;
+  isActive: boolean;
+  dotLabel?: string;
+}
+
+const NavItem = ({ to, label, icon: Icon, isActive, dotLabel }: NavItemProps) => (
+  <Link
+    to={to}
+    aria-current={isActive ? "page" : undefined}
+    className={cn(NAV_ITEM, isActive ? "bg-secondary font-bold" : "text-muted-foreground")}
+  >
+    <span className="relative">
+      <Icon className="size-5.5" aria-hidden />
+      {dotLabel && (
+        <NewDot label={dotLabel} className="absolute -top-0.5 -right-1 ring-2 ring-nav" />
+      )}
+    </span>
+    {label}
+  </Link>
+);
 
 interface BottomNavProps {
   active: AppSection;
+  name: string;
+  email: string;
   hasNewInvitations: boolean;
   hasScheduleUpdates: boolean;
+  hasUnreadMessages: boolean;
+  onSignOut: () => void;
 }
 
-// D-067: it floats above the bottom edge, so iOS Safari keeps its own bar see-through.
-const BottomNav = ({ active, hasNewInvitations, hasScheduleUpdates }: BottomNavProps) => (
+// D-067, D-084: it floats above the bottom edge; „Szukaj” is the round button in the middle.
+const BottomNav = ({
+  active,
+  name,
+  email,
+  hasNewInvitations,
+  hasScheduleUpdates,
+  hasUnreadMessages,
+  onSignOut,
+}: BottomNavProps) => (
   <div className="pointer-events-none fixed inset-x-0 bottom-6.5 z-30 lg:hidden">
-    <div className="mx-auto flex w-full max-w-140 items-center justify-between gap-3 px-4 md:justify-center md:gap-4 md:px-0">
+    <div className="mx-auto w-full max-w-140 px-4 md:max-w-110 md:px-0">
       <nav
         aria-label="Główna nawigacja"
-        className="pointer-events-auto flex gap-0.5 rounded-full bg-nav p-1.25 shadow-float"
+        className="pointer-events-auto flex h-16 items-center gap-0.5 rounded-full bg-nav p-1.25 shadow-float"
       >
-        <Link
+        <NavItem
           to="/"
-          aria-current={active === "schedule" ? "page" : undefined}
-          className={cn(
-            NAV_ITEM,
-            active === "schedule" ? "bg-secondary font-bold" : "text-muted-foreground",
-          )}
-        >
-          <span className="relative">
-            <CalendarDays className="size-5.5" aria-hidden />
-            {hasScheduleUpdates && (
-              <NewDot
-                label="Zmiany w terminarzu"
-                className="absolute -top-0.5 -right-1 ring-2 ring-nav"
-              />
-            )}
-          </span>
-          Terminarz
-        </Link>
-        <Link
+          label="Terminarz"
+          icon={CalendarDays}
+          isActive={active === "schedule"}
+          dotLabel={hasScheduleUpdates ? "Zmiany w terminarzu" : undefined}
+        />
+        <NavItem
           to="/invitations"
-          aria-current={active === "invitations" ? "page" : undefined}
-          className={cn(
-            NAV_ITEM,
-            active === "invitations" ? "bg-secondary font-bold" : "text-muted-foreground",
-          )}
-        >
-          <span className="relative">
-            <Mail className="size-5.5" aria-hidden />
-            {hasNewInvitations && (
-              <NewDot
-                label="Nowe zaproszenia"
-                className="absolute -top-0.5 -right-1 ring-2 ring-nav"
-              />
-            )}
-          </span>
-          Zaproszenia
-        </Link>
+          label="Zaproszenia"
+          icon={Mail}
+          isActive={active === "invitations"}
+          dotLabel={hasNewInvitations ? "Nowe zaproszenia" : undefined}
+        />
         <Link
-          to="/availability"
-          aria-current={active === "availability" ? "page" : undefined}
-          className={cn(
-            NAV_ITEM,
-            active === "availability" ? "bg-secondary font-bold" : "text-muted-foreground",
-          )}
+          to="/search"
+          aria-label="Szukam gracza"
+          aria-current={active === "search" ? "page" : undefined}
+          className="flex min-w-0 flex-1 justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <CalendarClock className="size-5.5" aria-hidden />
-          Dostępność
+          <span className="flex size-17.5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-float ring-4 ring-nav">
+            <Search className="size-7" aria-hidden strokeWidth={2.4} />
+          </span>
         </Link>
+        <NavItem
+          to="/messages"
+          label="Wiadomości"
+          icon={MessageSquareText}
+          isActive={active === "messages"}
+          dotLabel={hasUnreadMessages ? "Nieprzeczytane wiadomości" : undefined}
+        />
+        <NavAccountMenu
+          name={name}
+          email={email}
+          isActive={active === "availability"}
+          onSignOut={onSignOut}
+          className={NAV_ITEM}
+        />
       </nav>
-      <Link
-        to="/search"
-        aria-label="Szukam gracza"
-        aria-current={active === "search" ? "page" : undefined}
-        className={cn(buttonVariants(), "pointer-events-auto size-fab shadow-float")}
-      >
-        <Search className="size-6.5" aria-hidden strokeWidth={2.4} />
-      </Link>
     </div>
   </div>
 );
@@ -122,7 +138,6 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
           onSignOut={onSignOut}
         />
       </div>
-      <PinnedAccountMenu onSignOut={onSignOut} className="pt-14 lg:hidden" />
       <div
         className={cn(
           "w-full lg:min-w-0 lg:flex-1",
@@ -136,8 +151,12 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
       {!isFullScreen && (
         <BottomNav
           active={active}
+          name={session?.user.name ?? ""}
+          email={session?.user.email ?? ""}
           hasNewInvitations={hasNewInvitations}
           hasScheduleUpdates={hasScheduleUpdates}
+          hasUnreadMessages={hasUnreadMessages}
+          onSignOut={onSignOut}
         />
       )}
     </div>

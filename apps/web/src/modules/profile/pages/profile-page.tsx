@@ -57,7 +57,7 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
   return (
     <AppShell active="search">
       <main className="flex w-full flex-col gap-5 lg:max-w-240">
-        <div className="pr-14 lg:pr-0">
+        <div>
           <BackButton />
         </div>
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">

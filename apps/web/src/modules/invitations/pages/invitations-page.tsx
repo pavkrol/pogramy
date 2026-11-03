@@ -41,7 +41,7 @@ export const InvitationsPage = ({ viewerId, tab, onTabChange }: InvitationsPageP
   return (
     <AppShell active="invitations">
       <main className="flex w-full flex-col gap-5 lg:max-w-150">
-        <h1 className="pr-14 text-title-1 lg:pr-0">Zaproszenia</h1>
+        <h1 className="text-title-1">Zaproszenia</h1>
         <Tabs label="Zaproszenia" options={TABS} value={tab} onValueChange={onTabChange} />
         <section role="tabpanel" aria-label={tab === "received" ? "Otrzymane" : "Wysłane"}>
           {shown.data?.length === 0 && <EmptyState tab={tab} />}

@@ -8,6 +8,18 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-084 · Bottom navigation: five items, „Szukaj” in the middle, „Ty” menu
+
+- **Date:** 2026-11-03
+- **Status:** accepted; replaces the bottom bar of D-067/D-078 (three items and a separate search button) and the avatar button at the top of phone and tablet screens
+- **Decision:**
+  - on phones and tablets one floating bar holds five items: „Terminarz”, „Zaproszenia”, „Szukaj”, „Wiadomości”, „Ty”; new-item dots on „Terminarz” (D-079), „Zaproszenia” (D-078) and „Wiadomości” (D-081),
+  - „Szukaj” is a round `primary` button in the middle, slightly larger than the bar and centred on it, ringed in the bar's colour, without a text label (screen readers: „Szukam gracza”),
+  - „Ty” shows the player's avatar and opens a menu above it: the player's name and email, „Dostępność”, the theme switch and „Wyloguj się”. „Ty” is highlighted on „Dostępność”. „Mój profil” and „Znajomi” join the menu when their screens exist,
+  - the avatar button at the top of the screen goes; onboarding keeps it, since it has no bottom bar. The desktop sidebar stays as it is.
+- **Reason:** „Wiadomości” needed a place on phones, and the separate search button plus the top avatar split navigation across three spots. Five items is the most a bottom bar should hold (Apple HIG, Material 3); availability is set rarely, so it moves into „Ty”, while invitations and messages need a reaction and keep their own items.
+- **Rejected options:** a „Więcej” item that opens a separate screen (hidden items are found less often); „Dostępność” in the bar and „Zaproszenia” in „Ty” (the invitation dot would be hidden); a bottom sheet for „Ty” (variant A on the canvas); the search button raised above the bar.
+
 ## D-083 · Messages blur under the composer
 
 - **Date:** 2026-11-03
@@ -39,7 +51,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
   - a deleted account: the other party keeps the conversation, sees „Usunięte konto” and „Wiadomość usunięta” instead of that player's messages (deleted at once, D-019, D-048); nobody can write in it,
   - the conversation loads the 20 newest messages and 20 older ones each time the player scrolls to the top (cursor on `createdAt`, `id`); an open conversation asks every 5 s only for newer messages; the web renders the list with `@tanstack/react-virtual`, the mobile app with a native inverted list,
   - messages are left-aligned for the other player and right-aligned for the viewer,
-  - „Napisz” is in the player profile and as an icon on invitation cards (mockups FP5, FP7); „Wiadomości” is a navigation item on desktop only until the mobile menu is redesigned; no push yet — the unread mark and refreshing instead.
+  - „Napisz” is in the player profile and as an icon on invitation cards (mockups FP5, FP7); „Wiadomości” is a navigation item (on phones and tablets since D-084); no push yet — the unread mark and refreshing instead.
 - **Reason:** 1000 characters is several paragraphs, enough for arranging games, and keeps a page of messages small. The limits stop automated spam and pestering without a requests box. One row per pair lets the database guarantee one conversation per pair, which D-074 requires, without duplicated keys; there are no group conversations. 12 months of inactivity keeps history while it is used and limits storage (GDPR).
 - **Rejected options:** a separate box for messages from strangers; a participants table (better for groups, but the unique pair needs an extra key); invitation cards with actions in the conversation (answers stay on „Zaproszenia” and in Terminarz); entries without a status (an old invitation looked still open, changed 2026-11-03); deleting messages 90 days after the last slot (D-048, written for the invitation thread); loading the whole conversation at once.
 

@@ -43,7 +43,7 @@ export const MessagesPage = ({ viewerId, playerId }: MessagesPageProps) => {
     return (
       <AppShell active="messages">
         <main className="flex w-full flex-col gap-5">
-          <h1 className="pr-14 text-title-1">Wiadomości</h1>
+          <h1 className="text-title-1">Wiadomości</h1>
           {list}
         </main>
       </AppShell>
