@@ -3,10 +3,11 @@ import { Fragment } from "react";
 
 import type { ConversationSummary } from "@/api/messages/queries";
 import { Avatar } from "@/shared/components/avatar";
+import { EventTime } from "@/shared/components/event-time";
 import { NewDot } from "@/shared/components/new-dot";
 import { cn } from "@/shared/lib/utils";
 
-import { activityLabel, previewOf } from "../lib/entries";
+import { previewOf } from "../lib/entries";
 import { otherPlayerName } from "../lib/other-player";
 
 interface ConversationRowProps {
@@ -45,7 +46,7 @@ const ConversationRow = ({ conversation, viewerId, isSelected }: ConversationRow
                 hasUnread ? "font-bold text-foreground" : "font-medium text-muted-foreground",
               )}
             >
-              {activityLabel(lastActivityAt)}
+              <EventTime instant={lastActivityAt} />
             </span>
           )}
         </span>

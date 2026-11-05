@@ -1,5 +1,4 @@
-import type { AdminListInput } from "@pogramy/validation";
-import { ADMIN_PAGE_SIZE } from "@pogramy/validation";
+import type { ActionSort, AdminListInput } from "@pogramy/validation";
 
 import type { Db } from "../db.js";
 import type { AdminActionType, Prisma } from "../generated/prisma/client.js";
@@ -49,16 +48,20 @@ export const matchesPlayer = (search: string) => ({
 });
 
 // ADM-07: newest first, by the admin or the player concerned.
-export const listActions = async (db: Db, { search, page }: AdminListInput) => {
+export const listActions = async (
+  db: Db,
+  { search, page, pageSize, sortDirection }: AdminListInput & ActionSort,
+) => {
+  const direction = sortDirection === "ASC" ? "asc" : "desc";
   const where = search
     ? { OR: [{ admin: matchesPlayer(search) }, { targetPlayer: matchesPlayer(search) }] }
     : {};
   const [items, total] = await Promise.all([
     db.adminAction.findMany({
       where,
-      orderBy: { createdAt: "desc" },
-      skip: (page - 1) * ADMIN_PAGE_SIZE,
-      take: ADMIN_PAGE_SIZE,
+      orderBy: [{ createdAt: direction }, { id: direction }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     }),
     db.adminAction.count({ where }),
   ]);

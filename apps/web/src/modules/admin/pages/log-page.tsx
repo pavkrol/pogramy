@@ -1,0 +1,119 @@
+import { ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZES } from "@pogramy/validation";
+import { useQuery } from "@tanstack/react-query";
+
+import { type AdminActionRow, adminActionsQuery } from "@/api/admin/queries";
+import { EventTime } from "@/shared/components/event-time";
+import { SearchField } from "@/shared/components/search-field";
+import { REPORT_CATEGORY_LABELS } from "@/shared/lib/report-categories";
+import {
+  DataTable,
+  DataTableCell,
+  DataTableEmpty,
+  DataTableRow,
+  Pagination,
+} from "@/shared/ui/data-table";
+import { Tooltip } from "@/shared/ui/tooltip";
+
+import { AdminHeader, AdminShell } from "../components/admin-shell";
+import { ACTION_LABELS, changedFieldsLabel } from "../lib/labels";
+import { type AdminSearchParams, nextSort } from "../lib/search-params";
+
+const COLUMNS = [
+  { label: "Data", className: "w-1/7", sortKey: "CREATED_AT" as const },
+  { label: "Admin", className: "w-1/5" },
+  { label: "Czynność", className: "w-1/4" },
+  { label: "Dotyczy", className: "w-1/5" },
+  { label: "Szczegóły", className: "w-1/5" },
+];
+
+const subjectOf = (entry: AdminActionRow) =>
+  entry.targetPlayer?.email ?? entry.targetClub?.name ?? entry.targetReport?.reported.email ?? "—";
+
+const detailsOf = (entry: AdminActionRow) => {
+  if (entry.reason) {
+    return REPORT_CATEGORY_LABELS[entry.reason];
+  }
+  if (entry.changedFields.length > 0) {
+    return changedFieldsLabel(entry.changedFields);
+  }
+  return entry.note ?? "—";
+};
+
+const DEFAULT_SORT = { key: "CREATED_AT", direction: "DESC" } as const;
+
+export type LogSearch = AdminSearchParams<never, "CREATED_AT">;
+
+interface LogPageProps {
+  viewerId: string;
+  params: LogSearch;
+  onParamsChange: (params: LogSearch) => void;
+}
+
+// ADM-07, SR-PRIV-14: every admin action and every opened conversation copy, newest first.
+export const LogPage = ({ viewerId, params, onParamsChange }: LogPageProps) => {
+  const page = params.page ?? 1;
+  const pageSize = params.size ?? ADMIN_PAGE_SIZE;
+  const sort = { key: DEFAULT_SORT.key, direction: params.dir ?? DEFAULT_SORT.direction };
+  const { data, isPending, isPlaceholderData } = useQuery(
+    adminActionsQuery({ pageSize, search: params.q, page, sortDirection: sort.direction }),
+  );
+
+  return (
+    <AdminShell isTable>
+      <AdminHeader viewerId={viewerId} tab="/admin/log" />
+      <div className="flex justify-end">
+        <SearchField
+          label="Szukaj po adminie lub graczu"
+          value={params.q ?? ""}
+          onSearch={(q) => onParamsChange({ ...params, q: q || undefined, page: undefined })}
+        />
+      </div>
+      <DataTable
+        isLoading={isPending}
+        isUpdating={isPlaceholderData}
+        label="Dziennik"
+        columns={COLUMNS}
+        sort={sort}
+        onSortChange={(key) => onParamsChange({ ...params, ...nextSort(sort, key, DEFAULT_SORT) })}
+        footer={
+          <Pagination
+            label="Wpisy"
+            page={page}
+            pageSize={pageSize}
+            total={data?.total ?? 0}
+            onPageChange={(next) => onParamsChange({ ...params, page: next })}
+            pageSizes={ADMIN_PAGE_SIZES}
+            onPageSizeChange={(size) =>
+              onParamsChange({
+                ...params,
+                size: size === ADMIN_PAGE_SIZE ? undefined : size,
+                page: undefined,
+              })
+            }
+            isLoading={isPending}
+            isUpdating={isPlaceholderData}
+          />
+        }
+      >
+        {data?.items.length === 0 && (
+          <DataTableEmpty columns={COLUMNS.length}>Brak wpisów.</DataTableEmpty>
+        )}
+        {data?.items.map((entry) => (
+          <DataTableRow key={entry.id}>
+            <DataTableCell className="text-muted-foreground">
+              <EventTime instant={entry.createdAt} />
+            </DataTableCell>
+            <DataTableCell className="text-muted-foreground">{entry.admin.email}</DataTableCell>
+            <DataTableCell>{ACTION_LABELS[entry.action]}</DataTableCell>
+            <DataTableCell className="font-bold">{subjectOf(entry)}</DataTableCell>
+            <DataTableCell className="text-muted-foreground">
+              <Tooltip label={detailsOf(entry)}>
+                <span className="block truncate">{detailsOf(entry)}</span>
+              </Tooltip>
+            </DataTableCell>
+          </DataTableRow>
+        ))}
+      </DataTable>
+    </AdminShell>
+  );
+};

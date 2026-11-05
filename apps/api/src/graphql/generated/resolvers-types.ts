@@ -216,6 +216,12 @@ export type ClubPlayersInput = {
   clubIds?: InputMaybe<Array<Scalars['ID']['input']>>;
 };
 
+export type ClubSortField =
+  | 'CITY'
+  | 'NAME'
+  | 'PLAYERS'
+  | 'STATUS';
+
 export type ClubSuggestion = {
   __typename?: 'ClubSuggestion';
   city: Scalars['String']['output'];
@@ -907,6 +913,12 @@ export type PlayerLevel =
   | 'C3_C2'
   | 'D';
 
+export type PlayerSortField =
+  | 'CREATED_AT'
+  | 'EMAIL'
+  | 'NAME'
+  | 'STATUS';
+
 export type PreferredSide =
   | 'BOTH'
   | 'LEFT'
@@ -922,7 +934,7 @@ export type Query = {
   adminPlayers: AdminPlayerPage;
   /** Admin only (ADM-03). */
   adminReport: Report;
-  /** Admin only (ADM-03). Without status: every report. `search` matches the name or email of either player. */
+  /** Admin only (ADM-03). Without status: every report. `search` matches the name or email of either player; newest first by default. */
   adminReports: ReportPage;
   /** Admin only (ADM-06). */
   admins: Array<Admin>;
@@ -972,19 +984,27 @@ export type Query = {
 
 export type QueryAdminActionsArgs = {
   page?: InputMaybe<Scalars['Int']['input']>;
+  pageSize?: InputMaybe<Scalars['Int']['input']>;
   search?: InputMaybe<Scalars['String']['input']>;
+  sortDirection?: InputMaybe<SortDirection>;
 };
 
 
 export type QueryAdminClubsArgs = {
   page?: InputMaybe<Scalars['Int']['input']>;
+  pageSize?: InputMaybe<Scalars['Int']['input']>;
   search?: InputMaybe<Scalars['String']['input']>;
+  sortBy?: InputMaybe<ClubSortField>;
+  sortDirection?: InputMaybe<SortDirection>;
 };
 
 
 export type QueryAdminPlayersArgs = {
   page?: InputMaybe<Scalars['Int']['input']>;
+  pageSize?: InputMaybe<Scalars['Int']['input']>;
   search?: InputMaybe<Scalars['String']['input']>;
+  sortBy?: InputMaybe<PlayerSortField>;
+  sortDirection?: InputMaybe<SortDirection>;
   status?: InputMaybe<AccountStatus>;
 };
 
@@ -996,7 +1016,10 @@ export type QueryAdminReportArgs = {
 
 export type QueryAdminReportsArgs = {
   page?: InputMaybe<Scalars['Int']['input']>;
+  pageSize?: InputMaybe<Scalars['Int']['input']>;
   search?: InputMaybe<Scalars['String']['input']>;
+  sortBy?: InputMaybe<ReportSortField>;
+  sortDirection?: InputMaybe<SortDirection>;
   status?: InputMaybe<ReportStatus>;
 };
 
@@ -1148,7 +1171,7 @@ export type ReportMessage = {
   createdAt: Scalars['DateTime']['output'];
 };
 
-/** Admin lists are paged by 25; `total` counts every match (D-087). */
+/** Admin lists are paged by 25, 50 or 100 (`pageSize`); `total` counts every match (D-087, D-088). */
 export type ReportPage = {
   __typename?: 'ReportPage';
   items: Array<Report>;
@@ -1163,6 +1186,11 @@ export type ReportPlayerInput = {
   fromConversation?: InputMaybe<Scalars['Boolean']['input']>;
   playerId: Scalars['ID']['input'];
 };
+
+export type ReportSortField =
+  | 'CREATED_AT'
+  | 'REPORTED'
+  | 'STATUS';
 
 /** D-087: CONFIRMED — the player broke the rules; REJECTED — no violation. */
 export type ReportStatus =
@@ -1210,6 +1238,11 @@ export type SendInvitationInput = {
   inviteeId: Scalars['ID']['input'];
   start: Scalars['LocalTime']['input'];
 };
+
+/** Sort order of an admin list (D-087). */
+export type SortDirection =
+  | 'ASC'
+  | 'DESC';
 
 export type SuggestClubInput = {
   city: Scalars['String']['input'];
@@ -1363,6 +1396,7 @@ export type ResolversTypes = {
   ClubInput: ClubInput;
   ClubPlayer: ResolverTypeWrapper<Omit<ClubPlayer, 'player'> & { player: ResolversTypes['Player'] }>;
   ClubPlayersInput: ClubPlayersInput;
+  ClubSortField: ClubSortField;
   ClubSuggestion: ResolverTypeWrapper<ClubSuggestionModel>;
   ClubSuggestionStatus: ClubSuggestionStatus;
   CompleteOnboardingInput: CompleteOnboardingInput;
@@ -1397,6 +1431,7 @@ export type ResolversTypes = {
   OneOffWindow: ResolverTypeWrapper<OneOffWindowModel>;
   Player: ResolverTypeWrapper<PlayerModel>;
   PlayerLevel: PlayerLevel;
+  PlayerSortField: PlayerSortField;
   PreferredSide: PreferredSide;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   RecurringWindow: ResolverTypeWrapper<RecurringWindowModel>;
@@ -1410,6 +1445,7 @@ export type ResolversTypes = {
   ReportMessage: ResolverTypeWrapper<ReportMessageViewModel>;
   ReportPage: ResolverTypeWrapper<Omit<ReportPage, 'items'> & { items: Array<ResolversTypes['Report']> }>;
   ReportPlayerInput: ReportPlayerInput;
+  ReportSortField: ReportSortField;
   ReportStatus: ReportStatus;
   ReportType: ReportType;
   RescheduleInvitationInput: RescheduleInvitationInput;
@@ -1417,6 +1453,7 @@ export type ResolversTypes = {
   SaveOneOffWindowInput: SaveOneOffWindowInput;
   SaveRecurringWindowsInput: SaveRecurringWindowsInput;
   SendInvitationInput: SendInvitationInput;
+  SortDirection: SortDirection;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   SuggestClubInput: SuggestClubInput;
   SuspendPlayerInput: SuspendPlayerInput;
@@ -1815,11 +1852,11 @@ export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends Res
 };
 
 export type QueryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
-  adminActions?: Resolver<ResolversTypes['AdminActionPage'], ParentType, ContextType, RequireFields<QueryAdminActionsArgs, 'page'>>;
-  adminClubs?: Resolver<ResolversTypes['AdminClubPage'], ParentType, ContextType, RequireFields<QueryAdminClubsArgs, 'page'>>;
-  adminPlayers?: Resolver<ResolversTypes['AdminPlayerPage'], ParentType, ContextType, RequireFields<QueryAdminPlayersArgs, 'page'>>;
+  adminActions?: Resolver<ResolversTypes['AdminActionPage'], ParentType, ContextType, RequireFields<QueryAdminActionsArgs, 'page' | 'pageSize' | 'sortDirection'>>;
+  adminClubs?: Resolver<ResolversTypes['AdminClubPage'], ParentType, ContextType, RequireFields<QueryAdminClubsArgs, 'page' | 'pageSize' | 'sortBy' | 'sortDirection'>>;
+  adminPlayers?: Resolver<ResolversTypes['AdminPlayerPage'], ParentType, ContextType, RequireFields<QueryAdminPlayersArgs, 'page' | 'pageSize' | 'sortBy' | 'sortDirection'>>;
   adminReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<QueryAdminReportArgs, 'id'>>;
-  adminReports?: Resolver<ResolversTypes['ReportPage'], ParentType, ContextType, RequireFields<QueryAdminReportsArgs, 'page'>>;
+  adminReports?: Resolver<ResolversTypes['ReportPage'], ParentType, ContextType, RequireFields<QueryAdminReportsArgs, 'page' | 'pageSize' | 'sortBy' | 'sortDirection'>>;
   admins?: Resolver<Array<ResolversTypes['Admin']>, ParentType, ContextType>;
   availablePlayers?: Resolver<Array<ResolversTypes['AvailablePlayer']>, ParentType, ContextType, RequireFields<QueryAvailablePlayersArgs, 'input'>>;
   clubPlayers?: Resolver<Array<ResolversTypes['ClubPlayer']>, ParentType, ContextType, RequireFields<QueryClubPlayersArgs, 'input'>>;

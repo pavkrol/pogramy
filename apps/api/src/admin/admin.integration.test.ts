@@ -105,8 +105,8 @@ describe("admin only (SR-AUTHZ-02)", () => {
 });
 
 describe("reports (ADM-03)", () => {
-  const LIST = `query ($status: ReportStatus, $search: String, $page: Int) {
-    adminReports(status: $status, search: $search, page: $page) {
+  const LIST = `query ($status: ReportStatus, $search: String, $page: Int, $sortBy: ReportSortField, $sortDirection: SortDirection) {
+    adminReports(status: $status, search: $search, page: $page, sortBy: $sortBy, sortDirection: $sortDirection) {
       total items { id status reported { displayName } reporter { email } }
     }
   }`;
@@ -114,7 +114,7 @@ describe("reports (ADM-03)", () => {
     confirmReport(id: $id, input: $input) { status adminNote reporterMessage resolvedBy { id } }
   }`;
 
-  it("lists open reports oldest first, searches and pages by 25", async () => {
+  it("lists reports newest first, sorts, searches and pages by 25", async () => {
     const annaId = (
       await t.db.player.create({
         data: { email: "anna@example.com", displayName: "Anna", termsAcceptedAt: new Date() },
@@ -134,11 +134,27 @@ describe("reports (ADM-03)", () => {
     });
     expect(first.data?.adminReports.total).toBe(26);
     expect(first.data?.adminReports.items).toHaveLength(25);
+    const oldest = await t.db.report.findFirstOrThrow({ orderBy: { createdAt: "asc" } });
+    const ascending = await call<{ adminReports: { items: { id: string }[] } }>(LIST, {
+      status: "OPEN",
+      sortBy: "CREATED_AT",
+      sortDirection: "ASC",
+    });
+    expect(ascending.data?.adminReports.items[0]?.id).toBe(oldest.id);
+    expect(first.data?.adminReports.items.map((item) => item.id)).not.toContain(oldest.id);
     const second = await call<{ adminReports: { items: unknown[] } }>(LIST, {
       status: "OPEN",
       page: 2,
     });
     expect(second.data?.adminReports.items).toHaveLength(1);
+    const bigger = await call<{ adminReports: { items: unknown[] } }>(
+      `{ adminReports(status: OPEN, pageSize: 50) { items { id } } }`,
+    );
+    expect(bigger.data?.adminReports.items).toHaveLength(26);
+    expect((await call(`{ adminReports(pageSize: 30) { total } }`)).code).toBe("VALIDATION_FAILED");
+    expect((await call(`{ adminReports(pageSize: 500) { total } }`)).code).toBe(
+      "VALIDATION_FAILED",
+    );
     const found = await call<{ adminReports: { total: number } }>(LIST, { search: "ANNA@" });
     expect(found.data?.adminReports.total).toBe(27);
     const rejected = await call<{ adminReports: { total: number } }>(LIST, { status: "REJECTED" });
@@ -366,6 +382,28 @@ describe("clubs (ADM-01)", () => {
     expect((await call(CREATE, { input: { name: "kortownia", city: "GDYNIA" } })).code).toBe(
       "DUPLICATE_CLUB",
     );
+  });
+});
+
+describe("sorting (D-087)", () => {
+  it("sorts players by name and clubs by their players", async () => {
+    const players = await call<{ adminPlayers: { items: { displayName: string }[] } }>(
+      "{ adminPlayers(sortBy: NAME, sortDirection: ASC) { items { displayName } } }",
+    );
+    expect(players.data?.adminPlayers.items.map((item) => item.displayName)).toEqual([
+      "Admin",
+      "Kuba",
+    ]);
+
+    await t.db.club.create({ data: { name: "Arena", city: "Gdynia" } });
+    const clubs = await call<{ adminClubs: { items: { name: string }[] } }>(
+      "{ adminClubs(sortBy: PLAYERS, sortDirection: DESC) { items { name } } }",
+    );
+    expect(clubs.data?.adminClubs.items.map((item) => item.name)).toEqual(["Kortownia", "Arena"]);
+    const byName = await call<{ adminClubs: { items: { name: string }[] } }>(
+      "{ adminClubs { items { name } } }",
+    );
+    expect(byName.data?.adminClubs.items.map((item) => item.name)).toEqual(["Arena", "Kortownia"]);
   });
 });
 

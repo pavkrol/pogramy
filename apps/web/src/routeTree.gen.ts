@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AvailabilityRouteImport } from './routes/availability'
 import { Route as InvitationsRouteImport } from './routes/invitations'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
@@ -19,6 +20,11 @@ import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-pa
 import { Route as AuthMagicLinkRouteImport } from './routes/_auth/magic-link'
 import { Route as AuthSignInRouteImport } from './routes/_auth/sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAdminsRouteImport } from './routes/admin/admins'
+import { Route as AdminClubsRouteImport } from './routes/admin/clubs'
+import { Route as AdminLogRouteImport } from './routes/admin/log'
+import { Route as AdminPlayersRouteImport } from './routes/admin/players'
 import { Route as MessagesIndexRouteImport } from './routes/messages/index'
 import { Route as MessagesPlayerIdRouteImport } from './routes/messages/$playerId'
 import { Route as PlayersPlayerIdRouteImport } from './routes/players/$playerId'
@@ -28,6 +34,8 @@ import { Route as SearchSlotRouteImport } from './routes/search/slot'
 import { Route as AuthAuthMagicLinkRouteImport } from './routes/_auth/auth/magic-link'
 import { Route as AuthAuthResetPasswordRouteImport } from './routes/_auth/auth/reset-password'
 import { Route as AuthAuthVerifyEmailRouteImport } from './routes/_auth/auth/verify-email'
+import { Route as AdminReportsIndexRouteImport } from './routes/admin/reports/index'
+import { Route as AdminReportsReportIdRouteImport } from './routes/admin/reports/$reportId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -36,6 +44,11 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRouteRoute = AdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AvailabilityRoute = AvailabilityRouteImport.update({
@@ -77,6 +90,31 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   id: '/sign-up',
   path: '/sign-up',
   getParentRoute: () => AuthRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminAdminsRoute = AdminAdminsRouteImport.update({
+  id: '/admins',
+  path: '/admins',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminClubsRoute = AdminClubsRouteImport.update({
+  id: '/clubs',
+  path: '/clubs',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminLogRoute = AdminLogRouteImport.update({
+  id: '/log',
+  path: '/log',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminPlayersRoute = AdminPlayersRouteImport.update({
+  id: '/players',
+  path: '/players',
+  getParentRoute: () => AdminRouteRoute,
 } as any)
 const MessagesIndexRoute = MessagesIndexRouteImport.update({
   id: '/messages/',
@@ -123,9 +161,20 @@ const AuthAuthVerifyEmailRoute = AuthAuthVerifyEmailRouteImport.update({
   path: '/auth/verify-email',
   getParentRoute: () => AuthRoute,
 } as any)
+const AdminReportsIndexRoute = AdminReportsIndexRouteImport.update({
+  id: '/reports/',
+  path: '/reports/',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminReportsReportIdRoute = AdminReportsReportIdRouteImport.update({
+  id: '/reports/$reportId',
+  path: '/reports/$reportId',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteRouteWithChildren
   '/search': typeof SearchRouteRouteWithChildren
   '/availability': typeof AvailabilityRoute
   '/invitations': typeof InvitationsRoute
@@ -134,15 +183,22 @@ export interface FileRoutesByFullPath {
   '/magic-link': typeof AuthMagicLinkRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
+  '/admin/admins': typeof AdminAdminsRoute
+  '/admin/clubs': typeof AdminClubsRoute
+  '/admin/log': typeof AdminLogRoute
+  '/admin/players': typeof AdminPlayersRoute
   '/messages/$playerId': typeof MessagesPlayerIdRoute
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/search/club-players': typeof SearchClubPlayersRoute
   '/search/slot': typeof SearchSlotRoute
+  '/admin/': typeof AdminIndexRoute
   '/messages/': typeof MessagesIndexRoute
   '/search/': typeof SearchIndexRoute
   '/auth/magic-link': typeof AuthAuthMagicLinkRoute
   '/auth/reset-password': typeof AuthAuthResetPasswordRoute
   '/auth/verify-email': typeof AuthAuthVerifyEmailRoute
+  '/admin/reports/$reportId': typeof AdminReportsReportIdRoute
+  '/admin/reports/': typeof AdminReportsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -153,19 +209,27 @@ export interface FileRoutesByTo {
   '/magic-link': typeof AuthMagicLinkRoute
   '/sign-in': typeof AuthSignInRoute
   '/sign-up': typeof AuthSignUpRoute
+  '/admin/admins': typeof AdminAdminsRoute
+  '/admin/clubs': typeof AdminClubsRoute
+  '/admin/log': typeof AdminLogRoute
+  '/admin/players': typeof AdminPlayersRoute
   '/messages/$playerId': typeof MessagesPlayerIdRoute
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/search/club-players': typeof SearchClubPlayersRoute
   '/search/slot': typeof SearchSlotRoute
+  '/admin': typeof AdminIndexRoute
   '/messages': typeof MessagesIndexRoute
   '/search': typeof SearchIndexRoute
   '/auth/magic-link': typeof AuthAuthMagicLinkRoute
   '/auth/reset-password': typeof AuthAuthResetPasswordRoute
   '/auth/verify-email': typeof AuthAuthVerifyEmailRoute
+  '/admin/reports/$reportId': typeof AdminReportsReportIdRoute
+  '/admin/reports': typeof AdminReportsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteRouteWithChildren
   '/search': typeof SearchRouteRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
   '/availability': typeof AvailabilityRoute
@@ -175,20 +239,28 @@ export interface FileRoutesById {
   '/_auth/magic-link': typeof AuthMagicLinkRoute
   '/_auth/sign-in': typeof AuthSignInRoute
   '/_auth/sign-up': typeof AuthSignUpRoute
+  '/admin/admins': typeof AdminAdminsRoute
+  '/admin/clubs': typeof AdminClubsRoute
+  '/admin/log': typeof AdminLogRoute
+  '/admin/players': typeof AdminPlayersRoute
   '/messages/$playerId': typeof MessagesPlayerIdRoute
   '/players/$playerId': typeof PlayersPlayerIdRoute
   '/search/club-players': typeof SearchClubPlayersRoute
   '/search/slot': typeof SearchSlotRoute
+  '/admin/': typeof AdminIndexRoute
   '/messages/': typeof MessagesIndexRoute
   '/search/': typeof SearchIndexRoute
   '/_auth/auth/magic-link': typeof AuthAuthMagicLinkRoute
   '/_auth/auth/reset-password': typeof AuthAuthResetPasswordRoute
   '/_auth/auth/verify-email': typeof AuthAuthVerifyEmailRoute
+  '/admin/reports/$reportId': typeof AdminReportsReportIdRoute
+  '/admin/reports/': typeof AdminReportsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/search'
     | '/availability'
     | '/invitations'
@@ -197,15 +269,22 @@ export interface FileRouteTypes {
     | '/magic-link'
     | '/sign-in'
     | '/sign-up'
+    | '/admin/admins'
+    | '/admin/clubs'
+    | '/admin/log'
+    | '/admin/players'
     | '/messages/$playerId'
     | '/players/$playerId'
     | '/search/club-players'
     | '/search/slot'
+    | '/admin/'
     | '/messages/'
     | '/search/'
     | '/auth/magic-link'
     | '/auth/reset-password'
     | '/auth/verify-email'
+    | '/admin/reports/$reportId'
+    | '/admin/reports/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -216,18 +295,26 @@ export interface FileRouteTypes {
     | '/magic-link'
     | '/sign-in'
     | '/sign-up'
+    | '/admin/admins'
+    | '/admin/clubs'
+    | '/admin/log'
+    | '/admin/players'
     | '/messages/$playerId'
     | '/players/$playerId'
     | '/search/club-players'
     | '/search/slot'
+    | '/admin'
     | '/messages'
     | '/search'
     | '/auth/magic-link'
     | '/auth/reset-password'
     | '/auth/verify-email'
+    | '/admin/reports/$reportId'
+    | '/admin/reports'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/search'
     | '/_auth'
     | '/availability'
@@ -237,19 +324,27 @@ export interface FileRouteTypes {
     | '/_auth/magic-link'
     | '/_auth/sign-in'
     | '/_auth/sign-up'
+    | '/admin/admins'
+    | '/admin/clubs'
+    | '/admin/log'
+    | '/admin/players'
     | '/messages/$playerId'
     | '/players/$playerId'
     | '/search/club-players'
     | '/search/slot'
+    | '/admin/'
     | '/messages/'
     | '/search/'
     | '/_auth/auth/magic-link'
     | '/_auth/auth/reset-password'
     | '/_auth/auth/verify-email'
+    | '/admin/reports/$reportId'
+    | '/admin/reports/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRouteRoute: typeof AdminRouteRouteWithChildren
   SearchRouteRoute: typeof SearchRouteRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
   AvailabilityRoute: typeof AvailabilityRoute
@@ -274,6 +369,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/availability': {
@@ -331,6 +433,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/sign-up'
       preLoaderRoute: typeof AuthSignUpRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/admins': {
+      id: '/admin/admins'
+      path: '/admins'
+      fullPath: '/admin/admins'
+      preLoaderRoute: typeof AdminAdminsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/clubs': {
+      id: '/admin/clubs'
+      path: '/clubs'
+      fullPath: '/admin/clubs'
+      preLoaderRoute: typeof AdminClubsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/log': {
+      id: '/admin/log'
+      path: '/log'
+      fullPath: '/admin/log'
+      preLoaderRoute: typeof AdminLogRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/players': {
+      id: '/admin/players'
+      path: '/players'
+      fullPath: '/admin/players'
+      preLoaderRoute: typeof AdminPlayersRouteImport
+      parentRoute: typeof AdminRouteRoute
     }
     '/messages/': {
       id: '/messages/'
@@ -395,8 +532,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthAuthVerifyEmailRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/admin/reports/': {
+      id: '/admin/reports/'
+      path: '/reports'
+      fullPath: '/admin/reports/'
+      preLoaderRoute: typeof AdminReportsIndexRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/reports/$reportId': {
+      id: '/admin/reports/$reportId'
+      path: '/reports/$reportId'
+      fullPath: '/admin/reports/$reportId'
+      preLoaderRoute: typeof AdminReportsReportIdRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
   }
 }
+
+interface AdminRouteRouteChildren {
+  AdminAdminsRoute: typeof AdminAdminsRoute
+  AdminClubsRoute: typeof AdminClubsRoute
+  AdminLogRoute: typeof AdminLogRoute
+  AdminPlayersRoute: typeof AdminPlayersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminReportsReportIdRoute: typeof AdminReportsReportIdRoute
+  AdminReportsIndexRoute: typeof AdminReportsIndexRoute
+}
+
+const AdminRouteRouteChildren: AdminRouteRouteChildren = {
+  AdminAdminsRoute: AdminAdminsRoute,
+  AdminClubsRoute: AdminClubsRoute,
+  AdminLogRoute: AdminLogRoute,
+  AdminPlayersRoute: AdminPlayersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminReportsReportIdRoute: AdminReportsReportIdRoute,
+  AdminReportsIndexRoute: AdminReportsIndexRoute,
+}
+
+const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
+  AdminRouteRouteChildren,
+)
 
 interface SearchRouteRouteChildren {
   SearchClubPlayersRoute: typeof SearchClubPlayersRoute
@@ -438,6 +613,7 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRouteRoute: AdminRouteRouteWithChildren,
   SearchRouteRoute: SearchRouteRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   AvailabilityRoute: AvailabilityRoute,

@@ -1,5 +1,4 @@
-import type { AdminListInput, SuspendPlayerInput } from "@pogramy/validation";
-import { ADMIN_PAGE_SIZE } from "@pogramy/validation";
+import type { AdminListInput, PlayerSort, SuspendPlayerInput } from "@pogramy/validation";
 
 import type { Db } from "../db.js";
 import type { Player, Prisma } from "../generated/prisma/client.js";
@@ -27,11 +26,33 @@ const STATUS_FILTERS: Record<AccountStatus, Prisma.PlayerWhereInput> = {
   DELETED: { deletedAt: { not: null } },
 };
 
-// ADM-04, D-087: every account, by name or email.
+const PLAYER_ORDER = {
+  NAME: (direction: Prisma.SortOrder) => [{ displayName: direction }],
+  EMAIL: (direction: Prisma.SortOrder) => [{ email: direction }],
+  CREATED_AT: (direction: Prisma.SortOrder) => [{ createdAt: direction }],
+  // Active, then suspended, then deleted (or the reverse).
+  STATUS: (direction: Prisma.SortOrder) => [
+    { deletedAt: { sort: direction, nulls: direction === "asc" ? "first" : "last" } },
+    { suspendedAt: { sort: direction, nulls: direction === "asc" ? "first" : "last" } },
+  ],
+} satisfies Record<
+  PlayerSort["sortBy"],
+  (direction: Prisma.SortOrder) => Prisma.PlayerOrderByWithRelationInput[]
+>;
+
+// ADM-04, D-087: every account, by name or email; newest first by default.
 export const listPlayers = async (
   db: Db,
-  { search, page, status }: AdminListInput & { status?: AccountStatus | null },
+  {
+    search,
+    page,
+    pageSize,
+    status,
+    sortBy,
+    sortDirection,
+  }: AdminListInput & PlayerSort & { status?: AccountStatus | null },
 ) => {
+  const direction = sortDirection === "ASC" ? "asc" : "desc";
   const where: Prisma.PlayerWhereInput = {
     ...(status && STATUS_FILTERS[status]),
     ...(search && matchesPlayer(search)),
@@ -39,9 +60,9 @@ export const listPlayers = async (
   const [items, total] = await Promise.all([
     db.player.findMany({
       where,
-      orderBy: { displayName: "asc" },
-      skip: (page - 1) * ADMIN_PAGE_SIZE,
-      take: ADMIN_PAGE_SIZE,
+      orderBy: [...PLAYER_ORDER[sortBy](direction), { id: direction }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     }),
     db.player.count({ where }),
   ]);

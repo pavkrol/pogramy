@@ -1,0 +1,80 @@
+import {
+  type ClubInput,
+  ConfirmReportDocument,
+  CreateClubDocument,
+  GrantAdminDocument,
+  RejectReportDocument,
+  type ReportDecisionInput,
+  RestorePlayerDocument,
+  RevokeAdminDocument,
+  SetClubActiveDocument,
+  SuspendPlayerDocument,
+  type SuspendPlayerInput,
+  UpdateClubDocument,
+} from "@pogramy/graphql-client";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+import { graphqlRequest } from "../client";
+
+// Every admin action changes several lists and the alerts at „Admin”, so they all refetch.
+const useAdminMutation = <TInput, TResult>(mutationFn: (input: TInput) => Promise<TResult>) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn,
+    onSuccess: () =>
+      Promise.all(
+        [["admin"], ["me"]].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      ),
+  });
+};
+
+export const useDecideReport = () =>
+  useAdminMutation(
+    async ({
+      id,
+      decision,
+      input,
+    }: {
+      id: string;
+      decision: "confirm" | "reject";
+      input: ReportDecisionInput;
+    }) =>
+      decision === "confirm"
+        ? (await graphqlRequest(ConfirmReportDocument, { id, input })).confirmReport
+        : (await graphqlRequest(RejectReportDocument, { id, input })).rejectReport,
+  );
+
+export const useSuspendPlayer = () =>
+  useAdminMutation(
+    async ({ id, input }: { id: string; input: SuspendPlayerInput }) =>
+      (await graphqlRequest(SuspendPlayerDocument, { id, input })).suspendPlayer,
+  );
+
+export const useRestorePlayer = () =>
+  useAdminMutation(
+    async (id: string) => (await graphqlRequest(RestorePlayerDocument, { id })).restorePlayer,
+  );
+
+export const useGrantAdmin = () =>
+  useAdminMutation(
+    async (playerId: string) => (await graphqlRequest(GrantAdminDocument, { playerId })).grantAdmin,
+  );
+
+export const useRevokeAdmin = () =>
+  useAdminMutation(
+    async (playerId: string) =>
+      (await graphqlRequest(RevokeAdminDocument, { playerId })).revokeAdmin,
+  );
+
+export const useSaveClub = () =>
+  useAdminMutation(async ({ id, input }: { id?: string; input: ClubInput }) =>
+    id
+      ? (await graphqlRequest(UpdateClubDocument, { id, input })).updateClub
+      : (await graphqlRequest(CreateClubDocument, { input })).createClub,
+  );
+
+export const useSetClubActive = () =>
+  useAdminMutation(
+    async ({ id, active }: { id: string; active: boolean }) =>
+      (await graphqlRequest(SetClubActiveDocument, { id, active })).setClubActive,
+  );

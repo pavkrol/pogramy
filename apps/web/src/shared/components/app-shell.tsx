@@ -123,6 +123,11 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
   const hasNewInvitations = me?.hasNewInvitations ?? false;
   const hasScheduleUpdates = me?.hasScheduleUpdates ?? false;
   const hasUnreadMessages = me?.hasUnreadMessages ?? false;
+  const adminAlerts = me?.adminAlerts;
+  const hasAdminAlerts =
+    adminAlerts !== null &&
+    adminAlerts !== undefined &&
+    adminAlerts.openReports + adminAlerts.pendingClubSuggestions > 0;
   const onSignOut = useSignOutToStart();
 
   return (
@@ -135,6 +140,8 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
           hasNewInvitations={hasNewInvitations}
           hasScheduleUpdates={hasScheduleUpdates}
           hasUnreadMessages={hasUnreadMessages}
+          isAdmin={me?.role === "ADMIN"}
+          hasAdminAlerts={hasAdminAlerts}
           onSignOut={onSignOut}
         />
       </div>

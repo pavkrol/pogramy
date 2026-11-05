@@ -27,6 +27,7 @@ Dependencies go one way: `routes` → `modules` → `shared` → `api` → `shar
 - After sign-in, sign-out or onboarding, invalidate the `me` query so guards never see stale data.
 - Business errors arrive as `extensions.code` (`ErrorCode`). Map codes to user-facing messages in one place; do not show raw server messages. Normalise unknown errors with `e instanceof Error ? e.message : …`.
 - D-077: validation and errors with a code are shown next to the form (`inlineFailure` in `src/api/errors.ts`); network, server and unexpected failures go to the toast from the query client (`src/api/query-client.ts`) — screens never show a generic „Sprawdź połączenie” message themselves. Confirm actions with `showToast` from `src/shared/lib/toasts.ts`, not an inline success message.
+- Every view that loads data handles its loading, error and empty states, each chosen for the case (placeholder rows, a dimmed list while the next page loads, a short empty message, a retry) — never a blank area or a misleading „0 z 0”. Name them in the plan and on the mockup when the view is designed.
 
 ## UI and styling
 
@@ -36,6 +37,8 @@ Dependencies go one way: `routes` → `modules` → `shared` → `api` → `shar
 - Tailwind classes combined with `cn()` from `@/lib/utils` (it knows the token type styles; importing `cn` directly is a lint error); inline `style` only for truly dynamic values.
 - After `shadcn add`, adapt the component to the design system (tokens, sizes, pill shape) before using it.
 - Accessibility: real `<button>`, `<a href>`, labelled inputs; `aria-label` on icon-only buttons.
+- Table rows with up to three actions show them at once as icon buttons (`TableAction`) with an instant `Tooltip`, never the native `title`. More than three actions per row: ask how to show them before building (D-088).
+- Event timestamps (created, sent, decided, logged) go through `formatEventTime` / `EventTime` from `src/shared`: relative when recent, `2026-11-02 22:01` otherwise. Game slots and the times under messages keep their own formats (D-088).
 
 ## Mobile-first RWD
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ConversationEntry } from "@/api/messages/queries";
 
-import { activityLabel, dayLabel, invitationStatus, previewOf, toTimeline } from "./entries";
+import { dayLabel, invitationStatus, previewOf, toTimeline } from "./entries";
 
 const VIEWER = "viewer";
 const KUBA = "kuba";
@@ -60,15 +60,6 @@ describe("toTimeline (D-081)", () => {
       ["invitation", "i"],
       ["d", true, true, "10:58"],
     ]);
-  });
-});
-
-describe("activityLabel", () => {
-  it("shows the time today, „Wczoraj”, the weekday within a week, otherwise the date", () => {
-    expect(activityLabel("2026-11-03T09:42:00.000Z", NOW)).toBe("10:42");
-    expect(activityLabel("2026-11-02T09:42:00.000Z", NOW)).toBe("Wczoraj");
-    expect(activityLabel("2026-10-30T09:42:00.000Z", NOW)).toBe("Pt");
-    expect(activityLabel("2026-10-23T09:42:00.000Z", NOW)).toBe("23.10");
   });
 });
 

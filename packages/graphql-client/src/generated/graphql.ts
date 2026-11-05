@@ -4,12 +4,38 @@ type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
+/** Admin view of an account's state (D-087). */
+export type AccountStatus =
+  | 'ACTIVE'
+  | 'DELETED'
+  | 'SUSPENDED';
+
+/** Audit log entries (D-087). */
+export type AdminActionType =
+  | 'ADMIN_GRANTED'
+  | 'ADMIN_REVOKED'
+  | 'CLUB_CREATED'
+  | 'CLUB_HIDDEN'
+  | 'CLUB_SHOWN'
+  | 'CLUB_UPDATED'
+  | 'PLAYER_RESTORED'
+  | 'PLAYER_SUSPENDED'
+  | 'REPORT_CONFIRMED'
+  | 'REPORT_CONVERSATION_VIEWED'
+  | 'REPORT_REJECTED';
+
 export type AvailablePlayersInput = {
   /** Only the viewer's own clubs. */
   clubIds?: Array<string | number> | null | undefined;
   date: string;
   end?: string | null | undefined;
   start?: string | null | undefined;
+};
+
+export type ClubInput = {
+  address?: string | null | undefined;
+  city: string;
+  name: string;
 };
 
 /**
@@ -20,6 +46,12 @@ export type ClubPlayersInput = {
   /** Only the viewer's own clubs. */
   clubIds?: Array<string | number> | null | undefined;
 };
+
+export type ClubSortField =
+  | 'CITY'
+  | 'NAME'
+  | 'PLAYERS'
+  | 'STATUS';
 
 export type CompleteOnboardingInput = {
   clubIds: Array<string | number>;
@@ -61,6 +93,12 @@ export type PlayerLevel =
   | 'C3_C2'
   | 'D';
 
+export type PlayerSortField =
+  | 'CREATED_AT'
+  | 'EMAIL'
+  | 'NAME'
+  | 'STATUS';
+
 export type PreferredSide =
   | 'BOTH'
   | 'LEFT'
@@ -80,6 +118,12 @@ export type ReportCategory =
   | 'OTHER'
   | 'SPAM';
 
+/** D-087: the note stays in the panel; the message goes to the reporter with the notifications module. */
+export type ReportDecisionInput = {
+  adminNote: string;
+  reporterMessage?: string | null | undefined;
+};
+
 export type ReportPlayerInput = {
   /** At most 500 characters; required for OTHER (D-086). */
   body?: string | null | undefined;
@@ -88,6 +132,21 @@ export type ReportPlayerInput = {
   fromConversation?: boolean | null | undefined;
   playerId: string | number;
 };
+
+export type ReportSortField =
+  | 'CREATED_AT'
+  | 'REPORTED'
+  | 'STATUS';
+
+/** D-087: CONFIRMED — the player broke the rules; REJECTED — no violation. */
+export type ReportStatus =
+  | 'CONFIRMED'
+  | 'OPEN'
+  | 'REJECTED';
+
+export type Role =
+  | 'ADMIN'
+  | 'PLAYER';
 
 /** Times as in SaveRecurringWindowsInput. */
 export type SaveOneOffWindowInput = {
@@ -115,10 +174,161 @@ export type SendInvitationInput = {
   start: string;
 };
 
+/** Sort order of an admin list (D-087). */
+export type SortDirection =
+  | 'ASC'
+  | 'DESC';
+
+export type SuspendPlayerInput = {
+  adminNote?: string | null | undefined;
+  /** Sent to the player; required for OTHER, at most 500 characters. */
+  details?: string | null | undefined;
+  reason: ReportCategory;
+  /** Set when suspending from a report: the report is confirmed with the note and message below. */
+  reportId?: string | number | null | undefined;
+  reporterMessage?: string | null | undefined;
+};
+
 export type TournamentExperience =
   | 'A_FEW_TIMES'
   | 'NEVER'
   | 'REGULARLY';
+
+export type AdminPlayerRowFragment = { id: string, email: string | null, displayName: string, role: Role, status: AccountStatus, createdAt: string };
+
+export type AdminReportRowFragment = { id: string, category: ReportCategory | null, status: ReportStatus, createdAt: string, reported: { id: string, email: string | null, displayName: string }, reporter: { id: string, email: string | null, displayName: string } };
+
+export type AdminReportsQueryVariables = Exact<{
+  status?: ReportStatus | null | undefined;
+  search?: string | null | undefined;
+  page?: number | null | undefined;
+  pageSize?: number | null | undefined;
+  sortBy?: ReportSortField | null | undefined;
+  sortDirection?: SortDirection | null | undefined;
+}>;
+
+
+export type AdminReportsQuery = { adminReports: { total: number, items: Array<{ id: string, category: ReportCategory | null, status: ReportStatus, createdAt: string, reported: { id: string, email: string | null, displayName: string }, reporter: { id: string, email: string | null, displayName: string } }> } };
+
+export type AdminReportQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type AdminReportQuery = { adminReport: { body: string | null, conversationMessageCount: number, adminNote: string | null, reporterMessage: string | null, resolvedAt: string | null, id: string, category: ReportCategory | null, status: ReportStatus, createdAt: string, resolvedBy: { id: string, email: string | null } | null, reported: { id: string, status: AccountStatus, suspensionCount: number, email: string | null, displayName: string, reportsAgainst: Array<{ id: string, category: ReportCategory | null, status: ReportStatus, reporter: { id: string, displayName: string } }> }, reporter: { id: string, email: string | null, displayName: string } } };
+
+export type ReportConversationQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type ReportConversationQuery = { reportConversation: Array<{ body: string | null, createdAt: string, author: { id: string, displayName: string } }> };
+
+export type AdminPlayersQueryVariables = Exact<{
+  status?: AccountStatus | null | undefined;
+  search?: string | null | undefined;
+  page?: number | null | undefined;
+  pageSize?: number | null | undefined;
+  sortBy?: PlayerSortField | null | undefined;
+  sortDirection?: SortDirection | null | undefined;
+}>;
+
+
+export type AdminPlayersQuery = { adminPlayers: { total: number, items: Array<{ id: string, email: string | null, displayName: string, role: Role, status: AccountStatus, createdAt: string }> } };
+
+export type AdminClubsQueryVariables = Exact<{
+  search?: string | null | undefined;
+  page?: number | null | undefined;
+  pageSize?: number | null | undefined;
+  sortBy?: ClubSortField | null | undefined;
+  sortDirection?: SortDirection | null | undefined;
+}>;
+
+
+export type AdminClubsQuery = { adminClubs: { total: number, items: Array<{ id: string, name: string, city: string, address: string | null, active: boolean, playerCount: number }> } };
+
+export type AdminsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AdminsQuery = { admins: Array<{ grantedAt: string | null, player: { id: string, email: string | null, displayName: string }, grantedBy: { id: string, displayName: string } | null }> };
+
+export type AdminActionsQueryVariables = Exact<{
+  search?: string | null | undefined;
+  page?: number | null | undefined;
+  pageSize?: number | null | undefined;
+  sortDirection?: SortDirection | null | undefined;
+}>;
+
+
+export type AdminActionsQuery = { adminActions: { total: number, items: Array<{ id: string, action: AdminActionType, createdAt: string, reason: ReportCategory | null, note: string | null, changedFields: Array<string>, admin: { id: string, email: string | null }, targetPlayer: { id: string, email: string | null } | null, targetReport: { id: string, reported: { id: string, email: string | null } } | null, targetClub: { id: string, name: string } | null }> } };
+
+export type ConfirmReportMutationVariables = Exact<{
+  id: string | number;
+  input: ReportDecisionInput;
+}>;
+
+
+export type ConfirmReportMutation = { confirmReport: { id: string, status: ReportStatus } };
+
+export type RejectReportMutationVariables = Exact<{
+  id: string | number;
+  input: ReportDecisionInput;
+}>;
+
+
+export type RejectReportMutation = { rejectReport: { id: string, status: ReportStatus } };
+
+export type SuspendPlayerMutationVariables = Exact<{
+  id: string | number;
+  input: SuspendPlayerInput;
+}>;
+
+
+export type SuspendPlayerMutation = { suspendPlayer: { id: string, status: AccountStatus } };
+
+export type RestorePlayerMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type RestorePlayerMutation = { restorePlayer: { id: string, status: AccountStatus } };
+
+export type GrantAdminMutationVariables = Exact<{
+  playerId: string | number;
+}>;
+
+
+export type GrantAdminMutation = { grantAdmin: { grantedAt: string | null } };
+
+export type RevokeAdminMutationVariables = Exact<{
+  playerId: string | number;
+}>;
+
+
+export type RevokeAdminMutation = { revokeAdmin: boolean };
+
+export type CreateClubMutationVariables = Exact<{
+  input: ClubInput;
+}>;
+
+
+export type CreateClubMutation = { createClub: { id: string } };
+
+export type UpdateClubMutationVariables = Exact<{
+  id: string | number;
+  input: ClubInput;
+}>;
+
+
+export type UpdateClubMutation = { updateClub: { id: string } };
+
+export type SetClubActiveMutationVariables = Exact<{
+  id: string | number;
+  active: boolean;
+}>;
+
+
+export type SetClubActiveMutation = { setClubActive: { id: string, active: boolean } };
 
 export type AvailabilityFieldsFragment = { clubs: Array<{ id: string, name: string, city: string, address: string | null }>, recurringWindows: Array<{ id: string, weekday: number, start: string, end: string }>, oneOffWindows: Array<{ id: string, date: string, start: string, end: string }> };
 
@@ -225,7 +435,7 @@ export type CompleteTeamMutation = { completeTeam: Array<{ id: string, status: I
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, profile: { id: string, displayName: string } } };
+export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, role: Role, adminAlerts: { openReports: number, pendingClubSuggestions: number } | null, profile: { id: string, displayName: string } } };
 
 export type ConversationMessageFragment = { id: string, body: string | null, createdAt: string, author: { id: string } };
 
@@ -348,6 +558,34 @@ export class TypedDocumentString<TResult, TVariables>
     return this.value;
   }
 }
+export const AdminPlayerRowFragmentDoc = new TypedDocumentString(`
+    fragment AdminPlayerRow on AdminPlayer {
+  id
+  email
+  displayName
+  role
+  status
+  createdAt
+}
+    `, {"fragmentName":"AdminPlayerRow"}) as unknown as TypedDocumentString<AdminPlayerRowFragment, unknown>;
+export const AdminReportRowFragmentDoc = new TypedDocumentString(`
+    fragment AdminReportRow on Report {
+  id
+  category
+  status
+  createdAt
+  reported {
+    id
+    email
+    displayName
+  }
+  reporter {
+    id
+    email
+    displayName
+  }
+}
+    `, {"fragmentName":"AdminReportRow"}) as unknown as TypedDocumentString<AdminReportRowFragment, unknown>;
 export const AvailabilityFieldsFragmentDoc = new TypedDocumentString(`
     fragment AvailabilityFields on Availability {
   clubs {
@@ -421,6 +659,261 @@ export const ConversationInvitationFragmentDoc = new TypedDocumentString(`
   }
 }
     `, {"fragmentName":"ConversationInvitation"}) as unknown as TypedDocumentString<ConversationInvitationFragment, unknown>;
+export const AdminReportsDocument = new TypedDocumentString(`
+    query AdminReports($status: ReportStatus, $search: String, $page: Int, $pageSize: Int, $sortBy: ReportSortField, $sortDirection: SortDirection) {
+  adminReports(
+    status: $status
+    search: $search
+    page: $page
+    pageSize: $pageSize
+    sortBy: $sortBy
+    sortDirection: $sortDirection
+  ) {
+    total
+    items {
+      ...AdminReportRow
+    }
+  }
+}
+    fragment AdminReportRow on Report {
+  id
+  category
+  status
+  createdAt
+  reported {
+    id
+    email
+    displayName
+  }
+  reporter {
+    id
+    email
+    displayName
+  }
+}`) as unknown as TypedDocumentString<AdminReportsQuery, AdminReportsQueryVariables>;
+export const AdminReportDocument = new TypedDocumentString(`
+    query AdminReport($id: ID!) {
+  adminReport(id: $id) {
+    ...AdminReportRow
+    body
+    conversationMessageCount
+    adminNote
+    reporterMessage
+    resolvedAt
+    resolvedBy {
+      id
+      email
+    }
+    reported {
+      id
+      status
+      suspensionCount
+      reportsAgainst {
+        id
+        category
+        status
+        reporter {
+          id
+          displayName
+        }
+      }
+    }
+  }
+}
+    fragment AdminReportRow on Report {
+  id
+  category
+  status
+  createdAt
+  reported {
+    id
+    email
+    displayName
+  }
+  reporter {
+    id
+    email
+    displayName
+  }
+}`) as unknown as TypedDocumentString<AdminReportQuery, AdminReportQueryVariables>;
+export const ReportConversationDocument = new TypedDocumentString(`
+    query ReportConversation($id: ID!) {
+  reportConversation(id: $id) {
+    body
+    createdAt
+    author {
+      id
+      displayName
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ReportConversationQuery, ReportConversationQueryVariables>;
+export const AdminPlayersDocument = new TypedDocumentString(`
+    query AdminPlayers($status: AccountStatus, $search: String, $page: Int, $pageSize: Int, $sortBy: PlayerSortField, $sortDirection: SortDirection) {
+  adminPlayers(
+    status: $status
+    search: $search
+    page: $page
+    pageSize: $pageSize
+    sortBy: $sortBy
+    sortDirection: $sortDirection
+  ) {
+    total
+    items {
+      ...AdminPlayerRow
+    }
+  }
+}
+    fragment AdminPlayerRow on AdminPlayer {
+  id
+  email
+  displayName
+  role
+  status
+  createdAt
+}`) as unknown as TypedDocumentString<AdminPlayersQuery, AdminPlayersQueryVariables>;
+export const AdminClubsDocument = new TypedDocumentString(`
+    query AdminClubs($search: String, $page: Int, $pageSize: Int, $sortBy: ClubSortField, $sortDirection: SortDirection) {
+  adminClubs(
+    search: $search
+    page: $page
+    pageSize: $pageSize
+    sortBy: $sortBy
+    sortDirection: $sortDirection
+  ) {
+    total
+    items {
+      id
+      name
+      city
+      address
+      active
+      playerCount
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<AdminClubsQuery, AdminClubsQueryVariables>;
+export const AdminsDocument = new TypedDocumentString(`
+    query Admins {
+  admins {
+    grantedAt
+    player {
+      id
+      email
+      displayName
+    }
+    grantedBy {
+      id
+      displayName
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<AdminsQuery, AdminsQueryVariables>;
+export const AdminActionsDocument = new TypedDocumentString(`
+    query AdminActions($search: String, $page: Int, $pageSize: Int, $sortDirection: SortDirection) {
+  adminActions(
+    search: $search
+    page: $page
+    pageSize: $pageSize
+    sortDirection: $sortDirection
+  ) {
+    total
+    items {
+      id
+      action
+      createdAt
+      reason
+      note
+      changedFields
+      admin {
+        id
+        email
+      }
+      targetPlayer {
+        id
+        email
+      }
+      targetReport {
+        id
+        reported {
+          id
+          email
+        }
+      }
+      targetClub {
+        id
+        name
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<AdminActionsQuery, AdminActionsQueryVariables>;
+export const ConfirmReportDocument = new TypedDocumentString(`
+    mutation ConfirmReport($id: ID!, $input: ReportDecisionInput!) {
+  confirmReport(id: $id, input: $input) {
+    id
+    status
+  }
+}
+    `) as unknown as TypedDocumentString<ConfirmReportMutation, ConfirmReportMutationVariables>;
+export const RejectReportDocument = new TypedDocumentString(`
+    mutation RejectReport($id: ID!, $input: ReportDecisionInput!) {
+  rejectReport(id: $id, input: $input) {
+    id
+    status
+  }
+}
+    `) as unknown as TypedDocumentString<RejectReportMutation, RejectReportMutationVariables>;
+export const SuspendPlayerDocument = new TypedDocumentString(`
+    mutation SuspendPlayer($id: ID!, $input: SuspendPlayerInput!) {
+  suspendPlayer(id: $id, input: $input) {
+    id
+    status
+  }
+}
+    `) as unknown as TypedDocumentString<SuspendPlayerMutation, SuspendPlayerMutationVariables>;
+export const RestorePlayerDocument = new TypedDocumentString(`
+    mutation RestorePlayer($id: ID!) {
+  restorePlayer(id: $id) {
+    id
+    status
+  }
+}
+    `) as unknown as TypedDocumentString<RestorePlayerMutation, RestorePlayerMutationVariables>;
+export const GrantAdminDocument = new TypedDocumentString(`
+    mutation GrantAdmin($playerId: ID!) {
+  grantAdmin(playerId: $playerId) {
+    grantedAt
+  }
+}
+    `) as unknown as TypedDocumentString<GrantAdminMutation, GrantAdminMutationVariables>;
+export const RevokeAdminDocument = new TypedDocumentString(`
+    mutation RevokeAdmin($playerId: ID!) {
+  revokeAdmin(playerId: $playerId)
+}
+    `) as unknown as TypedDocumentString<RevokeAdminMutation, RevokeAdminMutationVariables>;
+export const CreateClubDocument = new TypedDocumentString(`
+    mutation CreateClub($input: ClubInput!) {
+  createClub(input: $input) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<CreateClubMutation, CreateClubMutationVariables>;
+export const UpdateClubDocument = new TypedDocumentString(`
+    mutation UpdateClub($id: ID!, $input: ClubInput!) {
+  updateClub(id: $id, input: $input) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateClubMutation, UpdateClubMutationVariables>;
+export const SetClubActiveDocument = new TypedDocumentString(`
+    mutation SetClubActive($id: ID!, $active: Boolean!) {
+  setClubActive(id: $id, active: $active) {
+    id
+    active
+  }
+}
+    `) as unknown as TypedDocumentString<SetClubActiveMutation, SetClubActiveMutationVariables>;
 export const MyAvailabilityDocument = new TypedDocumentString(`
     query MyAvailability {
   me {
@@ -670,6 +1163,11 @@ export const MeDocument = new TypedDocumentString(`
     hasNewInvitations
     hasScheduleUpdates
     hasUnreadMessages
+    role
+    adminAlerts {
+      openReports
+      pendingClubSuggestions
+    }
     profile {
       id
       displayName

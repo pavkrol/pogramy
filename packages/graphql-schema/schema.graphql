@@ -135,6 +135,32 @@ enum ReportStatus {
   REJECTED
 }
 
+"Sort order of an admin list (D-087)."
+enum SortDirection {
+  ASC
+  DESC
+}
+
+enum ReportSortField {
+  CREATED_AT
+  REPORTED
+  STATUS
+}
+
+enum PlayerSortField {
+  NAME
+  EMAIL
+  CREATED_AT
+  STATUS
+}
+
+enum ClubSortField {
+  NAME
+  CITY
+  PLAYERS
+  STATUS
+}
+
 "Admin view of an account's state (D-087)."
 enum AccountStatus {
   ACTIVE
@@ -612,7 +638,7 @@ type AdminAlerts {
   pendingClubSuggestions: Int!
 }
 
-"Admin lists are paged by 25; `total` counts every match (D-087)."
+"Admin lists are paged by 25, 50 or 100 (`pageSize`); `total` counts every match (D-087, D-088)."
 type ReportPage {
   items: [Report!]!
   total: Int!
@@ -687,20 +713,45 @@ type Query {
 
   "Admin only (ADM-02)."
   clubSuggestions(status: ClubSuggestionStatus = PENDING): [ClubSuggestion!]!
-  "Admin only (ADM-03). Without status: every report. `search` matches the name or email of either player."
-  adminReports(status: ReportStatus, search: String, page: Int = 1): ReportPage!
+  "Admin only (ADM-03). Without status: every report. `search` matches the name or email of either player; newest first by default."
+  adminReports(
+    status: ReportStatus
+    search: String
+    page: Int = 1
+    pageSize: Int = 25
+    sortBy: ReportSortField = CREATED_AT
+    sortDirection: SortDirection = DESC
+  ): ReportPage!
   "Admin only (ADM-03)."
   adminReport(id: ID!): Report!
   "Admin only (ADM-03). The copy of the conversation; every call is written to the audit log (SR-PRIV-14)."
   reportConversation(id: ID!): [ReportMessage!]!
   "Admin only (ADM-04, ADM-05). `search` matches the name or email."
-  adminPlayers(status: AccountStatus, search: String, page: Int = 1): AdminPlayerPage!
+  adminPlayers(
+    status: AccountStatus
+    search: String
+    page: Int = 1
+    pageSize: Int = 25
+    sortBy: PlayerSortField = CREATED_AT
+    sortDirection: SortDirection = DESC
+  ): AdminPlayerPage!
   "Admin only (ADM-01)."
-  adminClubs(search: String, page: Int = 1): AdminClubPage!
+  adminClubs(
+    search: String
+    page: Int = 1
+    pageSize: Int = 25
+    sortBy: ClubSortField = NAME
+    sortDirection: SortDirection = ASC
+  ): AdminClubPage!
   "Admin only (ADM-06)."
   admins: [Admin!]!
   "Admin only (ADM-07), newest first. `search` matches the name or email of the admin or the player."
-  adminActions(search: String, page: Int = 1): AdminActionPage!
+  adminActions(
+    search: String
+    page: Int = 1
+    pageSize: Int = 25
+    sortDirection: SortDirection = DESC
+  ): AdminActionPage!
 }
 
 """

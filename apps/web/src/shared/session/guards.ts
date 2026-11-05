@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { redirect } from "@tanstack/react-router";
+import { notFound, redirect } from "@tanstack/react-router";
 
 import { meQuery } from "@/api/me/queries";
 
@@ -21,6 +21,14 @@ export const requireOnboarding = async (queryClient: QueryClient, playerId: stri
   const me = await queryClient.ensureQueryData(meQuery(playerId));
   if (!me.onboardingCompleted) {
     throw redirect({ to: "/onboarding" });
+  }
+};
+
+// D-087: for anyone but an admin the panel does not exist; the API checks the role again.
+export const requireAdmin = async (queryClient: QueryClient, playerId: string) => {
+  const me = await queryClient.ensureQueryData(meQuery(playerId));
+  if (me.role !== "ADMIN") {
+    throw notFound();
   }
 };
 

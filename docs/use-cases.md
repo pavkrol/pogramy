@@ -384,7 +384,7 @@ flowchart LR
 
 - **Preconditions:** the viewer is an admin, on desktop.
 - **Main scenario:**
-  1. „Zgłoszenia” lists open reports, oldest first: reported player, reason, reporter, date.
+  1. „Zgłoszenia” lists open reports, newest first and sortable by date, reported player and status: reported player, reason, reporter, date.
   2. The admin opens one: reason, description, the copy of the conversation (opening it is logged), earlier reports against the player and earlier suspensions.
   3. The admin chooses „Potwierdzone” (the player broke the rules) or „Odrzucone” (no violation), writes „Notatka dla adminów” (required) and optionally „Wiadomość do zgłaszającego”.
   4. The report leaves „Otwarte”; a confirmed one counts in the player's history; the audit log gets the entry. The reported player is not told and their account does not change.

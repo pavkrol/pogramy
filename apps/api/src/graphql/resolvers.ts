@@ -1,15 +1,19 @@
 import {
+  actionSortSchema,
   adminListSchema,
   availablePlayersSchema,
   cancelInvitationSchema,
   clubIdsSchema,
   clubPlayersSchema,
   clubSchema,
+  clubSortSchema,
   completeOnboardingSchema,
   freeTogetherSchema,
   invitationsFilterSchema,
+  playerSortSchema,
   reportDecisionSchema,
   reportPlayerSchema,
+  reportSortSchema,
   saveOneOffWindowSchema,
   saveRecurringWindowsSchema,
   sendInvitationSchema,
@@ -85,6 +89,18 @@ import type { Resolvers } from "./generated/resolvers-types.js";
 import { DateScalar, DateTimeScalar, LocalTimeScalar } from "./scalars.js";
 
 const idArgs = z.object({ id: z.uuid() });
+
+// A null sort argument means the default order.
+const sortOf = ({
+  sortBy,
+  sortDirection,
+}: {
+  sortBy?: string | null;
+  sortDirection?: string | null;
+}) => ({
+  sortBy: sortBy ?? undefined,
+  sortDirection: sortDirection ?? undefined,
+});
 const playerIdArgs = z.object({ playerId: z.uuid() });
 
 // A foreign key always points at an existing row; null would mean a broken database.
@@ -136,21 +152,35 @@ export const resolvers: Resolvers = {
         parseInput(freeTogetherSchema, args),
       ),
     adminReports: adminOnly((_adminId, args, { db }) =>
-      listReports(db, { ...parseInput(adminListSchema, args), status: args.status }),
+      listReports(db, {
+        ...parseInput(adminListSchema, args),
+        ...parseInput(reportSortSchema, sortOf(args)),
+        status: args.status,
+      }),
     ),
     adminReport: adminOnly((_adminId, args, { db }) => getReport(db, parseInput(idArgs, args).id)),
     reportConversation: adminOnly((adminId, args, { db }) =>
       reportConversation(db, adminId, parseInput(idArgs, args).id),
     ),
     adminPlayers: adminOnly((_adminId, args, { db }) =>
-      listPlayers(db, { ...parseInput(adminListSchema, args), status: args.status }),
+      listPlayers(db, {
+        ...parseInput(adminListSchema, args),
+        ...parseInput(playerSortSchema, sortOf(args)),
+        status: args.status,
+      }),
     ),
     adminClubs: adminOnly((_adminId, args, { db }) =>
-      listClubs(db, parseInput(adminListSchema, args)),
+      listClubs(db, {
+        ...parseInput(adminListSchema, args),
+        ...parseInput(clubSortSchema, sortOf(args)),
+      }),
     ),
     admins: adminOnly((_adminId, _args, { db }) => listAdmins(db)),
     adminActions: adminOnly((_adminId, args, { db }) =>
-      listActions(db, parseInput(adminListSchema, args)),
+      listActions(db, {
+        ...parseInput(adminListSchema, args),
+        ...parseInput(actionSortSchema, sortOf(args)),
+      }),
     ),
     clubPlayers: async (_parent, { input }, context) =>
       clubPlayers(

@@ -1,0 +1,193 @@
+import { ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZES } from "@pogramy/validation";
+import { useQuery } from "@tanstack/react-query";
+import { Ban, Eye, Undo2 } from "lucide-react";
+import { useState } from "react";
+
+import { useRestorePlayer } from "@/api/admin/mutations";
+import type { AccountStatus, AdminPlayerRow, PlayerSortField } from "@/api/admin/queries";
+import { adminPlayersQuery } from "@/api/admin/queries";
+import { EventTime } from "@/shared/components/event-time";
+import { FilterChips } from "@/shared/components/filter-chips";
+import { SearchField } from "@/shared/components/search-field";
+import { TableAction, TableActionLink } from "@/shared/components/table-action";
+import { showToast } from "@/shared/lib/toasts";
+import { Badge } from "@/shared/ui/badge";
+import {
+  DataTable,
+  DataTableCell,
+  DataTableEmpty,
+  DataTableRow,
+  Pagination,
+} from "@/shared/ui/data-table";
+
+import { AdminHeader, AdminShell } from "../components/admin-shell";
+import { SuspendDialog } from "../components/suspend-dialog";
+import { ACCOUNT_STATUS } from "../lib/labels";
+import { type AdminSearchParams, nextSort } from "../lib/search-params";
+
+type StatusFilter = AccountStatus | "ALL";
+
+const FILTERS = [
+  ["ALL", "Wszyscy"],
+  ["ACTIVE", "Aktywni"],
+  ["SUSPENDED", "Zawieszeni"],
+  ["DELETED", "Usunięci"],
+] as const;
+
+const COLUMNS = [
+  { label: "Gracz", className: "w-1/5", sortKey: "NAME" as const },
+  { label: "E-mail", className: "w-1/3", sortKey: "EMAIL" as const },
+  { label: "Dołączył", className: "w-1/6", sortKey: "CREATED_AT" as const },
+  { label: "Status", className: "w-1/6", sortKey: "STATUS" as const },
+  { label: "Akcje", className: "w-1/8" },
+];
+
+const DEFAULT_SORT = { key: "CREATED_AT", direction: "DESC" } as const;
+
+export type PlayersSearch = AdminSearchParams<StatusFilter, PlayerSortField>;
+
+interface PlayerActionsProps {
+  player: AdminPlayerRow;
+  onSuspend: () => void;
+}
+
+// D-087: the profile exists only for an active account; admins lose the role before a suspension.
+const PlayerActions = ({ player, onSuspend }: PlayerActionsProps) => {
+  const restore = useRestorePlayer();
+  if (player.status === "DELETED") {
+    return null;
+  }
+  return (
+    <span className="flex">
+      {player.status === "ACTIVE" ? (
+        <TableActionLink
+          to="/players/$playerId"
+          params={{ playerId: player.id }}
+          label="Podgląd profilu"
+          icon={Eye}
+        />
+      ) : (
+        <TableAction label="Podgląd profilu" icon={Eye} disabled />
+      )}
+      {player.status === "ACTIVE" && player.role !== "ADMIN" && (
+        <TableAction label="Zawieś konto" icon={Ban} onClick={onSuspend} />
+      )}
+      {player.status === "SUSPENDED" && (
+        <TableAction
+          label="Przywróć konto"
+          icon={Undo2}
+          disabled={restore.isPending}
+          onClick={() =>
+            restore.mutate(player.id, {
+              onSuccess: () => showToast({ tone: "success", title: "Konto przywrócone" }),
+            })
+          }
+        />
+      )}
+    </span>
+  );
+};
+
+interface PlayersPageProps {
+  viewerId: string;
+  params: PlayersSearch;
+  onParamsChange: (params: PlayersSearch) => void;
+}
+
+// ADM-04, D-087: every account, by name or email; newest first.
+export const PlayersPage = ({ viewerId, params, onParamsChange }: PlayersPageProps) => {
+  const status = params.status ?? "ALL";
+  const page = params.page ?? 1;
+  const pageSize = params.size ?? ADMIN_PAGE_SIZE;
+  const sort = {
+    key: params.sort ?? DEFAULT_SORT.key,
+    direction: params.dir ?? DEFAULT_SORT.direction,
+  };
+  const [suspended, setSuspended] = useState<AdminPlayerRow | null>(null);
+  const { data, isPending, isPlaceholderData } = useQuery(
+    adminPlayersQuery({
+      pageSize,
+      status: status === "ALL" ? undefined : status,
+      search: params.q,
+      page,
+      sortBy: sort.key,
+      sortDirection: sort.direction,
+    }),
+  );
+
+  return (
+    <AdminShell isTable>
+      <AdminHeader viewerId={viewerId} tab="/admin/players" />
+      <div className="flex items-center justify-between">
+        <FilterChips
+          label="Status"
+          options={FILTERS}
+          value={status}
+          onValueChange={(value) =>
+            onParamsChange({
+              ...params,
+              status: value === "ALL" ? undefined : value,
+              page: undefined,
+            })
+          }
+        />
+        <SearchField
+          label="Szukaj po e-mailu lub imieniu"
+          value={params.q ?? ""}
+          onSearch={(q) => onParamsChange({ ...params, q: q || undefined, page: undefined })}
+        />
+      </div>
+      <DataTable
+        isLoading={isPending}
+        isUpdating={isPlaceholderData}
+        label="Gracze"
+        columns={COLUMNS}
+        sort={sort}
+        onSortChange={(key) => onParamsChange({ ...params, ...nextSort(sort, key, DEFAULT_SORT) })}
+        footer={
+          <Pagination
+            label="Gracze"
+            page={page}
+            pageSize={pageSize}
+            total={data?.total ?? 0}
+            onPageChange={(next) => onParamsChange({ ...params, page: next })}
+            pageSizes={ADMIN_PAGE_SIZES}
+            onPageSizeChange={(size) =>
+              onParamsChange({
+                ...params,
+                size: size === ADMIN_PAGE_SIZE ? undefined : size,
+                page: undefined,
+              })
+            }
+            isLoading={isPending}
+            isUpdating={isPlaceholderData}
+          />
+        }
+      >
+        {data?.items.length === 0 && (
+          <DataTableEmpty columns={COLUMNS.length}>Brak graczy.</DataTableEmpty>
+        )}
+        {data?.items.map((player) => (
+          <DataTableRow key={player.id}>
+            <DataTableCell className="font-bold">
+              {player.status === "DELETED" ? "Usunięte konto" : player.displayName}
+            </DataTableCell>
+            <DataTableCell className="text-muted-foreground">{player.email ?? "—"}</DataTableCell>
+            <DataTableCell className="text-muted-foreground">
+              <EventTime instant={player.createdAt} />
+            </DataTableCell>
+            <DataTableCell>
+              <Badge tone={ACCOUNT_STATUS[player.status].tone}>
+                {ACCOUNT_STATUS[player.status].label}
+              </Badge>
+            </DataTableCell>
+            <DataTableCell className="overflow-visible">
+              <PlayerActions player={player} onSuspend={() => setSuspended(player)} />
+            </DataTableCell>
+          </DataTableRow>
+        ))}
+      </DataTable>
+      {suspended && <SuspendDialog player={suspended} onClose={() => setSuspended(null)} />}
+    </AdminShell>
+  );
+};

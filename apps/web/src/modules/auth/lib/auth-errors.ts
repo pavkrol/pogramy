@@ -12,6 +12,8 @@ const MESSAGES: Record<string, string> = {
   PASSWORD_TOO_LONG: "Hasło jest za długie.",
   INVALID_TOKEN: INVALID_TOKEN_MESSAGE,
   TOKEN_EXPIRED: "Link wygasł. Poproś o nowy.",
+  ACCOUNT_SUSPENDED:
+    "Twoje konto jest zawieszone. Szczegóły i informację o odwołaniu wysłaliśmy mailem.",
 };
 
 const TOO_MANY_REQUESTS = "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie.";

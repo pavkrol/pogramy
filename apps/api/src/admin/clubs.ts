@@ -1,13 +1,28 @@
-import type { AdminListInput, ClubInput } from "@pogramy/validation";
-import { ADMIN_PAGE_SIZE } from "@pogramy/validation";
+import type { AdminListInput, ClubInput, ClubSort } from "@pogramy/validation";
 
 import type { Db } from "../db.js";
 import type { Club, Prisma } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
 import { logAction } from "./log.js";
 
-// ADM-01: hidden clubs too, by name.
-export const listClubs = async (db: Db, { search, page }: AdminListInput) => {
+const CLUB_ORDER = {
+  NAME: (direction: Prisma.SortOrder) => [{ name: direction }],
+  CITY: (direction: Prisma.SortOrder) => [{ city: direction }, { name: "asc" as const }],
+  PLAYERS: (direction: Prisma.SortOrder) => [{ players: { _count: direction } }],
+  STATUS: (direction: Prisma.SortOrder) => [
+    { active: direction === "asc" ? ("desc" as const) : ("asc" as const) },
+  ],
+} satisfies Record<
+  ClubSort["sortBy"],
+  (direction: Prisma.SortOrder) => Prisma.ClubOrderByWithRelationInput[]
+>;
+
+// ADM-01: hidden clubs too, A–Z by default.
+export const listClubs = async (
+  db: Db,
+  { search, page, pageSize, sortBy, sortDirection }: AdminListInput & ClubSort,
+) => {
+  const direction = sortDirection === "ASC" ? "asc" : "desc";
   const where: Prisma.ClubWhereInput = search
     ? {
         OR: [
@@ -19,9 +34,9 @@ export const listClubs = async (db: Db, { search, page }: AdminListInput) => {
   const [items, total] = await Promise.all([
     db.club.findMany({
       where,
-      orderBy: [{ name: "asc" }, { city: "asc" }],
-      skip: (page - 1) * ADMIN_PAGE_SIZE,
-      take: ADMIN_PAGE_SIZE,
+      orderBy: [...CLUB_ORDER[sortBy](direction), { id: direction }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     }),
     db.club.count({ where }),
   ]);

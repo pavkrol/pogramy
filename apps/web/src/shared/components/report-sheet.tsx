@@ -6,6 +6,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { applyFieldErrors, FAILURE, inlineFailure } from "@/api/errors";
 import { useBlockPlayer, useReportPlayer } from "@/api/safety/mutations";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
+import { REPORT_CATEGORY_LABELS } from "@/shared/lib/report-categories";
 import { showToast } from "@/shared/lib/toasts";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -13,13 +14,6 @@ import { Checkbox } from "@/shared/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/shared/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { Textarea } from "@/shared/ui/textarea";
-
-const CATEGORY_LABELS: Record<(typeof REPORT_CATEGORIES)[number], string> = {
-  HARASSMENT: "Nękanie lub obraźliwe wiadomości",
-  SPAM: "Spam lub oszustwo",
-  FAKE_ACCOUNT: "Fałszywe konto",
-  OTHER: "Inne",
-};
 
 const REPORT_ERRORS = {
   NOT_FOUND: "Ten profil jest już niedostępny.",
@@ -99,7 +93,7 @@ export const ReportSheet = ({ player, isFromConversation, onClose }: ReportSheet
                     className="flex min-h-11 items-center gap-3 text-body font-semibold"
                   >
                     <RadioGroupItem value={value} />
-                    {CATEGORY_LABELS[value]}
+                    {REPORT_CATEGORY_LABELS[value]}
                   </label>
                 ))}
               </RadioGroup>

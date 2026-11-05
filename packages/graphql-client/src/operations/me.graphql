@@ -5,6 +5,11 @@ query Me {
     hasNewInvitations
     hasScheduleUpdates
     hasUnreadMessages
+    role
+    adminAlerts {
+      openReports
+      pendingClubSuggestions
+    }
     profile {
       id
       displayName

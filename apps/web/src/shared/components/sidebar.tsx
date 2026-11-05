@@ -6,6 +6,7 @@ import {
   Mail,
   MessageSquareText,
   Search,
+  Shield,
   UserRoundPlus,
 } from "lucide-react";
 
@@ -16,7 +17,7 @@ import { Wordmark } from "@/shared/components/wordmark";
 import { cn } from "@/shared/lib/utils";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
-export type AppSection = "start" | "invitations" | "messages" | "availability" | "search";
+export type AppSection = "start" | "invitations" | "messages" | "availability" | "search" | "admin";
 
 const LINKS = [
   { id: "start", label: "Start", icon: House, to: "/" },
@@ -36,6 +37,9 @@ interface SidebarProps {
   hasNewInvitations: boolean;
   hasScheduleUpdates: boolean;
   hasUnreadMessages: boolean;
+  // D-087: „Admin” only for admins, with a dot while reports or club suggestions wait.
+  isAdmin: boolean;
+  hasAdminAlerts: boolean;
   onSignOut: () => void;
 }
 
@@ -46,6 +50,8 @@ export const Sidebar = ({
   hasNewInvitations,
   hasScheduleUpdates,
   hasUnreadMessages,
+  isAdmin,
+  hasAdminAlerts,
   onSignOut,
 }: SidebarProps) => (
   <aside className="flex h-full w-58 shrink-0 flex-col gap-7 border-r border-border bg-nav px-3.5 pt-7 pb-4">
@@ -80,6 +86,23 @@ export const Sidebar = ({
           {label}
         </Button>
       ))}
+      {isAdmin && (
+        <>
+          <span aria-hidden className="mx-3 my-2 h-px bg-border" />
+          <Link
+            to="/admin"
+            aria-current={active === "admin" ? "page" : undefined}
+            className={cn(
+              buttonVariants({ variant: "nav" }),
+              active === "admin" ? "bg-secondary font-bold" : "font-semibold text-muted-foreground",
+            )}
+          >
+            <Shield className="size-4.5" aria-hidden />
+            Admin
+            {hasAdminAlerts && <NewDot label="Nowe zgłoszenia" className="ml-auto" />}
+          </Link>
+        </>
+      )}
     </nav>
     <div className="mt-auto flex flex-col gap-2 border-t border-border pt-4">
       <div className="flex items-center gap-2.5 px-2">

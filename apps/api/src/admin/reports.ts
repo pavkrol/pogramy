@@ -1,5 +1,4 @@
-import type { AdminListInput, ReportDecisionInput } from "@pogramy/validation";
-import { ADMIN_PAGE_SIZE } from "@pogramy/validation";
+import type { AdminListInput, ReportDecisionInput, ReportSort } from "@pogramy/validation";
 
 import type { Db } from "../db.js";
 import type { Prisma, Report, ReportStatus } from "../generated/prisma/client.js";
@@ -35,11 +34,28 @@ const snapshotOf = (report: Pick<Report, "conversationSnapshot">) =>
 
 export const snapshotLength = (report: Report) => snapshotOf(report).length;
 
-// ADM-03, D-087: open reports oldest first, so none waits too long; closed ones newest first.
+const REPORT_ORDER = {
+  CREATED_AT: (direction: Prisma.SortOrder) => ({ createdAt: direction }),
+  REPORTED: (direction: Prisma.SortOrder) => ({ reported: { displayName: direction } }),
+  STATUS: (direction: Prisma.SortOrder) => ({ status: direction }),
+} satisfies Record<
+  ReportSort["sortBy"],
+  (direction: Prisma.SortOrder) => Prisma.ReportOrderByWithRelationInput
+>;
+
+// ADM-03, D-087: newest first by default; the id keeps pages stable when values repeat.
 export const listReports = async (
   db: Db,
-  { search, page, status }: AdminListInput & { status?: ReportStatus | null },
+  {
+    search,
+    page,
+    pageSize,
+    status,
+    sortBy,
+    sortDirection,
+  }: AdminListInput & ReportSort & { status?: ReportStatus | null },
 ) => {
+  const direction = sortDirection === "ASC" ? "asc" : "desc";
   const where: Prisma.ReportWhereInput = {
     ...(status && { status }),
     ...(search && {
@@ -49,9 +65,9 @@ export const listReports = async (
   const [items, total] = await Promise.all([
     db.report.findMany({
       where,
-      orderBy: { createdAt: status === "OPEN" ? "asc" : "desc" },
-      skip: (page - 1) * ADMIN_PAGE_SIZE,
-      take: ADMIN_PAGE_SIZE,
+      orderBy: [REPORT_ORDER[sortBy](direction), { id: direction }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     }),
     db.report.count({ where }),
   ]);

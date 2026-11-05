@@ -1,0 +1,242 @@
+fragment AdminPlayerRow on AdminPlayer {
+  id
+  email
+  displayName
+  role
+  status
+  createdAt
+}
+
+fragment AdminReportRow on Report {
+  id
+  category
+  status
+  createdAt
+  reported {
+    id
+    email
+    displayName
+  }
+  reporter {
+    id
+    email
+    displayName
+  }
+}
+
+query AdminReports(
+  $status: ReportStatus
+  $search: String
+  $page: Int
+  $pageSize: Int
+  $sortBy: ReportSortField
+  $sortDirection: SortDirection
+) {
+  adminReports(
+    status: $status
+    search: $search
+    page: $page
+    pageSize: $pageSize
+    sortBy: $sortBy
+    sortDirection: $sortDirection
+  ) {
+    total
+    items {
+      ...AdminReportRow
+    }
+  }
+}
+
+query AdminReport($id: ID!) {
+  adminReport(id: $id) {
+    ...AdminReportRow
+    body
+    conversationMessageCount
+    adminNote
+    reporterMessage
+    resolvedAt
+    resolvedBy {
+      id
+      email
+    }
+    reported {
+      id
+      status
+      suspensionCount
+      reportsAgainst {
+        id
+        category
+        status
+        reporter {
+          id
+          displayName
+        }
+      }
+    }
+  }
+}
+
+query ReportConversation($id: ID!) {
+  reportConversation(id: $id) {
+    body
+    createdAt
+    author {
+      id
+      displayName
+    }
+  }
+}
+
+query AdminPlayers(
+  $status: AccountStatus
+  $search: String
+  $page: Int
+  $pageSize: Int
+  $sortBy: PlayerSortField
+  $sortDirection: SortDirection
+) {
+  adminPlayers(
+    status: $status
+    search: $search
+    page: $page
+    pageSize: $pageSize
+    sortBy: $sortBy
+    sortDirection: $sortDirection
+  ) {
+    total
+    items {
+      ...AdminPlayerRow
+    }
+  }
+}
+
+query AdminClubs(
+  $search: String
+  $page: Int
+  $pageSize: Int
+  $sortBy: ClubSortField
+  $sortDirection: SortDirection
+) {
+  adminClubs(
+    search: $search
+    page: $page
+    pageSize: $pageSize
+    sortBy: $sortBy
+    sortDirection: $sortDirection
+  ) {
+    total
+    items {
+      id
+      name
+      city
+      address
+      active
+      playerCount
+    }
+  }
+}
+
+query Admins {
+  admins {
+    grantedAt
+    player {
+      id
+      email
+      displayName
+    }
+    grantedBy {
+      id
+      displayName
+    }
+  }
+}
+
+query AdminActions($search: String, $page: Int, $pageSize: Int, $sortDirection: SortDirection) {
+  adminActions(search: $search, page: $page, pageSize: $pageSize, sortDirection: $sortDirection) {
+    total
+    items {
+      id
+      action
+      createdAt
+      reason
+      note
+      changedFields
+      admin {
+        id
+        email
+      }
+      targetPlayer {
+        id
+        email
+      }
+      targetReport {
+        id
+        reported {
+          id
+          email
+        }
+      }
+      targetClub {
+        id
+        name
+      }
+    }
+  }
+}
+
+mutation ConfirmReport($id: ID!, $input: ReportDecisionInput!) {
+  confirmReport(id: $id, input: $input) {
+    id
+    status
+  }
+}
+
+mutation RejectReport($id: ID!, $input: ReportDecisionInput!) {
+  rejectReport(id: $id, input: $input) {
+    id
+    status
+  }
+}
+
+mutation SuspendPlayer($id: ID!, $input: SuspendPlayerInput!) {
+  suspendPlayer(id: $id, input: $input) {
+    id
+    status
+  }
+}
+
+mutation RestorePlayer($id: ID!) {
+  restorePlayer(id: $id) {
+    id
+    status
+  }
+}
+
+mutation GrantAdmin($playerId: ID!) {
+  grantAdmin(playerId: $playerId) {
+    grantedAt
+  }
+}
+
+mutation RevokeAdmin($playerId: ID!) {
+  revokeAdmin(playerId: $playerId)
+}
+
+mutation CreateClub($input: ClubInput!) {
+  createClub(input: $input) {
+    id
+  }
+}
+
+mutation UpdateClub($id: ID!, $input: ClubInput!) {
+  updateClub(id: $id, input: $input) {
+    id
+  }
+}
+
+mutation SetClubActive($id: ID!, $active: Boolean!) {
+  setClubActive(id: $id, active: $active) {
+    id
+    active
+  }
+}

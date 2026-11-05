@@ -11,6 +11,12 @@ describe("authErrorMessage", () => {
     );
   });
 
+  it("tells a suspended player where the details are (D-087)", () => {
+    expect(authErrorMessage(new AuthRequestError("ACCOUNT_SUSPENDED", 403))).toBe(
+      "Twoje konto jest zawieszone. Szczegóły i informację o odwołaniu wysłaliśmy mailem.",
+    );
+  });
+
   it("explains rate limiting", () => {
     expect(authErrorMessage(new AuthRequestError(undefined, 429))).toMatch(/Zbyt wiele prób/);
   });

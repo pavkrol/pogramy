@@ -68,21 +68,6 @@ export const toTimeline = (entries: ConversationEntry[], viewerId: string, now =
 };
 
 // The list: "18:42" today, "Wczoraj", the weekday within a week, otherwise "23.10".
-export const activityLabel = (instant: string, now = new Date()) => {
-  const { date, minute } = toWarsawTime(instant);
-  const today = toWarsawTime(now.toISOString()).date;
-  if (date === today) {
-    return formatTime(minute);
-  }
-  if (date === shiftDay(today, -1)) {
-    return "Wczoraj";
-  }
-  const label = formatShortDay(date);
-  return date > shiftDay(today, -7)
-    ? (label.split(" ")[0] ?? label)
-    : (label.split(" ")[1] ?? label);
-};
-
 // D-081: the viewer's own last message starts with „Ty:”; a deleted one has no text.
 export const previewOf = (
   message: Pick<MessageEntry, "body" | "author"> | null | undefined,

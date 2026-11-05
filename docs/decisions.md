@@ -8,6 +8,19 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-088 · Event timestamps, admin tables and actions as icons
+
+- **Date:** 2026-11-05
+- **Status:** accepted; refines D-087
+- **Decision:**
+  - event timestamps (a report, a decision, an audit log entry, joining, the last activity of a conversation) use one formatter: „przed chwilą” under a minute, „12 min temu” under an hour, „3 godz. temu” the same day, „wczoraj, 21:05”, and older ones „2026-11-02 22:01”, in Warsaw time. A relative time shows the full date in a tooltip. The time of opening the page counts; nothing refreshes on its own. Game slots and the times under messages keep their formats, since a slot is planned in the calendar and messages are grouped by day,
+  - admin tables fill the window: header, sections, filters and search stay at the top, the rows scroll inside the card under a fixed header row, and the pages stay at the bottom. Rows are 44 px. Columns where order helps can be sorted by the API (newest first by default; clubs A–Z), with the order in the URL. A page has 25 rows by default; „Na stronę” switches to 50 or 100, also kept in the URL,
+  - while the first page loads the table shows placeholder rows; while a new page, order or filter loads, the current rows dim and a spinner turns next to the count,
+  - up to three actions per row show at once as icons with an instant tooltip; more than three need a decision first. „Gracze” shows player, email, joined, status and actions (profile, suspend or restore),
+  - a description, an admin note and a message to the reporter show as blocks on a light background with a label above the text.
+- **Reason:** dates like „3.11, 14:20” did not say how fresh an event was and lacked the year; a table that scrolls with the page hid its pages and header. Labelled buttons in every row took room the data needs.
+- **Rejected options:** refreshing relative times every minute (a view is not kept open long); relative dates for game slots; a „⋯” menu for one or two actions; sorting on the client, which would order only the current page.
+
 ## D-087 · Admin panel: desktop only, reports, suspensions, audit log
 
 - **Date:** 2026-11-03
@@ -15,7 +28,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 - **Decision:**
   - the panel is part of the web app under `/admin`, for players with `role = admin`, on desktop only (from 1024 px); a narrower screen shows „Panel admina działa na komputerze.” „Admin” is a sidebar item visible only to admins,
   - sections: „Zgłoszenia” (ADM-03), „Gracze” (ADM-04, ADM-05, admin role), „Kluby” (ADM-01, ADM-02), „Dziennik” (audit log). The first version builds reports, players, suspensions and clubs; club suggestions and account deletion appear in the mockups and are built with their player-side features (suggesting a club, ACC-06),
-  - a report shows the reporter, the reported player, reason, description, the copy of the conversation, earlier reports against the same player and earlier suspensions. The admin confirms it („Potwierdzone”: the player broke the rules) or rejects it („Odrzucone”: no violation), with a required „Notatka dla adminów” and an optional „Wiadomość do zgłaszającego”. Neither changes the reported player's account, and the reported player is neither told nor warned; a confirmed report counts in the player's history. Only „Zawieś konto” acts on the account, and it confirms the report at the same time. The reporter will learn the decision through the notifications module: the message, or without it a standard text for confirmed or rejected; until then it waits,
+  - reports are listed newest first (D-088); a report shows the reporter, the reported player, reason, description, the copy of the conversation, earlier reports against the same player and earlier suspensions. The admin confirms it („Potwierdzone”: the player broke the rules) or rejects it („Odrzucone”: no violation), with a required „Notatka dla adminów” and an optional „Wiadomość do zgłaszającego”. Neither changes the reported player's account, and the reported player is neither told nor warned; a confirmed report counts in the player's history. Only „Zawieś konto” acts on the account, and it confirms the report at the same time. The reporter will learn the decision through the notifications module: the message, or without it a standard text for confirmed or rejected; until then it waits,
   - „Gracze” is one table of all accounts, searchable by email or name, with status (active, suspended, deleted) and role,
   - a suspension has no end date and a reason from the report list („Nękanie lub obraźliwe wiadomości”, „Spam lub oszustwo”, „Fałszywe konto”, „Inne” with a required description). It cancels the player's invitations (D-034), signs them out everywhere (SR-AUTH-11) and sends an email with the reason and that they can appeal by replying to it. „Przywróć” lifts it; an appeal is handled by email,
   - an admin cannot be suspended; the role is taken away first. After the right password a suspended player sees „Twoje konto jest zawieszone. Szczegóły i informację o odwołaniu wysłaliśmy mailem.”; replies to the suspension email go to `EMAIL_REPLY_TO`, which must be a mailbox someone reads,
