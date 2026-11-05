@@ -69,9 +69,10 @@ const PlayerActions = ({ player, onSuspend }: PlayerActionsProps) => {
       ) : (
         <TableAction label="Podgląd profilu" icon={Eye} disabled />
       )}
-      {player.status === "ACTIVE" && player.role !== "ADMIN" && (
-        <TableAction label="Zawieś konto" icon={Ban} onClick={onSuspend} />
-      )}
+      {(player.status === "ACTIVE" || player.status === "ONBOARDING") &&
+        player.role !== "ADMIN" && (
+          <TableAction label="Zawieś konto" icon={Ban} onClick={onSuspend} />
+        )}
       {player.status === "SUSPENDED" && (
         <TableAction
           label="Przywróć konto"

@@ -138,7 +138,7 @@ export const ClubsPage = ({ viewerId, params, onParamsChange }: ClubsPageProps) 
                 <TableAction
                   label={club.active ? "Ukryj" : "Pokaż"}
                   icon={club.active ? EyeOff : Eye}
-                  disabled={setActive.isPending}
+                  disabled={setActive.isPending && setActive.variables.id === club.id}
                   onClick={() => setActive.mutate({ id: club.id, active: !club.active })}
                 />
               </span>

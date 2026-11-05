@@ -9,6 +9,7 @@ export const REPORT_STATUS: Record<ReportStatus, { label: string; tone: Tone }> 
 
 export const ACCOUNT_STATUS: Record<AccountStatus, { label: string; tone: Tone }> = {
   ACTIVE: { label: "Aktywne", tone: "success" },
+  ONBOARDING: { label: "W rejestracji", tone: "neutral" },
   SUSPENDED: { label: "Zawieszone", tone: "warning" },
   DELETED: { label: "Usunięte", tone: "neutral" },
 };

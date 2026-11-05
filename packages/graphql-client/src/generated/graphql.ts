@@ -8,6 +8,8 @@ import type { DocumentTypeDecoration } from '@graphql-typed-document-node/core';
 export type AccountStatus =
   | 'ACTIVE'
   | 'DELETED'
+  /** Signed up, onboarding not completed yet (D-024). */
+  | 'ONBOARDING'
   | 'SUSPENDED';
 
 /** Audit log entries (D-087). */

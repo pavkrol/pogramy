@@ -164,6 +164,8 @@ enum ClubSortField {
 "Admin view of an account's state (D-087)."
 enum AccountStatus {
   ACTIVE
+  "Signed up, onboarding not completed yet (D-024)."
+  ONBOARDING
   SUSPENDED
   DELETED
 }
@@ -238,6 +240,8 @@ enum ErrorCode {
   RATE_LIMITED
   "The invitation is no longer in a state that allows this action."
   INVALID_STATE
+  "The player already has the admin role (ADM-06)."
+  ALREADY_ADMIN
   "A club with this name already exists in this city (ADM-01)."
   DUPLICATE_CLUB
   "Team complete needs an accepted invitation for the same club and slot (D-040)."

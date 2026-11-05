@@ -316,7 +316,7 @@ describe("admins (ADM-06)", () => {
       player: { id: playerId },
       grantedBy: { id: adminId },
     });
-    expect((await call(GRANT, { playerId })).code).toBe("INVALID_STATE");
+    expect((await call(GRANT, { playerId })).code).toBe("ALREADY_ADMIN");
 
     const admins = await call<{ admins: { player: { id: string }; grantedBy: unknown }[] }>(
       "{ admins { player { id } grantedBy { id } } }",
@@ -330,6 +330,21 @@ describe("admins (ADM-06)", () => {
       true,
     );
     expect((await t.db.player.findUniqueOrThrow({ where: { id: playerId } })).role).toBe("PLAYER");
+  });
+
+  it("refuses a player without onboarding, listed with their own status", async () => {
+    await signInCookie(t, "kasia@example.com");
+    const kasia = await t.db.player.findUniqueOrThrow({ where: { email: "kasia@example.com" } });
+    expect((await call(GRANT, { playerId: kasia.id })).code).toBe("ONBOARDING_REQUIRED");
+
+    const list = await call<{ adminPlayers: { items: { status: string }[] } }>(
+      `{ adminPlayers(search: "kasia") { items { status } } }`,
+    );
+    expect(list.data?.adminPlayers.items).toEqual([{ status: "ONBOARDING" }]);
+    const active = await call<{ adminPlayers: { total: number } }>(
+      `{ adminPlayers(search: "kasia", status: ACTIVE) { total } }`,
+    );
+    expect(active.data?.adminPlayers.total).toBe(0);
   });
 
   it("never leaves the panel without an admin", async () => {

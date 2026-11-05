@@ -89,7 +89,9 @@ export const AdminsPage = ({ viewerId }: { viewerId: string }) => {
               <TableAction
                 label="Odbierz rolę"
                 icon={Undo2}
-                disabled={player.id === viewerId || revoke.isPending}
+                disabled={
+                  player.id === viewerId || (revoke.isPending && revoke.variables === player.id)
+                }
                 onClick={() => revokeRole(player.id)}
               />
             </DataTableCell>

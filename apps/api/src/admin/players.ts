@@ -13,15 +13,21 @@ export interface AdminView {
   grantedById: string | null;
 }
 
-export const statusOf = (player: Pick<Player, "suspendedAt" | "deletedAt">): AccountStatus => {
+export const statusOf = (
+  player: Pick<Player, "suspendedAt" | "deletedAt" | "onboardedAt">,
+): AccountStatus => {
   if (player.deletedAt) {
     return "DELETED";
   }
-  return player.suspendedAt ? "SUSPENDED" : "ACTIVE";
+  if (player.suspendedAt) {
+    return "SUSPENDED";
+  }
+  return player.onboardedAt ? "ACTIVE" : "ONBOARDING";
 };
 
 const STATUS_FILTERS: Record<AccountStatus, Prisma.PlayerWhereInput> = {
-  ACTIVE: { suspendedAt: null, deletedAt: null },
+  ACTIVE: { suspendedAt: null, deletedAt: null, onboardedAt: { not: null } },
+  ONBOARDING: { suspendedAt: null, deletedAt: null, onboardedAt: null },
   SUSPENDED: { suspendedAt: { not: null }, deletedAt: null },
   DELETED: { deletedAt: { not: null } },
 };
@@ -30,10 +36,11 @@ const PLAYER_ORDER = {
   NAME: (direction: Prisma.SortOrder) => [{ displayName: direction }],
   EMAIL: (direction: Prisma.SortOrder) => [{ email: direction }],
   CREATED_AT: (direction: Prisma.SortOrder) => [{ createdAt: direction }],
-  // Active, then suspended, then deleted (or the reverse).
+  // Active, then onboarding, then suspended, then deleted (or the reverse).
   STATUS: (direction: Prisma.SortOrder) => [
     { deletedAt: { sort: direction, nulls: direction === "asc" ? "first" : "last" } },
     { suspendedAt: { sort: direction, nulls: direction === "asc" ? "first" : "last" } },
+    { onboardedAt: { sort: direction, nulls: direction === "asc" ? "last" : "first" } },
   ],
 } satisfies Record<
   PlayerSort["sortBy"],
@@ -162,8 +169,15 @@ export const listAdmins = async (db: Db): Promise<AdminView[]> => {
 export const grantAdmin = (db: Db, adminId: string, playerId: string) =>
   db.$transaction(async (tx) => {
     const player = await findPlayer(tx, playerId);
-    if (player.role === "ADMIN" || player.suspendedAt || !player.onboardedAt) {
+    if (player.role === "ADMIN") {
+      throw new DomainError("ALREADY_ADMIN");
+    }
+    if (player.suspendedAt) {
       throw new DomainError("INVALID_STATE");
+    }
+    // The app sends a player without onboarding to onboarding first, so they could not reach the panel.
+    if (!player.onboardedAt) {
+      throw new DomainError("ONBOARDING_REQUIRED");
     }
     const admin = await tx.player.update({ where: { id: playerId }, data: { role: "ADMIN" } });
     const grant = await logAction(tx, {

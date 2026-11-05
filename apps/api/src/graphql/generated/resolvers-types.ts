@@ -24,6 +24,8 @@ export type Scalars = {
 export type AccountStatus =
   | 'ACTIVE'
   | 'DELETED'
+  /** Signed up, onboarding not completed yet (D-024). */
+  | 'ONBOARDING'
   | 'SUSPENDED';
 
 /** An admin and who made them one; null for the first admin, set in the database (D-087). */
@@ -309,6 +311,8 @@ export type DevicePlatform =
 
 /** Values of `extensions.code` on business-rule errors. */
 export type ErrorCode =
+  /** The player already has the admin role (ADM-06). */
+  | 'ALREADY_ADMIN'
   /**
    * The viewer blocks this player (D-020). A blocked player gets NOT_FOUND instead, so the block
    * is not revealed (D-046).
