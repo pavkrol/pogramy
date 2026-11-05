@@ -27,6 +27,7 @@ Dependencies go one way: `routes` → `modules` → `shared` → `api` → `shar
 - After sign-in, sign-out or onboarding, invalidate the `me` query so guards never see stale data.
 - Business errors arrive as `extensions.code` (`ErrorCode`). Map codes to user-facing messages in one place; do not show raw server messages. Normalise unknown errors with `e instanceof Error ? e.message : …`.
 - D-077: validation and errors with a code are shown next to the form (`inlineFailure` in `src/api/errors.ts`); network, server and unexpected failures go to the toast from the query client (`src/api/query-client.ts`) — screens never show a generic „Sprawdź połączenie” message themselves. Confirm actions with `showToast` from `src/shared/lib/toasts.ts`, not an inline success message.
+- Data a screen needs before it can show anything: the route `loader` calls `ensureQueryData` and the page reads it with `useSuspenseQuery` (the router shows the pending bar and the error screen). Data that changes with interaction on the page (pages, filters, search, sections loaded while scrolling): `useQuery`, with `placeholderData: keepPreviousData` where the previous result should stay, and the states handled in the view.
 - Every view that loads data handles its loading, error and empty states, each chosen for the case (placeholder rows, a dimmed list while the next page loads, a short empty message, a retry) — never a blank area or a misleading „0 z 0”. Name them in the plan and on the mockup when the view is designed.
 
 ## UI and styling

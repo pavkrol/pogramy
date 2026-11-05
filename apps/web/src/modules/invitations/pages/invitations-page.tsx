@@ -4,6 +4,8 @@ import { invitationsQuery } from "@/api/invitations/queries";
 import { AppShell } from "@/shared/components/app-shell";
 import { InvitationCard } from "@/shared/components/invitation-card";
 import { useNewInvitations } from "@/shared/hooks/use-new-invitations";
+import { ErrorState } from "@/shared/ui/error-state";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { Tabs } from "@/shared/ui/tabs";
 
 export type InvitationsTab = "received" | "sent";
@@ -22,6 +24,25 @@ const EmptyState = ({ tab }: { tab: InvitationsTab }) => (
   <div className="flex flex-col gap-1 rounded-lg border-2 border-dashed border-border p-6 text-center">
     <strong className="text-title-3">Brak</strong>
     <p className="text-body text-muted-foreground">{EMPTY[tab]}</p>
+  </div>
+);
+
+const SKELETON_CARDS = 3;
+
+const CardSkeleton = () => (
+  <div className="flex flex-col gap-3 rounded-lg bg-card p-4 shadow-card">
+    <div className="flex items-center gap-3">
+      <Skeleton className="size-11" />
+      <div className="flex flex-1 flex-col gap-2">
+        <Skeleton className="h-3.5 w-2/5" />
+        <Skeleton className="h-3 w-2/3" />
+      </div>
+    </div>
+    <Skeleton className="h-3 w-1/3" />
+    <div className="flex gap-2">
+      <Skeleton className="h-control-md flex-1" />
+      <Skeleton className="h-control-md flex-1" />
+    </div>
   </div>
 );
 
@@ -44,6 +65,21 @@ export const InvitationsPage = ({ viewerId, tab, onTabChange }: InvitationsPageP
         <h1 className="text-title-1">Zaproszenia</h1>
         <Tabs label="Zaproszenia" options={TABS} value={tab} onValueChange={onTabChange} />
         <section role="tabpanel" aria-label={tab === "received" ? "Otrzymane" : "Wysłane"}>
+          {shown.isPending && (
+            <div role="status" aria-label="Wczytywanie" className="flex flex-col gap-2.5">
+              {Array.from({ length: SKELETON_CARDS }, (_, index) => (
+                <CardSkeleton key={index} />
+              ))}
+            </div>
+          )}
+          {shown.isError && shown.data === undefined && (
+            <ErrorState
+              message="Nie udało się wczytać zaproszeń."
+              isRetrying={shown.isFetching}
+              onRetry={() => void shown.refetch()}
+              className="rounded-lg bg-card px-6 py-7 shadow-card"
+            />
+          )}
           {shown.data?.length === 0 && <EmptyState tab={tab} />}
           {shown.data && shown.data.length > 0 && (
             <ul className="flex flex-col gap-2.5">

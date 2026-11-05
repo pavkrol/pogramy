@@ -71,3 +71,17 @@
     black calc(var(--spacing) * 40)
   );
 }
+
+/* D-089: the route progress bar appears only when a screen takes longer than 300 ms to load. */
+@theme {
+  --animate-route-progress: route-progress 8s cubic-bezier(0.1, 0.6, 0.2, 1) 300ms both;
+
+  @keyframes route-progress {
+    from {
+      width: 0;
+    }
+    to {
+      width: 90%;
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Ban, ChevronLeft, Eye } from "lucide-react";
+import { Ban, ChevronLeft, Eye, LoaderCircle } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { adminReportQuery, reportConversationQuery } from "@/api/admin/queries";
@@ -9,6 +9,7 @@ import { REPORT_CATEGORY_LABELS } from "@/shared/lib/report-categories";
 import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 import { Button, buttonVariants } from "@/shared/ui/button";
+import { ErrorState } from "@/shared/ui/error-state";
 
 import { AdminShell } from "../components/admin-shell";
 import { DecisionDialog } from "../components/decision-dialog";
@@ -35,7 +36,9 @@ interface ConversationCopyProps {
 
 const ConversationCopy = ({ reportId, reportedId, count }: ConversationCopyProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const { data: messages } = useQuery(reportConversationQuery(reportId, isOpen));
+  const conversation = useQuery(reportConversationQuery(reportId, isOpen));
+  const { data: messages } = conversation;
+  const hasFailed = conversation.isError && messages === undefined;
   return (
     <Card className="flex min-w-0 flex-1 flex-col gap-3.5">
       <div className="flex items-baseline justify-between">
@@ -45,14 +48,22 @@ const ConversationCopy = ({ reportId, reportedId, count }: ConversationCopyProps
         </span>
       </div>
       {count === 0 && <p className="text-body text-muted-foreground">Zgłoszenie z profilu.</p>}
-      {count > 0 && !isOpen && (
+      {count > 0 && messages === undefined && !hasFailed && (
         <div className="flex flex-1 flex-col items-center justify-center gap-2.5 py-10">
           <span className="text-body text-muted-foreground">Wiadomości: {count}</span>
-          <Button variant="ghost" onClick={() => setIsOpen(true)}>
-            <Eye aria-hidden />
+          <Button variant="ghost" disabled={isOpen} onClick={() => setIsOpen(true)}>
+            {isOpen ? <LoaderCircle className="animate-spin" aria-hidden /> : <Eye aria-hidden />}
             Pokaż kopię rozmowy
           </Button>
         </div>
+      )}
+      {hasFailed && (
+        <ErrorState
+          message="Nie udało się wczytać rozmowy."
+          isRetrying={conversation.isFetching}
+          onRetry={() => void conversation.refetch()}
+          className="flex-1 justify-center py-10"
+        />
       )}
       {messages && (
         <ol className="flex flex-col gap-2.5">

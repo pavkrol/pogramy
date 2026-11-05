@@ -8,7 +8,13 @@ import { createRoot } from "react-dom/client";
 import { queryClient } from "./api/query-client";
 import { routeTree } from "./routeTree.gen";
 
-const router = createRouter({ routeTree, context: { queryClient } });
+// Loaders start on hover or focus of a link; React Query decides whether the data is still fresh.
+const router = createRouter({
+  routeTree,
+  context: { queryClient },
+  defaultPreload: "intent",
+  defaultPreloadStaleTime: 0,
+});
 
 declare module "@tanstack/react-router" {
   interface Register {

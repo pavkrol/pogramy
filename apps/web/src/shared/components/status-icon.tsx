@@ -7,6 +7,7 @@ const TONES = {
   success: "bg-success text-success-foreground",
   error: "bg-error text-error-foreground",
   neutral: "bg-neutral text-neutral-foreground",
+  subtle: "bg-selected text-muted-foreground",
 };
 
 interface StatusIconProps {

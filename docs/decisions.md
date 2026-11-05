@@ -8,6 +8,19 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-089 · Loading and error states, route progress bar
+
+- **Date:** 2026-11-05
+- **Status:** accepted; refines D-077
+- **Decision:**
+  - data a screen needs before it can show anything is loaded by the route (`loader` + `useSuspenseQuery`); data that changes with interaction on the page (pages, filters, search, sections loaded while scrolling) uses `useQuery` and the view shows its own states. Loaders start when a link is hovered or focused,
+  - while a route loads, the previous screen stays and a 3 px bar in the primary colour grows along the top edge; it appears only after 300 ms, so quick moves show nothing,
+  - a list or section loading for the first time shows placeholder shapes of its content (`Skeleton`): invitation cards on „Zaproszenia”, the days of a week on Start, conversation rows and message bubbles on „Wiadomości”, rows in admin tables,
+  - a list or section whose first load failed shows `ErrorState` in its place: an icon, „Nie udało się wczytać zaproszeń.” ("Could not load invitations.") or the matching text, and „Spróbuj ponownie” ("Try again"). An admin table shows it under its header row, without the pages,
+  - a screen whose route failed shows the error inside the app: a signed-in player keeps the sidebar or bottom navigation and can go elsewhere; the full-screen error page stays for signed-out players and for failures before the session is known.
+- **Reason:** screens loaded with `useQuery` stayed blank when the first load was slow or failed, and an error replaced the whole app, menu included. The delay keeps the bar from flashing on fast connections.
+- **Rejected options:** a spinner in place of the content (it hides the layout and jumps when data arrives); a pending screen that replaces the previous one; a toast for failed first loads (the area would stay empty).
+
 ## D-088 · Event timestamps, admin tables and actions as icons
 
 - **Date:** 2026-11-05

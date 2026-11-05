@@ -25,7 +25,8 @@ const COLUMNS = [
 
 // ADM-06, D-087: never the own role; the first admin was set in the database.
 export const AdminsPage = ({ viewerId }: { viewerId: string }) => {
-  const { data: admins = [], isPending } = useQuery(adminsQuery);
+  const list = useQuery(adminsQuery);
+  const { data: admins = [], isPending } = list;
   const revoke = useRevokeAdmin();
   const [isAdding, setIsAdding] = useState(false);
 
@@ -53,6 +54,15 @@ export const AdminsPage = ({ viewerId }: { viewerId: string }) => {
       />
       <DataTable
         isLoading={isPending}
+        failure={
+          list.isError && list.data === undefined
+            ? {
+                message: "Nie udało się wczytać adminów.",
+                isRetrying: list.isFetching,
+                onRetry: () => void list.refetch(),
+              }
+            : undefined
+        }
         label="Admini"
         columns={COLUMNS}
         footer={

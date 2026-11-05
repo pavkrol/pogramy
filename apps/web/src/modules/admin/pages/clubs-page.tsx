@@ -1,5 +1,5 @@
 import { ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZES } from "@pogramy/validation";
-import { useQuery } from "@tanstack/react-query";
+import { usePrefetchQuery, useQuery } from "@tanstack/react-query";
 import { Eye, EyeOff, Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 
@@ -50,15 +50,18 @@ export const ClubsPage = ({ viewerId, params, onParamsChange }: ClubsPageProps) 
   };
   const [edited, setEdited] = useState<AdminClub | "new" | null>(null);
   const setActive = useSetClubActive();
-  const { data, isPending, isPlaceholderData } = useQuery(
-    adminClubsQuery({
-      pageSize,
-      search: params.q,
-      page,
-      sortBy: sort.key,
-      sortDirection: sort.direction,
-    }),
-  );
+  const filter = {
+    pageSize,
+    search: params.q,
+    page,
+    sortBy: sort.key,
+    sortDirection: sort.direction,
+  };
+  const list = useQuery(adminClubsQuery(filter));
+  const { data, isPending, isPlaceholderData } = list;
+  // D-088: the next page loads in the background, so moving to it is instant.
+  const hasNextPage = data !== undefined && page * pageSize < data.total;
+  usePrefetchQuery(adminClubsQuery({ ...filter, page: hasNextPage ? page + 1 : page }));
 
   return (
     <AdminShell isTable>
@@ -81,6 +84,15 @@ export const ClubsPage = ({ viewerId, params, onParamsChange }: ClubsPageProps) 
       </div>
       <DataTable
         isLoading={isPending}
+        failure={
+          list.isError && data === undefined
+            ? {
+                message: "Nie udało się wczytać klubów.",
+                isRetrying: list.isFetching,
+                onRetry: () => void list.refetch(),
+              }
+            : undefined
+        }
         isUpdating={isPlaceholderData}
         label="Kluby"
         columns={COLUMNS}

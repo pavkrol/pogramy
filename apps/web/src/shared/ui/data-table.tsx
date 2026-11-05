@@ -11,7 +11,9 @@ import type { ComponentProps, ReactNode } from "react";
 import { visiblePages } from "@/shared/lib/pagination";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
+import { ErrorState } from "@/shared/ui/error-state";
 import { Select } from "@/shared/ui/select";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 export type SortDirection = "ASC" | "DESC";
 
@@ -31,6 +33,8 @@ interface DataTableProps<TSort extends string> {
   // First load: placeholder rows; a new page, sort or filter: the current rows dim until it arrives.
   isLoading?: boolean;
   isUpdating?: boolean;
+  // A first load that failed: the message replaces the rows and the pages (D-089).
+  failure?: { message: string; isRetrying: boolean; onRetry: () => void };
 }
 
 const SKELETON_ROWS = 8;
@@ -40,7 +44,7 @@ const SkeletonRows = ({ columns }: { columns: number }) =>
     <tr key={row} aria-hidden>
       {Array.from({ length: columns }, (__, column) => (
         <td key={column} className="h-11 border-b border-border px-4">
-          <span className="block h-3 w-3/4 animate-pulse rounded-full bg-selected" />
+          <Skeleton className="h-3 w-3/4" />
         </td>
       ))}
     </tr>
@@ -66,6 +70,7 @@ export const DataTable = <TSort extends string>({
   onSortChange,
   isLoading = false,
   isUpdating = false,
+  failure,
 }: DataTableProps<TSort>) => (
   <div className="flex min-h-0 flex-col overflow-hidden rounded-lg bg-card shadow-card">
     <div className="min-h-0 overflow-auto">
@@ -109,11 +114,23 @@ export const DataTable = <TSort extends string>({
           </tr>
         </thead>
         <tbody className={cn("transition-opacity", isUpdating && "opacity-50")}>
-          {isLoading ? <SkeletonRows columns={columns.length} /> : children}
+          {isLoading && <SkeletonRows columns={columns.length} />}
+          {failure && (
+            <tr>
+              <td colSpan={columns.length} className="px-6 py-9">
+                <ErrorState
+                  message={failure.message}
+                  isRetrying={failure.isRetrying}
+                  onRetry={failure.onRetry}
+                />
+              </td>
+            </tr>
+          )}
+          {!isLoading && !failure && children}
         </tbody>
       </table>
     </div>
-    {footer}
+    {!failure && footer}
   </div>
 );
 

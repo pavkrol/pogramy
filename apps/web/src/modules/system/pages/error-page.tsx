@@ -1,9 +1,14 @@
-import { useRouter } from "@tanstack/react-router";
+import { useQueryClient, useQueryErrorResetBoundary } from "@tanstack/react-query";
+import { useRouter, useRouterState } from "@tanstack/react-router";
 import { CloudOff, LoaderCircle, RefreshCw, TriangleAlert, WifiOff } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 
 import { classifyFailure } from "@/api/failures";
+import { meQuery } from "@/api/me/queries";
+import { AppShell } from "@/shared/components/app-shell";
+import type { AppSection } from "@/shared/components/sidebar";
 import { StatusIcon } from "@/shared/components/status-icon";
+import { sessionQuery } from "@/shared/session/session";
 import { Button } from "@/shared/ui/button";
 
 import { StatusScreen } from "../components/status-screen";
@@ -14,12 +19,67 @@ const UNREACHABLE = {
     "Serwer chwilowo nie odpowiada. Zwykle to kwestia minuty. Spróbuj ponownie za chwilę.",
 };
 
+const SECTIONS: [string, AppSection][] = [
+  ["/invitations", "invitations"],
+  ["/messages", "messages"],
+  ["/availability", "availability"],
+  ["/search", "search"],
+  ["/players", "search"],
+  ["/admin", "admin"],
+];
+
+const sectionOf = (pathname: string): AppSection | undefined =>
+  pathname === "/"
+    ? "start"
+    : SECTIONS.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`))?.[1];
+
+// D-089: a signed-in player keeps the menu; only data already in the cache is read, nothing is fetched.
+const useShellSection = () => {
+  const queryClient = useQueryClient();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const session = queryClient.getQueryData(sessionQuery.queryKey);
+  const me = session ? queryClient.getQueryData(meQuery(session.user.id).queryKey) : undefined;
+  return me?.onboardingCompleted ? sectionOf(pathname) : undefined;
+};
+
+interface ShellStatusProps {
+  section: AppSection;
+  visual: ReactNode;
+  title: string;
+  description: string;
+  children?: ReactNode;
+  action: ReactNode;
+}
+
+const ShellStatus = ({
+  section,
+  visual,
+  title,
+  description,
+  children,
+  action,
+}: ShellStatusProps) => (
+  <AppShell active={section}>
+    <main className="flex max-w-120 flex-col gap-4 pt-24 lg:pt-20">
+      {visual}
+      <h1 className="text-title-1">{title}</h1>
+      <p className="text-muted-foreground">{description}</p>
+      {children}
+      <div className="self-start">{action}</div>
+    </main>
+  </AppShell>
+);
+
 export const ErrorPage = ({ error }: { error: unknown }) => {
   const router = useRouter();
+  const { reset } = useQueryErrorResetBoundary();
   const [isRetrying, setIsRetrying] = useState(false);
   const failure = classifyFailure(error);
+  const section = useShellSection();
 
+  // A query that threw into Suspense is reset first, so retrying refetches it instead of rethrowing.
   const retry = async () => {
+    reset();
     setIsRetrying(true);
     await router.invalidate().finally(() => setIsRetrying(false));
   };
@@ -34,7 +94,7 @@ export const ErrorPage = ({ error }: { error: unknown }) => {
   }, [failure.kind, router]);
 
   const action = (
-    <Button size="lg" disabled={isRetrying} onClick={retry}>
+    <Button size="lg" disabled={isRetrying} onClick={retry} className={section && "w-auto"}>
       {isRetrying ? (
         <>
           <LoaderCircle className="size-5 animate-spin" aria-hidden />
@@ -48,40 +108,35 @@ export const ErrorPage = ({ error }: { error: unknown }) => {
       )}
     </Button>
   );
+  const neutralTone = section ? "subtle" : "neutral";
 
-  if (failure.kind === "offline") {
-    return (
-      <StatusScreen
-        visual={<StatusIcon icon={WifiOff} tone="neutral" />}
-        title="Brak internetu"
-        description="Nie masz połączenia z internetem. Sprawdź Wi-Fi albo dane komórkowe i spróbuj ponownie."
-        action={action}
-      >
-        <p className="text-caption text-muted-foreground">Gdy połączenie wróci, spróbujemy sami.</p>
-      </StatusScreen>
-    );
-  }
+  const content =
+    failure.kind === "offline"
+      ? {
+          visual: <StatusIcon icon={WifiOff} tone={neutralTone} />,
+          title: "Brak internetu",
+          description:
+            "Nie masz połączenia z internetem. Sprawdź Wi-Fi albo dane komórkowe i spróbuj ponownie.",
+          children: (
+            <p className="text-caption text-muted-foreground">
+              Gdy połączenie wróci, spróbujemy sami.
+            </p>
+          ),
+        }
+      : failure.kind === "unreachable"
+        ? { visual: <StatusIcon icon={CloudOff} tone={neutralTone} />, ...UNREACHABLE }
+        : {
+            visual: <StatusIcon icon={TriangleAlert} tone="error" />,
+            title: "Coś poszło nie tak po naszej stronie",
+            description: "Serwer zwrócił błąd. To nie Twoja wina. Spróbuj ponownie za chwilę.",
+            children: failure.status !== undefined && (
+              <p className="text-caption text-muted-foreground">Kod błędu: {failure.status}</p>
+            ),
+          };
 
-  if (failure.kind === "unreachable") {
-    return (
-      <StatusScreen
-        visual={<StatusIcon icon={CloudOff} tone="neutral" />}
-        {...UNREACHABLE}
-        action={action}
-      />
-    );
-  }
-
-  return (
-    <StatusScreen
-      visual={<StatusIcon icon={TriangleAlert} tone="error" />}
-      title="Coś poszło nie tak po naszej stronie"
-      description="Serwer zwrócił błąd. To nie Twoja wina. Spróbuj ponownie za chwilę."
-      action={action}
-    >
-      {failure.status !== undefined && (
-        <p className="text-caption text-muted-foreground">Kod błędu: {failure.status}</p>
-      )}
-    </StatusScreen>
+  return section ? (
+    <ShellStatus section={section} {...content} action={action} />
+  ) : (
+    <StatusScreen {...content} action={action} />
   );
 };

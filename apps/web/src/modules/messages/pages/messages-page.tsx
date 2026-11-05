@@ -5,9 +5,11 @@ import { conversationsQuery } from "@/api/messages/queries";
 import { AppShell } from "@/shared/components/app-shell";
 import { useIsDesktop } from "@/shared/hooks/use-media-query";
 import { cn } from "@/shared/lib/utils";
+import { ErrorState } from "@/shared/ui/error-state";
 
 import { ConversationList, EmptyConversations } from "../components/conversation-list";
 import { ConversationView } from "../components/conversation-view";
+import { ConversationListSkeleton, ConversationPaneSkeleton } from "../components/skeletons";
 
 interface MessagesPageProps {
   viewerId: string;
@@ -17,20 +19,31 @@ interface MessagesPageProps {
 // MSG-02, MSG-03, D-081: on desktop the list and the open conversation side by side, the newest by default.
 export const MessagesPage = ({ viewerId, playerId }: MessagesPageProps) => {
   const isDesktop = useIsDesktop();
-  const { data: conversations } = useQuery(conversationsQuery);
+  const conversationsResult = useQuery(conversationsQuery);
+  const { data: conversations, isPending } = conversationsResult;
   const openPlayerId = playerId ?? (isDesktop ? conversations?.[0]?.otherPlayer.id : undefined);
-  const list =
-    conversations?.length === 0 ? (
-      <EmptyConversations />
-    ) : (
-      conversations && (
+  const hasFailed = conversationsResult.isError && conversations === undefined;
+  const list = (
+    <>
+      {isPending && <ConversationListSkeleton />}
+      {hasFailed && (
+        <ErrorState
+          message="Nie udało się wczytać rozmów."
+          isRetrying={conversationsResult.isFetching}
+          onRetry={() => void conversationsResult.refetch()}
+          className="rounded-lg bg-card px-6 py-7 shadow-card"
+        />
+      )}
+      {conversations?.length === 0 && <EmptyConversations />}
+      {conversations && conversations.length > 0 && (
         <ConversationList
           conversations={conversations}
           viewerId={viewerId}
           selectedPlayerId={isDesktop ? openPlayerId : undefined}
         />
-      )
-    );
+      )}
+    </>
+  );
 
   if (!isDesktop && playerId) {
     return (
@@ -61,8 +74,9 @@ export const MessagesPage = ({ viewerId, playerId }: MessagesPageProps) => {
           <h1 className="text-title-1">Wiadomości</h1>
           {list}
         </main>
+        {isPending && !openPlayerId && <ConversationPaneSkeleton />}
         {openPlayerId && (
-          <Suspense>
+          <Suspense fallback={<ConversationPaneSkeleton />}>
             <ConversationView
               key={openPlayerId}
               viewerId={viewerId}

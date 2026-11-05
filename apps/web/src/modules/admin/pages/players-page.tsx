@@ -1,5 +1,5 @@
 import { ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZES } from "@pogramy/validation";
-import { useQuery } from "@tanstack/react-query";
+import { usePrefetchQuery, useQuery } from "@tanstack/react-query";
 import { Ban, Eye, Undo2 } from "lucide-react";
 import { useState } from "react";
 
@@ -104,16 +104,19 @@ export const PlayersPage = ({ viewerId, params, onParamsChange }: PlayersPagePro
     direction: params.dir ?? DEFAULT_SORT.direction,
   };
   const [suspended, setSuspended] = useState<AdminPlayerRow | null>(null);
-  const { data, isPending, isPlaceholderData } = useQuery(
-    adminPlayersQuery({
-      pageSize,
-      status: status === "ALL" ? undefined : status,
-      search: params.q,
-      page,
-      sortBy: sort.key,
-      sortDirection: sort.direction,
-    }),
-  );
+  const filter = {
+    pageSize,
+    status: status === "ALL" ? undefined : status,
+    search: params.q,
+    page,
+    sortBy: sort.key,
+    sortDirection: sort.direction,
+  };
+  const list = useQuery(adminPlayersQuery(filter));
+  const { data, isPending, isPlaceholderData } = list;
+  // D-088: the next page loads in the background, so moving to it is instant.
+  const hasNextPage = data !== undefined && page * pageSize < data.total;
+  usePrefetchQuery(adminPlayersQuery({ ...filter, page: hasNextPage ? page + 1 : page }));
 
   return (
     <AdminShell isTable>
@@ -139,6 +142,15 @@ export const PlayersPage = ({ viewerId, params, onParamsChange }: PlayersPagePro
       </div>
       <DataTable
         isLoading={isPending}
+        failure={
+          list.isError && data === undefined
+            ? {
+                message: "Nie udało się wczytać graczy.",
+                isRetrying: list.isFetching,
+                onRetry: () => void list.refetch(),
+              }
+            : undefined
+        }
         isUpdating={isPlaceholderData}
         label="Gracze"
         columns={COLUMNS}

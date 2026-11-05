@@ -1,5 +1,5 @@
 import { ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZES } from "@pogramy/validation";
-import { useQuery } from "@tanstack/react-query";
+import { usePrefetchQuery, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import type { ReportSortField, ReportStatus } from "@/api/admin/queries";
@@ -58,16 +58,19 @@ export const ReportsPage = ({ viewerId, params, onParamsChange }: ReportsPagePro
     key: params.sort ?? DEFAULT_SORT.key,
     direction: params.dir ?? DEFAULT_SORT.direction,
   };
-  const { data, isPending, isPlaceholderData } = useQuery(
-    adminReportsQuery({
-      pageSize,
-      status: status === "ALL" ? undefined : status,
-      search: params.q,
-      page,
-      sortBy: sort.key,
-      sortDirection: sort.direction,
-    }),
-  );
+  const filter = {
+    pageSize,
+    status: status === "ALL" ? undefined : status,
+    search: params.q,
+    page,
+    sortBy: sort.key,
+    sortDirection: sort.direction,
+  };
+  const list = useQuery(adminReportsQuery(filter));
+  const { data, isPending, isPlaceholderData } = list;
+  // D-088: the next page loads in the background, so moving to it is instant.
+  const hasNextPage = data !== undefined && page * pageSize < data.total;
+  usePrefetchQuery(adminReportsQuery({ ...filter, page: hasNextPage ? page + 1 : page }));
 
   return (
     <AdminShell isTable>
@@ -93,6 +96,15 @@ export const ReportsPage = ({ viewerId, params, onParamsChange }: ReportsPagePro
       </div>
       <DataTable
         isLoading={isPending}
+        failure={
+          list.isError && data === undefined
+            ? {
+                message: "Nie udało się wczytać zgłoszeń.",
+                isRetrying: list.isFetching,
+                onRetry: () => void list.refetch(),
+              }
+            : undefined
+        }
         isUpdating={isPlaceholderData}
         label="Zgłoszenia"
         columns={COLUMNS}

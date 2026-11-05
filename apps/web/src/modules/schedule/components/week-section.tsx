@@ -8,6 +8,7 @@ import { TextLink } from "@/shared/components/text-link";
 import { Timeline, TimelineDay } from "@/shared/components/timeline";
 import { SHORT_WEEKDAYS } from "@/shared/lib/dates";
 import { toMinutes } from "@/shared/lib/time";
+import { ErrorState } from "@/shared/ui/error-state";
 
 import {
   closedByOtherParty,
@@ -19,6 +20,7 @@ import {
 import { ClosedCard } from "./closed-card";
 import { FreeTime } from "./free-time";
 import { GameCard } from "./game-card";
+import { WeekSkeleton } from "./week-skeleton";
 
 interface WeekSectionProps {
   offset: number;
@@ -40,12 +42,18 @@ export const WeekSection = ({
   const days = allDays.filter((day) => !day.past);
   const from = days[0]?.iso ?? "";
   const to = days.at(-1)?.iso ?? "";
-  const { data: week } = useQuery(
+  const weekQuery = useQuery(
     invitationsQuery({ status: ["PENDING", "ACCEPTED", "CANCELLED"], from, to }),
   );
-  const { data: free } = useQuery(freeTogetherQuery(from, to));
+  const freeQuery = useQuery(freeTogetherQuery(from, to));
+  const { data: week } = weekQuery;
+  const { data: free } = freeQuery;
   const endRef = useRef<HTMLDivElement>(null);
   const isLoaded = week !== undefined && free !== undefined;
+  const failed = [weekQuery, freeQuery].filter(
+    (query) => query.isError && query.data === undefined,
+  );
+  const retry = () => failed.forEach((query) => void query.refetch());
 
   useEffect(() => {
     const element = endRef.current;
@@ -80,6 +88,15 @@ export const WeekSection = ({
           <span className="text-caption font-medium text-muted-foreground">{heading.range}</span>
         )}
       </h2>
+      {failed.length > 0 && (
+        <ErrorState
+          message="Nie udało się wczytać tego tygodnia."
+          isRetrying={failed.some((query) => query.isFetching)}
+          onRetry={retry}
+          className="rounded-lg bg-card p-5 shadow-card"
+        />
+      )}
+      {failed.length === 0 && !isLoaded && <WeekSkeleton />}
       {isLoaded && (
         <>
           {offset === 0 && isEmpty && !hasAvailability && (

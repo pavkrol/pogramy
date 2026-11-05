@@ -1,5 +1,5 @@
 import { ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZES } from "@pogramy/validation";
-import { useQuery } from "@tanstack/react-query";
+import { usePrefetchQuery, useQuery } from "@tanstack/react-query";
 
 import { type AdminActionRow, adminActionsQuery } from "@/api/admin/queries";
 import { EventTime } from "@/shared/components/event-time";
@@ -54,9 +54,12 @@ export const LogPage = ({ viewerId, params, onParamsChange }: LogPageProps) => {
   const page = params.page ?? 1;
   const pageSize = params.size ?? ADMIN_PAGE_SIZE;
   const sort = { key: DEFAULT_SORT.key, direction: params.dir ?? DEFAULT_SORT.direction };
-  const { data, isPending, isPlaceholderData } = useQuery(
-    adminActionsQuery({ pageSize, search: params.q, page, sortDirection: sort.direction }),
-  );
+  const filter = { pageSize, search: params.q, page, sortDirection: sort.direction };
+  const list = useQuery(adminActionsQuery(filter));
+  const { data, isPending, isPlaceholderData } = list;
+  // D-088: the next page loads in the background, so moving to it is instant.
+  const hasNextPage = data !== undefined && page * pageSize < data.total;
+  usePrefetchQuery(adminActionsQuery({ ...filter, page: hasNextPage ? page + 1 : page }));
 
   return (
     <AdminShell isTable>
@@ -70,6 +73,15 @@ export const LogPage = ({ viewerId, params, onParamsChange }: LogPageProps) => {
       </div>
       <DataTable
         isLoading={isPending}
+        failure={
+          list.isError && data === undefined
+            ? {
+                message: "Nie udało się wczytać dziennika.",
+                isRetrying: list.isFetching,
+                onRetry: () => void list.refetch(),
+              }
+            : undefined
+        }
         isUpdating={isPlaceholderData}
         label="Dziennik"
         columns={COLUMNS}
