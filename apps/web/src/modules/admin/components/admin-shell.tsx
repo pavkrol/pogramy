@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { Monitor } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { meQuery } from "@/api/me/queries";
 import { AppShell } from "@/shared/components/app-shell";
 import { cn } from "@/shared/lib/utils";
+import { TabLinks } from "@/shared/ui/tabs";
 
 const TABS = [
   { to: "/admin/reports", label: "Zgłoszenia" },
@@ -60,28 +60,14 @@ export const AdminHeader = ({ viewerId, tab, action }: AdminHeaderProps) => {
         <h1 className="text-title-1">Admin</h1>
         {action}
       </div>
-      <nav
-        aria-label="Sekcje panelu"
-        className="flex gap-1 self-start rounded-full bg-selected p-1.25"
-      >
-        {TABS.map(({ to, label }) => {
+      <TabLinks
+        label="Sekcje panelu"
+        current={tab}
+        links={TABS.map(({ to, label }) => {
           const count = counts[to] ?? 0;
-          return (
-            <Link
-              key={to}
-              to={to}
-              aria-current={to === tab ? "page" : undefined}
-              className={cn(
-                "flex h-11 items-center gap-2 rounded-full px-5 text-button outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                to === tab ? "bg-card font-extrabold shadow-card" : "text-muted-foreground",
-              )}
-            >
-              {label}
-              {count > 0 && <Count value={count} />}
-            </Link>
-          );
+          return { to, text: label, badge: count > 0 && <Count value={count} /> };
         })}
-      </nav>
+      />
     </>
   );
 };
