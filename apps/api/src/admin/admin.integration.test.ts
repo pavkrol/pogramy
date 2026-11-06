@@ -443,6 +443,18 @@ describe("audit log (ADM-07)", () => {
     });
   });
 
+  it("finds club changes by the club's name", async () => {
+    await call(`mutation ($id: ID!) { setClubActive(id: $id, active: false) { id } }`, {
+      id: clubId,
+    });
+    const log = await call<{ adminActions: { items: unknown[] } }>(
+      `{ adminActions(search: "kortow") { items { action targetClub { name } } } }`,
+    );
+    expect(log.data?.adminActions.items).toEqual([
+      { action: "CLUB_HIDDEN", targetClub: { name: "Kortownia" } },
+    ]);
+  });
+
   it("deletes entries older than 2 years", async () => {
     await t.db.adminAction.create({
       data: { adminId, action: "CLUB_CREATED", createdAt: new Date("2024-01-01T00:00:00Z") },

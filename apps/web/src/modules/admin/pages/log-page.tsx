@@ -66,7 +66,7 @@ export const LogPage = ({ viewerId, params, onParamsChange }: LogPageProps) => {
       <AdminHeader viewerId={viewerId} tab="/admin/log" />
       <div className="flex justify-end">
         <SearchField
-          label="Szukaj po adminie lub graczu"
+          label="Szukaj: admin, gracz lub klub"
           value={params.q ?? ""}
           onSearch={(q) => onParamsChange({ ...params, q: q || undefined, page: undefined })}
         />

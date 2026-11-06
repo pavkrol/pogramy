@@ -930,7 +930,7 @@ export type PreferredSide =
 
 export type Query = {
   __typename?: 'Query';
-  /** Admin only (ADM-07), newest first. `search` matches the name or email of the admin or the player. */
+  /** Admin only (ADM-07), newest first. `search` matches the name or email of the admin or the player, or the name or city of the club. */
   adminActions: AdminActionPage;
   /** Admin only (ADM-01). */
   adminClubs: AdminClubPage;

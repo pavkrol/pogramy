@@ -47,14 +47,27 @@ export const matchesPlayer = (search: string) => ({
   ],
 });
 
-// ADM-07: newest first, by the admin or the player concerned.
+const matchesClub = (search: string) => ({
+  OR: [
+    { name: { contains: search, mode: "insensitive" as const } },
+    { city: { contains: search, mode: "insensitive" as const } },
+  ],
+});
+
+// ADM-07: newest first, by the admin, the player or the club concerned.
 export const listActions = async (
   db: Db,
   { search, page, pageSize, sortDirection }: AdminListInput & ActionSort,
 ) => {
   const direction = sortDirection === "ASC" ? "asc" : "desc";
   const where = search
-    ? { OR: [{ admin: matchesPlayer(search) }, { targetPlayer: matchesPlayer(search) }] }
+    ? {
+        OR: [
+          { admin: matchesPlayer(search) },
+          { targetPlayer: matchesPlayer(search) },
+          { targetClub: matchesClub(search) },
+        ],
+      }
     : {};
   const [items, total] = await Promise.all([
     db.adminAction.findMany({

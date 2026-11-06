@@ -749,7 +749,7 @@ type Query {
   ): AdminClubPage!
   "Admin only (ADM-06)."
   admins: [Admin!]!
-  "Admin only (ADM-07), newest first. `search` matches the name or email of the admin or the player."
+  "Admin only (ADM-07), newest first. `search` matches the name or email of the admin or the player, or the name or city of the club."
   adminActions(
     search: String
     page: Int = 1
