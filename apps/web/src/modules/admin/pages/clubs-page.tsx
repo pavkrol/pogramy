@@ -17,7 +17,7 @@ import {
   Pagination,
 } from "@/shared/ui/data-table";
 
-import { AdminHeader, AdminShell } from "../components/admin-shell";
+import { AdminHeader, AdminShell, AdminToolbar } from "../components/admin-shell";
 import { ClubDialog } from "../components/club-dialog";
 import { type AdminSearchParams, nextSort } from "../lib/search-params";
 
@@ -75,13 +75,15 @@ export const ClubsPage = ({ viewerId, params, onParamsChange }: ClubsPageProps) 
           </Button>
         }
       />
-      <div className="flex justify-end">
-        <SearchField
-          label="Szukaj klubu"
-          value={params.q ?? ""}
-          onSearch={(q) => onParamsChange({ ...params, q: q || undefined, page: undefined })}
-        />
-      </div>
+      <AdminToolbar
+        search={
+          <SearchField
+            label="Szukaj klubu"
+            value={params.q ?? ""}
+            onSearch={(q) => onParamsChange({ ...params, q: q || undefined, page: undefined })}
+          />
+        }
+      />
       <DataTable
         isLoading={isPending}
         failure={

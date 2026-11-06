@@ -13,7 +13,7 @@ import { Button } from "@/shared/ui/button";
 import { DataTable, DataTableCell, DataTableRow, Pagination } from "@/shared/ui/data-table";
 
 import { AddAdminDialog } from "../components/add-admin-dialog";
-import { AdminHeader, AdminShell } from "../components/admin-shell";
+import { AdminHeader, AdminShell, AdminToolbar } from "../components/admin-shell";
 
 const COLUMNS = [
   { label: "Admin", className: "w-1/4" },
@@ -52,6 +52,7 @@ export const AdminsPage = ({ viewerId }: { viewerId: string }) => {
           </Button>
         }
       />
+      <AdminToolbar />
       <DataTable
         isLoading={isPending}
         failure={

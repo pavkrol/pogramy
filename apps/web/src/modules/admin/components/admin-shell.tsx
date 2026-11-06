@@ -55,8 +55,8 @@ export const AdminHeader = ({ viewerId, tab, action }: AdminHeaderProps) => {
     "/admin/clubs": me?.adminAlerts?.pendingClubSuggestions ?? 0,
   };
   return (
-    <>
-      <div className="flex items-center justify-between">
+    <div className="flex shrink-0 flex-col gap-5">
+      <div className="flex h-11 items-center justify-between">
         <h1 className="text-title-1">Admin</h1>
         {action}
       </div>
@@ -68,6 +68,19 @@ export const AdminHeader = ({ viewerId, tab, action }: AdminHeaderProps) => {
           return { to, text: label, badge: count > 0 && <Count value={count} /> };
         })}
       />
-    </>
+    </div>
   );
 };
+
+interface AdminToolbarProps {
+  filters?: ReactNode;
+  search?: ReactNode;
+}
+
+// Every section keeps the same row, also empty, so the tabs and the table stay in place.
+export const AdminToolbar = ({ filters, search }: AdminToolbarProps) => (
+  <div className="flex h-12 shrink-0 items-center justify-between gap-4">
+    {filters}
+    <div className="ml-auto">{search}</div>
+  </div>
+);

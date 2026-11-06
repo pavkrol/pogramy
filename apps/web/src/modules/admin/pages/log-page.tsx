@@ -14,7 +14,7 @@ import {
 } from "@/shared/ui/data-table";
 import { Tooltip } from "@/shared/ui/tooltip";
 
-import { AdminHeader, AdminShell } from "../components/admin-shell";
+import { AdminHeader, AdminShell, AdminToolbar } from "../components/admin-shell";
 import { ACTION_LABELS, changedFieldsLabel } from "../lib/labels";
 import { type AdminSearchParams, nextSort } from "../lib/search-params";
 
@@ -64,13 +64,15 @@ export const LogPage = ({ viewerId, params, onParamsChange }: LogPageProps) => {
   return (
     <AdminShell isTable>
       <AdminHeader viewerId={viewerId} tab="/admin/log" />
-      <div className="flex justify-end">
-        <SearchField
-          label="Szukaj: admin, gracz lub klub"
-          value={params.q ?? ""}
-          onSearch={(q) => onParamsChange({ ...params, q: q || undefined, page: undefined })}
-        />
-      </div>
+      <AdminToolbar
+        search={
+          <SearchField
+            label="Szukaj: admin, gracz lub klub"
+            value={params.q ?? ""}
+            onSearch={(q) => onParamsChange({ ...params, q: q || undefined, page: undefined })}
+          />
+        }
+      />
       <DataTable
         isLoading={isPending}
         failure={

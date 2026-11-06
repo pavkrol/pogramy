@@ -20,7 +20,7 @@ import {
   Pagination,
 } from "@/shared/ui/data-table";
 
-import { AdminHeader, AdminShell } from "../components/admin-shell";
+import { AdminHeader, AdminShell, AdminToolbar } from "../components/admin-shell";
 import { SuspendDialog } from "../components/suspend-dialog";
 import { ACCOUNT_STATUS } from "../lib/labels";
 import { type AdminSearchParams, nextSort } from "../lib/search-params";
@@ -122,25 +122,29 @@ export const PlayersPage = ({ viewerId, params, onParamsChange }: PlayersPagePro
   return (
     <AdminShell isTable>
       <AdminHeader viewerId={viewerId} tab="/admin/players" />
-      <div className="flex items-center justify-between">
-        <FilterChips
-          label="Status"
-          options={FILTERS}
-          value={status}
-          onValueChange={(value) =>
-            onParamsChange({
-              ...params,
-              status: value === "ALL" ? undefined : value,
-              page: undefined,
-            })
-          }
-        />
-        <SearchField
-          label="Szukaj po e-mailu lub imieniu"
-          value={params.q ?? ""}
-          onSearch={(q) => onParamsChange({ ...params, q: q || undefined, page: undefined })}
-        />
-      </div>
+      <AdminToolbar
+        filters={
+          <FilterChips
+            label="Status"
+            options={FILTERS}
+            value={status}
+            onValueChange={(value) =>
+              onParamsChange({
+                ...params,
+                status: value === "ALL" ? undefined : value,
+                page: undefined,
+              })
+            }
+          />
+        }
+        search={
+          <SearchField
+            label="Szukaj po e-mailu lub imieniu"
+            value={params.q ?? ""}
+            onSearch={(q) => onParamsChange({ ...params, q: q || undefined, page: undefined })}
+          />
+        }
+      />
       <DataTable
         isLoading={isPending}
         failure={
