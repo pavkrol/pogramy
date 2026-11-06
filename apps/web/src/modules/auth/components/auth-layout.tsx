@@ -51,7 +51,7 @@ const MobileSheet = ({ children }: { children: ReactNode }) => {
       >
         <Drawer.VirtualKeyboardProvider>
           <Drawer.Portal>
-            <Drawer.Backdrop className="fixed inset-0 bg-black/40 transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+            <Drawer.Backdrop className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0" />
             <Drawer.Viewport className="fixed inset-0 flex flex-col pt-6">
               <Drawer.Popup
                 aria-labelledby={AUTH_TITLE_ID}

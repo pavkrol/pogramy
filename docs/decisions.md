@@ -8,6 +8,16 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-090 · Blurred backdrop behind dialogs, tinted tabs track
+
+- **Date:** 2026-11-06
+- **Status:** accepted; an exception to the opaque colours of the design system for the tabs track only
+- **Decision:**
+  - behind a dialog or a bottom sheet the page is dimmed and blurred (8 px); the dialog itself stays opaque,
+  - the track of `Tabs` and `TabLinks` uses the token `tabs-track`: in the light theme the text colour at 7% opacity, so it darkens whatever lies under it; in the dark theme an opaque `#3e3434`.
+- **Reason:** the track used `selected`, almost the same colour as a dialog's `background`, so the unselected option merged with the dialog. An opaque colour dark enough for a dialog merged with the darker edges of the page gradient; a tint stays visible on the gradient, on `background` and on `card`.
+- **Rejected options:** an opaque `#ebe2d6` (invisible on the gradient edges); a white dialog (`card`), which would move the problem to the day pills and fields; a translucent dialog with its own blur (tried; in the light theme the difference did not show).
+
 ## D-089 · Loading and error states, route progress bar
 
 - **Date:** 2026-11-05

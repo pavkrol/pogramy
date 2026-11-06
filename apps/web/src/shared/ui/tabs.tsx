@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
 
-const LIST = "flex rounded-full bg-selected p-1";
+const LIST = "flex rounded-full bg-tabs-track p-1";
 const OPTION =
   "flex h-10 items-center justify-center gap-2 rounded-full text-body-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-ring";
 

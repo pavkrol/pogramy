@@ -32,7 +32,7 @@ export const SheetDialog = ({
   useIsDesktop() ? (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/40 transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Viewport className="fixed inset-0 z-50 flex items-center justify-center p-8">
           <Dialog.Popup className="flex max-h-full w-115 flex-col gap-5 rounded-xl bg-background py-7 shadow-float outline-none">
             <div className="flex items-start justify-between gap-3 px-7">
@@ -68,7 +68,7 @@ export const SheetDialog = ({
     <Drawer.Root open={open} onOpenChange={onOpenChange}>
       <Drawer.VirtualKeyboardProvider>
         <Drawer.Portal>
-          <Drawer.Backdrop className="fixed inset-0 z-50 bg-black/40 transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+          <Drawer.Backdrop className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0" />
           <Drawer.Viewport className="fixed inset-0 z-50 flex flex-col justify-end pt-6">
             <Drawer.Popup
               data-base-ui-swipe-ignore
