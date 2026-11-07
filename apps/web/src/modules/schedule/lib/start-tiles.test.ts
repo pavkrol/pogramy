@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { describeChange, startTiles } from "./start-tiles";
 
-const none = { received: 0, sent: 0, unreadConversations: 0, changes: [], hasAvailability: true };
+const none = {
+  received: 0,
+  sent: 0,
+  unreadConversations: 0,
+  pendingRatings: 0,
+  changes: [],
+  hasAvailability: true,
+};
 
 describe("startTiles (D-085)", () => {
   it("shows nothing when there is nothing to report", () => {
@@ -14,6 +21,7 @@ describe("startTiles (D-085)", () => {
       received: 2,
       sent: 1,
       unreadConversations: 3,
+      pendingRatings: 0,
       changes: [{ status: "ACCEPTED", slotStart: "2026-11-03T18:00:00.000Z" }],
       hasAvailability: false,
     });
@@ -35,6 +43,15 @@ describe("startTiles (D-085)", () => {
       { kind: "messages", tone: "brand", lines: ["1 nieprzeczytana"] },
       { kind: "invitations", tone: "brand", lines: ["Wysłane: 1 bez odpowiedzi"], tab: "sent" },
     ]);
+  });
+
+  it("asks for ratings after the changes, counting the games (D-091)", () => {
+    expect(startTiles({ ...none, pendingRatings: 3, unreadConversations: 1 })).toEqual([
+      { kind: "ratings", tone: "warning", lines: ["3 gry czekają na ocenę"] },
+      { kind: "messages", tone: "brand", lines: ["1 nieprzeczytana"] },
+    ]);
+    expect(startTiles({ ...none, pendingRatings: 1 })[0]?.lines).toEqual(["1 gra czeka na ocenę"]);
+    expect(startTiles({ ...none, pendingRatings: 5 })[0]?.lines).toEqual(["5 gier czeka na ocenę"]);
   });
 
   it("counts several changes and points at the first one's day", () => {

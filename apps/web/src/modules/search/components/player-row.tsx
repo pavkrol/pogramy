@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { AvailablePlayer } from "@/api/search/queries";
 import { AvailabilityBar } from "@/shared/components/availability-bar";
 import { Avatar } from "@/shared/components/avatar";
+import { PlayerStats } from "@/shared/components/player-stats";
 import { playerMeta } from "@/shared/lib/player";
 import { formatRange, type Interval } from "@/shared/lib/time";
 import { Button } from "@/shared/ui/button";
@@ -37,7 +38,14 @@ export const RelationLegend = () => (
 interface PlayerSummaryProps {
   player: Pick<
     AvailablePlayer["player"],
-    "id" | "displayName" | "level" | "preferredSide" | "relationship" | "followedByMe"
+    | "id"
+    | "displayName"
+    | "level"
+    | "preferredSide"
+    | "relationship"
+    | "followedByMe"
+    | "attendance"
+    | "levelAssessment"
   >;
   // The day of the slot search, so the profile's invitation starts on it (D-075).
   date?: string;
@@ -46,7 +54,7 @@ interface PlayerSummaryProps {
 
 // Shared top of the player cards; the name's link covers the whole card (its <li> is `relative`).
 export const PlayerSummary = ({ player, date, details }: PlayerSummaryProps) => (
-  <div className="flex items-center gap-3">
+  <div className="flex items-start gap-3">
     <Avatar className="size-11" />
     <span className="flex min-w-0 flex-1 flex-col">
       <span className="flex items-center gap-1.5 text-body-lg">
@@ -65,6 +73,7 @@ export const PlayerSummary = ({ player, date, details }: PlayerSummaryProps) => 
       </span>
       <span className="text-body-sm text-muted-foreground">{playerMeta(player)}</span>
       {details}
+      <PlayerStats player={player} size="sm" className="mt-1" />
     </span>
     <ChevronRight aria-hidden className="size-5 shrink-0 self-start text-muted-foreground" />
   </div>

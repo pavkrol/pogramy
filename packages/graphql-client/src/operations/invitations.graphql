@@ -20,10 +20,17 @@ fragment InvitationCard on Invitation {
   inviter {
     id
     displayName
+    level
   }
   invitee {
     id
     displayName
+    level
+  }
+  myRating {
+    id
+    kind
+    status
   }
 }
 

@@ -4,11 +4,13 @@ import { useState } from "react";
 import { availabilityQuery } from "@/api/availability/queries";
 import { invitationsQuery } from "@/api/invitations/queries";
 import { conversationsQuery } from "@/api/messages/queries";
+import { pendingRatingsQuery } from "@/api/ratings/queries";
 import { AppShell } from "@/shared/components/app-shell";
 import { useNewInvitations } from "@/shared/hooks/use-new-invitations";
 import { toWarsawTime } from "@/shared/lib/dates";
 import { sessionQuery } from "@/shared/session/session";
 
+import { RatingStepsSheet } from "../components/rating-sheet";
 import { StartTiles } from "../components/start-tiles";
 import { WeekSection } from "../components/week-section";
 import { MAX_WEEKS_AHEAD, weekDays, weekOffsetOf } from "../lib/schedule";
@@ -27,6 +29,8 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
   );
   const { data: sent = [] } = useQuery(invitationsQuery({ box: "SENT", status: ["PENDING"] }));
   const { data: conversations = [] } = useQuery(conversationsQuery);
+  const { data: ratings = [] } = useQuery(pendingRatingsQuery);
+  const [isRating, setIsRating] = useState(false);
   const { data: games = [] } = useQuery(
     invitationsQuery({ status: ["ACCEPTED", "CANCELLED"], from: today?.iso, to: lastDay?.iso }),
   );
@@ -41,6 +45,7 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
     received: received.length,
     sent: sent.length,
     unreadConversations: conversations.filter((conversation) => conversation.hasUnread).length,
+    pendingRatings: ratings.length,
     changes,
     hasAvailability,
   });
@@ -64,7 +69,9 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
             </span>
             <h1 className="text-title-1">Start</h1>
           </header>
-          {tiles.length > 0 && <StartTiles tiles={tiles} className="lg:hidden" />}
+          {tiles.length > 0 && (
+            <StartTiles tiles={tiles} onRate={() => setIsRating(true)} className="lg:hidden" />
+          )}
           <div className="flex flex-col gap-3.5">
             {Array.from({ length: weekCount }, (_, offset) => (
               <WeekSection
@@ -84,10 +91,13 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
         </main>
         {tiles.length > 0 && (
           <aside className="hidden w-85 shrink-0 pt-18 lg:block">
-            <StartTiles tiles={tiles} />
+            <StartTiles tiles={tiles} onRate={() => setIsRating(true)} />
           </aside>
         )}
       </div>
+      {isRating && ratings.length > 0 && (
+        <RatingStepsSheet requests={ratings} onClose={() => setIsRating(false)} />
+      )}
     </AppShell>
   );
 };

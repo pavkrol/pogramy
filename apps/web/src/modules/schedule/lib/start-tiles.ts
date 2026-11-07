@@ -5,6 +5,7 @@ import { formatTime } from "@/shared/lib/time";
 const WAITING = { one: "czeka", few: "czekają", many: "czeka" };
 const CHANGES = { one: "zmiana", few: "zmiany", many: "zmian" };
 const UNREAD = { one: "nieprzeczytana", few: "nieprzeczytane", many: "nieprzeczytanych" };
+const GAMES = { one: "gra", few: "gry", many: "gier" };
 
 export interface GameChange {
   status: string;
@@ -16,6 +17,7 @@ interface StartTileInput {
   received: number;
   sent: number;
   unreadConversations: number;
+  pendingRatings: number;
   // Ordered by slot; D-079.
   changes: GameChange[];
   hasAvailability: boolean;
@@ -24,6 +26,7 @@ interface StartTileInput {
 export type StartTile =
   | { kind: "invitations"; tone: "brand" | "warning"; lines: string[]; tab: "received" | "sent" }
   | { kind: "changes"; tone: "warning"; lines: string[]; day: string }
+  | { kind: "ratings"; tone: "warning"; lines: string[] }
   | { kind: "availability"; tone: "warning"; lines: string[] }
   | { kind: "messages"; tone: "brand"; lines: string[] };
 
@@ -54,6 +57,7 @@ export const startTiles = ({
   received,
   sent,
   unreadConversations,
+  pendingRatings,
   changes,
   hasAvailability,
 }: StartTileInput): StartTile[] => {
@@ -73,6 +77,16 @@ export const startTiles = ({
           : `${changes.length} ${pluralForm(changes.length, CHANGES)} w Twoich grach`,
       ],
       day: toWarsawTime(firstChange.slotStart).date,
+    });
+  }
+  // SYS-03, D-091
+  if (pendingRatings > 0) {
+    tiles.push({
+      kind: "ratings",
+      tone: "warning",
+      lines: [
+        `${pendingRatings} ${pluralForm(pendingRatings, GAMES)} ${pluralForm(pendingRatings, WAITING)} na ocenę`,
+      ],
     });
   }
   if (!hasAvailability) {

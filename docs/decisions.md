@@ -8,6 +8,18 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-091 · Post-game rating: in the app, three level answers, „Frekwencja” and „Poziom”
+
+- **Date:** 2026-11-06
+- **Status:** accepted; settles the open points of D-004 (name) and D-033 (reminder); refines D-031
+- **Decision:**
+  - both parties are asked as soon as the slot ends (D-033), for now only in the app: a „Oceń grę” tile on Start with the number of waiting games, which goes through every waiting rating in turn („Ocena 1 z 3”, „Zapisz i dalej”), and „Oceń grę” on the finished game's card on the timeline. The single reminder will be a push only, never an email; a rating not given within 7 days expires,
+  - the inviter answers „Czy gracz pojawił się na meczu?” („Did the player show up for the match?”) Tak/Nie; after „Tak” comes „Czy poziom zgadzał się z deklarowanym (C1/B3)?” („Did the level match the declared one?”) with „Prawidłowy”, „Powinien być wyższy”, „Powinien być niższy” („Correct”, „Should be higher”, „Should be lower”). The invitee answers only the level question about the inviter. Nothing is chosen in advance; a rating is saved once, without editing. „Mecz” is used on purpose in this question, since it reads more naturally; the app still has no match object (D-016),
+  - the rated player is not told about a rating; only a no-show will be notified (D-032, with GAME-13),
+  - the profile and the player cards show two small rings with an aggregate: „Frekwencja” („Attendance”) with „14/15” and „Poziom” („Level”) with the most frequent answer (a tie with „Prawidłowy”, or between higher and lower, is „Prawidłowy”). A card on hover (desktop) or tap (phone) gives a sentence and the counts. With fewer than 4 ratings a measure shows „Nowy gracz” („New player”); a no-show has a neutral colour, never red.
+- **Reason:** without notifications yet, the start screen is where a player sees what is waiting; rating several games one by one keeps it to a few taps. A yes/no level answer said nothing about the direction of a mismatch. Two rings fit a card and stay readable; the numbers behind them stay available without crowding the list.
+- **Rejected options:** an email reminder; numbers next to the level ring; a percentage; red for a no-show; showing a measure from the first rating.
+
 ## D-090 · Blurred backdrop behind dialogs, tinted tabs track
 
 - **Date:** 2026-11-06

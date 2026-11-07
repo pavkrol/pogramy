@@ -58,15 +58,15 @@ One concept = one name in the UI, in the docs and in the code. The UI is Polish-
 
 | Term (EN)                              | UI (PL)                               | In code                                                | Definition                                                                                                                                                                |
 | -------------------------------------- | ------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Attendance _(working)_                 | Rzetelność _(robocze)_                | `attendanceScore` _(working)_                          | A score showing whether a player shows up for arranged games. Computed from "showed up / didn't" answers.                                                                 |
-| Level match                            | Zgodność poziomu                      | `levelMatch`                                           | Whether the player's level was roughly consistent with what they declared. Not a skill rating.                                                                            |
+| Attendance                             | Frekwencja                            | `Player.attendance`                                    | Whether a player shows up for arranged games, from the inviters' answers: „14/15”. Below 4 ratings „Nowy gracz” (D-091).                                                  |
+| Level assessment                       | Poziom                                | `levelAssessment`                                      | Whether the declared level was correct, should be higher or lower, in other players' view. Not a skill rating (D-091).                                                    |
 | No-show                                | Nieobecność                           | `noShow`                                               | The player did not show up for an arranged game.                                                                                                                          |
 | Early canceller _(working)_            | Zwykle odwołuje z dużym wyprzedzeniem | `Player.usuallyCancelsEarly` (derived, D-049)          | Shown on the profile when most of a player's cancellations of accepted invitations (at least 3 in 90 days) came at least 12 h before the slot. Positive information only. |
 | Cancellation message                   | Wiadomość (przy odwołaniu)            | `Invitation.cancellationMessage`                       | Optional plain text, at most 200 characters, added when cancelling a game or invitation; seen by the other party (D-079).                                                 |
 | Forgotten partner reminder _(working)_ | Dawno nie graliście _(robocze)_       | `SYS-04`, notification type                            | A weekly push suggesting a game with someone you played with, when you both have free time in the next 7 days (D-051).                                                    |
 | Notification settings                  | Powiadomienia                         | `NotificationType`, `Player.disabledNotificationTypes` | Which notification types a player wants to receive (D-052).                                                                                                               |
 
-**Name collision:** Playtomic uses _reliability_ for the confidence of its level rating, not for attendance. Do not translate „rzetelność" as _reliability_ in communication. UI name candidates (PL): rzetelność, słowność, obecność, frekwencja.
+**Name collision:** Playtomic uses _reliability_ for the confidence of its level rating, not for attendance. Do not translate „rzetelność" as _reliability_ in communication. The UI name is „Frekwencja” (D-091).
 
 ## Safety and account
 
@@ -82,15 +82,15 @@ One concept = one name in the UI, in the docs and in the code. The UI is Polish-
 
 ## Words we avoid
 
-| Avoid                                                     | Why                                                 | Use instead                                    |
-| --------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------- |
-| rating, ranking, ELO, level computed from results         | We do not compute a skill rating (D-004, D-065)     | level (declared), level match                  |
-| achievements, badges                                      | Deliberately out of scope                           | game history                                   |
-| booking, reservation                                      | We do not book courts (D-005)                       | game, slot                                     |
-| match, line-up (as objects in the app)                    | We do not manage matches or line-ups (D-016)        | game invitation, arranged game, slot           |
-| reliability                                               | Meaning collision with Playtomic                    | attendance / working name                      |
-| "invitation" without a qualifier outside the game context | Three different invitations                         | game invitation / friend request / invite link |
-| match (as a relationship)                                 | There is no swipe and no third relationship (D-025) | followed player, friend                        |
-| chat, invitation thread                                   | One name for talking between two players (D-074)    | conversation, message                          |
-| "report" without a qualifier                              | Two different reports                               | club suggestion / player report                |
-| "friend" for a followed player                            | Following is one-way and non-committal              | followed player                                |
+| Avoid                                                     | Why                                                                                              | Use instead                                    |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| rating, ranking, ELO, level computed from results         | We do not compute a skill rating (D-004, D-065)                                                  | level (declared), level assessment             |
+| achievements, badges                                      | Deliberately out of scope                                                                        | game history                                   |
+| booking, reservation                                      | We do not book courts (D-005)                                                                    | game, slot                                     |
+| match, line-up (as objects in the app)                    | We do not manage matches or line-ups (D-016); „mecz” appears only in the rating question (D-091) | game invitation, arranged game, slot           |
+| reliability                                               | Meaning collision with Playtomic                                                                 | attendance / working name                      |
+| "invitation" without a qualifier outside the game context | Three different invitations                                                                      | game invitation / friend request / invite link |
+| match (as a relationship)                                 | There is no swipe and no third relationship (D-025)                                              | followed player, friend                        |
+| chat, invitation thread                                   | One name for talking between two players (D-074)                                                 | conversation, message                          |
+| "report" without a qualifier                              | Two different reports                                                                            | club suggestion / player report                |
+| "friend" for a followed player                            | Following is one-way and non-committal                                                           | followed player                                |

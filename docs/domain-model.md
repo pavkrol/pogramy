@@ -163,7 +163,7 @@ erDiagram
         enum kind "inviterRatesInvitee | inviteeRatesInviter"
         enum status "requested | submitted | expired | cancelled | voided"
         bool attended "optional, inviterRatesInvitee only"
-        bool levelMatch "optional"
+        enum levelAssessment "optional: correct, shouldBeHigher, shouldBeLower"
         datetime requestedAt
         datetime remindedAt "optional"
         datetime submittedAt "optional"
@@ -259,7 +259,7 @@ A player matches a search for a slot and a club when they declared that club (or
 | Taken slot in the invitee's availability           | Accepted invitations subtracted from windows at search time; windows are never modified (D-016)                                                                                                 |
 | Available players                                  | Windows + clubs + relationships − blocks − paused players − suspended and deleted accounts − taken slots                                                                                        |
 | Attendance score (`attendanceScore`)               | `inviterRatesInvitee` ratings with status `submitted`                                                                                                                                           |
-| Level match on the profile                         | `submitted` ratings of both kinds, aggregate only (D-031)                                                                                                                                       |
+| Level on the profile („Poziom”)                    | `submitted` ratings of both kinds, aggregate only: the most frequent answer, a tie counts as correct (D-031, D-091)                                                                             |
 | Game history                                       | Invitations with status `accepted` whose slot has ended (rescheduled ones are `cancelled`, so they drop out on their own)                                                                       |
 | „Zwykle odwołuje z dużym wyprzedzeniem" (D-049)    | Invitations `cancelled` by the player (`byInviter` / `byInvitee`) that had been accepted (`respondedAt` set), slot in the last 90 days: at least 3, and most with `slotStart − closedAt` ≥ 12 h |
 | Unread messages (D-081)                            | The other player's messages in a conversation newer than the viewer's `lastReadAt`                                                                                                              |

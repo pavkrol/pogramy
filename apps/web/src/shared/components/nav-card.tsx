@@ -40,24 +40,13 @@ interface NavCardProps {
   description: string | string[];
 }
 
-const NavCardAnchor = ({
-  icon,
-  title,
-  description,
-  size = "lg",
-  tone,
-  className,
-  ...props
-}: ComponentProps<"a"> & Omit<NavCardContent, "description"> & NavCardProps) => (
-  <a
-    className={cn(
-      CARD,
-      "flex-1 flex-col",
-      size === "lg" ? "gap-5 p-5 md:p-6" : "gap-3 p-4.5",
-      className,
-    )}
-    {...props}
-  >
+type NavCardBodyProps = Omit<NavCardContent, "description"> & NavCardProps;
+
+const cardClass = (size: NavCardProps["size"], className?: string) =>
+  cn(CARD, "flex-1 flex-col", size === "lg" ? "gap-5 p-5 md:p-6" : "gap-3 p-4.5", className);
+
+const NavCardBody = ({ icon, title, description, size = "lg", tone }: NavCardBodyProps) => (
+  <>
     <span className="flex items-start justify-between">
       <IconTile icon={icon} tone={tone} />
       <ArrowRight className="size-5 text-muted-foreground" aria-hidden />
@@ -76,7 +65,36 @@ const NavCardAnchor = ({
         </span>
       ))}
     </span>
+  </>
+);
+
+const NavCardAnchor = ({
+  icon,
+  title,
+  description,
+  size = "lg",
+  tone,
+  className,
+  ...props
+}: ComponentProps<"a"> & NavCardBodyProps) => (
+  <a className={cardClass(size, className)} {...props}>
+    <NavCardBody icon={icon} title={title} description={description} size={size} tone={tone} />
   </a>
+);
+
+// The same tile for an action that opens on the screen instead of a new address (D-091).
+export const NavCardButton = ({
+  icon,
+  title,
+  description,
+  size = "lg",
+  tone,
+  className,
+  ...props
+}: Omit<ComponentProps<"button">, "type"> & NavCardBodyProps) => (
+  <button type="button" className={cardClass(size, className)} {...props}>
+    <NavCardBody icon={icon} title={title} description={description} size={size} tone={tone} />
+  </button>
 );
 
 export const NavCard = createLink(NavCardAnchor);

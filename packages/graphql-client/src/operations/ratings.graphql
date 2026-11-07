@@ -1,0 +1,42 @@
+fragment PlayerStats on Player {
+  level
+  attendance {
+    attended
+    rated
+  }
+  levelAssessment {
+    correct
+    shouldBeHigher
+    shouldBeLower
+    rated
+  }
+}
+
+query PendingRatings {
+  pendingRatings {
+    id
+    kind
+    invitation {
+      ...InvitationCard
+    }
+    ratedPlayer {
+      id
+      displayName
+      level
+    }
+  }
+}
+
+mutation RateInvitee($id: ID!, $attended: Boolean!, $levelAssessment: LevelAssessment) {
+  rateInvitee(attendanceCheckId: $id, attended: $attended, levelAssessment: $levelAssessment) {
+    id
+    status
+  }
+}
+
+mutation RateInviter($id: ID!, $levelAssessment: LevelAssessment!) {
+  rateInviter(attendanceCheckId: $id, levelAssessment: $levelAssessment) {
+    id
+    status
+  }
+}

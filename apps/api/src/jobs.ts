@@ -8,11 +8,13 @@ import { deleteInactiveConversations } from "./conversations/service.js";
 import type { Db } from "./db.js";
 import type { EmailSender } from "./email/email.js";
 import { expireInvitations } from "./invitations/service.js";
+import { expireRatings, requestRatings } from "./ratings/service.js";
 
 export const EXPIRE_INVITATIONS = "expire-invitations";
 export const DELETE_INACTIVE_CONVERSATIONS = "delete-inactive-conversations";
 export const DELETE_OLD_ADMIN_ACTIONS = "delete-old-admin-actions";
 export const NOTIFY_ADMINS_OF_REPORTS = "notify-admins-of-reports";
+export const REQUEST_RATINGS = "request-ratings";
 // D-087: at most one email an hour about new reports.
 export const HOURLY_CRON = "0 * * * *";
 // D-081: daily, at night (Warsaw).
@@ -25,6 +27,9 @@ const stepMinutes = Array.from(
 
 // D-080: slots start only on the step, from the first to the last hour of the day (Warsaw).
 export const SLOT_STARTS_CRON = `${stepMinutes.join(",")} ${DAY_FIRST_MINUTE / 60}-${DAY_LAST_MINUTE / 60 - 1} * * *`;
+
+// SYS-03, D-033: slots end on the step at any hour, also at midnight.
+export const SLOT_ENDS_CRON = `${stepMinutes.join(",")} * * * *`;
 
 // D-080: background jobs run in the API process; pg-boss keeps its own schema in the same database.
 export const startJobs = async (
@@ -76,6 +81,17 @@ export const startJobs = async (
   await boss.work(NOTIFY_ADMINS_OF_REPORTS, { pollingIntervalSeconds: 30 }, async () => {
     const count = await notifyAdminsOfReports(db, email, webUrl);
     log.info({ count }, "admins notified of new reports");
+  });
+
+  await boss.createQueue(REQUEST_RATINGS);
+  await boss.schedule(REQUEST_RATINGS, SLOT_ENDS_CRON, null, {
+    tz: "Europe/Warsaw",
+    missed: "once",
+  });
+  await boss.work(REQUEST_RATINGS, { pollingIntervalSeconds: 30 }, async () => {
+    const requested = await requestRatings(db);
+    const expired = await expireRatings(db);
+    log.info({ requested, expired }, "ratings requested and expired");
   });
 
   return () => boss.stop({ graceful: true });

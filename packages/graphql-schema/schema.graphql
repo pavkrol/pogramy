@@ -89,6 +89,13 @@ enum InvitationBox {
   SENT
 }
 
+"The level compared with what the rated player declared (D-091)."
+enum LevelAssessment {
+  CORRECT
+  SHOULD_BE_HIGHER
+  SHOULD_BE_LOWER
+}
+
 enum AttendanceCheckKind {
   INVITER_RATES_INVITEE
   INVITEE_RATES_INVITER
@@ -265,7 +272,7 @@ type Player {
   clubs: [Club!]!
   "Aggregate only; individual ratings are never exposed (D-031)."
   attendance: AttendanceSummary!
-  levelMatch: LevelMatchSummary!
+  levelAssessment: LevelAssessmentSummary!
   "„Zwykle odwołuje z dużym wyprzedzeniem\": at least 3 cancelled accepted invitations in the last 90 days, most of them 12 h or more before the slot (D-049)."
   usuallyCancelsEarly: Boolean!
   "Relationship between the viewer and this player. Null when the player is the viewer."
@@ -336,8 +343,11 @@ type AttendanceSummary {
   rated: Int!
 }
 
-type LevelMatchSummary {
-  matched: Int!
+"Submitted level ratings from both kinds of rating (D-031, D-091)."
+type LevelAssessmentSummary {
+  correct: Int!
+  shouldBeHigher: Int!
+  shouldBeLower: Int!
   rated: Int!
 }
 
@@ -483,7 +493,7 @@ type AttendanceCheck {
   "The player being rated."
   ratedPlayer: Player!
   attended: Boolean
-  levelMatch: Boolean
+  levelAssessment: LevelAssessment
   requestedAt: DateTime!
   submittedAt: DateTime
 }
@@ -674,6 +684,9 @@ type Query {
   "Today screen (GAME-09)."
   today: Today!
 
+  "Ratings the viewer still has to give, the earliest finished game first (SYS-03, D-091)."
+  pendingRatings: [AttendanceCheck!]!
+
   """
   Players free for the whole slot (or at any time of the day without hours) at the viewer's clubs,
   plus free friends and followed players from any club; with clubIds only players of those clubs,
@@ -835,10 +848,14 @@ type Mutation {
   markConversationRead(playerId: ID!): Boolean!
 
   # Ratings
-  "GAME-10. `levelMatch` is required when `attended` is true."
-  rateInvitee(attendanceCheckId: ID!, attended: Boolean!, levelMatch: Boolean): AttendanceCheck!
+  "GAME-10. `levelAssessment` is required when `attended` is true and not allowed when false."
+  rateInvitee(
+    attendanceCheckId: ID!
+    attended: Boolean!
+    levelAssessment: LevelAssessment
+  ): AttendanceCheck!
   "GAME-12."
-  rateInviter(attendanceCheckId: ID!, levelMatch: Boolean!): AttendanceCheck!
+  rateInviter(attendanceCheckId: ID!, levelAssessment: LevelAssessment!): AttendanceCheck!
   "GAME-13. Creates a NO_SHOW_DISPUTE report (D-032)."
   disputeNoShow(attendanceCheckId: ID!, body: String): Boolean!
 

@@ -129,7 +129,7 @@ export type AttendanceCheck = {
   id: Scalars['ID']['output'];
   invitation: Invitation;
   kind: AttendanceCheckKind;
-  levelMatch?: Maybe<Scalars['Boolean']['output']>;
+  levelAssessment?: Maybe<LevelAssessment>;
   /** The player being rated. */
   ratedPlayer: Player;
   requestedAt: Scalars['DateTime']['output'];
@@ -452,10 +452,19 @@ export type InvitationStatus =
   | 'EXPIRED'
   | 'PENDING';
 
-export type LevelMatchSummary = {
-  __typename?: 'LevelMatchSummary';
-  matched: Scalars['Int']['output'];
+/** The level compared with what the rated player declared (D-091). */
+export type LevelAssessment =
+  | 'CORRECT'
+  | 'SHOULD_BE_HIGHER'
+  | 'SHOULD_BE_LOWER';
+
+/** Submitted level ratings from both kinds of rating (D-031, D-091). */
+export type LevelAssessmentSummary = {
+  __typename?: 'LevelAssessmentSummary';
+  correct: Scalars['Int']['output'];
   rated: Scalars['Int']['output'];
+  shouldBeHigher: Scalars['Int']['output'];
+  shouldBeLower: Scalars['Int']['output'];
 };
 
 /** The signed-in player, including private fields. */
@@ -537,7 +546,7 @@ export type Mutation = {
   markInvitationsSeen: Scalars['Boolean']['output'];
   /** AVL-05. With declinePending, pending invitations in the period are declined (D-029). */
   pauseAvailability: Availability;
-  /** GAME-10. `levelMatch` is required when `attended` is true. */
+  /** GAME-10. `levelAssessment` is required when `attended` is true and not allowed when false. */
   rateInvitee: AttendanceCheck;
   /** GAME-12. */
   rateInviter: AttendanceCheck;
@@ -695,13 +704,13 @@ export type MutationPauseAvailabilityArgs = {
 export type MutationRateInviteeArgs = {
   attendanceCheckId: Scalars['ID']['input'];
   attended: Scalars['Boolean']['input'];
-  levelMatch?: InputMaybe<Scalars['Boolean']['input']>;
+  levelAssessment?: InputMaybe<LevelAssessment>;
 };
 
 
 export type MutationRateInviterArgs = {
   attendanceCheckId: Scalars['ID']['input'];
-  levelMatch: Scalars['Boolean']['input'];
+  levelAssessment: LevelAssessment;
 };
 
 
@@ -893,7 +902,7 @@ export type Player = {
   /** The account is suspended or deleted; its conversation shows „Konto niedostępne” or „Usunięte konto” (D-086). */
   isUnavailable: Scalars['Boolean']['output'];
   level?: Maybe<PlayerLevel>;
-  levelMatch: LevelMatchSummary;
+  levelAssessment: LevelAssessmentSummary;
   /** First day of the month the player started playing (D-065). */
   playingSince?: Maybe<Scalars['Date']['output']>;
   preferredSide?: Maybe<PreferredSide>;
@@ -975,6 +984,8 @@ export type Query = {
    */
   invitations: Array<Invitation>;
   me: Me;
+  /** Ratings the viewer still has to give, the earliest finished game first (SYS-03, D-091). */
+  pendingRatings: Array<AttendanceCheck>;
   /** A player's public profile (PRO-03). */
   player?: Maybe<Player>;
   /** Preview of an invite link before sign-up or when signed in (REF-03, REF-04). Public. */
@@ -1425,7 +1436,8 @@ export type ResolversTypes = {
   InvitationPhase: InvitationPhase;
   InvitationReason: InvitationReason;
   InvitationStatus: InvitationStatus;
-  LevelMatchSummary: ResolverTypeWrapper<LevelMatchSummary>;
+  LevelAssessment: LevelAssessment;
+  LevelAssessmentSummary: ResolverTypeWrapper<LevelAssessmentSummary>;
   LocalTime: ResolverTypeWrapper<Scalars['LocalTime']['output']>;
   Me: ResolverTypeWrapper<PlayerModel>;
   Message: ResolverTypeWrapper<MessageModel>;
@@ -1503,7 +1515,7 @@ export type ResolversParentTypes = {
   ID: Scalars['ID']['output'];
   Int: Scalars['Int']['output'];
   Invitation: InvitationModel;
-  LevelMatchSummary: LevelMatchSummary;
+  LevelAssessmentSummary: LevelAssessmentSummary;
   LocalTime: Scalars['LocalTime']['output'];
   Me: PlayerModel;
   Message: MessageModel;
@@ -1601,7 +1613,7 @@ export type AttendanceCheckResolvers<ContextType = GraphQLContext, ParentType ex
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   invitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType>;
   kind?: Resolver<ResolversTypes['AttendanceCheckKind'], ParentType, ContextType>;
-  levelMatch?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  levelAssessment?: Resolver<Maybe<ResolversTypes['LevelAssessment']>, ParentType, ContextType>;
   ratedPlayer?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
   requestedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['AttendanceCheckStatus'], ParentType, ContextType>;
@@ -1733,9 +1745,11 @@ export type InvitationResolvers<ContextType = GraphQLContext, ParentType extends
   __isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
-export type LevelMatchSummaryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['LevelMatchSummary'] = ResolversParentTypes['LevelMatchSummary']> = {
-  matched?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+export type LevelAssessmentSummaryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['LevelAssessmentSummary'] = ResolversParentTypes['LevelAssessmentSummary']> = {
+  correct?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   rated?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  shouldBeHigher?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  shouldBeLower?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 
 export interface LocalTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['LocalTime'], any> {
@@ -1792,7 +1806,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   markInvitationsSeen?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationMarkInvitationsSeenArgs, 'ids'>>;
   pauseAvailability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationPauseAvailabilityArgs, 'declinePending' | 'until'>>;
   rateInvitee?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviteeArgs, 'attendanceCheckId' | 'attended'>>;
-  rateInviter?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviterArgs, 'attendanceCheckId' | 'levelMatch'>>;
+  rateInviter?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviterArgs, 'attendanceCheckId' | 'levelAssessment'>>;
   registerPushDevice?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRegisterPushDeviceArgs, 'input'>>;
   rejectReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<MutationRejectReportArgs, 'id' | 'input'>>;
   removeFriend?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRemoveFriendArgs, 'playerId'>>;
@@ -1846,7 +1860,7 @@ export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends Res
   isDeleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   isUnavailable?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   level?: Resolver<Maybe<ResolversTypes['PlayerLevel']>, ParentType, ContextType>;
-  levelMatch?: Resolver<ResolversTypes['LevelMatchSummary'], ParentType, ContextType>;
+  levelAssessment?: Resolver<ResolversTypes['LevelAssessmentSummary'], ParentType, ContextType>;
   playingSince?: Resolver<Maybe<ResolversTypes['Date']>, ParentType, ContextType>;
   preferredSide?: Resolver<Maybe<ResolversTypes['PreferredSide']>, ParentType, ContextType>;
   recurringWindows?: Resolver<Array<ResolversTypes['WeeklyTime']>, ParentType, ContextType>;
@@ -1873,6 +1887,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   invitation?: Resolver<Maybe<ResolversTypes['Invitation']>, ParentType, ContextType, RequireFields<QueryInvitationArgs, 'id'>>;
   invitations?: Resolver<Array<ResolversTypes['Invitation']>, ParentType, ContextType, Partial<QueryInvitationsArgs>>;
   me?: Resolver<ResolversTypes['Me'], ParentType, ContextType>;
+  pendingRatings?: Resolver<Array<ResolversTypes['AttendanceCheck']>, ParentType, ContextType>;
   player?: Resolver<Maybe<ResolversTypes['Player']>, ParentType, ContextType, RequireFields<QueryPlayerArgs, 'id'>>;
   referral?: Resolver<ResolversTypes['ReferralPreview'], ParentType, ContextType, RequireFields<QueryReferralArgs, 'token'>>;
   reportConversation?: Resolver<Array<ResolversTypes['ReportMessage']>, ParentType, ContextType, RequireFields<QueryReportConversationArgs, 'id'>>;
@@ -1970,7 +1985,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   GameHistoryEntry?: GameHistoryEntryResolvers<ContextType>;
   GameHistoryPage?: GameHistoryPageResolvers<ContextType>;
   Invitation?: InvitationResolvers<ContextType>;
-  LevelMatchSummary?: LevelMatchSummaryResolvers<ContextType>;
+  LevelAssessmentSummary?: LevelAssessmentSummaryResolvers<ContextType>;
   LocalTime?: GraphQLScalarType;
   Me?: MeResolvers<ContextType>;
   Message?: MessageResolvers<ContextType>;

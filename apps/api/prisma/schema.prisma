@@ -88,6 +88,13 @@ enum AttendanceCheckStatus {
   VOIDED
 }
 
+/// Level compared with what the rated player declared (D-091).
+enum LevelAssessment {
+  CORRECT
+  SHOULD_BE_HIGHER
+  SHOULD_BE_LOWER
+}
+
 enum ReportType {
   ABUSE
   NO_SHOW_DISPUTE
@@ -536,16 +543,17 @@ model Message {
 
 /// Post-game rating (D-031). Who rates whom follows from `kind` and the invitation's parties.
 model AttendanceCheck {
-  id           String                @id @default(uuid(7)) @db.Uuid
-  invitationId String                @map("invitation_id") @db.Uuid
-  kind         AttendanceCheckKind
-  status       AttendanceCheckStatus @default(REQUESTED)
+  id              String                @id @default(uuid(7)) @db.Uuid
+  invitationId    String                @map("invitation_id") @db.Uuid
+  kind            AttendanceCheckKind
+  status          AttendanceCheckStatus @default(REQUESTED)
   /// Only for INVITER_RATES_INVITEE.
-  attended     Boolean?
-  levelMatch   Boolean?              @map("level_match")
-  requestedAt  DateTime              @default(now()) @map("requested_at") @db.Timestamptz(3)
-  remindedAt   DateTime?             @map("reminded_at") @db.Timestamptz(3)
-  submittedAt  DateTime?             @map("submitted_at") @db.Timestamptz(3)
+  attended        Boolean?
+  /// Required once submitted, except when the invitee did not show up (D-091; CHECK in SQL).
+  levelAssessment LevelAssessment?      @map("level_assessment")
+  requestedAt     DateTime              @default(now()) @map("requested_at") @db.Timestamptz(3)
+  remindedAt      DateTime?             @map("reminded_at") @db.Timestamptz(3)
+  submittedAt     DateTime?             @map("submitted_at") @db.Timestamptz(3)
 
   invitation Invitation @relation(fields: [invitationId], references: [id])
   reports    Report[]

@@ -8,6 +8,7 @@ import {
   type ViewerRelations,
   viewerRelations,
 } from "../players/relationships.js";
+import { attendanceOf, levelAssessmentOf, myRatingsFor } from "../ratings/service.js";
 import { DomainError } from "./errors.js";
 
 const requireViewer = (viewerId: string | null) => {
@@ -40,6 +41,21 @@ export const createLoaders = (db: Db, viewerId: string | null) => {
     ),
     recurringWindows: new DataLoader(async (playerIds: readonly string[]) =>
       visibleRecurringWindows(db, requireViewer(viewerId), await relationsOfViewer(), playerIds),
+    ),
+    invitation: new DataLoader(async (invitationIds: readonly string[]) => {
+      const invitations = await db.invitation.findMany({
+        where: { id: { in: [...invitationIds] } },
+      });
+      return invitationIds.map(
+        (id) => invitations.find((invitation) => invitation.id === id) ?? null,
+      );
+    }),
+    attendance: new DataLoader((playerIds: readonly string[]) => attendanceOf(db, playerIds)),
+    levelAssessment: new DataLoader((playerIds: readonly string[]) =>
+      levelAssessmentOf(db, playerIds),
+    ),
+    myRating: new DataLoader((invitationIds: readonly string[]) =>
+      myRatingsFor(db, requireViewer(viewerId), invitationIds),
     ),
     followedByMe: new DataLoader(async (playerIds: readonly string[]) => {
       const { followedIds } = await relationsOfViewer();

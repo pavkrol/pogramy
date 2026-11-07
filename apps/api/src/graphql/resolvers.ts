@@ -11,6 +11,8 @@ import {
   freeTogetherSchema,
   invitationsFilterSchema,
   playerSortSchema,
+  rateInviteeSchema,
+  rateInviterSchema,
   reportDecisionSchema,
   reportPlayerSchema,
   reportSortSchema,
@@ -81,6 +83,7 @@ import {
 } from "../invitations/service.js";
 import { completeOnboarding } from "../players/onboarding.js";
 import { playerProfile } from "../players/profile.js";
+import { pendingRatings, rateInvitee, rateInviter } from "../ratings/service.js";
 import { blockPlayer, reportPlayer, unblockPlayer } from "../safety/service.js";
 import { availablePlayers, clubPlayers, freeTogether } from "../search/service.js";
 import { viewerIdOf } from "./context.js";
@@ -182,6 +185,7 @@ export const resolvers: Resolvers = {
         ...parseInput(actionSortSchema, sortOf(args)),
       }),
     ),
+    pendingRatings: (_parent, _args, context) => pendingRatings(context.db, viewerIdOf(context)),
     clubPlayers: async (_parent, { input }, context) =>
       clubPlayers(
         context.db,
@@ -318,6 +322,10 @@ export const resolvers: Resolvers = {
     setClubActive: adminOnly((adminId, args, { db }) =>
       setClubActive(db, adminId, parseInput(idArgs, args).id, args.active),
     ),
+    rateInvitee: (_parent, args, context) =>
+      rateInvitee(context.db, viewerIdOf(context), parseInput(rateInviteeSchema, args)),
+    rateInviter: (_parent, args, context) =>
+      rateInviter(context.db, viewerIdOf(context), parseInput(rateInviterSchema, args)),
     deleteOneOffWindow: (_parent, args, context) =>
       deleteOneOffWindow(
         context.db,
@@ -417,8 +425,22 @@ export const resolvers: Resolvers = {
     club: async (invitation, _args, { loaders }) =>
       requireLoaded(await loaders.club.load(invitation.clubId)),
     reason: (invitation, _args, context) => visibleReason(invitation, viewerIdOf(context)),
+    myRating: (invitation, _args, { loaders }) => loaders.myRating.load(invitation.id),
     isNew: (invitation, _args, context) =>
       notifiedPartyId(invitation) === viewerIdOf(context) && invitation.seenAt === null,
+  },
+
+  AttendanceCheck: {
+    invitation: async (check, _args, { loaders }) =>
+      requireLoaded(await loaders.invitation.load(check.invitationId)),
+    ratedPlayer: async (check, _args, { loaders }) => {
+      const invitation = requireLoaded(await loaders.invitation.load(check.invitationId));
+      return requireLoaded(
+        await loaders.player.load(
+          check.kind === "INVITER_RATES_INVITEE" ? invitation.inviteeId : invitation.inviterId,
+        ),
+      );
+    },
   },
 
   Conversation: {
@@ -467,6 +489,8 @@ export const resolvers: Resolvers = {
   Player: {
     playingSince: (player) => player.playingSince?.toISOString().slice(0, 10) ?? null,
     clubs: (player, _args, { loaders }) => loaders.clubs.load(player.id),
+    attendance: (player, _args, { loaders }) => loaders.attendance.load(player.id),
+    levelAssessment: (player, _args, { loaders }) => loaders.levelAssessment.load(player.id),
     relationship: (player, _args, { loaders }) => loaders.relationship.load(player.id),
     followedByMe: (player, _args, { loaders }) => loaders.followedByMe.load(player.id),
     recurringWindows: (player, _args, { loaders }) => loaders.recurringWindows.load(player.id),

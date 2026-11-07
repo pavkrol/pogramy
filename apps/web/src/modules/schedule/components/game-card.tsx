@@ -13,6 +13,8 @@ import { cn } from "@/shared/lib/utils";
 import { Badge } from "@/shared/ui/badge";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
+import { RatingSheet } from "./rating-sheet";
+
 const INVITATIONS = { one: "zaproszenie", few: "zaproszenia", many: "zaproszeń" };
 const WAIT = { one: "czeka", few: "czekają", many: "czeka" };
 
@@ -79,13 +81,18 @@ export const GameCard = ({
   waiting,
 }: GameCardProps) => {
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isRating, setIsRating] = useState(false);
   const other = invitation.inviter.id === viewerId ? invitation.invitee : invitation.inviter;
+  // SYS-03: after the slot the card asks for the viewer's rating instead of offering to cancel.
+  const [openedAt] = useState(() => Date.now());
+  const hasEnded = new Date(invitation.slotEnd).getTime() <= openedAt;
+  const rating = invitation.myRating?.status === "REQUESTED" ? invitation.myRating : null;
   return (
     <article className="flex flex-col gap-2 rounded-lg bg-card px-4 pt-3.5 pb-2 shadow-card">
       <div className="flex items-center gap-3">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2 text-caption font-bold text-muted-foreground">
-            {isToday ? "Dziś · umówiona gra" : "Umówiona gra"}
+            {hasEnded ? "Gra zakończona" : isToday ? "Dziś · umówiona gra" : "Umówiona gra"}
             {isNew && <Badge>Nowe</Badge>}
           </span>
           <span className="text-game-time tabular-nums">{formatRange(start, end)}</span>
@@ -104,10 +111,30 @@ export const GameCard = ({
           <Avatar className="size-11" />
         </Link>
       </div>
-      <Button variant="ghost" size="sm" className="self-end" onClick={() => setIsCancelling(true)}>
-        Odwołaj
-      </Button>
-      {waiting > 0 && <TeamComplete gameId={invitation.id} waiting={waiting} />}
+      {!hasEnded && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-end"
+          onClick={() => setIsCancelling(true)}
+        >
+          Odwołaj
+        </Button>
+      )}
+      {rating && (
+        <div className="border-t border-border pt-3 pb-1.5">
+          <Button variant="secondary" className="w-full" onClick={() => setIsRating(true)}>
+            Oceń grę
+          </Button>
+        </div>
+      )}
+      {!hasEnded && waiting > 0 && <TeamComplete gameId={invitation.id} waiting={waiting} />}
+      {isRating && rating && (
+        <RatingSheet
+          request={{ id: rating.id, kind: rating.kind, invitation }}
+          onClose={() => setIsRating(false)}
+        />
+      )}
       {isCancelling && (
         <CancelSheet
           invitation={invitation}

@@ -22,6 +22,8 @@ const entry = (
     preferredSide: "LEFT",
     relationship: "NONE",
     followedByMe: false,
+    attendance: { attended: 0, rated: 0 },
+    levelAssessment: { correct: 0, shouldBeHigher: 0, shouldBeLower: 0, rated: 0 },
     ...player,
   },
 });

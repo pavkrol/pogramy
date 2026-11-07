@@ -26,6 +26,17 @@ export type AdminActionType =
   | 'REPORT_CONVERSATION_VIEWED'
   | 'REPORT_REJECTED';
 
+export type AttendanceCheckKind =
+  | 'INVITEE_RATES_INVITER'
+  | 'INVITER_RATES_INVITEE';
+
+export type AttendanceCheckStatus =
+  | 'CANCELLED'
+  | 'EXPIRED'
+  | 'REQUESTED'
+  | 'SUBMITTED'
+  | 'VOIDED';
+
 export type AvailablePlayersInput = {
   /** Only the viewer's own clubs. */
   clubIds?: Array<string | number> | null | undefined;
@@ -86,6 +97,12 @@ export type InvitationStatus =
   | 'DECLINED'
   | 'EXPIRED'
   | 'PENDING';
+
+/** The level compared with what the rated player declared (D-091). */
+export type LevelAssessment =
+  | 'CORRECT'
+  | 'SHOULD_BE_HIGHER'
+  | 'SHOULD_BE_LOWER';
 
 /** Declared by the player, lowest to highest (D-065). */
 export type PlayerLevel =
@@ -386,7 +403,7 @@ export type SendInvitationMutationVariables = Exact<{
 
 export type SendInvitationMutation = { sendInvitation: { id: string, status: InvitationStatus } };
 
-export type InvitationCardFragment = { id: string, status: InvitationStatus, reason: InvitationReason | null, cancellationMessage: string | null, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string }, invitee: { id: string, displayName: string } };
+export type InvitationCardFragment = { id: string, status: InvitationStatus, reason: InvitationReason | null, cancellationMessage: string | null, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string, level: PlayerLevel | null }, invitee: { id: string, displayName: string, level: PlayerLevel | null }, myRating: { id: string, kind: AttendanceCheckKind, status: AttendanceCheckStatus } | null };
 
 export type InvitationsQueryVariables = Exact<{
   box?: InvitationBox | null | undefined;
@@ -396,7 +413,7 @@ export type InvitationsQueryVariables = Exact<{
 }>;
 
 
-export type InvitationsQuery = { invitations: Array<{ id: string, status: InvitationStatus, reason: InvitationReason | null, cancellationMessage: string | null, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string }, invitee: { id: string, displayName: string } }> };
+export type InvitationsQuery = { invitations: Array<{ id: string, status: InvitationStatus, reason: InvitationReason | null, cancellationMessage: string | null, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string, level: PlayerLevel | null }, invitee: { id: string, displayName: string, level: PlayerLevel | null }, myRating: { id: string, kind: AttendanceCheckKind, status: AttendanceCheckStatus } | null }> };
 
 export type AcceptInvitationMutationVariables = Exact<{
   id: string | number;
@@ -497,7 +514,31 @@ export type PlayerQueryVariables = Exact<{
 }>;
 
 
-export type PlayerQuery = { player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, playingSince: string | null, tournamentExperience: TournamentExperience | null, relationship: Relationship | null, followedByMe: boolean, canMessage: boolean, isBlockedByMe: boolean, clubs: Array<{ id: string, name: string }>, recurringWindows: Array<{ weekday: number, start: string, end: string }> } | null };
+export type PlayerQuery = { player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, playingSince: string | null, tournamentExperience: TournamentExperience | null, relationship: Relationship | null, followedByMe: boolean, canMessage: boolean, isBlockedByMe: boolean, clubs: Array<{ id: string, name: string }>, recurringWindows: Array<{ weekday: number, start: string, end: string }>, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } } | null };
+
+export type PlayerStatsFragment = { level: PlayerLevel | null, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } };
+
+export type PendingRatingsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type PendingRatingsQuery = { pendingRatings: Array<{ id: string, kind: AttendanceCheckKind, invitation: { id: string, status: InvitationStatus, reason: InvitationReason | null, cancellationMessage: string | null, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string, level: PlayerLevel | null }, invitee: { id: string, displayName: string, level: PlayerLevel | null }, myRating: { id: string, kind: AttendanceCheckKind, status: AttendanceCheckStatus } | null }, ratedPlayer: { id: string, displayName: string, level: PlayerLevel | null } }> };
+
+export type RateInviteeMutationVariables = Exact<{
+  id: string | number;
+  attended: boolean;
+  levelAssessment?: LevelAssessment | null | undefined;
+}>;
+
+
+export type RateInviteeMutation = { rateInvitee: { id: string, status: AttendanceCheckStatus } };
+
+export type RateInviterMutationVariables = Exact<{
+  id: string | number;
+  levelAssessment: LevelAssessment;
+}>;
+
+
+export type RateInviterMutation = { rateInviter: { id: string, status: AttendanceCheckStatus } };
 
 export type BlockPlayerMutationVariables = Exact<{
   playerId: string | number;
@@ -525,14 +566,14 @@ export type AvailablePlayersQueryVariables = Exact<{
 }>;
 
 
-export type AvailablePlayersQuery = { availablePlayers: Array<{ hasPendingInvitation: boolean, player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship: Relationship | null, followedByMe: boolean }, free: Array<{ start: string, end: string }> }> };
+export type AvailablePlayersQuery = { availablePlayers: Array<{ hasPendingInvitation: boolean, player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship: Relationship | null, followedByMe: boolean, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } }, free: Array<{ start: string, end: string }> }> };
 
 export type ClubPlayersQueryVariables = Exact<{
   input: ClubPlayersInput;
 }>;
 
 
-export type ClubPlayersQuery = { clubPlayers: Array<{ player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship: Relationship | null, followedByMe: boolean, clubs: Array<{ id: string, name: string }> }, recurringWindows: Array<{ weekday: number, start: string, end: string }> }> };
+export type ClubPlayersQuery = { clubPlayers: Array<{ player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship: Relationship | null, followedByMe: boolean, clubs: Array<{ id: string, name: string }>, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } }, recurringWindows: Array<{ weekday: number, start: string, end: string }> }> };
 
 export type FreeTogetherQueryVariables = Exact<{
   from: string;
@@ -626,10 +667,17 @@ export const InvitationCardFragmentDoc = new TypedDocumentString(`
   inviter {
     id
     displayName
+    level
   }
   invitee {
     id
     displayName
+    level
+  }
+  myRating {
+    id
+    kind
+    status
   }
 }
     `, {"fragmentName":"InvitationCard"}) as unknown as TypedDocumentString<InvitationCardFragment, unknown>;
@@ -661,6 +709,21 @@ export const ConversationInvitationFragmentDoc = new TypedDocumentString(`
   }
 }
     `, {"fragmentName":"ConversationInvitation"}) as unknown as TypedDocumentString<ConversationInvitationFragment, unknown>;
+export const PlayerStatsFragmentDoc = new TypedDocumentString(`
+    fragment PlayerStats on Player {
+  level
+  attendance {
+    attended
+    rated
+  }
+  levelAssessment {
+    correct
+    shouldBeHigher
+    shouldBeLower
+    rated
+  }
+}
+    `, {"fragmentName":"PlayerStats"}) as unknown as TypedDocumentString<PlayerStatsFragment, unknown>;
 export const AdminReportsDocument = new TypedDocumentString(`
     query AdminReports($status: ReportStatus, $search: String, $page: Int, $pageSize: Int, $sortBy: ReportSortField, $sortDirection: SortDirection) {
   adminReports(
@@ -1114,10 +1177,17 @@ export const InvitationsDocument = new TypedDocumentString(`
   inviter {
     id
     displayName
+    level
   }
   invitee {
     id
     displayName
+    level
+  }
+  myRating {
+    id
+    kind
+    status
   }
 }`) as unknown as TypedDocumentString<InvitationsQuery, InvitationsQueryVariables>;
 export const AcceptInvitationDocument = new TypedDocumentString(`
@@ -1317,6 +1387,7 @@ export const PlayerDocument = new TypedDocumentString(`
     followedByMe
     canMessage
     isBlockedByMe
+    ...PlayerStats
     clubs {
       id
       name
@@ -1328,7 +1399,82 @@ export const PlayerDocument = new TypedDocumentString(`
     }
   }
 }
-    `) as unknown as TypedDocumentString<PlayerQuery, PlayerQueryVariables>;
+    fragment PlayerStats on Player {
+  level
+  attendance {
+    attended
+    rated
+  }
+  levelAssessment {
+    correct
+    shouldBeHigher
+    shouldBeLower
+    rated
+  }
+}`) as unknown as TypedDocumentString<PlayerQuery, PlayerQueryVariables>;
+export const PendingRatingsDocument = new TypedDocumentString(`
+    query PendingRatings {
+  pendingRatings {
+    id
+    kind
+    invitation {
+      ...InvitationCard
+    }
+    ratedPlayer {
+      id
+      displayName
+      level
+    }
+  }
+}
+    fragment InvitationCard on Invitation {
+  id
+  status
+  reason
+  cancellationMessage
+  slotStart
+  slotEnd
+  isNew
+  club {
+    id
+    name
+  }
+  inviter {
+    id
+    displayName
+    level
+  }
+  invitee {
+    id
+    displayName
+    level
+  }
+  myRating {
+    id
+    kind
+    status
+  }
+}`) as unknown as TypedDocumentString<PendingRatingsQuery, PendingRatingsQueryVariables>;
+export const RateInviteeDocument = new TypedDocumentString(`
+    mutation RateInvitee($id: ID!, $attended: Boolean!, $levelAssessment: LevelAssessment) {
+  rateInvitee(
+    attendanceCheckId: $id
+    attended: $attended
+    levelAssessment: $levelAssessment
+  ) {
+    id
+    status
+  }
+}
+    `) as unknown as TypedDocumentString<RateInviteeMutation, RateInviteeMutationVariables>;
+export const RateInviterDocument = new TypedDocumentString(`
+    mutation RateInviter($id: ID!, $levelAssessment: LevelAssessment!) {
+  rateInviter(attendanceCheckId: $id, levelAssessment: $levelAssessment) {
+    id
+    status
+  }
+}
+    `) as unknown as TypedDocumentString<RateInviterMutation, RateInviterMutationVariables>;
 export const BlockPlayerDocument = new TypedDocumentString(`
     mutation BlockPlayer($playerId: ID!) {
   block(playerId: $playerId) {
@@ -1360,6 +1506,7 @@ export const AvailablePlayersDocument = new TypedDocumentString(`
       preferredSide
       relationship
       followedByMe
+      ...PlayerStats
     }
     free {
       start
@@ -1368,7 +1515,19 @@ export const AvailablePlayersDocument = new TypedDocumentString(`
     hasPendingInvitation
   }
 }
-    `) as unknown as TypedDocumentString<AvailablePlayersQuery, AvailablePlayersQueryVariables>;
+    fragment PlayerStats on Player {
+  level
+  attendance {
+    attended
+    rated
+  }
+  levelAssessment {
+    correct
+    shouldBeHigher
+    shouldBeLower
+    rated
+  }
+}`) as unknown as TypedDocumentString<AvailablePlayersQuery, AvailablePlayersQueryVariables>;
 export const ClubPlayersDocument = new TypedDocumentString(`
     query ClubPlayers($input: ClubPlayersInput!) {
   clubPlayers(input: $input) {
@@ -1379,6 +1538,7 @@ export const ClubPlayersDocument = new TypedDocumentString(`
       preferredSide
       relationship
       followedByMe
+      ...PlayerStats
       clubs {
         id
         name
@@ -1391,7 +1551,19 @@ export const ClubPlayersDocument = new TypedDocumentString(`
     }
   }
 }
-    `) as unknown as TypedDocumentString<ClubPlayersQuery, ClubPlayersQueryVariables>;
+    fragment PlayerStats on Player {
+  level
+  attendance {
+    attended
+    rated
+  }
+  levelAssessment {
+    correct
+    shouldBeHigher
+    shouldBeLower
+    rated
+  }
+}`) as unknown as TypedDocumentString<ClubPlayersQuery, ClubPlayersQueryVariables>;
 export const FreeTogetherDocument = new TypedDocumentString(`
     query FreeTogether($from: Date!, $to: Date!) {
   freeTogether(from: $from, to: $to) {

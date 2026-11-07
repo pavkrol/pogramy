@@ -70,8 +70,8 @@ An invitation has no thread of its own: it appears as an entry with its current 
 
 Two kinds of ratings (D-031):
 
-- **inviter → invitee:** attendance and, if they showed up, level match,
-- **invitee → inviter:** level match only.
+- **inviter → invitee:** attendance and, if they showed up, the level: correct, should be higher, should be lower (D-091),
+- **invitee → inviter:** the level only.
 
 ```mermaid
 stateDiagram-v2
@@ -84,7 +84,7 @@ stateDiagram-v2
 
     [*] --> requested : slot ends (SYS-03)
     requested --> submitted : rating submitted (GAME-10, GAME-12)
-    requested --> expired : no rating after the reminder
+    requested --> expired : no rating within 7 days
     requested --> cancelled : rater marked as absent
     submitted --> cancelled : rater marked as absent
     cancelled --> submitted : admin voids the no-show
@@ -96,9 +96,9 @@ stateDiagram-v2
 
 | From                     | To          | Event                                              | Applies to                         | Effects                                                                                       |
 | ------------------------ | ----------- | -------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------- |
-| —                        | `requested` | Slot ends, immediately, at any time of day (D-033) | Both ratings                       | Push to the rater                                                                             |
+| —                        | `requested` | Slot ends, immediately, at any time of day (D-033) | Both ratings                       | Start tile and game card; one push reminder later (D-091)                                     |
 | `requested`              | `submitted` | Rating submitted                                   | Both ratings                       | Counts towards the rated player's aggregate                                                   |
-| `requested`              | `expired`   | No rating after one reminder                       | Both ratings                       | Does not count                                                                                |
+| `requested`              | `expired`   | No rating within 7 days (D-091)                    | Both ratings                       | Does not count                                                                                |
 | `requested`, `submitted` | `cancelled` | The inviter marked the invitee as absent           | Invitee → inviter rating only      | Does not count; a submitted rating is not deleted (D-031)                                     |
 | `cancelled`              | `submitted` | The admin voids the no-show rating                 | Only a previously submitted rating | Counts towards the aggregate again. An unsubmitted rating does not come back as a new request |
 | `submitted`              | `voided`    | The admin accepts "That's a mistake"               | The rating with the no-show only   | Does not count; the invitee → inviter rating returns to `submitted`                           |

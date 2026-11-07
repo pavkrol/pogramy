@@ -9,6 +9,7 @@ import { AppShell } from "@/shared/components/app-shell";
 import { Avatar } from "@/shared/components/avatar";
 import { InviteSheet } from "@/shared/components/invite-sheet";
 import { PlayerSafetyActions, UnblockButton } from "@/shared/components/player-safety-actions";
+import { PlayerStats } from "@/shared/components/player-stats";
 import { RecurringWindows } from "@/shared/components/recurring-windows";
 import { playerMeta, TOURNAMENT_LABELS } from "@/shared/lib/player";
 import { Badge } from "@/shared/ui/badge";
@@ -46,7 +47,7 @@ interface ProfilePageProps {
   date?: string;
 }
 
-// PRO-03, D-075, D-086: the parts with data so far; attendance and follows come later.
+// PRO-03, D-075, D-086, D-091: the parts with data so far; follows come later.
 export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
   const { data: player } = useSuspenseQuery(playerQuery(playerId));
   const { data: availability } = useSuspenseQuery(availabilityQuery(viewerId));
@@ -83,7 +84,10 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
                   Zablokowane
                 </Badge>
               ) : (
-                <span className="text-body text-muted-foreground">{playerMeta(player)}</span>
+                <>
+                  <span className="text-body text-muted-foreground">{playerMeta(player)}</span>
+                  <PlayerStats player={player} size="md" className="mt-1.5 justify-center" />
+                </>
               )}
             </div>
             {player.isBlockedByMe && <UnblockButton playerId={player.id} />}

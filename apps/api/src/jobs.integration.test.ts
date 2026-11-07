@@ -8,7 +8,9 @@ import {
   EXPIRE_INVITATIONS,
   HOURLY_CRON,
   NOTIFY_ADMINS_OF_REPORTS,
+  REQUEST_RATINGS,
   RETENTION_CRON,
+  SLOT_ENDS_CRON,
   SLOT_STARTS_CRON,
   startJobs,
 } from "./jobs.js";
@@ -28,6 +30,10 @@ describe("background jobs (D-080)", () => {
     expect(SLOT_STARTS_CRON).toBe("0,30 6-23 * * *");
   });
 
+  it("requests ratings when slots can end: on the step, at any hour", () => {
+    expect(SLOT_ENDS_CRON).toBe("0,30 * * * *");
+  });
+
   it("schedules the expiry and the retention in the pg-boss schema and stops cleanly", async () => {
     const stopJobs = await startJobs(
       inject("databaseUrl"),
@@ -44,6 +50,7 @@ describe("background jobs (D-080)", () => {
         { name: DELETE_OLD_ADMIN_ACTIONS, cron: RETENTION_CRON, timezone: "Europe/Warsaw" },
         { name: EXPIRE_INVITATIONS, cron: SLOT_STARTS_CRON, timezone: "Europe/Warsaw" },
         { name: NOTIFY_ADMINS_OF_REPORTS, cron: HOURLY_CRON, timezone: "Europe/Warsaw" },
+        { name: REQUEST_RATINGS, cron: SLOT_ENDS_CRON, timezone: "Europe/Warsaw" },
       ]);
     } finally {
       await stopJobs();
