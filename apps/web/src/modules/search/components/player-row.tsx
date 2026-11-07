@@ -8,6 +8,7 @@ import { Avatar } from "@/shared/components/avatar";
 import { PlayerStats } from "@/shared/components/player-stats";
 import { playerMeta } from "@/shared/lib/player";
 import { formatRange, type Interval } from "@/shared/lib/time";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { InfoPopover } from "@/shared/ui/popover";
 
@@ -50,10 +51,12 @@ interface PlayerSummaryProps {
   // The day of the slot search, so the profile's invitation starts on it (D-075).
   date?: string;
   details?: ReactNode;
+  // A wide card shows the ratings and the arrow in its own column on desktop (D-091).
+  isWide?: boolean;
 }
 
 // Shared top of the player cards; the name's link covers the whole card (its <li> is `relative`).
-export const PlayerSummary = ({ player, date, details }: PlayerSummaryProps) => (
+export const PlayerSummary = ({ player, date, details, isWide = false }: PlayerSummaryProps) => (
   <div className="flex items-start gap-3">
     <Avatar className="size-11" />
     <span className="flex min-w-0 flex-1 flex-col">
@@ -73,9 +76,12 @@ export const PlayerSummary = ({ player, date, details }: PlayerSummaryProps) => 
       </span>
       <span className="text-body-sm text-muted-foreground">{playerMeta(player)}</span>
       {details}
-      <PlayerStats player={player} size="sm" className="mt-1" />
+      <PlayerStats player={player} size="sm" className={cn("mt-1", isWide && "lg:hidden")} />
     </span>
-    <ChevronRight aria-hidden className="size-5 shrink-0 self-start text-muted-foreground" />
+    <ChevronRight
+      aria-hidden
+      className={cn("size-5 shrink-0 self-start text-muted-foreground", isWide && "lg:hidden")}
+    />
   </div>
 );
 

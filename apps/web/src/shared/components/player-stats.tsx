@@ -115,9 +115,9 @@ export const PlayerStats = ({ player, size, className }: PlayerStatsProps) => {
           <LegendRow tone="absent" label="Nieobecność" value={`${absent}/${attendance.rated}`} />
         </Stat>
       ) : (
-        <Badge tone="neutral" className="self-center">
-          Nowy gracz
-        </Badge>
+        <span className="flex min-h-11 items-center">
+          <Badge tone="neutral">Nowy gracz</Badge>
+        </span>
       )}
       {isLevelShown ? (
         <Stat
@@ -148,9 +148,9 @@ export const PlayerStats = ({ player, size, className }: PlayerStatsProps) => {
           />
         </Stat>
       ) : (
-        <Badge tone="neutral" className="self-center">
-          Nowy gracz
-        </Badge>
+        <span className="flex min-h-11 items-center">
+          <Badge tone="neutral">Nowy gracz</Badge>
+        </span>
       )}
     </div>
   );
