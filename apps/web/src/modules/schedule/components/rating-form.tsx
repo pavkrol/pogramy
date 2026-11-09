@@ -25,8 +25,14 @@ export interface RatingRequest {
   invitation: Invitation;
 }
 
-const RatedPlayer = ({ invitation, isInviter }: { invitation: Invitation; isInviter: boolean }) => {
-  const player = isInviter ? invitation.invitee : invitation.inviter;
+// The other player of a finished game: who, when and where.
+export const GamePlayer = ({
+  invitation,
+  player,
+}: {
+  invitation: Invitation;
+  player: { displayName: string };
+}) => {
   const start = toWarsawTime(invitation.slotStart);
   const end = toWarsawTime(invitation.slotEnd);
   return (
@@ -128,7 +134,7 @@ export const RatingForm = ({ request, submitLabel, onSaved, onCancel }: RatingFo
 
   return (
     <div className="flex flex-col gap-5">
-      <RatedPlayer invitation={request.invitation} isInviter={isInviter} />
+      <GamePlayer invitation={request.invitation} player={rated} />
       {isInviter && (
         <Choice
           id={`attendance-${request.id}`}

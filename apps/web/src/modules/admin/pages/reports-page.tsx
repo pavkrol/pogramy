@@ -7,7 +7,6 @@ import { adminReportsQuery } from "@/api/admin/queries";
 import { EventTime } from "@/shared/components/event-time";
 import { FilterChips } from "@/shared/components/filter-chips";
 import { SearchField } from "@/shared/components/search-field";
-import { REPORT_CATEGORY_LABELS } from "@/shared/lib/report-categories";
 import { Badge } from "@/shared/ui/badge";
 import {
   DataTable,
@@ -18,7 +17,7 @@ import {
 } from "@/shared/ui/data-table";
 
 import { AdminHeader, AdminShell, AdminToolbar } from "../components/admin-shell";
-import { REPORT_STATUS } from "../lib/labels";
+import { REPORT_STATUS, reportReason } from "../lib/labels";
 import { type AdminSearchParams, nextSort } from "../lib/search-params";
 
 type StatusFilter = ReportStatus | "ALL";
@@ -153,9 +152,7 @@ export const ReportsPage = ({ viewerId, params, onParamsChange }: ReportsPagePro
                 {report.reported.displayName}
               </Link>
             </DataTableCell>
-            <DataTableCell>
-              {report.category ? REPORT_CATEGORY_LABELS[report.category] : "—"}
-            </DataTableCell>
+            <DataTableCell>{reportReason(report)}</DataTableCell>
             <DataTableCell className="text-muted-foreground">
               {report.reporter.displayName}
             </DataTableCell>

@@ -190,6 +190,17 @@ enum AdminActionType {
   CLUB_SHOWN
   ADMIN_GRANTED
   ADMIN_REVOKED
+  NO_SHOW_DISPUTES_BLOCKED
+  NO_SHOW_DISPUTES_UNBLOCKED
+}
+
+"Whether the viewer can dispute a no-show now (D-092)."
+enum NoShowDisputeAvailability {
+  AVAILABLE
+  "Five disputes in the last 30 days; see `nextDisputeAt`."
+  LIMIT_REACHED
+  "An admin turned the player's disputes off."
+  BLOCKED
 }
 
 "Notification types (D-052). RATING_REQUEST and MARKED_ABSENT cannot be turned off (D-053). Sign-in emails are not notifications."
@@ -498,6 +509,21 @@ type AttendanceCheck {
   submittedAt: DateTime
 }
 
+"""
+A no-show marked on the viewer, newer than 7 days and not closed (GAME-13, D-032, D-092). The
+viewer learns only that they were marked absent, never the rest of the rating (D-031).
+"""
+type Absence {
+  "The rating's id."
+  id: ID!
+  invitation: Invitation!
+  "The last moment a dispute can be sent."
+  disputeUntil: DateTime!
+  dispute: NoShowDisputeAvailability!
+  "With LIMIT_REACHED: when the next dispute can be sent."
+  nextDisputeAt: DateTime
+}
+
 "The Today screen (GAME-09)."
 type Today {
   "Accepted invitations that have not finished yet, soonest first."
@@ -612,6 +638,13 @@ type AdminPlayer {
   reportsAgainst: [Report!]!
   "How many times the account was suspended, from the audit log."
   suspensionCount: Int!
+  attendance: AttendanceSummary!
+  "An admin turned off this player's no-show disputes (D-092)."
+  areNoShowDisputesBlocked: Boolean!
+  "No-show disputes this player sent in the last 30 days."
+  recentNoShowDisputes: Int!
+  "Every no-show dispute this player sent, newest first."
+  noShowDisputes: [Report!]!
 }
 
 "An admin and who made them one; null for the first admin, set in the database (D-087)."
@@ -686,6 +719,9 @@ type Query {
 
   "Ratings the viewer still has to give, the earliest finished game first (SYS-03, D-091)."
   pendingRatings: [AttendanceCheck!]!
+
+  "No-shows marked on the viewer that can still be disputed or closed, the earliest first (GAME-13)."
+  absences: [Absence!]!
 
   """
   Players free for the whole slot (or at any time of the day without hours) at the viewer's clubs,
@@ -856,8 +892,13 @@ type Mutation {
   ): AttendanceCheck!
   "GAME-12."
   rateInviter(attendanceCheckId: ID!, levelAssessment: LevelAssessment!): AttendanceCheck!
-  "GAME-13. Creates a NO_SHOW_DISPUTE report (D-032)."
-  disputeNoShow(attendanceCheckId: ID!, body: String): Boolean!
+  """
+  GAME-13. Creates a NO_SHOW_DISPUTE report from the absent invitee against the inviter, with a copy
+  of the pair's conversation when chosen, and closes the absence (D-032, D-092).
+  """
+  disputeNoShow(attendanceCheckId: ID!, body: String!, includeConversation: Boolean!): Boolean!
+  "GAME-13. Hides the absence from Start; it can no longer be disputed (D-092)."
+  closeAbsence(attendanceCheckId: ID!): Boolean!
 
   # Relationships
   "REL-01."
@@ -895,8 +936,12 @@ type Mutation {
   setClubActive(id: ID!, active: Boolean!): AdminClub!
   "ADM-02. With `accept`, creates the club from the suggestion (optionally edited)."
   resolveClubSuggestion(id: ID!, accept: Boolean!, club: ClubInput): ClubSuggestion!
-  "ADM-03. Open reports only; the reported player is not told (D-087)."
+  """
+  ADM-03. Open reports only; the reported player is not told (D-087). On a NO_SHOW_DISPUTE it voids
+  the no-show and brings back the invitee's submitted level rating (D-031, D-092).
+  """
   confirmReport(id: ID!, input: ReportDecisionInput!): Report!
+  "ADM-03. On a NO_SHOW_DISPUTE `rejectReport` keeps the rating."
   rejectReport(id: ID!, input: ReportDecisionInput!): Report!
   "ADM-04. Cancels the player's invitations, signs them out and emails the reason; from a report it confirms the report too (D-034, D-087)."
   suspendPlayer(id: ID!, input: SuspendPlayerInput!): AdminPlayer!
@@ -905,6 +950,9 @@ type Mutation {
   "ADM-06. Never the viewer's own role, never the last admin (D-087)."
   grantAdmin(playerId: ID!): Admin!
   revokeAdmin(playerId: ID!): Boolean!
+  "ADM-04. Turns the player's no-show disputes off or back on (D-092)."
+  blockNoShowDisputes(playerId: ID!): AdminPlayer!
+  unblockNoShowDisputes(playerId: ID!): AdminPlayer!
   "ADM-05."
   deletePlayer(id: ID!): Boolean!
 }

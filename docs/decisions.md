@@ -8,6 +8,18 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-092 · No-show disputes: in the app, a week, five a month, a block by the admin
+
+- **Date:** 2026-11-07
+- **Status:** accepted; settles D-032 for v1 (the push comes with notifications)
+- **Decision:**
+  - a player marked as absent sees a „Nieobecność na meczu” („Absent from the match”) tile on Start with the inviter and the slot. It opens the game card, „Według oceny zapraszającego nie było Cię na tym meczu. Ta nieobecność obniża frekwencję na Twoim profilu.” („According to the inviter's rating you were not at this match. This absence lowers the attendance on your profile.”) and „Jeśli nie zgadzasz się, możesz wysłać zgłoszenie:” („If you disagree, you can send a report:”) with a required description and an optional, unchecked „Dołącz kopię Waszej rozmowy” („Attach a copy of your conversation”). „Zamknij” („Close”) takes the tile off Start for good; a dispute is possible only from the tile,
+  - a dispute can be sent for 7 days after the rating, once per rating, at most 5 in 30 days; above the limit the sheet says when the next one is possible. An admin can turn a player's disputes off and back on, from the report or from „Gracze”; then the sheet says „Wysłanie zgłoszenia dotyczącego nieobecności jest obecnie niemożliwe.” („Sending a report about an absence is not possible at the moment.”),
+  - the dispute is a report („Spór o nieobecność”) from the absent player against the inviter. The admin sees the match, the description, the reporter's attendance and disputes, and the copy only when it was attached. „Unieważnij ocenę” („Void the rating”) confirms the report, voids the no-show and brings back the invitee's submitted level rating (D-031); „Odrzuć” keeps it. A dispute never leads to a suspension; both decisions and blocks go to the audit log,
+  - the player learns the outcome with the notifications module, like any reporter (D-087).
+- **Reason:** a no-show is the only rating the rated player learns about, and the only one with a way to answer; without limits everyone could dispute every no-show (D-032). A week keeps disputes close to the game. A copy of private messages goes to the admin only when the player chose it.
+- **Rejected options:** an optional description; attaching the conversation by default; unlimited disputes; a dispute from the profile without the tile.
+
 ## D-091 · Post-game rating: in the app, three level answers, „Frekwencja” and „Poziom”
 
 - **Date:** 2026-11-06

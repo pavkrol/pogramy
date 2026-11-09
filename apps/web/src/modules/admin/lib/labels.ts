@@ -1,4 +1,6 @@
 import type { AccountStatus, AdminActionType, ReportStatus } from "@/api/admin/queries";
+import { REPORT_CATEGORY_LABELS, type ReportCategory } from "@/shared/lib/report-categories";
+
 type Tone = "warning" | "success" | "neutral";
 
 export const REPORT_STATUS: Record<ReportStatus, { label: string; tone: Tone }> = {
@@ -26,6 +28,19 @@ export const ACTION_LABELS: Record<AdminActionType, string> = {
   CLUB_SHOWN: "Pokazanie klubu",
   ADMIN_GRANTED: "Nadanie roli admina",
   ADMIN_REVOKED: "Odebranie roli admina",
+  NO_SHOW_DISPUTES_BLOCKED: "Blokada sporów o nieobecność",
+  NO_SHOW_DISPUTES_UNBLOCKED: "Odblokowanie sporów o nieobecność",
+};
+
+// D-092: a no-show dispute has no category of its own.
+export const reportReason = (report: {
+  type: "ABUSE" | "NO_SHOW_DISPUTE";
+  category?: ReportCategory | null;
+}) => {
+  if (report.type === "NO_SHOW_DISPUTE") {
+    return "Spór o nieobecność";
+  }
+  return report.category ? REPORT_CATEGORY_LABELS[report.category] : "—";
 };
 
 const CLUB_FIELD_LABELS: Record<string, string> = {

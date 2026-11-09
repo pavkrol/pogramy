@@ -4,12 +4,13 @@ import { useState } from "react";
 import { availabilityQuery } from "@/api/availability/queries";
 import { invitationsQuery } from "@/api/invitations/queries";
 import { conversationsQuery } from "@/api/messages/queries";
-import { pendingRatingsQuery } from "@/api/ratings/queries";
+import { absencesQuery, pendingRatingsQuery } from "@/api/ratings/queries";
 import { AppShell } from "@/shared/components/app-shell";
 import { useNewInvitations } from "@/shared/hooks/use-new-invitations";
 import { toWarsawTime } from "@/shared/lib/dates";
 import { sessionQuery } from "@/shared/session/session";
 
+import { AbsenceSheet } from "../components/absence-sheet";
 import { RatingStepsSheet } from "../components/rating-sheet";
 import { StartTiles } from "../components/start-tiles";
 import { WeekSection } from "../components/week-section";
@@ -31,6 +32,9 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
   const { data: conversations = [] } = useQuery(conversationsQuery);
   const { data: ratings = [] } = useQuery(pendingRatingsQuery);
   const [isRating, setIsRating] = useState(false);
+  const { data: absences = [] } = useQuery(absencesQuery);
+  const [isReviewingAbsence, setIsReviewingAbsence] = useState(false);
+  const [firstAbsence] = absences;
   const { data: games = [] } = useQuery(
     invitationsQuery({ status: ["ACCEPTED", "CANCELLED"], from: today?.iso, to: lastDay?.iso }),
   );
@@ -46,6 +50,10 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
     sent: sent.length,
     unreadConversations: conversations.filter((conversation) => conversation.hasUnread).length,
     pendingRatings: ratings.length,
+    absences: absences.map((absence) => ({
+      name: absence.invitation.inviter.displayName,
+      slotStart: absence.invitation.slotStart,
+    })),
     changes,
     hasAvailability,
   });
@@ -70,7 +78,12 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
             <h1 className="text-title-1">Start</h1>
           </header>
           {tiles.length > 0 && (
-            <StartTiles tiles={tiles} onRate={() => setIsRating(true)} className="lg:hidden" />
+            <StartTiles
+              tiles={tiles}
+              onRate={() => setIsRating(true)}
+              onAbsence={() => setIsReviewingAbsence(true)}
+              className="lg:hidden"
+            />
           )}
           <div className="flex flex-col gap-3.5">
             {Array.from({ length: weekCount }, (_, offset) => (
@@ -91,10 +104,21 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
         </main>
         {tiles.length > 0 && (
           <aside className="hidden w-85 shrink-0 pt-18 lg:block">
-            <StartTiles tiles={tiles} onRate={() => setIsRating(true)} />
+            <StartTiles
+              tiles={tiles}
+              onRate={() => setIsRating(true)}
+              onAbsence={() => setIsReviewingAbsence(true)}
+            />
           </aside>
         )}
       </div>
+      {isReviewingAbsence && firstAbsence && (
+        <AbsenceSheet
+          key={firstAbsence.id}
+          absence={firstAbsence}
+          onClose={() => setIsReviewingAbsence(false)}
+        />
+      )}
       {isRating && ratings.length > 0 && (
         <RatingStepsSheet requests={ratings} onClose={() => setIsRating(false)} />
       )}

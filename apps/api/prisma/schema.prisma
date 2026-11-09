@@ -127,6 +127,8 @@ enum AdminActionType {
   CLUB_SHOWN
   ADMIN_GRANTED
   ADMIN_REVOKED
+  NO_SHOW_DISPUTES_BLOCKED
+  NO_SHOW_DISPUTES_UNBLOCKED
 }
 
 /// Fixed list, provisional until the cancel screen is designed (D-050).
@@ -173,6 +175,8 @@ model Player {
   /// Report categories; OTHER needs details, at most 500 characters (D-087; CHECK in SQL).
   suspensionReason          ReportCategory?       @map("suspension_reason")
   suspensionDetails         String?               @map("suspension_details")
+  /// An admin turned off this player's no-show disputes (D-092).
+  noShowDisputesBlockedAt   DateTime?             @map("no_show_disputes_blocked_at") @db.Timestamptz(3)
   deletedAt                 DateTime?             @map("deleted_at") @db.Timestamptz(3)
   createdAt                 DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                 DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -554,6 +558,8 @@ model AttendanceCheck {
   requestedAt     DateTime              @default(now()) @map("requested_at") @db.Timestamptz(3)
   remindedAt      DateTime?             @map("reminded_at") @db.Timestamptz(3)
   submittedAt     DateTime?             @map("submitted_at") @db.Timestamptz(3)
+  /// The absent invitee closed the notice or sent a dispute; the Start tile is gone (D-092).
+  absenceClosedAt DateTime?             @map("absence_closed_at") @db.Timestamptz(3)
 
   invitation Invitation @relation(fields: [invitationId], references: [id])
   reports    Report[]

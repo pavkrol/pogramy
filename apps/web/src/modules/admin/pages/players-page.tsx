@@ -1,9 +1,9 @@
 import { ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZES } from "@pogramy/validation";
 import { usePrefetchQuery, useQuery } from "@tanstack/react-query";
-import { Ban, Eye, Undo2 } from "lucide-react";
+import { Ban, Eye, Flag, FlagOff, Undo2 } from "lucide-react";
 import { useState } from "react";
 
-import { useRestorePlayer } from "@/api/admin/mutations";
+import { useRestorePlayer, useSetNoShowDisputesBlocked } from "@/api/admin/mutations";
 import type { AccountStatus, AdminPlayerRow, PlayerSortField } from "@/api/admin/queries";
 import { adminPlayersQuery } from "@/api/admin/queries";
 import { EventTime } from "@/shared/components/event-time";
@@ -51,9 +51,11 @@ interface PlayerActionsProps {
   onSuspend: () => void;
 }
 
-// D-087: the profile exists only for an active account; admins lose the role before a suspension.
+// D-087, D-092: the profile exists only for an active account; admins lose the role before a suspension.
 const PlayerActions = ({ player, onSuspend }: PlayerActionsProps) => {
   const restore = useRestorePlayer();
+  const setBlocked = useSetNoShowDisputesBlocked();
+  const isBlocked = player.areNoShowDisputesBlocked;
   if (player.status === "DELETED") {
     return null;
   }
@@ -85,6 +87,23 @@ const PlayerActions = ({ player, onSuspend }: PlayerActionsProps) => {
           }
         />
       )}
+      <TableAction
+        label={isBlocked ? "Odblokuj spory o nieobecność" : "Zablokuj spory o nieobecność"}
+        icon={isBlocked ? Flag : FlagOff}
+        disabled={setBlocked.isPending}
+        onClick={() =>
+          setBlocked.mutate(
+            { playerId: player.id, isBlocked: !isBlocked },
+            {
+              onSuccess: () =>
+                showToast({
+                  tone: "success",
+                  title: isBlocked ? "Spory odblokowane" : "Spory zablokowane",
+                }),
+            },
+          )
+        }
+      />
     </span>
   );
 };

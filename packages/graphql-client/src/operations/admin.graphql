@@ -5,10 +5,12 @@ fragment AdminPlayerRow on AdminPlayer {
   role
   status
   createdAt
+  areNoShowDisputesBlocked
 }
 
 fragment AdminReportRow on Report {
   id
+  type
   category
   status
   createdAt
@@ -58,6 +60,31 @@ query AdminReport($id: ID!) {
     resolvedBy {
       id
       email
+    }
+    attendanceCheck {
+      id
+      invitation {
+        id
+        slotStart
+        slotEnd
+        club {
+          id
+          name
+        }
+      }
+    }
+    reporter {
+      id
+      areNoShowDisputesBlocked
+      recentNoShowDisputes
+      attendance {
+        attended
+        rated
+      }
+      noShowDisputes {
+        id
+        status
+      }
     }
     reported {
       id
@@ -238,5 +265,19 @@ mutation SetClubActive($id: ID!, $active: Boolean!) {
   setClubActive(id: $id, active: $active) {
     id
     active
+  }
+}
+
+mutation BlockNoShowDisputes($playerId: ID!) {
+  blockNoShowDisputes(playerId: $playerId) {
+    id
+    areNoShowDisputesBlocked
+  }
+}
+
+mutation UnblockNoShowDisputes($playerId: ID!) {
+  unblockNoShowDisputes(playerId: $playerId) {
+    id
+    areNoShowDisputesBlocked
   }
 }

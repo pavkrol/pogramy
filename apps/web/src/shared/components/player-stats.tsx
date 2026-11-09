@@ -13,8 +13,6 @@ import { InfoPopover } from "@/shared/ui/popover";
 import { type RingSegment, StatRing } from "@/shared/ui/stat-ring";
 
 const TONES = {
-  attended: { ring: "stroke-success", dot: "bg-success" },
-  absent: { ring: "stroke-neutral", dot: "bg-neutral" },
   CORRECT: { ring: "stroke-success", dot: "bg-success" },
   SHOULD_BE_HIGHER: { ring: "stroke-info", dot: "bg-info" },
   SHOULD_BE_LOWER: { ring: "stroke-warning", dot: "bg-warning" },
@@ -102,17 +100,11 @@ export const PlayerStats = ({ player, size, className }: PlayerStatsProps) => {
           value={`${attendance.attended}/${attendance.rated}`}
           size={size}
           segments={[
-            { value: attendance.attended, className: TONES.attended.ring },
-            { value: absent, className: TONES.absent.ring },
+            { value: attendance.attended, className: "stroke-success" },
+            { value: absent, className: "stroke-neutral" },
           ]}
         >
           <p>Obecność na umówionych meczach według zapraszających.</p>
-          <LegendRow
-            tone="attended"
-            label="Na miejscu"
-            value={`${attendance.attended}/${attendance.rated}`}
-          />
-          <LegendRow tone="absent" label="Nieobecność" value={`${absent}/${attendance.rated}`} />
         </Stat>
       ) : (
         <span className="flex min-h-11 items-center">

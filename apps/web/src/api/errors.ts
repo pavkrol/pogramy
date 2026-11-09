@@ -18,6 +18,7 @@ export const FAILURE = {
   unblock: "Nie udało się odblokować gracza. Spróbuj ponownie.",
   report: "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.",
   rate: "Nie udało się zapisać oceny. Spróbuj ponownie.",
+  dispute: "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.",
 };
 
 // A screen names the business errors it explains in its own words; anything else gets the fallback.

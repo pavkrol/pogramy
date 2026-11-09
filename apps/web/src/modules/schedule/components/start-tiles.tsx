@@ -1,4 +1,11 @@
-import { CalendarClock, CalendarDays, Mail, MessageSquareText, SquareCheck } from "lucide-react";
+import {
+  CalendarClock,
+  CalendarDays,
+  Mail,
+  MessageSquareText,
+  SquareCheck,
+  UserX,
+} from "lucide-react";
 
 import { NavCard, NavCardButton } from "@/shared/components/nav-card";
 import { cn } from "@/shared/lib/utils";
@@ -8,9 +15,10 @@ import type { StartTile } from "../lib/start-tiles";
 interface TileProps {
   tile: StartTile;
   onRate: () => void;
+  onAbsence: () => void;
 }
 
-const TileLink = ({ tile, onRate }: TileProps) => {
+const TileLink = ({ tile, onRate, onAbsence }: TileProps) => {
   const common = { size: "md", tone: tile.tone, description: tile.lines } as const;
   switch (tile.kind) {
     case "invitations":
@@ -33,6 +41,10 @@ const TileLink = ({ tile, onRate }: TileProps) => {
           title="Zmiany w grach"
         />
       );
+    case "absence":
+      return (
+        <NavCardButton {...common} icon={UserX} title="Nieobecność na meczu" onClick={onAbsence} />
+      );
     case "ratings":
       return <NavCardButton {...common} icon={SquareCheck} title="Oceń grę" onClick={onRate} />;
     case "availability":
@@ -46,14 +58,15 @@ const TileLink = ({ tile, onRate }: TileProps) => {
 interface StartTilesProps {
   tiles: StartTile[];
   onRate: () => void;
+  onAbsence: () => void;
   className?: string;
 }
 
-export const StartTiles = ({ tiles, onRate, className }: StartTilesProps) => (
+export const StartTiles = ({ tiles, onRate, onAbsence, className }: StartTilesProps) => (
   <div className={cn("flex flex-wrap gap-3 lg:flex-col", className)}>
     {tiles.map((tile) => (
       <div key={`${tile.kind}-${tile.tone}`} className="flex grow basis-2/5 lg:basis-auto">
-        <TileLink tile={tile} onRate={onRate} />
+        <TileLink tile={tile} onRate={onRate} onAbsence={onAbsence} />
       </div>
     ))}
   </div>

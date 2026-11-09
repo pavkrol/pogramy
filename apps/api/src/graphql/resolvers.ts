@@ -8,6 +8,7 @@ import {
   clubSchema,
   clubSortSchema,
   completeOnboardingSchema,
+  disputeNoShowSchema,
   freeTogetherSchema,
   invitationsFilterSchema,
   playerSortSchema,
@@ -83,6 +84,13 @@ import {
 } from "../invitations/service.js";
 import { completeOnboarding } from "../players/onboarding.js";
 import { playerProfile } from "../players/profile.js";
+import {
+  closeAbsence,
+  disputeNoShow,
+  listAbsences,
+  recentNoShowDisputes,
+  setNoShowDisputesBlocked,
+} from "../ratings/disputes.js";
 import { pendingRatings, rateInvitee, rateInviter } from "../ratings/service.js";
 import { blockPlayer, reportPlayer, unblockPlayer } from "../safety/service.js";
 import { availablePlayers, clubPlayers, freeTogether } from "../search/service.js";
@@ -105,6 +113,7 @@ const sortOf = ({
   sortDirection: sortDirection ?? undefined,
 });
 const playerIdArgs = z.object({ playerId: z.uuid() });
+const attendanceCheckArgs = z.object({ attendanceCheckId: z.uuid() });
 
 // A foreign key always points at an existing row; null would mean a broken database.
 const requireLoaded = <T>(row: T | null): T => {
@@ -186,6 +195,7 @@ export const resolvers: Resolvers = {
       }),
     ),
     pendingRatings: (_parent, _args, context) => pendingRatings(context.db, viewerIdOf(context)),
+    absences: (_parent, _args, context) => listAbsences(context.db, viewerIdOf(context)),
     clubPlayers: async (_parent, { input }, context) =>
       clubPlayers(
         context.db,
@@ -324,6 +334,20 @@ export const resolvers: Resolvers = {
     ),
     rateInvitee: (_parent, args, context) =>
       rateInvitee(context.db, viewerIdOf(context), parseInput(rateInviteeSchema, args)),
+    disputeNoShow: (_parent, args, context) =>
+      disputeNoShow(context.db, viewerIdOf(context), parseInput(disputeNoShowSchema, args)),
+    closeAbsence: (_parent, args, context) =>
+      closeAbsence(
+        context.db,
+        viewerIdOf(context),
+        parseInput(attendanceCheckArgs, args).attendanceCheckId,
+      ),
+    blockNoShowDisputes: adminOnly((adminId, args, { db }) =>
+      setNoShowDisputesBlocked(db, adminId, parseInput(playerIdArgs, args).playerId, true),
+    ),
+    unblockNoShowDisputes: adminOnly((adminId, args, { db }) =>
+      setNoShowDisputesBlocked(db, adminId, parseInput(playerIdArgs, args).playerId, false),
+    ),
     rateInviter: (_parent, args, context) =>
       rateInviter(context.db, viewerIdOf(context), parseInput(rateInviterSchema, args)),
     deleteOneOffWindow: (_parent, args, context) =>
@@ -358,6 +382,10 @@ export const resolvers: Resolvers = {
     resolvedBy: async (report, _args, { loaders }) =>
       report.resolvedById ? loaders.player.load(report.resolvedById) : null,
     conversationMessageCount: (report) => snapshotLength(report),
+    attendanceCheck: (report, _args, { db }) =>
+      report.attendanceCheckId
+        ? db.attendanceCheck.findUnique({ where: { id: report.attendanceCheckId } })
+        : null,
   },
 
   ReportMessage: {
@@ -373,6 +401,14 @@ export const resolvers: Resolvers = {
       db.report.findMany({ where: { reportedId: player.id }, orderBy: { createdAt: "desc" } }),
     suspensionCount: (player, _args, { db }) =>
       db.adminAction.count({ where: { action: "PLAYER_SUSPENDED", targetPlayerId: player.id } }),
+    attendance: (player, _args, { loaders }) => loaders.attendance.load(player.id),
+    areNoShowDisputesBlocked: (player) => player.noShowDisputesBlockedAt !== null,
+    recentNoShowDisputes: (player, _args, { db }) => recentNoShowDisputes(db, player.id),
+    noShowDisputes: (player, _args, { db }) =>
+      db.report.findMany({
+        where: { reporterId: player.id, type: "NO_SHOW_DISPUTE" },
+        orderBy: { createdAt: "desc" },
+      }),
   },
 
   Admin: {
@@ -428,6 +464,11 @@ export const resolvers: Resolvers = {
     myRating: (invitation, _args, { loaders }) => loaders.myRating.load(invitation.id),
     isNew: (invitation, _args, context) =>
       notifiedPartyId(invitation) === viewerIdOf(context) && invitation.seenAt === null,
+  },
+
+  Absence: {
+    invitation: async (absence, _args, { loaders }) =>
+      requireLoaded(await loaders.invitation.load(absence.invitationId)),
   },
 
   AttendanceCheck: {

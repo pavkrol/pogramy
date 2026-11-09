@@ -20,6 +20,12 @@ const DECISION = {
   reject: { title: "Odrzucić zgłoszenie?", submit: "Odrzuć", toast: "Zgłoszenie odrzucone" },
 };
 
+// D-092: confirming a no-show dispute voids the rating.
+const DISPUTE_DECISION = {
+  confirm: { title: "Unieważnić ocenę?", submit: "Unieważnij ocenę", toast: "Ocena unieważniona" },
+  reject: { title: "Odrzucić spór?", submit: "Odrzuć", toast: "Spór odrzucony" },
+};
+
 const DECISION_ERRORS = { INVALID_STATE: "To zgłoszenie jest już rozpatrzone." };
 
 interface DecisionDialogProps {
@@ -27,18 +33,25 @@ interface DecisionDialogProps {
   decision: "confirm" | "reject";
   // "Kuba · Nękanie lub obraźliwe wiadomości"
   summary: string;
+  isDispute?: boolean;
   onClose: () => void;
 }
 
 // ADM-03, D-087: neither decision changes the reported player's account.
-export const DecisionDialog = ({ reportId, decision, summary, onClose }: DecisionDialogProps) => {
+export const DecisionDialog = ({
+  reportId,
+  decision,
+  summary,
+  isDispute = false,
+  onClose,
+}: DecisionDialogProps) => {
   const decide = useDecideReport();
   const form = useForm({
     resolver: zodResolver(reportDecisionSchema),
     defaultValues: { adminNote: "", reporterMessage: "" },
   });
   const note = useWatch({ control: form.control, name: "adminNote" });
-  const copy = DECISION[decision];
+  const copy = (isDispute ? DISPUTE_DECISION : DECISION)[decision];
   const { errors } = form.formState;
 
   const submit = form.handleSubmit((input) =>

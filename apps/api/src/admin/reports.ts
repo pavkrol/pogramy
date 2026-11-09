@@ -3,6 +3,7 @@ import type { AdminListInput, ReportDecisionInput, ReportSort } from "@pogramy/v
 import type { Db } from "../db.js";
 import type { Prisma, Report, ReportStatus } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
+import { voidNoShow } from "../ratings/disputes.js";
 import { logAction, matchesPlayer } from "./log.js";
 
 export interface ReportMessageView {
@@ -110,6 +111,9 @@ export const closeReport = async (
   }
   if (report.status !== "OPEN") {
     throw new DomainError("INVALID_STATE");
+  }
+  if (report.type === "NO_SHOW_DISPUTE" && status === "CONFIRMED" && report.attendanceCheckId) {
+    await voidNoShow(tx, report.attendanceCheckId);
   }
   const closed = await tx.report.update({
     where: { id },

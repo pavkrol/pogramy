@@ -99,7 +99,8 @@ export const suspendPlayer = async (
     }
     if (input.reportId) {
       const report = await tx.report.findUnique({ where: { id: input.reportId } });
-      if (!report || report.reportedId !== playerId) {
+      // D-092: a no-show dispute is decided on the rating, never with a suspension.
+      if (!report || report.reportedId !== playerId || report.type !== "ABUSE") {
         throw new DomainError("NOT_FOUND");
       }
       await closeReport(tx, adminId, input.reportId, "CONFIRMED", {

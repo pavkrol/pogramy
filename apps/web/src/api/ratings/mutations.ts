@@ -1,4 +1,6 @@
 import {
+  CloseAbsenceDocument,
+  DisputeNoShowDocument,
   type LevelAssessment,
   RateInviteeDocument,
   RateInviterDocument,
@@ -43,5 +45,24 @@ export const useRate = () => {
           queryClient.invalidateQueries({ queryKey }),
         ),
       ),
+  });
+};
+
+// GAME-13, D-092: both take the absence off Start.
+export const useDisputeNoShow = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { id: string; body: string; includeConversation: boolean }) =>
+      (await graphqlRequest(DisputeNoShowDocument, input)).disputeNoShow,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["ratings", "absences"] }),
+  });
+};
+
+export const useCloseAbsence = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) =>
+      (await graphqlRequest(CloseAbsenceDocument, { id })).closeAbsence,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["ratings", "absences"] }),
   });
 };

@@ -20,6 +20,8 @@ export type AdminActionType =
   | 'CLUB_HIDDEN'
   | 'CLUB_SHOWN'
   | 'CLUB_UPDATED'
+  | 'NO_SHOW_DISPUTES_BLOCKED'
+  | 'NO_SHOW_DISPUTES_UNBLOCKED'
   | 'PLAYER_RESTORED'
   | 'PLAYER_SUSPENDED'
   | 'REPORT_CONFIRMED'
@@ -104,6 +106,14 @@ export type LevelAssessment =
   | 'SHOULD_BE_HIGHER'
   | 'SHOULD_BE_LOWER';
 
+/** Whether the viewer can dispute a no-show now (D-092). */
+export type NoShowDisputeAvailability =
+  | 'AVAILABLE'
+  /** An admin turned the player's disputes off. */
+  | 'BLOCKED'
+  /** Five disputes in the last 30 days; see `nextDisputeAt`. */
+  | 'LIMIT_REACHED';
+
 /** Declared by the player, lowest to highest (D-065). */
 export type PlayerLevel =
   | 'A'
@@ -163,6 +173,10 @@ export type ReportStatus =
   | 'OPEN'
   | 'REJECTED';
 
+export type ReportType =
+  | 'ABUSE'
+  | 'NO_SHOW_DISPUTE';
+
 export type Role =
   | 'ADMIN'
   | 'PLAYER';
@@ -213,9 +227,9 @@ export type TournamentExperience =
   | 'NEVER'
   | 'REGULARLY';
 
-export type AdminPlayerRowFragment = { id: string, email: string | null, displayName: string, role: Role, status: AccountStatus, createdAt: string };
+export type AdminPlayerRowFragment = { id: string, email: string | null, displayName: string, role: Role, status: AccountStatus, createdAt: string, areNoShowDisputesBlocked: boolean };
 
-export type AdminReportRowFragment = { id: string, category: ReportCategory | null, status: ReportStatus, createdAt: string, reported: { id: string, email: string | null, displayName: string }, reporter: { id: string, email: string | null, displayName: string } };
+export type AdminReportRowFragment = { id: string, type: ReportType, category: ReportCategory | null, status: ReportStatus, createdAt: string, reported: { id: string, email: string | null, displayName: string }, reporter: { id: string, email: string | null, displayName: string } };
 
 export type AdminReportsQueryVariables = Exact<{
   status?: ReportStatus | null | undefined;
@@ -227,14 +241,14 @@ export type AdminReportsQueryVariables = Exact<{
 }>;
 
 
-export type AdminReportsQuery = { adminReports: { total: number, items: Array<{ id: string, category: ReportCategory | null, status: ReportStatus, createdAt: string, reported: { id: string, email: string | null, displayName: string }, reporter: { id: string, email: string | null, displayName: string } }> } };
+export type AdminReportsQuery = { adminReports: { total: number, items: Array<{ id: string, type: ReportType, category: ReportCategory | null, status: ReportStatus, createdAt: string, reported: { id: string, email: string | null, displayName: string }, reporter: { id: string, email: string | null, displayName: string } }> } };
 
 export type AdminReportQueryVariables = Exact<{
   id: string | number;
 }>;
 
 
-export type AdminReportQuery = { adminReport: { body: string | null, conversationMessageCount: number, adminNote: string | null, reporterMessage: string | null, resolvedAt: string | null, id: string, category: ReportCategory | null, status: ReportStatus, createdAt: string, resolvedBy: { id: string, email: string | null } | null, reported: { id: string, status: AccountStatus, suspensionCount: number, email: string | null, displayName: string, reportsAgainst: Array<{ id: string, category: ReportCategory | null, status: ReportStatus, reporter: { id: string, displayName: string } }> }, reporter: { id: string, email: string | null, displayName: string } } };
+export type AdminReportQuery = { adminReport: { body: string | null, conversationMessageCount: number, adminNote: string | null, reporterMessage: string | null, resolvedAt: string | null, id: string, type: ReportType, category: ReportCategory | null, status: ReportStatus, createdAt: string, resolvedBy: { id: string, email: string | null } | null, attendanceCheck: { id: string, invitation: { id: string, slotStart: string, slotEnd: string, club: { id: string, name: string } } } | null, reporter: { id: string, areNoShowDisputesBlocked: boolean, recentNoShowDisputes: number, email: string | null, displayName: string, attendance: { attended: number, rated: number }, noShowDisputes: Array<{ id: string, status: ReportStatus }> }, reported: { id: string, status: AccountStatus, suspensionCount: number, email: string | null, displayName: string, reportsAgainst: Array<{ id: string, category: ReportCategory | null, status: ReportStatus, reporter: { id: string, displayName: string } }> } } };
 
 export type ReportConversationQueryVariables = Exact<{
   id: string | number;
@@ -253,7 +267,7 @@ export type AdminPlayersQueryVariables = Exact<{
 }>;
 
 
-export type AdminPlayersQuery = { adminPlayers: { total: number, items: Array<{ id: string, email: string | null, displayName: string, role: Role, status: AccountStatus, createdAt: string }> } };
+export type AdminPlayersQuery = { adminPlayers: { total: number, items: Array<{ id: string, email: string | null, displayName: string, role: Role, status: AccountStatus, createdAt: string, areNoShowDisputesBlocked: boolean }> } };
 
 export type AdminClubsQueryVariables = Exact<{
   search?: string | null | undefined;
@@ -348,6 +362,20 @@ export type SetClubActiveMutationVariables = Exact<{
 
 
 export type SetClubActiveMutation = { setClubActive: { id: string, active: boolean } };
+
+export type BlockNoShowDisputesMutationVariables = Exact<{
+  playerId: string | number;
+}>;
+
+
+export type BlockNoShowDisputesMutation = { blockNoShowDisputes: { id: string, areNoShowDisputesBlocked: boolean } };
+
+export type UnblockNoShowDisputesMutationVariables = Exact<{
+  playerId: string | number;
+}>;
+
+
+export type UnblockNoShowDisputesMutation = { unblockNoShowDisputes: { id: string, areNoShowDisputesBlocked: boolean } };
 
 export type AvailabilityFieldsFragment = { clubs: Array<{ id: string, name: string, city: string, address: string | null }>, recurringWindows: Array<{ id: string, weekday: number, start: string, end: string }>, oneOffWindows: Array<{ id: string, date: string, start: string, end: string }> };
 
@@ -540,6 +568,27 @@ export type RateInviterMutationVariables = Exact<{
 
 export type RateInviterMutation = { rateInviter: { id: string, status: AttendanceCheckStatus } };
 
+export type AbsencesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AbsencesQuery = { absences: Array<{ id: string, disputeUntil: string, dispute: NoShowDisputeAvailability, nextDisputeAt: string | null, invitation: { id: string, status: InvitationStatus, reason: InvitationReason | null, cancellationMessage: string | null, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string, level: PlayerLevel | null }, invitee: { id: string, displayName: string, level: PlayerLevel | null }, myRating: { id: string, kind: AttendanceCheckKind, status: AttendanceCheckStatus } | null } }> };
+
+export type DisputeNoShowMutationVariables = Exact<{
+  id: string | number;
+  body: string;
+  includeConversation: boolean;
+}>;
+
+
+export type DisputeNoShowMutation = { disputeNoShow: boolean };
+
+export type CloseAbsenceMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type CloseAbsenceMutation = { closeAbsence: boolean };
+
 export type BlockPlayerMutationVariables = Exact<{
   playerId: string | number;
 }>;
@@ -609,11 +658,13 @@ export const AdminPlayerRowFragmentDoc = new TypedDocumentString(`
   role
   status
   createdAt
+  areNoShowDisputesBlocked
 }
     `, {"fragmentName":"AdminPlayerRow"}) as unknown as TypedDocumentString<AdminPlayerRowFragment, unknown>;
 export const AdminReportRowFragmentDoc = new TypedDocumentString(`
     fragment AdminReportRow on Report {
   id
+  type
   category
   status
   createdAt
@@ -742,6 +793,7 @@ export const AdminReportsDocument = new TypedDocumentString(`
 }
     fragment AdminReportRow on Report {
   id
+  type
   category
   status
   createdAt
@@ -769,6 +821,31 @@ export const AdminReportDocument = new TypedDocumentString(`
       id
       email
     }
+    attendanceCheck {
+      id
+      invitation {
+        id
+        slotStart
+        slotEnd
+        club {
+          id
+          name
+        }
+      }
+    }
+    reporter {
+      id
+      areNoShowDisputesBlocked
+      recentNoShowDisputes
+      attendance {
+        attended
+        rated
+      }
+      noShowDisputes {
+        id
+        status
+      }
+    }
     reported {
       id
       status
@@ -787,6 +864,7 @@ export const AdminReportDocument = new TypedDocumentString(`
 }
     fragment AdminReportRow on Report {
   id
+  type
   category
   status
   createdAt
@@ -836,6 +914,7 @@ export const AdminPlayersDocument = new TypedDocumentString(`
   role
   status
   createdAt
+  areNoShowDisputesBlocked
 }`) as unknown as TypedDocumentString<AdminPlayersQuery, AdminPlayersQueryVariables>;
 export const AdminClubsDocument = new TypedDocumentString(`
     query AdminClubs($search: String, $page: Int, $pageSize: Int, $sortBy: ClubSortField, $sortDirection: SortDirection) {
@@ -979,6 +1058,22 @@ export const SetClubActiveDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<SetClubActiveMutation, SetClubActiveMutationVariables>;
+export const BlockNoShowDisputesDocument = new TypedDocumentString(`
+    mutation BlockNoShowDisputes($playerId: ID!) {
+  blockNoShowDisputes(playerId: $playerId) {
+    id
+    areNoShowDisputesBlocked
+  }
+}
+    `) as unknown as TypedDocumentString<BlockNoShowDisputesMutation, BlockNoShowDisputesMutationVariables>;
+export const UnblockNoShowDisputesDocument = new TypedDocumentString(`
+    mutation UnblockNoShowDisputes($playerId: ID!) {
+  unblockNoShowDisputes(playerId: $playerId) {
+    id
+    areNoShowDisputesBlocked
+  }
+}
+    `) as unknown as TypedDocumentString<UnblockNoShowDisputesMutation, UnblockNoShowDisputesMutationVariables>;
 export const MyAvailabilityDocument = new TypedDocumentString(`
     query MyAvailability {
   me {
@@ -1475,6 +1570,60 @@ export const RateInviterDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<RateInviterMutation, RateInviterMutationVariables>;
+export const AbsencesDocument = new TypedDocumentString(`
+    query Absences {
+  absences {
+    id
+    disputeUntil
+    dispute
+    nextDisputeAt
+    invitation {
+      ...InvitationCard
+    }
+  }
+}
+    fragment InvitationCard on Invitation {
+  id
+  status
+  reason
+  cancellationMessage
+  slotStart
+  slotEnd
+  isNew
+  club {
+    id
+    name
+  }
+  inviter {
+    id
+    displayName
+    level
+  }
+  invitee {
+    id
+    displayName
+    level
+  }
+  myRating {
+    id
+    kind
+    status
+  }
+}`) as unknown as TypedDocumentString<AbsencesQuery, AbsencesQueryVariables>;
+export const DisputeNoShowDocument = new TypedDocumentString(`
+    mutation DisputeNoShow($id: ID!, $body: String!, $includeConversation: Boolean!) {
+  disputeNoShow(
+    attendanceCheckId: $id
+    body: $body
+    includeConversation: $includeConversation
+  )
+}
+    `) as unknown as TypedDocumentString<DisputeNoShowMutation, DisputeNoShowMutationVariables>;
+export const CloseAbsenceDocument = new TypedDocumentString(`
+    mutation CloseAbsence($id: ID!) {
+  closeAbsence(attendanceCheckId: $id)
+}
+    `) as unknown as TypedDocumentString<CloseAbsenceMutation, CloseAbsenceMutationVariables>;
 export const BlockPlayerDocument = new TypedDocumentString(`
     mutation BlockPlayer($playerId: ID!) {
   block(playerId: $playerId) {

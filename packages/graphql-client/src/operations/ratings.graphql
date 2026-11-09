@@ -40,3 +40,23 @@ mutation RateInviter($id: ID!, $levelAssessment: LevelAssessment!) {
     status
   }
 }
+
+query Absences {
+  absences {
+    id
+    disputeUntil
+    dispute
+    nextDisputeAt
+    invitation {
+      ...InvitationCard
+    }
+  }
+}
+
+mutation DisputeNoShow($id: ID!, $body: String!, $includeConversation: Boolean!) {
+  disputeNoShow(attendanceCheckId: $id, body: $body, includeConversation: $includeConversation)
+}
+
+mutation CloseAbsence($id: ID!) {
+  closeAbsence(attendanceCheckId: $id)
+}

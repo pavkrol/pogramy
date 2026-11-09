@@ -25,6 +25,7 @@ const config: CodegenConfig = {
           Message: "../../generated/prisma/client.js#Message",
           Conversation: "../../conversations/service.js#ConversationView",
           AttendanceCheck: "../../generated/prisma/client.js#AttendanceCheck",
+          Absence: "../../ratings/disputes.js#AbsenceView",
           FriendRequest: "../../generated/prisma/client.js#FriendRequest",
           Referral: "../../generated/prisma/client.js#Referral",
           ClubSuggestion: "../../generated/prisma/client.js#ClubSuggestion",

@@ -1,6 +1,7 @@
 import type { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
 import type { Player as PlayerModel, Club as ClubModel, RecurringWindow as RecurringWindowModel, OneOffWindow as OneOffWindowModel, Invitation as InvitationModel, Message as MessageModel, AttendanceCheck as AttendanceCheckModel, FriendRequest as FriendRequestModel, Referral as ReferralModel, ClubSuggestion as ClubSuggestionModel, Report as ReportModel, AdminAction as AdminActionModel } from '../../generated/prisma/client.js';
 import type { ConversationView as ConversationViewModel } from '../../conversations/service.js';
+import type { AbsenceView as AbsenceViewModel } from '../../ratings/disputes.js';
 import type { ReportMessageView as ReportMessageViewModel } from '../../admin/reports.js';
 import type { AdminView as AdminViewModel } from '../../admin/players.js';
 import type { GraphQLContext } from '../context.js';
@@ -18,6 +19,22 @@ export type Scalars = {
   Date: { input: string; output: string; }
   DateTime: { input: Date; output: Date; }
   LocalTime: { input: number; output: number; }
+};
+
+/**
+ * A no-show marked on the viewer, newer than 7 days and not closed (GAME-13, D-032, D-092). The
+ * viewer learns only that they were marked absent, never the rest of the rating (D-031).
+ */
+export type Absence = {
+  __typename?: 'Absence';
+  dispute: NoShowDisputeAvailability;
+  /** The last moment a dispute can be sent. */
+  disputeUntil: Scalars['DateTime']['output'];
+  /** The rating's id. */
+  id: Scalars['ID']['output'];
+  invitation: Invitation;
+  /** With LIMIT_REACHED: when the next dispute can be sent. */
+  nextDisputeAt?: Maybe<Scalars['DateTime']['output']>;
 };
 
 /** Admin view of an account's state (D-087). */
@@ -68,6 +85,8 @@ export type AdminActionType =
   | 'CLUB_HIDDEN'
   | 'CLUB_SHOWN'
   | 'CLUB_UPDATED'
+  | 'NO_SHOW_DISPUTES_BLOCKED'
+  | 'NO_SHOW_DISPUTES_UNBLOCKED'
   | 'PLAYER_RESTORED'
   | 'PLAYER_SUSPENDED'
   | 'REPORT_CONFIRMED'
@@ -99,12 +118,19 @@ export type AdminClubPage = {
 /** Admin view of an account (D-087). */
 export type AdminPlayer = {
   __typename?: 'AdminPlayer';
+  /** An admin turned off this player's no-show disputes (D-092). */
+  areNoShowDisputesBlocked: Scalars['Boolean']['output'];
+  attendance: AttendanceSummary;
   clubs: Array<Club>;
   createdAt: Scalars['DateTime']['output'];
   displayName: Scalars['String']['output'];
   /** Null once the account is deleted. */
   email?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
+  /** Every no-show dispute this player sent, newest first. */
+  noShowDisputes: Array<Report>;
+  /** No-show disputes this player sent in the last 30 days. */
+  recentNoShowDisputes: Scalars['Int']['output'];
   /** Reports against this player, newest first. */
   reportsAgainst: Array<Report>;
   role: Role;
@@ -511,14 +537,21 @@ export type Mutation = {
   acceptReferralAsFriend: FriendRequest;
   /** SEC-01. Removes the relationships and cancels pending and accepted invitations between the two, in one transaction (D-020, D-037, D-086). */
   block: Player;
+  /** ADM-04. Turns the player's no-show disputes off or back on (D-092). */
+  blockNoShowDisputes: AdminPlayer;
   cancelFriendRequest: FriendRequest;
   /** GAME-06. Pending: the inviter; accepted: either party, before the slot starts. Optional message for the other party (D-079). */
   cancelInvitation: Invitation;
+  /** GAME-13. Hides the absence from Start; it can no longer be disputed (D-092). */
+  closeAbsence: Scalars['Boolean']['output'];
   /** Profile basics and at least one club (PRO-01, D-024). */
   completeOnboarding: Me;
   /** GAME-07. Cancels the inviter's pending invitations for the same club and identical slot as the given accepted invitation (D-040). Returns the cancelled invitations. */
   completeTeam: Array<Invitation>;
-  /** ADM-03. Open reports only; the reported player is not told (D-087). */
+  /**
+   * ADM-03. Open reports only; the reported player is not told (D-087). On a NO_SHOW_DISPUTE it voids
+   * the no-show and brings back the invitee's submitted level rating (D-031, D-092).
+   */
   confirmReport: Report;
   /** ADM-01. */
   createClub: AdminClub;
@@ -534,7 +567,10 @@ export type Mutation = {
   deletePlayer: Scalars['Boolean']['output'];
   /** AVL-03. Deletes a group of recurring windows. */
   deleteRecurringWindows: Availability;
-  /** GAME-13. Creates a NO_SHOW_DISPUTE report (D-032). */
+  /**
+   * GAME-13. Creates a NO_SHOW_DISPUTE report from the absent invitee against the inviter, with a copy
+   * of the pair's conversation when chosen, and closes the absence (D-032, D-092).
+   */
   disputeNoShow: Scalars['Boolean']['output'];
   /** REL-04. */
   follow: Player;
@@ -552,6 +588,7 @@ export type Mutation = {
   rateInviter: AttendanceCheck;
   /** ACC-07. */
   registerPushDevice: Scalars['Boolean']['output'];
+  /** ADM-03. On a NO_SHOW_DISPUTE `rejectReport` keeps the rating. */
   rejectReport: Report;
   /** REL-03. */
   removeFriend: Scalars['Boolean']['output'];
@@ -594,6 +631,7 @@ export type Mutation = {
   suspendPlayer: AdminPlayer;
   /** SEC-01. Removes only the block; relationships and invitations stay as they are (D-086). */
   unblock: Player;
+  unblockNoShowDisputes: AdminPlayer;
   unfollow: Player;
   unregisterPushDevice: Scalars['Boolean']['output'];
   updateClub: AdminClub;
@@ -617,6 +655,11 @@ export type MutationBlockArgs = {
 };
 
 
+export type MutationBlockNoShowDisputesArgs = {
+  playerId: Scalars['ID']['input'];
+};
+
+
 export type MutationCancelFriendRequestArgs = {
   id: Scalars['ID']['input'];
 };
@@ -625,6 +668,11 @@ export type MutationCancelFriendRequestArgs = {
 export type MutationCancelInvitationArgs = {
   id: Scalars['ID']['input'];
   message?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type MutationCloseAbsenceArgs = {
+  attendanceCheckId: Scalars['ID']['input'];
 };
 
 
@@ -671,7 +719,8 @@ export type MutationDeleteRecurringWindowsArgs = {
 
 export type MutationDisputeNoShowArgs = {
   attendanceCheckId: Scalars['ID']['input'];
-  body?: InputMaybe<Scalars['String']['input']>;
+  body: Scalars['String']['input'];
+  includeConversation: Scalars['Boolean']['input'];
 };
 
 
@@ -828,6 +877,11 @@ export type MutationUnblockArgs = {
 };
 
 
+export type MutationUnblockNoShowDisputesArgs = {
+  playerId: Scalars['ID']['input'];
+};
+
+
 export type MutationUnfollowArgs = {
   playerId: Scalars['ID']['input'];
 };
@@ -847,6 +901,14 @@ export type MutationUpdateClubArgs = {
 export type MutationUpdateProfileArgs = {
   input: UpdateProfileInput;
 };
+
+/** Whether the viewer can dispute a no-show now (D-092). */
+export type NoShowDisputeAvailability =
+  | 'AVAILABLE'
+  /** An admin turned the player's disputes off. */
+  | 'BLOCKED'
+  /** Five disputes in the last 30 days; see `nextDisputeAt`. */
+  | 'LIMIT_REACHED';
 
 export type NotificationSetting = {
   __typename?: 'NotificationSetting';
@@ -939,6 +1001,8 @@ export type PreferredSide =
 
 export type Query = {
   __typename?: 'Query';
+  /** No-shows marked on the viewer that can still be disputed or closed, the earliest first (GAME-13). */
+  absences: Array<Absence>;
   /** Admin only (ADM-07), newest first. `search` matches the name or email of the admin or the player, or the name or city of the club. */
   adminActions: AdminActionPage;
   /** Admin only (ADM-01). */
@@ -1389,6 +1453,7 @@ export type ResolversUnionTypes<_RefType extends Record<string, unknown>> = {
 
 /** Mapping between all available schema types and the resolvers types */
 export type ResolversTypes = {
+  Absence: ResolverTypeWrapper<AbsenceViewModel>;
   AccountStatus: AccountStatus;
   Admin: ResolverTypeWrapper<AdminViewModel>;
   AdminAction: ResolverTypeWrapper<AdminActionModel>;
@@ -1442,6 +1507,7 @@ export type ResolversTypes = {
   Me: ResolverTypeWrapper<PlayerModel>;
   Message: ResolverTypeWrapper<MessageModel>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
+  NoShowDisputeAvailability: NoShowDisputeAvailability;
   NotificationSetting: ResolverTypeWrapper<NotificationSetting>;
   NotificationType: NotificationType;
   OneOffWindow: ResolverTypeWrapper<OneOffWindowModel>;
@@ -1481,6 +1547,7 @@ export type ResolversTypes = {
 
 /** Mapping between all available schema types and the resolvers parents */
 export type ResolversParentTypes = {
+  Absence: AbsenceViewModel;
   Admin: AdminViewModel;
   AdminAction: AdminActionModel;
   AdminActionPage: Omit<AdminActionPage, 'items'> & { items: Array<ResolversParentTypes['AdminAction']> };
@@ -1545,6 +1612,14 @@ export type ResolversParentTypes = {
   WeeklyTime: WeeklyTime;
 };
 
+export type AbsenceResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Absence'] = ResolversParentTypes['Absence']> = {
+  dispute?: Resolver<ResolversTypes['NoShowDisputeAvailability'], ParentType, ContextType>;
+  disputeUntil?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  invitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType>;
+  nextDisputeAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+};
+
 export type AdminResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Admin'] = ResolversParentTypes['Admin']> = {
   grantedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   grantedBy?: Resolver<Maybe<ResolversTypes['AdminPlayer']>, ParentType, ContextType>;
@@ -1589,11 +1664,15 @@ export type AdminClubPageResolvers<ContextType = GraphQLContext, ParentType exte
 };
 
 export type AdminPlayerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminPlayer'] = ResolversParentTypes['AdminPlayer']> = {
+  areNoShowDisputesBlocked?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  attendance?: Resolver<ResolversTypes['AttendanceSummary'], ParentType, ContextType>;
   clubs?: Resolver<Array<ResolversTypes['Club']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   email?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  noShowDisputes?: Resolver<Array<ResolversTypes['Report']>, ParentType, ContextType>;
+  recentNoShowDisputes?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   reportsAgainst?: Resolver<Array<ResolversTypes['Report']>, ParentType, ContextType>;
   role?: Resolver<ResolversTypes['Role'], ParentType, ContextType>;
   status?: Resolver<ResolversTypes['AccountStatus'], ParentType, ContextType>;
@@ -1787,8 +1866,10 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   acceptInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationAcceptInvitationArgs, 'id'>>;
   acceptReferralAsFriend?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationAcceptReferralAsFriendArgs, 'token'>>;
   block?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationBlockArgs, 'playerId'>>;
+  blockNoShowDisputes?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType, RequireFields<MutationBlockNoShowDisputesArgs, 'playerId'>>;
   cancelFriendRequest?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationCancelFriendRequestArgs, 'id'>>;
   cancelInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationCancelInvitationArgs, 'id'>>;
+  closeAbsence?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationCloseAbsenceArgs, 'attendanceCheckId'>>;
   completeOnboarding?: Resolver<ResolversTypes['Me'], ParentType, ContextType, RequireFields<MutationCompleteOnboardingArgs, 'input'>>;
   completeTeam?: Resolver<Array<ResolversTypes['Invitation']>, ParentType, ContextType, RequireFields<MutationCompleteTeamArgs, 'acceptedInvitationId'>>;
   confirmReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<MutationConfirmReportArgs, 'id' | 'input'>>;
@@ -1799,7 +1880,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   deleteOneOffWindow?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationDeleteOneOffWindowArgs, 'id'>>;
   deletePlayer?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeletePlayerArgs, 'id'>>;
   deleteRecurringWindows?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationDeleteRecurringWindowsArgs, 'ids'>>;
-  disputeNoShow?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDisputeNoShowArgs, 'attendanceCheckId'>>;
+  disputeNoShow?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDisputeNoShowArgs, 'attendanceCheckId' | 'body' | 'includeConversation'>>;
   follow?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationFollowArgs, 'playerId'>>;
   grantAdmin?: Resolver<ResolversTypes['Admin'], ParentType, ContextType, RequireFields<MutationGrantAdminArgs, 'playerId'>>;
   markConversationRead?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationMarkConversationReadArgs, 'playerId'>>;
@@ -1829,6 +1910,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   suggestClub?: Resolver<ResolversTypes['ClubSuggestion'], ParentType, ContextType, RequireFields<MutationSuggestClubArgs, 'input'>>;
   suspendPlayer?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType, RequireFields<MutationSuspendPlayerArgs, 'id' | 'input'>>;
   unblock?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationUnblockArgs, 'playerId'>>;
+  unblockNoShowDisputes?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType, RequireFields<MutationUnblockNoShowDisputesArgs, 'playerId'>>;
   unfollow?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationUnfollowArgs, 'playerId'>>;
   unregisterPushDevice?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnregisterPushDeviceArgs, 'expoPushToken'>>;
   updateClub?: Resolver<ResolversTypes['AdminClub'], ParentType, ContextType, RequireFields<MutationUpdateClubArgs, 'id' | 'input'>>;
@@ -1870,6 +1952,7 @@ export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends Res
 };
 
 export type QueryResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
+  absences?: Resolver<Array<ResolversTypes['Absence']>, ParentType, ContextType>;
   adminActions?: Resolver<ResolversTypes['AdminActionPage'], ParentType, ContextType, RequireFields<QueryAdminActionsArgs, 'page' | 'pageSize' | 'sortDirection'>>;
   adminClubs?: Resolver<ResolversTypes['AdminClubPage'], ParentType, ContextType, RequireFields<QueryAdminClubsArgs, 'page' | 'pageSize' | 'sortBy' | 'sortDirection'>>;
   adminPlayers?: Resolver<ResolversTypes['AdminPlayerPage'], ParentType, ContextType, RequireFields<QueryAdminPlayersArgs, 'page' | 'pageSize' | 'sortBy' | 'sortDirection'>>;
@@ -1958,6 +2041,7 @@ export type WeeklyTimeResolvers<ContextType = GraphQLContext, ParentType extends
 };
 
 export type Resolvers<ContextType = GraphQLContext> = {
+  Absence?: AbsenceResolvers<ContextType>;
   Admin?: AdminResolvers<ContextType>;
   AdminAction?: AdminActionResolvers<ContextType>;
   AdminActionPage?: AdminActionPageResolvers<ContextType>;

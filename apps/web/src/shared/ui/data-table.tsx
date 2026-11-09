@@ -72,7 +72,7 @@ export const DataTable = <TSort extends string>({
   isUpdating = false,
   failure,
 }: DataTableProps<TSort>) => (
-  <div className="flex min-h-0 flex-col overflow-hidden rounded-lg bg-card shadow-card">
+  <div className="flex min-h-0 flex-col overflow-hidden rounded-xs bg-card shadow-card">
     <div className="min-h-0 overflow-auto">
       <table
         aria-label={label}

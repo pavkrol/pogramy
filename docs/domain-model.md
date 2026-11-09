@@ -65,6 +65,7 @@ erDiagram
         datetime suspendedAt "optional, D-020"
         enum suspensionReason "optional, report categories, D-087"
         string suspensionDetails "optional, required for other"
+        datetime noShowDisputesBlockedAt "optional, an admin turned off no-show disputes, D-092"
         datetime deletedAt "optional, anonymised D-019"
         datetime createdAt
     }
@@ -167,12 +168,13 @@ erDiagram
         datetime requestedAt
         datetime remindedAt "optional"
         datetime submittedAt "optional"
+        datetime absenceClosedAt "optional, the absent invitee closed the notice or disputed, D-092"
     }
     Report {
         uuid id PK
         enum type "abuse | noShowDispute"
         enum category "harassment | spam | fakeAccount | other, abuse only, D-086"
-        string body "optional, at most 500 characters, required for other"
+        string body "optional, at most 500 characters, required for other and for noShowDispute"
         enum status "open | confirmed | rejected, D-087"
         string adminNote "required when closed, D-087"
         string reporterMessage "optional, for the reporter's notification"

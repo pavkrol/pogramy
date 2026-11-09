@@ -35,3 +35,25 @@ export const rateInviterSchema = z.object({
 });
 
 export type RateInviterInput = z.infer<typeof rateInviterSchema>;
+
+// D-092: a dispute within a week of the rating; at most five in 30 days.
+export const NO_SHOW_DISPUTE_DAYS = 7;
+export const MAX_NO_SHOW_DISPUTES = 5;
+export const NO_SHOW_DISPUTE_WINDOW_DAYS = 30;
+export const MAX_NO_SHOW_DISPUTE_LENGTH = 500;
+
+// GAME-13, D-092: the description is required; a copy of the pair's conversation only when chosen.
+export const disputeNoShowSchema = z.object({
+  attendanceCheckId: z.uuid(),
+  body: z
+    .string()
+    .trim()
+    .min(1, "Opisz, co się stało")
+    .max(
+      MAX_NO_SHOW_DISPUTE_LENGTH,
+      `Opis może mieć najwyżej ${MAX_NO_SHOW_DISPUTE_LENGTH} znaków`,
+    ),
+  includeConversation: z.boolean(),
+});
+
+export type DisputeNoShowInput = z.infer<typeof disputeNoShowSchema>;

@@ -7,6 +7,7 @@ const none = {
   sent: 0,
   unreadConversations: 0,
   pendingRatings: 0,
+  absences: [],
   changes: [],
   hasAvailability: true,
 };
@@ -22,6 +23,7 @@ describe("startTiles (D-085)", () => {
       sent: 1,
       unreadConversations: 3,
       pendingRatings: 0,
+      absences: [],
       changes: [{ status: "ACCEPTED", slotStart: "2026-11-03T18:00:00.000Z" }],
       hasAvailability: false,
     });
@@ -52,6 +54,18 @@ describe("startTiles (D-085)", () => {
     ]);
     expect(startTiles({ ...none, pendingRatings: 1 })[0]?.lines).toEqual(["1 gra czeka na ocenę"]);
     expect(startTiles({ ...none, pendingRatings: 5 })[0]?.lines).toEqual(["5 gier czeka na ocenę"]);
+  });
+
+  it("puts a no-show to review first (D-092)", () => {
+    const absence = { name: "Kuba", slotStart: "2026-11-04T18:00:00.000Z" };
+    expect(startTiles({ ...none, received: 1, absences: [absence] })[0]).toEqual({
+      kind: "absence",
+      tone: "warning",
+      lines: ["Kuba · śr 4.11, 19:00"],
+    });
+    expect(startTiles({ ...none, absences: [absence, absence] })[0]?.lines).toEqual([
+      "2 nieobecności do sprawdzenia",
+    ]);
   });
 
   it("counts several changes and points at the first one's day", () => {

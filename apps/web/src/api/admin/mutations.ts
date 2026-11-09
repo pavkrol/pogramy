@@ -1,4 +1,5 @@
 import {
+  BlockNoShowDisputesDocument,
   type ClubInput,
   ConfirmReportDocument,
   CreateClubDocument,
@@ -10,6 +11,7 @@ import {
   SetClubActiveDocument,
   SuspendPlayerDocument,
   type SuspendPlayerInput,
+  UnblockNoShowDisputesDocument,
   UpdateClubDocument,
 } from "@pogramy/graphql-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -77,4 +79,12 @@ export const useSetClubActive = () =>
   useAdminMutation(
     async ({ id, active }: { id: string; active: boolean }) =>
       (await graphqlRequest(SetClubActiveDocument, { id, active })).setClubActive,
+  );
+
+// ADM-04, D-092
+export const useSetNoShowDisputesBlocked = () =>
+  useAdminMutation(async ({ playerId, isBlocked }: { playerId: string; isBlocked: boolean }) =>
+    isBlocked
+      ? (await graphqlRequest(BlockNoShowDisputesDocument, { playerId })).blockNoShowDisputes
+      : (await graphqlRequest(UnblockNoShowDisputesDocument, { playerId })).unblockNoShowDisputes,
   );

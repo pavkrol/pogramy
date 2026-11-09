@@ -6,6 +6,7 @@ const WAITING = { one: "czeka", few: "czekają", many: "czeka" };
 const CHANGES = { one: "zmiana", few: "zmiany", many: "zmian" };
 const UNREAD = { one: "nieprzeczytana", few: "nieprzeczytane", many: "nieprzeczytanych" };
 const GAMES = { one: "gra", few: "gry", many: "gier" };
+const ABSENCES = { one: "nieobecność", few: "nieobecności", many: "nieobecności" };
 
 export interface GameChange {
   status: string;
@@ -18,6 +19,8 @@ interface StartTileInput {
   sent: number;
   unreadConversations: number;
   pendingRatings: number;
+  // The no-shows to review, the earliest first (D-092).
+  absences: { name: string; slotStart: string }[];
   // Ordered by slot; D-079.
   changes: GameChange[];
   hasAvailability: boolean;
@@ -27,6 +30,7 @@ export type StartTile =
   | { kind: "invitations"; tone: "brand" | "warning"; lines: string[]; tab: "received" | "sent" }
   | { kind: "changes"; tone: "warning"; lines: string[]; day: string }
   | { kind: "ratings"; tone: "warning"; lines: string[] }
+  | { kind: "absence"; tone: "warning"; lines: string[] }
   | { kind: "availability"; tone: "warning"; lines: string[] }
   | { kind: "messages"; tone: "brand"; lines: string[] };
 
@@ -58,10 +62,25 @@ export const startTiles = ({
   sent,
   unreadConversations,
   pendingRatings,
+  absences,
   changes,
   hasAvailability,
 }: StartTileInput): StartTile[] => {
   const tiles: StartTile[] = [];
+  // GAME-13, D-092: first, since a dispute can be sent only for a week.
+  const [firstAbsence] = absences;
+  if (firstAbsence) {
+    const start = toWarsawTime(firstAbsence.slotStart);
+    tiles.push({
+      kind: "absence",
+      tone: "warning",
+      lines: [
+        absences.length === 1
+          ? `${firstAbsence.name} · ${formatShortDay(start.date).toLowerCase()}, ${formatTime(start.minute)}`
+          : `${absences.length} ${pluralForm(absences.length, ABSENCES)} do sprawdzenia`,
+      ],
+    });
+  }
   const invitations = invitationLines(received, sent);
   if (received > 0) {
     tiles.push({ kind: "invitations", tone: "warning", lines: invitations, tab: "received" });

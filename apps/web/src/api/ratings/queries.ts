@@ -1,4 +1,6 @@
 import {
+  AbsencesDocument,
+  type AbsencesQuery,
   type LevelAssessment,
   PendingRatingsDocument,
   type PendingRatingsQuery,
@@ -15,5 +17,14 @@ export type PendingRating = PendingRatingsQuery["pendingRatings"][number];
 export const pendingRatingsQuery = queryOptions({
   queryKey: ["ratings", "pending"],
   queryFn: async () => (await graphqlRequest(PendingRatingsDocument)).pendingRatings,
+  staleTime: 30_000,
+});
+
+export type Absence = AbsencesQuery["absences"][number];
+
+// GAME-13, D-092
+export const absencesQuery = queryOptions({
+  queryKey: ["ratings", "absences"],
+  queryFn: async () => (await graphqlRequest(AbsencesDocument)).absences,
   staleTime: 30_000,
 });

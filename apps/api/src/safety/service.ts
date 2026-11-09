@@ -79,10 +79,11 @@ export const unblockPlayer = async (db: Db, viewerId: string, playerId: string) 
   return player;
 };
 
-const conversationSnapshot = async (db: Db, viewerId: string, playerId: string) => {
+// D-048: the pair's messages at report time; null when the two never wrote.
+export const conversationSnapshot = async (db: Db, viewerId: string, playerId: string) => {
   const conversation = await findConversation(db, viewerId, playerId);
   if (!conversation) {
-    throw new DomainError("NOT_FOUND");
+    return null;
   }
   const messages = await db.message.findMany({
     where: { conversationId: conversation.id },
@@ -112,6 +113,9 @@ export const reportPlayer = async (db: Db, viewerId: string, input: ReportPlayer
   const copy = input.fromConversation
     ? await conversationSnapshot(db, viewerId, input.playerId)
     : null;
+  if (input.fromConversation && !copy) {
+    throw new DomainError("NOT_FOUND");
+  }
   await db.report.create({
     data: {
       reporterId: viewerId,

@@ -103,7 +103,7 @@ stateDiagram-v2
 | `cancelled`              | `submitted` | The admin voids the no-show rating                 | Only a previously submitted rating | Counts towards the aggregate again. An unsubmitted rating does not come back as a new request |
 | `submitted`              | `voided`    | The admin accepts "That's a mistake"               | The rating with the no-show only   | Does not count; the invitee → inviter rating returns to `submitted`                           |
 
-Marking a player as absent sends a push with the "That's a mistake" action (D-032).
+Marking a player as absent shows them the „Nieobecność na meczu” tile on Start, where they can dispute it within 7 days; „Unieważnij ocenę” in the admin panel moves the rating to `voided` (D-032, D-092). A push comes with notifications.
 
 ## Open
 
