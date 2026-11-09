@@ -74,7 +74,7 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
           <section
             aria-label={player.displayName}
-            className="flex flex-col gap-5 lg:w-80 lg:shrink-0 lg:rounded-xl lg:bg-card lg:p-6 lg:shadow-card"
+            className="flex flex-col gap-5 lg:w-112 lg:shrink-0 lg:rounded-xl lg:bg-card lg:p-6 lg:shadow-card"
           >
             <div className="flex flex-col items-center gap-1.5 text-center">
               <Avatar className="size-22" />
@@ -86,7 +86,7 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
               ) : (
                 <>
                   <span className="text-body text-muted-foreground">{playerMeta(player)}</span>
-                  <PlayerStats player={player} size="md" className="mt-1.5 justify-center" />
+                  <PlayerStats player={player} size="md" isStacked className="mt-2.5 w-full" />
                 </>
               )}
             </div>

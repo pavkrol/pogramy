@@ -5,10 +5,14 @@ export interface RingSegment {
 
 interface StatRingProps {
   segments: RingSegment[];
-  size: "sm" | "md";
+  size: "sm" | "md" | "lg";
 }
 
-const SIZES = { sm: { box: 22, stroke: 5 }, md: { box: 36, stroke: 7 } };
+const SIZES = {
+  sm: { box: 22, stroke: 5 },
+  md: { box: 36, stroke: 7 },
+  lg: { box: 40, stroke: 7 },
+};
 const GAP = 1.5;
 
 // Design system StatRing (D-091): the share of each answer; the numbers stay in words next to it.

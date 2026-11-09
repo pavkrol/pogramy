@@ -33,20 +33,26 @@ interface StatProps {
   value: string;
   segments: RingSegment[];
   size: "sm" | "md";
+  isStacked: boolean;
   children: ReactNode;
 }
 
-const Stat = ({ label, value, segments, size, children }: StatProps) => (
+const Stat = ({ label, value, segments, size, isStacked, children }: StatProps) => (
   <InfoPopover
     variant="card"
     trigger={
       <button
         type="button"
         aria-label={`${label}: ${value}`}
-        className="relative flex min-h-11 items-center gap-2 rounded-md text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn(
+          "relative flex min-h-11 min-w-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          isStacked
+            ? "flex-1 basis-0 flex-col items-center gap-1.5 px-2 py-1 text-center"
+            : "items-center gap-2 text-left",
+        )}
       >
-        <StatRing segments={segments} size={size} />
-        <span className="flex flex-col leading-tight">
+        <StatRing segments={segments} size={isStacked ? "lg" : size} />
+        <span className={cn("flex min-w-0 flex-col leading-tight", isStacked && "gap-0.5")}>
           <span
             className={cn(
               "text-muted-foreground",
@@ -75,11 +81,13 @@ const Stat = ({ label, value, segments, size, children }: StatProps) => (
 interface PlayerStatsProps {
   player: Stats;
   size: "sm" | "md";
+  // The profile: each ring above its label, centred in its half, with a line between (D-091).
+  isStacked?: boolean;
   className?: string;
 }
 
 // D-031, D-091: aggregates only; each measure needs four ratings, otherwise „Nowy gracz”.
-export const PlayerStats = ({ player, size, className }: PlayerStatsProps) => {
+export const PlayerStats = ({ player, size, isStacked = false, className }: PlayerStatsProps) => {
   const { attendance, levelAssessment: level } = player;
   const isAttendanceShown = hasEnoughRatings(attendance.rated);
   const isLevelShown = hasEnoughRatings(level.rated);
@@ -91,14 +99,28 @@ export const PlayerStats = ({ player, size, className }: PlayerStatsProps) => {
     );
   }
   const absent = attendance.rated - attendance.attended;
+  const newPlayer = (
+    <span
+      className={cn("flex min-h-11 items-center", isStacked && "flex-1 basis-0 justify-center")}
+    >
+      <Badge tone="neutral">Nowy gracz</Badge>
+    </span>
+  );
   const declared = player.level ? ` ${LEVEL_CODES[player.level]}` : "";
   return (
-    <div className={cn("flex flex-wrap gap-x-5 gap-y-1", className)}>
+    // Two equal columns, so the rings stay in place whatever the values (D-091).
+    <div
+      className={cn(
+        isStacked ? "flex items-stretch" : "grid grid-cols-2 gap-x-4 gap-y-1",
+        className,
+      )}
+    >
       {isAttendanceShown ? (
         <Stat
           label="Frekwencja"
           value={`${attendance.attended}/${attendance.rated}`}
           size={size}
+          isStacked={isStacked}
           segments={[
             { value: attendance.attended, className: "stroke-success" },
             { value: absent, className: "stroke-neutral" },
@@ -107,15 +129,15 @@ export const PlayerStats = ({ player, size, className }: PlayerStatsProps) => {
           <p>Obecność na umówionych meczach według zapraszających.</p>
         </Stat>
       ) : (
-        <span className="flex min-h-11 items-center">
-          <Badge tone="neutral">Nowy gracz</Badge>
-        </span>
+        newPlayer
       )}
+      {isStacked && <span aria-hidden className="my-1 w-px bg-border" />}
       {isLevelShown ? (
         <Stat
           label="Poziom"
           value={LEVEL_ASSESSMENT_LABELS[prevailingLevel(level)]}
           size={size}
+          isStacked={isStacked}
           segments={[
             { value: level.correct, className: TONES.CORRECT.ring },
             { value: level.shouldBeHigher, className: TONES.SHOULD_BE_HIGHER.ring },
@@ -140,9 +162,7 @@ export const PlayerStats = ({ player, size, className }: PlayerStatsProps) => {
           />
         </Stat>
       ) : (
-        <span className="flex min-h-11 items-center">
-          <Badge tone="neutral">Nowy gracz</Badge>
-        </span>
+        newPlayer
       )}
     </div>
   );

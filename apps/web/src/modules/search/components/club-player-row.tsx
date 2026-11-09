@@ -26,7 +26,7 @@ export const ClubPlayerRow = ({ entry }: { entry: ClubPlayer }) => (
       )}
     </div>
     <div className="hidden w-50 shrink-0 flex-col justify-center border-l border-border pl-5 lg:flex">
-      <PlayerStats player={entry.player} size="md" className="flex-col items-start gap-1" />
+      <PlayerStats player={entry.player} size="md" className="flex flex-col items-start gap-1" />
     </div>
     <ChevronRight
       aria-hidden
