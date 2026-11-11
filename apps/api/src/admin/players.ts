@@ -4,6 +4,7 @@ import type { Db } from "../db.js";
 import type { Player, Prisma } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
 import type { AccountStatus } from "../graphql/generated/resolvers-types.js";
+import { anonymisePlayer, ensureNameMatches } from "../players/account.js";
 import { logAction, matchesPlayer } from "./log.js";
 import { closeReport } from "./reports.js";
 
@@ -135,6 +136,19 @@ export const suspendPlayer = async (
     return suspended;
   });
 };
+
+// ADM-05, D-093: never an admin; returns the address the confirmation goes to.
+export const deletePlayer = (db: Db, adminId: string, playerId: string, typedName: string) =>
+  db.$transaction(async (tx) => {
+    const player = await findPlayer(tx, playerId);
+    if (player.role === "ADMIN") {
+      throw new DomainError("INVALID_STATE");
+    }
+    ensureNameMatches(player.displayName, typedName);
+    await anonymisePlayer(tx, playerId);
+    await logAction(tx, { adminId, action: "PLAYER_DELETED", targetPlayerId: playerId });
+    return player.email;
+  });
 
 // ADM-04: cancelled invitations stay cancelled.
 export const restorePlayer = (db: Db, adminId: string, playerId: string) =>

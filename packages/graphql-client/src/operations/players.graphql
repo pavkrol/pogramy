@@ -5,7 +5,7 @@ query Player($id: ID!) {
     level
     preferredSide
     playingSince
-    tournamentExperience
+    activities
     relationship
     followedByMe
     canMessage

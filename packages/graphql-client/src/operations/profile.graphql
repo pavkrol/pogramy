@@ -1,0 +1,23 @@
+query MyProfile {
+  me {
+    id
+    profile {
+      id
+      displayName
+      preferredSide
+      level
+      playingSince
+      activities
+    }
+  }
+}
+
+mutation UpdateProfile($input: UpdateProfileInput!) {
+  updateProfile(input: $input) {
+    id
+  }
+}
+
+mutation DeleteAccount($displayName: String!) {
+  deleteAccount(displayName: $displayName)
+}

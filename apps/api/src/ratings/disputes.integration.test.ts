@@ -37,7 +37,13 @@ const onboard = async (email: string, displayName: string, data: Record<string, 
   (
     await t.db.player.update({
       where: { email },
-      data: { onboardedAt: new Date(), displayName, clubs: { create: [{ clubId }] }, ...data },
+      data: {
+        onboardedAt: new Date(),
+        displayName,
+        level: "C1_B3",
+        clubs: { create: [{ clubId }] },
+        ...data,
+      },
     })
   ).id;
 

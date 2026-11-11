@@ -12,6 +12,7 @@ describe("parseSlotSearchParams", () => {
         end: "x",
         levels: ["C1_B3", "Z"],
         sides: ["BOTH", "LEFT"],
+        activities: ["TRAINING", "PADEL"],
         clubIds: [],
         isFriendsOnly: "yes",
       }),
@@ -22,6 +23,7 @@ describe("parseSlotSearchParams", () => {
       clubIds: undefined,
       levels: ["C1_B3"],
       sides: ["LEFT"],
+      activities: ["TRAINING"],
       isFriendsOnly: undefined,
     });
   });

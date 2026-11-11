@@ -281,3 +281,7 @@ mutation UnblockNoShowDisputes($playerId: ID!) {
     areNoShowDisputesBlocked
   }
 }
+
+mutation DeletePlayer($id: ID!, $displayName: String!) {
+  deletePlayer(id: $id, displayName: $displayName)
+}

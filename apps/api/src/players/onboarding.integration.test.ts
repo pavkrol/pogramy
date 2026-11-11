@@ -24,7 +24,7 @@ afterAll(async () => {
 const ME = `{
   me {
     onboardingCompleted
-    profile { displayName preferredSide level playingSince tournamentExperience clubs { name } }
+    profile { displayName preferredSide level playingSince activities clubs { name } }
   }
 }`;
 
@@ -39,7 +39,7 @@ interface MeData {
     preferredSide: string | null;
     level: string | null;
     playingSince: string | null;
-    tournamentExperience: string | null;
+    activities: string[];
     clubs: { name: string }[];
   };
 }
@@ -52,7 +52,7 @@ const validInput = (clubIds: string[]) => ({
   preferredSide: "LEFT",
   level: "C1_B3",
   playingSince: "2023-03-01",
-  tournamentExperience: "A_FEW_TIMES",
+  activities: ["MATCH", "TOURNAMENT"],
   clubIds,
 });
 
@@ -97,7 +97,7 @@ describe("completeOnboarding (PRO-01, D-024)", () => {
         preferredSide: null,
         level: null,
         playingSince: null,
-        tournamentExperience: null,
+        activities: [],
         clubs: [],
       },
     });
@@ -118,7 +118,7 @@ describe("completeOnboarding (PRO-01, D-024)", () => {
         preferredSide: "LEFT",
         level: "C1_B3",
         playingSince: "2023-03-01",
-        tournamentExperience: "A_FEW_TIMES",
+        activities: ["MATCH", "TOURNAMENT"],
         clubs: [{ name: "Baltic Padel Club" }, { name: "Gdynia Padel Club" }],
       },
     });

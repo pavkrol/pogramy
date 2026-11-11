@@ -1,48 +1,10 @@
-import {
-  LEVEL_CODES,
-  type PlayerLevel,
-  type PreferredSide,
-  SIDE_LABELS,
-  TOURNAMENT_LABELS,
-  type TournamentExperience,
-} from "@/shared/lib/player";
-
-export interface Choice<T extends string> {
-  value: T;
-  label: string;
-}
+import { LEVEL_CODES, type PlayerLevel } from "@/shared/lib/player";
 
 export const STEPS = [
-  { title: "O Tobie", description: "Imię, strona kortu, od kiedy grasz" },
+  { title: "O Tobie", description: "Imię, strona kortu, od kiedy grasz, co Cię interesuje" },
   { title: "Twój poziom", description: "Opis, który do Ciebie pasuje" },
   { title: "Twoje kluby", description: "Gdzie zwykle grasz" },
 ] as const;
-
-export const SIDES: Choice<PreferredSide>[] = (["LEFT", "RIGHT", "BOTH"] as const).map((value) => ({
-  value,
-  label: SIDE_LABELS[value],
-}));
-
-export const TOURNAMENT_CHOICES: Choice<TournamentExperience>[] = (
-  ["NEVER", "A_FEW_TIMES", "REGULARLY"] as const
-).map((value) => ({ value, label: TOURNAMENT_LABELS[value] }));
-
-export const MONTHS = [
-  "styczeń",
-  "luty",
-  "marzec",
-  "kwiecień",
-  "maj",
-  "czerwiec",
-  "lipiec",
-  "sierpień",
-  "wrzesień",
-  "październik",
-  "listopad",
-  "grudzień",
-];
-
-export const FIRST_PLAYING_YEAR = 1970;
 
 interface LevelDescription {
   value: PlayerLevel;

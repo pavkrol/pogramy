@@ -58,7 +58,7 @@ erDiagram
         enum preferredSide "left | right | both"
         enum level "D | c3C2 | c1B3 | b2B1 | A, D-065"
         date playingSince "first day of the month, D-065"
-        enum tournamentExperience "never | aFewTimes | regularly, D-065"
+        enum[] activities "match | training | tournament, optional, D-093"
         date availabilityPausedUntil "optional, D-026"
         enum[] disabledNotificationTypes "D-052"
         datetime onboardedAt "optional, D-024"
@@ -165,6 +165,7 @@ erDiagram
         enum status "requested | submitted | expired | cancelled | voided"
         bool attended "optional, inviterRatesInvitee only"
         enum levelAssessment "optional: correct, shouldBeHigher, shouldBeLower"
+        enum ratedLevel "optional, the rated player's level when rated; counts only while it is current, D-093"
         datetime requestedAt
         datetime remindedAt "optional"
         datetime submittedAt "optional"

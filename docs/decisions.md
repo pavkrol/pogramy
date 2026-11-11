@@ -8,6 +8,26 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-094 · Too few ratings: a grey ring with „?” instead of „Nowy gracz”
+
+- **Date:** 2026-11-10
+- **Status:** accepted; changes D-091
+- **Decision:** a measure with fewer than 4 ratings shows a grey ring with „?” and „–” as its value, on the profile and the player cards; both measures always show. The card says „Gracz rozegrał zbyt mało meczów, żeby wyświetlić dane o frekwencji.” („The player has played too few matches to show attendance data.”) or „…o ocenie poziomu.” („…level rating data.”).
+- **Reason:** „Nowy gracz” did not say why the data is missing and could suggest the player has just started playing padel.
+- **Rejected options:** keeping „Nowy gracz”; showing the counts from the first rating.
+
+## D-093 · Activities instead of tournament experience; profile editing and account deletion
+
+- **Date:** 2026-11-10
+- **Status:** accepted; supersedes the tournament experience of D-065; settles ACC-06 and ADM-05 (D-019, D-037)
+- **Decision:**
+  - onboarding and the profile no longer ask about tournaments. Instead, optional and with any number of answers: „Jakiego rodzaju aktywności Cię interesują?” („What kind of activities are you interested in?”) with „Mecze” („Matches”, „Gra towarzyska”, friendly games), „Treningi” („Trainings”, „Wspólne treningi”, training together) and „Turnieje” („Tournaments”, „Ligi i turnieje, punktowane do PZP”, leagues and PZP-ranked tournaments). The profile shows the chosen ones as chips under the level and side; both searches get an „Aktywności” filter (any of the chosen; a player who chose none is left out while the filter is on). „Mecze” is a label of an activity, not a match object (D-016),
+  - „Profil” (first in the „Ty” menu, under the name in the sidebar) edits the onboarding answers without the clubs: name, side, playing since, level (a select with the codes only, the descriptions stay in onboarding) and activities, saved with „Zapisz zmiany”; „Podgląd profilu” opens the profile as others see it. A changed level shows „Po zmianie poziomu oceny innych graczy liczą się od nowa.” („After a level change other players' ratings count anew.”): each level rating remembers the level it was given against, and „Poziom” counts only those for the current level (D-031, D-091),
+  - „Usuń konto” at the bottom of „Profil” opens a sheet listing what happens; the player types their name (the placeholder is the name) to enable it. Deletion is immediate, without a grace period, in one transaction: the row stays as „Usunięte konto” with a random address; profile fields, clubs, windows, relationships (friends, requests, follows, blocks), sessions, sign-in accounts, push devices, sign-in tokens and open invite links are removed or revoked; future pending and accepted invitations are cancelled with `accountClosed` (D-037); message bodies are deleted (D-048). Game history and ratings stay with the other players. A confirmation email goes to the old address; the app shows „Konto usunięte”. The last admin cannot delete their account; another admin's role ends with it,
+  - an admin deletes a player from „Gracze” through the row's „⋯” menu (with the dispute block, D-092), confirmed the same way, never an admin; the player gets an email and the audit log gets `playerDeleted`.
+- **Reason:** activities say what kind of padel a player is looking for, which the tournament question did not; they also make a useful search filter. Typing the name prevents a deletion by a stray tap without a password, which players signing in with a magic link or Google do not have. Ratings against an old level would mislead about the new one.
+- **Rejected options:** keeping the tournament question next to activities; a grace period before deletion (more states for one developer to keep); confirming with a password; a separate screen for the deletion; recomputing old level ratings.
+
 ## D-092 · No-show disputes: in the app, a week, five a month, a block by the admin
 
 - **Date:** 2026-11-07
@@ -23,7 +43,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-091 · Post-game rating: in the app, three level answers, „Frekwencja” and „Poziom”
 
 - **Date:** 2026-11-06
-- **Status:** accepted; settles the open points of D-004 (name) and D-033 (reminder); refines D-031
+- **Status:** accepted; settles the open points of D-004 (name) and D-033 (reminder); refines D-031; „Nowy gracz” replaced by D-094
 - **Decision:**
   - both parties are asked as soon as the slot ends (D-033), for now only in the app: a „Oceń grę” tile on Start with the number of waiting games, which goes through every waiting rating in turn („Ocena 1 z 3”, „Zapisz i dalej”), and „Oceń grę” on the finished game's card on the timeline. The single reminder will be a push only, never an email; a rating not given within 7 days expires,
   - the inviter answers „Czy gracz pojawił się na meczu?” („Did the player show up for the match?”) Tak/Nie; after „Tak” comes „Czy poziom zgadzał się z deklarowanym (C1/B3)?” („Did the level match the declared one?”) with „Prawidłowy”, „Powinien być wyższy”, „Powinien być niższy” („Correct”, „Should be higher”, „Should be lower”). The invitee answers only the level question about the inviter. Nothing is chosen in advance; a rating is saved once, without editing. „Mecz” is used on purpose in this question, since it reads more naturally; the app still has no match object (D-016),
@@ -359,7 +379,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-065 · Declared level, playing since, tournament experience
 
 - **Date:** 2026-10-05
-- **Status:** accepted; supersedes D-039, refines D-004
+- **Status:** accepted; supersedes D-039, refines D-004; tournament experience superseded by D-093
 - **Decision:**
   - a player declares their level on a five-band scale known from americano and mexicano sign-ups: `D`, `C3_C2`, `C1_B3`, `B2_B1`, `A` (lowest to highest). In onboarding each band is a card with a short title and descriptions of what the player does on court and where they play (events, leagues, PZP tournaments); the player picks the card that fits best, and is told to pick the lower one when unsure. The level changes only when the player edits it (PRO-02),
   - „Zgodność poziomu” ("Level match") after a game refers to this declared level,

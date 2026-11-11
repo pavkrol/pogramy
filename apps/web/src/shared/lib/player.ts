@@ -1,8 +1,8 @@
-import type { PLAYER_LEVELS, PREFERRED_SIDES, TOURNAMENT_EXPERIENCES } from "@pogramy/validation";
+import type { ACTIVITIES, PLAYER_LEVELS, PREFERRED_SIDES } from "@pogramy/validation";
 
 export type PlayerLevel = (typeof PLAYER_LEVELS)[number];
 export type PreferredSide = (typeof PREFERRED_SIDES)[number];
-export type TournamentExperience = (typeof TOURNAMENT_EXPERIENCES)[number];
+export type Activity = (typeof ACTIVITIES)[number];
 
 // D-065
 export const LEVEL_CODES: Record<PlayerLevel, string> = {
@@ -18,6 +18,11 @@ export const SIDE_LABELS: Record<PreferredSide, string> = {
   RIGHT: "Prawa",
   BOTH: "Obie",
 };
+
+export const SIDE_CHOICES = (["LEFT", "RIGHT", "BOTH"] as const).map((value) => ({
+  value,
+  label: SIDE_LABELS[value],
+}));
 
 export const SIDE_TEXT: Record<PreferredSide, string> = {
   LEFT: "lewa strona",
@@ -37,9 +42,15 @@ export const playerMeta = (player: {
     .filter(Boolean)
     .join(" · ");
 
-// D-065
-export const TOURNAMENT_LABELS: Record<TournamentExperience, string> = {
-  NEVER: "Nie",
-  A_FEW_TIMES: "Czasem",
-  REGULARLY: "Regularnie",
+// D-093, in this order everywhere.
+export const ACTIVITY_LABELS: Record<Activity, string> = {
+  MATCH: "Mecze",
+  TRAINING: "Treningi",
+  TOURNAMENT: "Turnieje",
+};
+
+export const ACTIVITY_DESCRIPTIONS: Record<Activity, string> = {
+  MATCH: "Gra towarzyska",
+  TRAINING: "Wspólne treningi",
+  TOURNAMENT: "Ligi i turnieje, punktowane do PZP",
 };

@@ -7,7 +7,7 @@ interface StatusScreenProps {
   title: string;
   description: string;
   children?: ReactNode;
-  action: ReactNode;
+  action?: ReactNode;
 }
 
 export const StatusScreen = ({
@@ -28,9 +28,11 @@ export const StatusScreen = ({
         </div>
         {children}
       </div>
-      <div className="w-full lg:max-w-110">
-        <div className="lg:w-70">{action}</div>
-      </div>
+      {action !== undefined && (
+        <div className="w-full lg:max-w-110">
+          <div className="lg:w-70">{action}</div>
+        </div>
+      )}
     </main>
     <span className="hidden text-caption text-muted-foreground lg:block">pogramy.app</span>
   </div>

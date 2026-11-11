@@ -30,6 +30,7 @@ export const ACTION_LABELS: Record<AdminActionType, string> = {
   ADMIN_REVOKED: "Odebranie roli admina",
   NO_SHOW_DISPUTES_BLOCKED: "Blokada sporów o nieobecność",
   NO_SHOW_DISPUTES_UNBLOCKED: "Odblokowanie sporów o nieobecność",
+  PLAYER_DELETED: "Usunięcie konta",
 };
 
 // D-092: a no-show dispute has no category of its own.

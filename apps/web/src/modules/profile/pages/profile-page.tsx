@@ -11,7 +11,7 @@ import { InviteSheet } from "@/shared/components/invite-sheet";
 import { PlayerSafetyActions, UnblockButton } from "@/shared/components/player-safety-actions";
 import { PlayerStats } from "@/shared/components/player-stats";
 import { RecurringWindows } from "@/shared/components/recurring-windows";
-import { playerMeta, TOURNAMENT_LABELS } from "@/shared/lib/player";
+import { ACTIVITY_LABELS, playerMeta } from "@/shared/lib/player";
 import { Badge } from "@/shared/ui/badge";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
@@ -86,6 +86,17 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
               ) : (
                 <>
                   <span className="text-body text-muted-foreground">{playerMeta(player)}</span>
+                  {player.activities.length > 0 && (
+                    <ul aria-label="Aktywności" className="mt-1 flex justify-center gap-1.5">
+                      {player.activities.map((activity) => (
+                        <li key={activity}>
+                          <Badge tone="secondary" size="md">
+                            {ACTIVITY_LABELS[activity]}
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <PlayerStats player={player} size="md" isStacked className="mt-2.5 w-full" />
                 </>
               )}
@@ -124,12 +135,6 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
                     <ValueRow
                       label="Gra od"
                       value={MONTH_YEAR.format(new Date(`${player.playingSince}T00:00:00Z`))}
-                    />
-                  )}
-                  {player.tournamentExperience && (
-                    <ValueRow
-                      label="Turnieje"
-                      value={TOURNAMENT_LABELS[player.tournamentExperience]}
                     />
                   )}
                   <ValueRow

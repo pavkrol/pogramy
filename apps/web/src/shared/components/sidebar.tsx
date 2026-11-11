@@ -7,6 +7,7 @@ import {
   MessageSquareText,
   Search,
   Shield,
+  UserRound,
   UserRoundPlus,
 } from "lucide-react";
 
@@ -17,7 +18,8 @@ import { Wordmark } from "@/shared/components/wordmark";
 import { cn } from "@/shared/lib/utils";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
-export type AppSection = "start" | "invitations" | "messages" | "availability" | "search" | "admin";
+export type AppSection =
+  "start" | "invitations" | "messages" | "availability" | "search" | "profile" | "admin";
 
 const LINKS = [
   { id: "start", label: "Start", icon: House, to: "/" },
@@ -112,6 +114,14 @@ export const Sidebar = ({
           <span className="truncate text-caption text-muted-foreground">{email}</span>
         </span>
       </div>
+      <Link
+        to="/profile"
+        aria-current={active === "profile" ? "page" : undefined}
+        className={cn(buttonVariants({ variant: "nav" }), active === "profile" && "bg-secondary")}
+      >
+        <UserRound className="size-4.5" aria-hidden />
+        Profil
+      </Link>
       <ThemeToggle labelled />
       <Button variant="nav" onClick={onSignOut}>
         <LogOut className="size-4.5" aria-hidden />

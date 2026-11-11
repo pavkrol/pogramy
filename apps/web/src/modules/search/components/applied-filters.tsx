@@ -1,7 +1,7 @@
 import { SlidersHorizontal } from "lucide-react";
 
 import type { Club } from "@/api/clubs/queries";
-import { LEVEL_CODES, SIDE_LABELS } from "@/shared/lib/player";
+import { ACTIVITY_LABELS, LEVEL_CODES, SIDE_LABELS } from "@/shared/lib/player";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Chip } from "@/shared/ui/chip";
@@ -82,6 +82,15 @@ export const AppliedFilters = <P extends SlotSearchParams>({
           key={side}
           label={SIDE_LABELS[side]}
           onRemove={() => onParamsChange({ ...params, sides: without(params.sides, side) })}
+        />
+      ))}
+      {params.activities?.map((activity) => (
+        <Chip
+          key={activity}
+          label={ACTIVITY_LABELS[activity]}
+          onRemove={() =>
+            onParamsChange({ ...params, activities: without(params.activities, activity) })
+          }
         />
       ))}
       {params.isFriendsOnly && (

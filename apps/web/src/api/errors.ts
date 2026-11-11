@@ -19,6 +19,7 @@ export const FAILURE = {
   report: "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.",
   rate: "Nie udało się zapisać oceny. Spróbuj ponownie.",
   dispute: "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.",
+  deleteAccount: "Nie udało się usunąć konta. Spróbuj ponownie.",
 };
 
 // A screen names the business errors it explains in its own words; anything else gets the fallback.

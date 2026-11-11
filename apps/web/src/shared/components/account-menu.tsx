@@ -1,6 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import { Link } from "@tanstack/react-router";
-import { CalendarClock, ChevronRight, LogOut } from "lucide-react";
+import { CalendarClock, ChevronRight, LogOut, UserRound } from "lucide-react";
 
 import { ThemeIcon } from "@/shared/components/theme-toggle";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -95,6 +95,14 @@ export const NavAccountMenu = ({
                 <span className="truncate text-body-sm text-muted-foreground">{email}</span>
               </span>
             </div>
+            <MenuItem render={<Link to="/profile" />}>
+              <MenuItemIcon>
+                <UserRound className="size-5" aria-hidden />
+              </MenuItemIcon>
+              <span className="flex-1">Profil</span>
+              <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
+            </MenuItem>
+            <MenuSeparator />
             <MenuItem render={<Link to="/availability" />}>
               <MenuItemIcon>
                 <CalendarClock className="size-5" aria-hidden />

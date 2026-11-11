@@ -16,7 +16,7 @@ export const LEVEL_ASSESSMENT_LABELS: Record<LevelAssessment, string> = {
   SHOULD_BE_LOWER: "Powinien być niższy",
 };
 
-// D-091: each measure on its own; below the minimum it shows „Nowy gracz”.
+// D-091, D-094: each measure on its own; below the minimum it shows a „?” ring.
 export const hasEnoughRatings = (rated: number) => rated >= MIN_RATINGS_SHOWN;
 
 // D-091: the most frequent answer; a tie with „Prawidłowy”, or between higher and lower, is „Prawidłowy”.

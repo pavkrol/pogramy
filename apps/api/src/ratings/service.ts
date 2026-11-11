@@ -91,6 +91,10 @@ const findOwnRequest = async (
   return check;
 };
 
+// D-093: a level rating counts only while the rated player keeps the level it was given against.
+const levelOf = async (tx: Prisma.TransactionClient, playerId: string) =>
+  (await tx.player.findUniqueOrThrow({ where: { id: playerId }, select: { level: true } })).level;
+
 // GAME-10, D-031: marking the invitee absent cancels their rating of the inviter, also a submitted one.
 export const rateInvitee = (db: Db, viewerId: string, input: RateInviteeInput) =>
   db.$transaction(async (tx) => {
@@ -110,12 +114,16 @@ export const rateInvitee = (db: Db, viewerId: string, input: RateInviteeInput) =
         data: { status: "CANCELLED" },
       });
     }
+    const invitation = await tx.invitation.findUniqueOrThrow({
+      where: { id: check.invitationId },
+    });
     return tx.attendanceCheck.update({
       where: { id: check.id },
       data: {
         status: "SUBMITTED",
         attended: input.attended,
         levelAssessment: input.attended ? input.levelAssessment : null,
+        ratedLevel: input.attended ? await levelOf(tx, invitation.inviteeId) : null,
         submittedAt: new Date(),
       },
     });
@@ -130,11 +138,15 @@ export const rateInviter = (db: Db, viewerId: string, input: RateInviterInput) =
       input.attendanceCheckId,
       "INVITEE_RATES_INVITER",
     );
+    const invitation = await tx.invitation.findUniqueOrThrow({
+      where: { id: check.invitationId },
+    });
     return tx.attendanceCheck.update({
       where: { id: check.id },
       data: {
         status: "SUBMITTED",
         levelAssessment: input.levelAssessment,
+        ratedLevel: await levelOf(tx, invitation.inviterId),
         submittedAt: new Date(),
       },
     });
@@ -162,7 +174,10 @@ export const levelAssessmentOf = async (db: Db, playerIds: readonly string[]) =>
     SELECT CASE WHEN c.kind = 'INVITER_RATES_INVITEE' THEN i.invitee_id ELSE i.inviter_id END AS "playerId",
       c.level_assessment AS "levelAssessment", COUNT(*) AS count
     FROM attendance_checks c JOIN invitations i ON i.id = c.invitation_id
+      JOIN players p
+        ON p.id = CASE WHEN c.kind = 'INVITER_RATES_INVITEE' THEN i.invitee_id ELSE i.inviter_id END
     WHERE c.status = 'SUBMITTED' AND c.level_assessment IS NOT NULL
+      AND c.rated_level = p.level
       AND CASE WHEN c.kind = 'INVITER_RATES_INVITEE' THEN i.invitee_id ELSE i.inviter_id END
         = ANY(${[...playerIds]}::uuid[])
     GROUP BY 1, 2`;

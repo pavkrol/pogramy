@@ -4,12 +4,12 @@ import { config } from "dotenv";
 
 import { createDb, type Db } from "../src/db.js";
 import type {
+  Activity,
   InvitationReason,
   InvitationStatus,
   PlayerLevel,
   PreferredSide,
   Role,
-  TournamentExperience,
 } from "../src/generated/prisma/client.js";
 import { warsawInstant } from "../src/time.js";
 import { CLUBS } from "./clubs.js";
@@ -27,7 +27,7 @@ interface DevPlayer {
   preferredSide: PreferredSide;
   level: PlayerLevel;
   playingSince: Date;
-  tournamentExperience: TournamentExperience;
+  activities: Activity[];
   clubs: ClubName[];
   windows: { weekday: number; from: string; to: string }[];
 }
@@ -40,7 +40,7 @@ const PLAYERS: DevPlayer[] = [
     preferredSide: "BOTH",
     level: "A",
     playingSince: new Date("2018-04-01"),
-    tournamentExperience: "REGULARLY",
+    activities: ["MATCH", "TOURNAMENT"],
     clubs: ["Gdynia Padel Club"],
     windows: [],
   },
@@ -50,7 +50,7 @@ const PLAYERS: DevPlayer[] = [
     preferredSide: "LEFT",
     level: "C3_C2",
     playingSince: new Date("2024-05-01"),
-    tournamentExperience: "NEVER",
+    activities: ["MATCH"],
     clubs: ["Gdynia Padel Club", "Baltic Padel Club"],
     windows: [
       { weekday: 2, from: "18:00", to: "21:00" },
@@ -63,7 +63,7 @@ const PLAYERS: DevPlayer[] = [
     preferredSide: "RIGHT",
     level: "C3_C2",
     playingSince: new Date("2024-03-01"),
-    tournamentExperience: "A_FEW_TIMES",
+    activities: ["MATCH", "TRAINING"],
     clubs: ["Gdynia Padel Club", "Baltic Padel Club"],
     windows: [
       { weekday: 2, from: "18:00", to: "21:00" },
@@ -77,7 +77,7 @@ const PLAYERS: DevPlayer[] = [
     preferredSide: "RIGHT",
     level: "C1_B3",
     playingSince: new Date("2022-09-01"),
-    tournamentExperience: "A_FEW_TIMES",
+    activities: ["MATCH", "TRAINING"],
     clubs: ["Gdynia Padel Club", "Padbox Stadion"],
     windows: [
       { weekday: 2, from: "19:00", to: "22:00" },
@@ -90,7 +90,7 @@ const PLAYERS: DevPlayer[] = [
     preferredSide: "BOTH",
     level: "D",
     playingSince: new Date("2026-03-01"),
-    tournamentExperience: "NEVER",
+    activities: ["MATCH"],
     clubs: ["Padbox Stadion", "Kortownia"],
     windows: [{ weekday: 3, from: "07:00", to: "09:00" }],
   },
@@ -100,7 +100,7 @@ const PLAYERS: DevPlayer[] = [
     preferredSide: "RIGHT",
     level: "B2_B1",
     playingSince: new Date("2019-06-01"),
-    tournamentExperience: "REGULARLY",
+    activities: ["MATCH", "TOURNAMENT"],
     clubs: ["Kortownia", "Padel Park"],
     windows: [
       { weekday: 1, from: "20:00", to: "23:00" },
@@ -113,7 +113,7 @@ const PLAYERS: DevPlayer[] = [
     preferredSide: "LEFT",
     level: "C1_B3",
     playingSince: new Date("2023-10-01"),
-    tournamentExperience: "NEVER",
+    activities: [],
     clubs: ["Baltic Padel Club"],
     windows: [{ weekday: 2, from: "18:30", to: "20:30" }],
   },
@@ -123,7 +123,7 @@ const PLAYERS: DevPlayer[] = [
     preferredSide: "LEFT",
     level: "B2_B1",
     playingSince: new Date("2021-05-01"),
-    tournamentExperience: "A_FEW_TIMES",
+    activities: ["MATCH", "TRAINING"],
     clubs: ["Loba Padel", "Toro Padel"],
     windows: [
       { weekday: 1, from: "18:00", to: "22:00" },
@@ -136,7 +136,7 @@ const PLAYERS: DevPlayer[] = [
     preferredSide: "RIGHT",
     level: "C3_C2",
     playingSince: new Date("2025-03-01"),
-    tournamentExperience: "A_FEW_TIMES",
+    activities: ["MATCH", "TRAINING"],
     clubs: ["Loba Padel", "SanPadel"],
     windows: [{ weekday: 1, from: "19:00", to: "21:00" }],
   },
@@ -146,7 +146,7 @@ const PLAYERS: DevPlayer[] = [
     preferredSide: "BOTH",
     level: "D",
     playingSince: new Date("2026-06-01"),
-    tournamentExperience: "NEVER",
+    activities: ["MATCH"],
     clubs: ["Toro Padel"],
     windows: [{ weekday: 5, from: "18:00", to: "21:00" }],
   },

@@ -1,15 +1,17 @@
-import { type UseFormReturn, useFormState } from "react-hook-form";
+import { useController, type UseFormReturn, useFormState } from "react-hook-form";
 
+import { ActivityChoices } from "@/shared/components/activity-choices";
+import { ChoiceGroup } from "@/shared/components/choice-group";
+import { PlayingSinceField } from "@/shared/components/playing-since-field";
 import { TextField } from "@/shared/components/text-field";
+import { SIDE_CHOICES } from "@/shared/lib/player";
 
-import { SIDES, TOURNAMENT_CHOICES } from "../constants";
 import type { OnboardingValues } from "../lib/onboarding-form";
-import { ChoiceGroup } from "./choice-group";
-import { PlayingSinceField } from "./playing-since-field";
 
 export const AboutStep = ({ form }: { form: UseFormReturn<OnboardingValues> }) => {
   const { register, control } = form;
   const { errors } = useFormState({ control });
+  const { field: playingSince, fieldState } = useController({ control, name: "playingSince" });
 
   return (
     <div className="flex flex-col gap-6">
@@ -24,19 +26,18 @@ export const AboutStep = ({ form }: { form: UseFormReturn<OnboardingValues> }) =
       <ChoiceGroup
         id="preferredSide"
         legend="Po której stronie zazwyczaj grasz?"
-        choices={SIDES}
+        choices={SIDE_CHOICES}
         error={errors.preferredSide}
         registration={register("preferredSide")}
       />
-      <PlayingSinceField control={control} />
-      <ChoiceGroup
-        id="tournamentExperience"
-        legend="Czy grasz w oficjalnych turniejach?"
-        description="Chodzi o turnieje punktowane w PZP (Polskim Związku Padla), nie o wydarzenia typu americano czy mexicano."
-        choices={TOURNAMENT_CHOICES}
-        error={errors.tournamentExperience}
-        registration={register("tournamentExperience")}
+      <PlayingSinceField
+        value={playingSince.value}
+        onChange={playingSince.onChange}
+        onBlur={playingSince.onBlur}
+        error={fieldState.error}
+        description="Wystarczy mniej więcej."
       />
+      <ActivityChoices error={errors.activities} registration={register("activities")} />
     </div>
   );
 };

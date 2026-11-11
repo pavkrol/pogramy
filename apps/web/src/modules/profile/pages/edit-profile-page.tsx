@@ -1,0 +1,140 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { type UpdateProfileInput, updateProfileSchema } from "@pogramy/validation";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Eye } from "lucide-react";
+import { useState } from "react";
+import { useController, useForm, useWatch } from "react-hook-form";
+
+import { applyFieldErrors, FAILURE, inlineFailure } from "@/api/errors";
+import { useUpdateProfile } from "@/api/profile/mutations";
+import { myProfileQuery } from "@/api/profile/queries";
+import { ActivityChoices } from "@/shared/components/activity-choices";
+import { AppShell } from "@/shared/components/app-shell";
+import { ChoiceGroup } from "@/shared/components/choice-group";
+import { PlayingSinceField } from "@/shared/components/playing-since-field";
+import { TextField } from "@/shared/components/text-field";
+import { LEVEL_CODES, type PlayerLevel, SIDE_CHOICES } from "@/shared/lib/player";
+import { showToast } from "@/shared/lib/toasts";
+import { Alert, AlertTitle } from "@/shared/ui/alert";
+import { Button, buttonVariants } from "@/shared/ui/button";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/ui/field";
+import { Select } from "@/shared/ui/select";
+
+import { DeleteAccountSection } from "../components/delete-account-section";
+
+const LEVELS = Object.keys(LEVEL_CODES).filter(
+  (level): level is PlayerLevel => level in LEVEL_CODES,
+);
+
+// PRO-02, D-093: the onboarding questions without the clubs, which live in „Dostępność”.
+export const EditProfilePage = ({ playerId }: { playerId: string }) => {
+  const { data: profile } = useSuspenseQuery(myProfileQuery(playerId));
+  const update = useUpdateProfile();
+  const [savedLevel, setSavedLevel] = useState(profile.level);
+  const form = useForm<UpdateProfileInput>({
+    resolver: zodResolver(updateProfileSchema),
+    defaultValues: {
+      displayName: profile.displayName,
+      preferredSide: profile.preferredSide ?? undefined,
+      level: profile.level ?? undefined,
+      playingSince: profile.playingSince ?? "",
+      activities: profile.activities,
+    },
+  });
+  const { errors } = form.formState;
+  const { field: playingSince, fieldState } = useController({
+    control: form.control,
+    name: "playingSince",
+  });
+  const level = useWatch({ control: form.control, name: "level" });
+  const failure = inlineFailure(update.error, FAILURE.saveProfile);
+
+  const save = form.handleSubmit((input) =>
+    update.mutate(input, {
+      onSuccess: () => {
+        setSavedLevel(input.level);
+        form.reset(input);
+        showToast({ tone: "success", title: "Profil zapisany" });
+      },
+      onError: (error) => applyFieldErrors(form, error),
+    }),
+  );
+
+  return (
+    <AppShell active="profile">
+      <main className="flex w-full flex-col gap-6 lg:max-w-150">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-title-1">Profil</h1>
+          <Link
+            to="/players/$playerId"
+            params={{ playerId }}
+            className={buttonVariants({ variant: "ghost", className: "-mr-3.5 px-3.5" })}
+          >
+            <Eye className="size-4.5" aria-hidden />
+            Podgląd profilu
+          </Link>
+        </div>
+        <div className="flex flex-col gap-6 lg:rounded-xl lg:bg-card lg:p-8 lg:shadow-card">
+          <form className="flex flex-col gap-6" noValidate onSubmit={save}>
+            <TextField
+              id="displayName"
+              label="Jak się nazywasz?"
+              autoComplete="nickname"
+              description="Imię albo jak na Ciebie wołają znajomi."
+              error={errors.displayName}
+              {...form.register("displayName")}
+            />
+            <ChoiceGroup
+              id="preferredSide"
+              legend="Po której stronie zazwyczaj grasz?"
+              choices={SIDE_CHOICES}
+              error={errors.preferredSide}
+              registration={form.register("preferredSide")}
+            />
+            <PlayingSinceField
+              value={playingSince.value}
+              onChange={playingSince.onChange}
+              onBlur={playingSince.onBlur}
+              error={fieldState.error}
+            />
+            <Field>
+              <FieldLabel htmlFor="level">Twój poziom</FieldLabel>
+              <Select
+                id="level"
+                aria-invalid={Boolean(errors.level)}
+                aria-describedby={level !== savedLevel ? "level-description" : undefined}
+                {...form.register("level")}
+              >
+                {LEVELS.map((value) => (
+                  <option key={value} value={value}>
+                    {LEVEL_CODES[value]}
+                  </option>
+                ))}
+              </Select>
+              {level !== savedLevel && (
+                <FieldDescription id="level-description">
+                  Po zmianie poziomu oceny innych graczy liczą się od nowa.
+                </FieldDescription>
+              )}
+              <FieldError errors={[errors.level]} />
+            </Field>
+            <ActivityChoices error={errors.activities} registration={form.register("activities")} />
+            {failure && (
+              <Alert tone="error">
+                <AlertTitle>{failure}</AlertTitle>
+              </Alert>
+            )}
+            <div className="flex lg:justify-end">
+              <Button type="submit" size="lg" className="lg:w-auto" disabled={update.isPending}>
+                Zapisz zmiany
+              </Button>
+            </div>
+          </form>
+          {/* Outside the form: the sheet's own form would submit this one through the portal. */}
+          <DeleteAccountSection displayName={profile.displayName} />
+        </div>
+      </main>
+    </AppShell>
+  );
+};

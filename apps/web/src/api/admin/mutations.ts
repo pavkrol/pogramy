@@ -3,6 +3,7 @@ import {
   type ClubInput,
   ConfirmReportDocument,
   CreateClubDocument,
+  DeletePlayerDocument,
   GrantAdminDocument,
   RejectReportDocument,
   type ReportDecisionInput,
@@ -87,4 +88,10 @@ export const useSetNoShowDisputesBlocked = () =>
     isBlocked
       ? (await graphqlRequest(BlockNoShowDisputesDocument, { playerId })).blockNoShowDisputes
       : (await graphqlRequest(UnblockNoShowDisputesDocument, { playerId })).unblockNoShowDisputes,
+  );
+
+export const useDeletePlayer = () =>
+  useAdminMutation(
+    async ({ id, displayName }: { id: string; displayName: string }) =>
+      (await graphqlRequest(DeletePlayerDocument, { id, displayName })).deletePlayer,
   );

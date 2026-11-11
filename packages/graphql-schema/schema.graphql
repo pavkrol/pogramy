@@ -46,10 +46,11 @@ enum PlayerLevel {
   A
 }
 
-enum TournamentExperience {
-  NEVER
-  A_FEW_TIMES
-  REGULARLY
+"What a player wants to play (D-093). „Mecze”, „Treningi”, „Turnieje” (ranked by PZP)."
+enum Activity {
+  MATCH
+  TRAINING
+  TOURNAMENT
 }
 
 enum DevicePlatform {
@@ -192,6 +193,7 @@ enum AdminActionType {
   ADMIN_REVOKED
   NO_SHOW_DISPUTES_BLOCKED
   NO_SHOW_DISPUTES_UNBLOCKED
+  PLAYER_DELETED
 }
 
 "Whether the viewer can dispute a no-show now (D-092)."
@@ -279,7 +281,8 @@ type Player {
   level: PlayerLevel
   "First day of the month the player started playing (D-065)."
   playingSince: Date
-  tournamentExperience: TournamentExperience
+  "Empty when the player has not chosen any (D-093)."
+  activities: [Activity!]!
   clubs: [Club!]!
   "Aggregate only; individual ratings are never exposed (D-031)."
   attendance: AttendanceSummary!
@@ -832,8 +835,11 @@ type Mutation {
   completeOnboarding(input: CompleteOnboardingInput!): Me!
   "PRO-02."
   updateProfile(input: UpdateProfileInput!): Me!
-  "ACC-06. Anonymises the account and cancels its invitations (D-019, D-037)."
-  deleteAccount: Boolean!
+  """
+  ACC-06. Anonymises the account, cancels its invitations and signs it out everywhere; `displayName`
+  must be the account's current name (D-019, D-037, D-093).
+  """
+  deleteAccount(displayName: String!): Boolean!
 
   # Notifications
   "ACC-07."
@@ -953,8 +959,8 @@ type Mutation {
   "ADM-04. Turns the player's no-show disputes off or back on (D-092)."
   blockNoShowDisputes(playerId: ID!): AdminPlayer!
   unblockNoShowDisputes(playerId: ID!): AdminPlayer!
-  "ADM-05."
-  deletePlayer(id: ID!): Boolean!
+  "ADM-05. As `deleteAccount`, confirmed with the player's name; never an admin (D-093)."
+  deletePlayer(id: ID!, displayName: String!): Boolean!
 }
 
 input CompleteOnboardingInput {
@@ -963,17 +969,17 @@ input CompleteOnboardingInput {
   level: PlayerLevel!
   "First day of a month, not in the future."
   playingSince: Date!
-  tournamentExperience: TournamentExperience!
+  activities: [Activity!]! = []
   clubIds: [ID!]!
 }
 
+"PRO-02: the whole form; a new level counts level ratings anew (D-093)."
 input UpdateProfileInput {
-  displayName: String
-  avatarUrl: String
-  preferredSide: PreferredSide
-  level: PlayerLevel
-  playingSince: Date
-  tournamentExperience: TournamentExperience
+  displayName: String!
+  preferredSide: PreferredSide!
+  level: PlayerLevel!
+  playingSince: Date!
+  activities: [Activity!]!
 }
 
 input RegisterPushDeviceInput {

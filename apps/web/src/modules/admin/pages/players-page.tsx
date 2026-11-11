@@ -1,6 +1,6 @@
 import { ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZES } from "@pogramy/validation";
 import { usePrefetchQuery, useQuery } from "@tanstack/react-query";
-import { Ban, Eye, Flag, FlagOff, Undo2 } from "lucide-react";
+import { Ban, Eye, Flag, FlagOff, Trash2, Undo2 } from "lucide-react";
 import { useState } from "react";
 
 import { useRestorePlayer, useSetNoShowDisputesBlocked } from "@/api/admin/mutations";
@@ -9,7 +9,7 @@ import { adminPlayersQuery } from "@/api/admin/queries";
 import { EventTime } from "@/shared/components/event-time";
 import { FilterChips } from "@/shared/components/filter-chips";
 import { SearchField } from "@/shared/components/search-field";
-import { TableAction, TableActionLink } from "@/shared/components/table-action";
+import { TableAction, TableActionLink, TableActionMenu } from "@/shared/components/table-action";
 import { showToast } from "@/shared/lib/toasts";
 import { Badge } from "@/shared/ui/badge";
 import {
@@ -21,6 +21,7 @@ import {
 } from "@/shared/ui/data-table";
 
 import { AdminHeader, AdminShell, AdminToolbar } from "../components/admin-shell";
+import { DeletePlayerDialog } from "../components/delete-player-dialog";
 import { SuspendDialog } from "../components/suspend-dialog";
 import { ACCOUNT_STATUS } from "../lib/labels";
 import { type AdminSearchParams, nextSort } from "../lib/search-params";
@@ -49,10 +50,11 @@ export type PlayersSearch = AdminSearchParams<StatusFilter, PlayerSortField>;
 interface PlayerActionsProps {
   player: AdminPlayerRow;
   onSuspend: () => void;
+  onDelete: () => void;
 }
 
-// D-087, D-092: the profile exists only for an active account; admins lose the role before a suspension.
-const PlayerActions = ({ player, onSuspend }: PlayerActionsProps) => {
+// D-087, D-092, D-093: the profile exists only for an active account; admins lose the role before a suspension or a deletion.
+const PlayerActions = ({ player, onSuspend, onDelete }: PlayerActionsProps) => {
   const restore = useRestorePlayer();
   const setBlocked = useSetNoShowDisputesBlocked();
   const isBlocked = player.areNoShowDisputesBlocked;
@@ -87,22 +89,28 @@ const PlayerActions = ({ player, onSuspend }: PlayerActionsProps) => {
           }
         />
       )}
-      <TableAction
-        label={isBlocked ? "Odblokuj spory o nieobecność" : "Zablokuj spory o nieobecność"}
-        icon={isBlocked ? Flag : FlagOff}
-        disabled={setBlocked.isPending}
-        onClick={() =>
-          setBlocked.mutate(
-            { playerId: player.id, isBlocked: !isBlocked },
-            {
-              onSuccess: () =>
-                showToast({
-                  tone: "success",
-                  title: isBlocked ? "Spory odblokowane" : "Spory zablokowane",
-                }),
-            },
-          )
-        }
+      <TableActionMenu
+        actions={[
+          {
+            label: isBlocked ? "Odblokuj spory o nieobecność" : "Zablokuj spory o nieobecność",
+            icon: isBlocked ? Flag : FlagOff,
+            disabled: setBlocked.isPending,
+            onClick: () =>
+              setBlocked.mutate(
+                { playerId: player.id, isBlocked: !isBlocked },
+                {
+                  onSuccess: () =>
+                    showToast({
+                      tone: "success",
+                      title: isBlocked ? "Spory odblokowane" : "Spory zablokowane",
+                    }),
+                },
+              ),
+          },
+          ...(player.role === "ADMIN"
+            ? []
+            : [{ label: "Usuń konto", icon: Trash2, isDestructive: true, onClick: onDelete }]),
+        ]}
       />
     </span>
   );
@@ -124,6 +132,7 @@ export const PlayersPage = ({ viewerId, params, onParamsChange }: PlayersPagePro
     direction: params.dir ?? DEFAULT_SORT.direction,
   };
   const [suspended, setSuspended] = useState<AdminPlayerRow | null>(null);
+  const [deleted, setDeleted] = useState<AdminPlayerRow | null>(null);
   const filter = {
     pageSize,
     status: status === "ALL" ? undefined : status,
@@ -218,12 +227,17 @@ export const PlayersPage = ({ viewerId, params, onParamsChange }: PlayersPagePro
               </Badge>
             </DataTableCell>
             <DataTableCell className="overflow-visible">
-              <PlayerActions player={player} onSuspend={() => setSuspended(player)} />
+              <PlayerActions
+                player={player}
+                onSuspend={() => setSuspended(player)}
+                onDelete={() => setDeleted(player)}
+              />
             </DataTableCell>
           </DataTableRow>
         ))}
       </DataTable>
       {suspended && <SuspendDialog player={suspended} onClose={() => setSuspended(null)} />}
+      {deleted && <DeletePlayerDialog player={deleted} onClose={() => setDeleted(null)} />}
     </AdminShell>
   );
 };

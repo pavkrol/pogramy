@@ -8,6 +8,7 @@ import {
   clubSchema,
   clubSortSchema,
   completeOnboardingSchema,
+  deleteAccountSchema,
   disputeNoShowSchema,
   freeTogetherSchema,
   invitationsFilterSchema,
@@ -22,6 +23,7 @@ import {
   sendInvitationSchema,
   sendMessageSchema,
   suspendPlayerSchema,
+  updateProfileSchema,
   windowIdsSchema,
 } from "@pogramy/validation";
 import { z } from "zod";
@@ -31,6 +33,7 @@ import { suspensionEmail } from "../admin/emails.js";
 import { adminOnly } from "../admin/guard.js";
 import { detailsOf, listActions } from "../admin/log.js";
 import {
+  deletePlayer,
   grantAdmin,
   listAdmins,
   listPlayers,
@@ -82,6 +85,8 @@ import {
   markInvitationsSeen,
   sendInvitation,
 } from "../invitations/service.js";
+import { deleteAccount, updateProfile } from "../players/account.js";
+import { accountDeletedEmail } from "../players/emails.js";
 import { completeOnboarding } from "../players/onboarding.js";
 import { playerProfile } from "../players/profile.js";
 import {
@@ -212,6 +217,17 @@ export const resolvers: Resolvers = {
         viewerIdOf(context),
         parseInput(completeOnboardingSchema, input),
       ),
+    updateProfile: (_parent, { input }, context) =>
+      updateProfile(context.db, viewerIdOf(context), parseInput(updateProfileSchema, input)),
+    deleteAccount: async (_parent, args, context) => {
+      const { displayName } = parseInput(deleteAccountSchema, args);
+      const address = await deleteAccount(context.db, viewerIdOf(context), displayName);
+      // The account is gone either way; a failed email only loses the confirmation.
+      await context.email
+        .send(accountDeletedEmail(address, false))
+        .catch((error: unknown) => context.log.error(error, "account deletion email failed"));
+      return true;
+    },
     setMyClubs: (_parent, args, context) =>
       setMyClubs(
         context.db,
@@ -313,6 +329,14 @@ export const resolvers: Resolvers = {
         .send(suspensionEmail(player.email, input.reason, input.details))
         .catch((error: unknown) => log.error(error, "suspension email failed"));
       return player;
+    }),
+    deletePlayer: adminOnly(async (adminId, args, { db, email, log }) => {
+      const { displayName } = parseInput(deleteAccountSchema, args);
+      const address = await deletePlayer(db, adminId, parseInput(idArgs, args).id, displayName);
+      await email
+        .send(accountDeletedEmail(address, true))
+        .catch((error: unknown) => log.error(error, "account deletion email failed"));
+      return true;
     }),
     restorePlayer: adminOnly((adminId, args, { db }) =>
       restorePlayer(db, adminId, parseInput(idArgs, args).id),

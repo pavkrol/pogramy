@@ -13,12 +13,6 @@ const SIDE_SUMMARY: Record<OnboardingValues["preferredSide"], string> = {
   BOTH: "obie strony",
 };
 
-const TOURNAMENT_SUMMARY: Record<OnboardingValues["tournamentExperience"], string> = {
-  NEVER: "turnieje: nie",
-  A_FEW_TIMES: "turnieje: czasem",
-  REGULARLY: "turnieje: regularnie",
-};
-
 const formatMonth = (date: string) => {
   const [year, month] = date.split("-");
   return `${month}.${year}`;
@@ -69,8 +63,7 @@ export const DoneScreen = ({ values, clubs }: DoneScreenProps) => {
               )}
             </span>
             <span className="text-body-sm font-medium text-muted-foreground">
-              gra od {formatMonth(values.playingSince)} · {SIDE_SUMMARY[values.preferredSide]} ·{" "}
-              {TOURNAMENT_SUMMARY[values.tournamentExperience]}
+              gra od {formatMonth(values.playingSince)} · {SIDE_SUMMARY[values.preferredSide]}
               <br />
               {clubNames}
             </span>

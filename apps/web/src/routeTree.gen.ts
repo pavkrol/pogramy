@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as AccountDeletedRouteImport } from './routes/account-deleted'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AvailabilityRouteImport } from './routes/availability'
 import { Route as InvitationsRouteImport } from './routes/invitations'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SearchRouteRouteImport } from './routes/search/route'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
 import { Route as AuthMagicLinkRouteImport } from './routes/_auth/magic-link'
@@ -46,6 +48,11 @@ const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountDeletedRoute = AccountDeletedRouteImport.update({
+  id: '/account-deleted',
+  path: '/account-deleted',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -64,6 +71,11 @@ const InvitationsRoute = InvitationsRouteImport.update({
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchRouteRoute = SearchRouteRouteImport.update({
@@ -176,9 +188,11 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
   '/search': typeof SearchRouteRouteWithChildren
+  '/account-deleted': typeof AccountDeletedRoute
   '/availability': typeof AvailabilityRoute
   '/invitations': typeof InvitationsRoute
   '/onboarding': typeof OnboardingRoute
+  '/profile': typeof ProfileRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/magic-link': typeof AuthMagicLinkRoute
   '/sign-in': typeof AuthSignInRoute
@@ -202,9 +216,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account-deleted': typeof AccountDeletedRoute
   '/availability': typeof AvailabilityRoute
   '/invitations': typeof InvitationsRoute
   '/onboarding': typeof OnboardingRoute
+  '/profile': typeof ProfileRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/magic-link': typeof AuthMagicLinkRoute
   '/sign-in': typeof AuthSignInRoute
@@ -232,9 +248,11 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteRouteWithChildren
   '/search': typeof SearchRouteRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
+  '/account-deleted': typeof AccountDeletedRoute
   '/availability': typeof AvailabilityRoute
   '/invitations': typeof InvitationsRoute
   '/onboarding': typeof OnboardingRoute
+  '/profile': typeof ProfileRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/magic-link': typeof AuthMagicLinkRoute
   '/_auth/sign-in': typeof AuthSignInRoute
@@ -262,9 +280,11 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/search'
+    | '/account-deleted'
     | '/availability'
     | '/invitations'
     | '/onboarding'
+    | '/profile'
     | '/forgot-password'
     | '/magic-link'
     | '/sign-in'
@@ -288,9 +308,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account-deleted'
     | '/availability'
     | '/invitations'
     | '/onboarding'
+    | '/profile'
     | '/forgot-password'
     | '/magic-link'
     | '/sign-in'
@@ -317,9 +339,11 @@ export interface FileRouteTypes {
     | '/admin'
     | '/search'
     | '/_auth'
+    | '/account-deleted'
     | '/availability'
     | '/invitations'
     | '/onboarding'
+    | '/profile'
     | '/_auth/forgot-password'
     | '/_auth/magic-link'
     | '/_auth/sign-in'
@@ -347,9 +371,11 @@ export interface RootRouteChildren {
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
   SearchRouteRoute: typeof SearchRouteRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
+  AccountDeletedRoute: typeof AccountDeletedRoute
   AvailabilityRoute: typeof AvailabilityRoute
   InvitationsRoute: typeof InvitationsRoute
   OnboardingRoute: typeof OnboardingRoute
+  ProfileRoute: typeof ProfileRoute
   MessagesPlayerIdRoute: typeof MessagesPlayerIdRoute
   PlayersPlayerIdRoute: typeof PlayersPlayerIdRoute
   MessagesIndexRoute: typeof MessagesIndexRoute
@@ -369,6 +395,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account-deleted': {
+      id: '/account-deleted'
+      path: '/account-deleted'
+      fullPath: '/account-deleted'
+      preLoaderRoute: typeof AccountDeletedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -397,6 +430,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search': {
@@ -616,9 +656,11 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRouteRoute: AdminRouteRouteWithChildren,
   SearchRouteRoute: SearchRouteRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
+  AccountDeletedRoute: AccountDeletedRoute,
   AvailabilityRoute: AvailabilityRoute,
   InvitationsRoute: InvitationsRoute,
   OnboardingRoute: OnboardingRoute,
+  ProfileRoute: ProfileRoute,
   MessagesPlayerIdRoute: MessagesPlayerIdRoute,
   PlayersPlayerIdRoute: PlayersPlayerIdRoute,
   MessagesIndexRoute: MessagesIndexRoute,

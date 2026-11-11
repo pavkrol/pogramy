@@ -1,0 +1,99 @@
+import type { UpdateProfileInput } from "@pogramy/validation";
+
+import type { Db } from "../db.js";
+import type { Prisma } from "../generated/prisma/client.js";
+import { DomainError } from "../graphql/errors.js";
+
+export const DELETED_DISPLAY_NAME = "Usunięte konto";
+
+// PRO-02, D-093
+export const updateProfile = async (db: Db, playerId: string, input: UpdateProfileInput) => {
+  const player = await db.player.findUniqueOrThrow({ where: { id: playerId } });
+  if (!player.onboardedAt) {
+    throw new DomainError("ONBOARDING_REQUIRED");
+  }
+  return db.player.update({
+    where: { id: playerId },
+    data: { ...input, playingSince: new Date(`${input.playingSince}T00:00:00Z`) },
+  });
+};
+
+export const ensureNameMatches = (displayName: string, typed: string) => {
+  if (typed.trim() !== displayName) {
+    throw new DomainError("VALIDATION_FAILED", "Invalid input", {
+      fields: [{ path: "displayName", message: "Imię się nie zgadza" }],
+    });
+  }
+};
+
+// ACC-06, ADM-05, D-019, D-037, D-048: the row stays for game history; everything personal goes.
+export const anonymisePlayer = async (tx: Prisma.TransactionClient, playerId: string) => {
+  const now = new Date();
+  const player = await tx.player.findUniqueOrThrow({ where: { id: playerId } });
+  await tx.invitation.updateMany({
+    where: {
+      status: { in: ["PENDING", "ACCEPTED"] },
+      slotStart: { gt: now },
+      OR: [{ inviterId: playerId }, { inviteeId: playerId }],
+    },
+    data: { status: "CANCELLED", reason: "ACCOUNT_CLOSED", closedAt: now, seenAt: null },
+  });
+  await tx.message.updateMany({ where: { authorId: playerId }, data: { body: null } });
+  await tx.friendship.deleteMany({
+    where: { OR: [{ playerAId: playerId }, { playerBId: playerId }] },
+  });
+  await tx.friendRequest.deleteMany({
+    where: { OR: [{ senderId: playerId }, { receiverId: playerId }] },
+  });
+  await tx.follow.deleteMany({
+    where: { OR: [{ followerId: playerId }, { followedId: playerId }] },
+  });
+  await tx.block.deleteMany({ where: { OR: [{ blockerId: playerId }, { blockedId: playerId }] } });
+  await tx.referral.updateMany({
+    where: { creatorId: playerId, usedAt: null, revokedAt: null },
+    data: { revokedAt: now },
+  });
+  await tx.playerClub.deleteMany({ where: { playerId } });
+  await tx.recurringWindow.deleteMany({ where: { playerId } });
+  await tx.oneOffWindow.deleteMany({ where: { playerId } });
+  await tx.session.deleteMany({ where: { playerId } });
+  await tx.authIdentity.deleteMany({ where: { playerId } });
+  await tx.pushDevice.deleteMany({ where: { playerId } });
+  // Better Auth keys sign-in tokens by the email or, for a password reset, by the player id.
+  await tx.verification.deleteMany({
+    where: { OR: [{ value: { contains: player.email } }, { value: playerId }] },
+  });
+  await tx.player.update({
+    where: { id: playerId },
+    data: {
+      email: `deleted-${playerId}@deleted.invalid`,
+      emailVerified: false,
+      displayName: DELETED_DISPLAY_NAME,
+      avatarUrl: null,
+      preferredSide: null,
+      level: null,
+      playingSince: null,
+      activities: [],
+      availabilityPausedUntil: null,
+      disabledNotificationTypes: [],
+      role: "PLAYER",
+      deletedAt: now,
+    },
+  });
+  return player;
+};
+
+// ACC-06: returns the address the confirmation goes to, read before it is anonymised.
+export const deleteAccount = (db: Db, playerId: string, typedName: string) =>
+  db.$transaction(async (tx) => {
+    const player = await tx.player.findUniqueOrThrow({ where: { id: playerId } });
+    ensureNameMatches(player.displayName, typedName);
+    // D-087: the app never stays without an admin.
+    if (
+      player.role === "ADMIN" &&
+      (await tx.player.count({ where: { role: "ADMIN", deletedAt: null } })) <= 1
+    ) {
+      throw new DomainError("INVALID_STATE");
+    }
+    return (await anonymisePlayer(tx, playerId)).email;
+  });

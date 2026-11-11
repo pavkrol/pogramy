@@ -45,6 +45,12 @@ export type AccountStatus =
   | 'ONBOARDING'
   | 'SUSPENDED';
 
+/** What a player wants to play (D-093). „Mecze”, „Treningi”, „Turnieje” (ranked by PZP). */
+export type Activity =
+  | 'MATCH'
+  | 'TOURNAMENT'
+  | 'TRAINING';
+
 /** An admin and who made them one; null for the first admin, set in the database (D-087). */
 export type Admin = {
   __typename?: 'Admin';
@@ -87,6 +93,7 @@ export type AdminActionType =
   | 'CLUB_UPDATED'
   | 'NO_SHOW_DISPUTES_BLOCKED'
   | 'NO_SHOW_DISPUTES_UNBLOCKED'
+  | 'PLAYER_DELETED'
   | 'PLAYER_RESTORED'
   | 'PLAYER_SUSPENDED'
   | 'REPORT_CONFIRMED'
@@ -268,13 +275,13 @@ export type ClubSuggestionStatus =
   | 'REJECTED';
 
 export type CompleteOnboardingInput = {
+  activities?: Array<Activity>;
   clubIds: Array<Scalars['ID']['input']>;
   displayName: Scalars['String']['input'];
   level: PlayerLevel;
   /** First day of a month, not in the future. */
   playingSince: Scalars['Date']['input'];
   preferredSide: PreferredSide;
-  tournamentExperience: TournamentExperience;
 };
 
 /**
@@ -559,11 +566,14 @@ export type Mutation = {
   createReferral: Referral;
   /** GAME-05. */
   declineInvitation: Invitation;
-  /** ACC-06. Anonymises the account and cancels its invitations (D-019, D-037). */
+  /**
+   * ACC-06. Anonymises the account, cancels its invitations and signs it out everywhere; `displayName`
+   * must be the account's current name (D-019, D-037, D-093).
+   */
   deleteAccount: Scalars['Boolean']['output'];
   /** AVL-04. */
   deleteOneOffWindow: Availability;
-  /** ADM-05. */
+  /** ADM-05. As `deleteAccount`, confirmed with the player's name; never an admin (D-093). */
   deletePlayer: Scalars['Boolean']['output'];
   /** AVL-03. Deletes a group of recurring windows. */
   deleteRecurringWindows: Availability;
@@ -702,12 +712,18 @@ export type MutationDeclineInvitationArgs = {
 };
 
 
+export type MutationDeleteAccountArgs = {
+  displayName: Scalars['String']['input'];
+};
+
+
 export type MutationDeleteOneOffWindowArgs = {
   id: Scalars['ID']['input'];
 };
 
 
 export type MutationDeletePlayerArgs = {
+  displayName: Scalars['String']['input'];
   id: Scalars['ID']['input'];
 };
 
@@ -945,6 +961,8 @@ export type OneOffWindow = {
 /** Public profile of a player, as other players see it (PRO-03). */
 export type Player = {
   __typename?: 'Player';
+  /** Empty when the player has not chosen any (D-093). */
+  activities: Array<Activity>;
   /** Aggregate only; individual ratings are never exposed (D-031). */
   attendance: AttendanceSummary;
   avatarUrl?: Maybe<Scalars['String']['output']>;
@@ -975,7 +993,6 @@ export type Player = {
   recurringWindows: Array<WeeklyTime>;
   /** Relationship between the viewer and this player. Null when the player is the viewer. */
   relationship?: Maybe<Relationship>;
-  tournamentExperience?: Maybe<TournamentExperience>;
   /** „Zwykle odwołuje z dużym wyprzedzeniem": at least 3 cancelled accepted invitations in the last 90 days, most of them 12 h or more before the slot (D-049). */
   usuallyCancelsEarly: Scalars['Boolean']['output'];
 };
@@ -1351,18 +1368,13 @@ export type Today = {
   pendingRatings: Array<AttendanceCheck>;
 };
 
-export type TournamentExperience =
-  | 'A_FEW_TIMES'
-  | 'NEVER'
-  | 'REGULARLY';
-
+/** PRO-02: the whole form; a new level counts level ratings anew (D-093). */
 export type UpdateProfileInput = {
-  avatarUrl?: InputMaybe<Scalars['String']['input']>;
-  displayName?: InputMaybe<Scalars['String']['input']>;
-  level?: InputMaybe<PlayerLevel>;
-  playingSince?: InputMaybe<Scalars['Date']['input']>;
-  preferredSide?: InputMaybe<PreferredSide>;
-  tournamentExperience?: InputMaybe<TournamentExperience>;
+  activities: Array<Activity>;
+  displayName: Scalars['String']['input'];
+  level: PlayerLevel;
+  playingSince: Scalars['Date']['input'];
+  preferredSide: PreferredSide;
 };
 
 export type WeeklyTime = {
@@ -1455,6 +1467,7 @@ export type ResolversUnionTypes<_RefType extends Record<string, unknown>> = {
 export type ResolversTypes = {
   Absence: ResolverTypeWrapper<AbsenceViewModel>;
   AccountStatus: AccountStatus;
+  Activity: Activity;
   Admin: ResolverTypeWrapper<AdminViewModel>;
   AdminAction: ResolverTypeWrapper<AdminActionModel>;
   AdminActionPage: ResolverTypeWrapper<Omit<AdminActionPage, 'items'> & { items: Array<ResolversTypes['AdminAction']> }>;
@@ -1540,7 +1553,6 @@ export type ResolversTypes = {
   SuggestClubInput: SuggestClubInput;
   SuspendPlayerInput: SuspendPlayerInput;
   Today: ResolverTypeWrapper<Omit<Today, 'arrangedGames' | 'awaitingMyResponse' | 'awaitingTheirResponse' | 'pendingRatings'> & { arrangedGames: Array<ResolversTypes['Invitation']>, awaitingMyResponse: Array<ResolversTypes['Invitation']>, awaitingTheirResponse: Array<ResolversTypes['Invitation']>, pendingRatings: Array<ResolversTypes['AttendanceCheck']> }>;
-  TournamentExperience: TournamentExperience;
   UpdateProfileInput: UpdateProfileInput;
   WeeklyTime: ResolverTypeWrapper<WeeklyTime>;
 };
@@ -1876,9 +1888,9 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   createClub?: Resolver<ResolversTypes['AdminClub'], ParentType, ContextType, RequireFields<MutationCreateClubArgs, 'input'>>;
   createReferral?: Resolver<ResolversTypes['Referral'], ParentType, ContextType>;
   declineInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationDeclineInvitationArgs, 'id'>>;
-  deleteAccount?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  deleteAccount?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteAccountArgs, 'displayName'>>;
   deleteOneOffWindow?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationDeleteOneOffWindowArgs, 'id'>>;
-  deletePlayer?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeletePlayerArgs, 'id'>>;
+  deletePlayer?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeletePlayerArgs, 'displayName' | 'id'>>;
   deleteRecurringWindows?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationDeleteRecurringWindowsArgs, 'ids'>>;
   disputeNoShow?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDisputeNoShowArgs, 'attendanceCheckId' | 'body' | 'includeConversation'>>;
   follow?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationFollowArgs, 'playerId'>>;
@@ -1930,6 +1942,7 @@ export type OneOffWindowResolvers<ContextType = GraphQLContext, ParentType exten
 };
 
 export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Player'] = ResolversParentTypes['Player']> = {
+  activities?: Resolver<Array<ResolversTypes['Activity']>, ParentType, ContextType>;
   attendance?: Resolver<ResolversTypes['AttendanceSummary'], ParentType, ContextType>;
   avatarUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   canMessage?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -1947,7 +1960,6 @@ export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends Res
   preferredSide?: Resolver<Maybe<ResolversTypes['PreferredSide']>, ParentType, ContextType>;
   recurringWindows?: Resolver<Array<ResolversTypes['WeeklyTime']>, ParentType, ContextType>;
   relationship?: Resolver<Maybe<ResolversTypes['Relationship']>, ParentType, ContextType>;
-  tournamentExperience?: Resolver<Maybe<ResolversTypes['TournamentExperience']>, ParentType, ContextType>;
   usuallyCancelsEarly?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
 };
 

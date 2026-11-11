@@ -1,10 +1,16 @@
 import type { ReactNode } from "react";
 
 import type { Club } from "@/api/clubs/queries";
-import { LEVEL_CODES, SIDE_LABELS } from "@/shared/lib/player";
+import { ACTIVITY_LABELS, LEVEL_CODES, SIDE_LABELS } from "@/shared/lib/player";
 import { Checkbox } from "@/shared/ui/checkbox";
 
-import { type countOptions, LEVELS, type PlayerFilters, SIDES } from "../lib/player-filters";
+import {
+  ACTIVITIES,
+  type countOptions,
+  LEVELS,
+  type PlayerFilters,
+  SIDES,
+} from "../lib/player-filters";
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <fieldset className="flex flex-col gap-1 border-t border-border pt-4 first:border-t-0 first:pt-0">
@@ -96,6 +102,24 @@ export const FilterPanel = ({
             isChecked={filters.sides.includes(value)}
             onCheckedChange={(isChecked) =>
               onFiltersChange({ ...filters, sides: toggled(filters.sides, value, isChecked) })
+            }
+          />
+        ))}
+      </div>
+    </Section>
+    <Section title="Aktywności">
+      <div className="grid grid-cols-2 gap-x-3 lg:grid-cols-1">
+        {ACTIVITIES.map((value) => (
+          <Option
+            key={value}
+            label={ACTIVITY_LABELS[value]}
+            count={counts?.activities.find((option) => option.value === value)?.count}
+            isChecked={filters.activities.includes(value)}
+            onCheckedChange={(isChecked) =>
+              onFiltersChange({
+                ...filters,
+                activities: toggled(filters.activities, value, isChecked),
+              })
             }
           />
         ))}

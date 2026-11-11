@@ -4,7 +4,10 @@ import type { FieldError as FormError, UseFormRegisterReturn } from "react-hook-
 
 import { FieldDescription, FieldError } from "@/shared/ui/field";
 
-import type { Choice } from "../constants";
+export interface Choice<T extends string> {
+  value: T;
+  label: string;
+}
 
 interface ChoiceGroupProps<T extends string> {
   id: string;

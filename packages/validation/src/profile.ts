@@ -9,7 +9,12 @@ export const PREFERRED_SIDES = ["LEFT", "RIGHT", "BOTH"] as const;
 // D-065, lowest to highest
 export const PLAYER_LEVELS = ["D", "C3_C2", "C1_B3", "B2_B1", "A"] as const;
 
-export const TOURNAMENT_EXPERIENCES = ["NEVER", "A_FEW_TIMES", "REGULARLY"] as const;
+// D-093: „Mecze”, „Treningi”, „Turnieje” (ranked by PZP); any of them, or none.
+export const ACTIVITIES = ["MATCH", "TRAINING", "TOURNAMENT"] as const;
+
+const activitiesSchema = z
+  .array(z.enum(ACTIVITIES))
+  .refine((values) => new Set(values).size === values.length, "Aktywność powtarza się na liście");
 
 const PLAYING_SINCE_MIN = "1970-01-01";
 
@@ -33,13 +38,22 @@ export const clubIdsSchema = z
   .max(MAX_CLUBS, `Wybierz najwyżej ${MAX_CLUBS} klubów`)
   .refine((ids) => new Set(ids).size === ids.length, "Klub powtarza się na liście");
 
-export const completeOnboardingSchema = z.object({
+// PRO-02, D-093: the same fields as onboarding, without the clubs.
+export const updateProfileSchema = z.object({
   displayName: displayNameSchema,
   preferredSide: z.enum(PREFERRED_SIDES, "Wybierz stronę"),
   level: z.enum(PLAYER_LEVELS, "Wybierz poziom"),
   playingSince: playingSinceSchema,
-  tournamentExperience: z.enum(TOURNAMENT_EXPERIENCES, "Zaznacz, jak często grasz w turniejach"),
-  clubIds: clubIdsSchema,
+  activities: activitiesSchema,
 });
 
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+
+export const completeOnboardingSchema = updateProfileSchema.extend({ clubIds: clubIdsSchema });
+
 export type CompleteOnboardingInput = z.infer<typeof completeOnboardingSchema>;
+
+// ACC-06, ADM-05, D-093: the account's name typed in again confirms the deletion.
+export const deleteAccountSchema = z.object({
+  displayName: z.string().trim().min(1, "Wpisz imię"),
+});

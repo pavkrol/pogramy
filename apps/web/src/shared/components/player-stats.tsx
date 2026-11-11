@@ -8,7 +8,6 @@ import {
   prevailingLevel,
 } from "@/shared/lib/player-stats";
 import { cn } from "@/shared/lib/utils";
-import { Badge } from "@/shared/ui/badge";
 import { InfoPopover } from "@/shared/ui/popover";
 import { type RingSegment, StatRing } from "@/shared/ui/stat-ring";
 
@@ -30,7 +29,8 @@ const LegendRow = ({ tone, label, value }: { tone: Tone; label: string; value: s
 
 interface StatProps {
   label: string;
-  value: string;
+  // Undefined below the minimum of ratings: the ring shows „?” and the value a dash (D-094).
+  value?: string;
   segments: RingSegment[];
   size: "sm" | "md";
   isStacked: boolean;
@@ -43,7 +43,7 @@ const Stat = ({ label, value, segments, size, isStacked, children }: StatProps) 
     trigger={
       <button
         type="button"
-        aria-label={`${label}: ${value}`}
+        aria-label={`${label}: ${value ?? "brak danych"}`}
         className={cn(
           "relative flex min-h-11 min-w-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring",
           isStacked
@@ -51,7 +51,11 @@ const Stat = ({ label, value, segments, size, isStacked, children }: StatProps) 
             : "items-center gap-2 text-left",
         )}
       >
-        <StatRing segments={segments} size={isStacked ? "lg" : size} />
+        <StatRing
+          segments={segments}
+          size={isStacked ? "lg" : size}
+          isUnknown={value === undefined}
+        />
         <span className={cn("flex min-w-0 flex-col leading-tight", isStacked && "gap-0.5")}>
           <span
             className={cn(
@@ -67,7 +71,7 @@ const Stat = ({ label, value, segments, size, isStacked, children }: StatProps) 
               size === "md" ? "text-body-sm" : "text-caption",
             )}
           >
-            {value}
+            {value ?? "–"}
           </span>
         </span>
       </button>
@@ -86,26 +90,12 @@ interface PlayerStatsProps {
   className?: string;
 }
 
-// D-031, D-091: aggregates only; each measure needs four ratings, otherwise „Nowy gracz”.
+// D-031, D-091, D-094: aggregates only; each measure needs four ratings, otherwise a „?” ring.
 export const PlayerStats = ({ player, size, isStacked = false, className }: PlayerStatsProps) => {
   const { attendance, levelAssessment: level } = player;
   const isAttendanceShown = hasEnoughRatings(attendance.rated);
   const isLevelShown = hasEnoughRatings(level.rated);
-  if (!isAttendanceShown && !isLevelShown) {
-    return (
-      <div className={cn("flex", className)}>
-        <Badge tone="neutral">Nowy gracz</Badge>
-      </div>
-    );
-  }
   const absent = attendance.rated - attendance.attended;
-  const newPlayer = (
-    <span
-      className={cn("flex min-h-11 items-center", isStacked && "flex-1 basis-0 justify-center")}
-    >
-      <Badge tone="neutral">Nowy gracz</Badge>
-    </span>
-  );
   const declared = player.level ? ` ${LEVEL_CODES[player.level]}` : "";
   return (
     // Two equal columns, so the rings stay in place whatever the values (D-091).
@@ -115,55 +105,57 @@ export const PlayerStats = ({ player, size, isStacked = false, className }: Play
         className,
       )}
     >
-      {isAttendanceShown ? (
-        <Stat
-          label="Frekwencja"
-          value={`${attendance.attended}/${attendance.rated}`}
-          size={size}
-          isStacked={isStacked}
-          segments={[
-            { value: attendance.attended, className: "stroke-success" },
-            { value: absent, className: "stroke-neutral" },
-          ]}
-        >
-          <p>Obecność na umówionych meczach według zapraszających.</p>
-        </Stat>
-      ) : (
-        newPlayer
-      )}
+      <Stat
+        label="Frekwencja"
+        value={isAttendanceShown ? `${attendance.attended}/${attendance.rated}` : undefined}
+        size={size}
+        isStacked={isStacked}
+        segments={[
+          { value: attendance.attended, className: "stroke-success" },
+          { value: absent, className: "stroke-neutral" },
+        ]}
+      >
+        <p>
+          {isAttendanceShown
+            ? "Obecność na umówionych meczach według zapraszających."
+            : "Gracz rozegrał zbyt mało meczów, żeby wyświetlić dane o frekwencji."}
+        </p>
+      </Stat>
       {isStacked && <span aria-hidden className="my-1 w-px bg-border" />}
-      {isLevelShown ? (
-        <Stat
-          label="Poziom"
-          value={LEVEL_ASSESSMENT_LABELS[prevailingLevel(level)]}
-          size={size}
-          isStacked={isStacked}
-          segments={[
-            { value: level.correct, className: TONES.CORRECT.ring },
-            { value: level.shouldBeHigher, className: TONES.SHOULD_BE_HIGHER.ring },
-            { value: level.shouldBeLower, className: TONES.SHOULD_BE_LOWER.ring },
-          ]}
-        >
-          <p>Ocena innych graczy w porównaniu z deklaracją{declared}.</p>
-          <LegendRow
-            tone="CORRECT"
-            label={LEVEL_ASSESSMENT_LABELS.CORRECT}
-            value={`${level.correct}/${level.rated}`}
-          />
-          <LegendRow
-            tone="SHOULD_BE_HIGHER"
-            label={LEVEL_ASSESSMENT_LABELS.SHOULD_BE_HIGHER}
-            value={`${level.shouldBeHigher}/${level.rated}`}
-          />
-          <LegendRow
-            tone="SHOULD_BE_LOWER"
-            label={LEVEL_ASSESSMENT_LABELS.SHOULD_BE_LOWER}
-            value={`${level.shouldBeLower}/${level.rated}`}
-          />
-        </Stat>
-      ) : (
-        newPlayer
-      )}
+      <Stat
+        label="Poziom"
+        value={isLevelShown ? LEVEL_ASSESSMENT_LABELS[prevailingLevel(level)] : undefined}
+        size={size}
+        isStacked={isStacked}
+        segments={[
+          { value: level.correct, className: TONES.CORRECT.ring },
+          { value: level.shouldBeHigher, className: TONES.SHOULD_BE_HIGHER.ring },
+          { value: level.shouldBeLower, className: TONES.SHOULD_BE_LOWER.ring },
+        ]}
+      >
+        {isLevelShown ? (
+          <>
+            <p>Ocena innych graczy w porównaniu z deklaracją{declared}.</p>
+            <LegendRow
+              tone="CORRECT"
+              label={LEVEL_ASSESSMENT_LABELS.CORRECT}
+              value={`${level.correct}/${level.rated}`}
+            />
+            <LegendRow
+              tone="SHOULD_BE_HIGHER"
+              label={LEVEL_ASSESSMENT_LABELS.SHOULD_BE_HIGHER}
+              value={`${level.shouldBeHigher}/${level.rated}`}
+            />
+            <LegendRow
+              tone="SHOULD_BE_LOWER"
+              label={LEVEL_ASSESSMENT_LABELS.SHOULD_BE_LOWER}
+              value={`${level.shouldBeLower}/${level.rated}`}
+            />
+          </>
+        ) : (
+          <p>Gracz rozegrał zbyt mało meczów, żeby wyświetlić dane o ocenie poziomu.</p>
+        )}
+      </Stat>
     </div>
   );
 };

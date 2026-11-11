@@ -129,7 +129,7 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
           {search && (
             <section
               aria-label="Wyniki"
-              className="flex flex-col gap-4 lg:max-w-170 lg:min-w-0 lg:flex-1 lg:overflow-y-auto lg:px-1 lg:pb-6"
+              className="flex flex-col gap-4 lg:max-w-170 lg:min-w-0 lg:flex-1 lg:overflow-y-auto lg:pr-3 lg:pb-6 lg:pl-1"
             >
               <AppliedFilters
                 params={params}

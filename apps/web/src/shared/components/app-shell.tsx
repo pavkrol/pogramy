@@ -98,7 +98,7 @@ const BottomNav = ({
         <NavAccountMenu
           name={name}
           email={email}
-          isActive={active === "availability"}
+          isActive={active === "availability" || active === "profile"}
           onSignOut={onSignOut}
           className={NAV_ITEM}
         />

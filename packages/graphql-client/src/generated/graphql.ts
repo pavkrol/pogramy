@@ -12,6 +12,12 @@ export type AccountStatus =
   | 'ONBOARDING'
   | 'SUSPENDED';
 
+/** What a player wants to play (D-093). „Mecze”, „Treningi”, „Turnieje” (ranked by PZP). */
+export type Activity =
+  | 'MATCH'
+  | 'TOURNAMENT'
+  | 'TRAINING';
+
 /** Audit log entries (D-087). */
 export type AdminActionType =
   | 'ADMIN_GRANTED'
@@ -22,6 +28,7 @@ export type AdminActionType =
   | 'CLUB_UPDATED'
   | 'NO_SHOW_DISPUTES_BLOCKED'
   | 'NO_SHOW_DISPUTES_UNBLOCKED'
+  | 'PLAYER_DELETED'
   | 'PLAYER_RESTORED'
   | 'PLAYER_SUSPENDED'
   | 'REPORT_CONFIRMED'
@@ -69,13 +76,13 @@ export type ClubSortField =
   | 'STATUS';
 
 export type CompleteOnboardingInput = {
+  activities?: Array<Activity>;
   clubIds: Array<string | number>;
   displayName: string;
   level: PlayerLevel;
   /** First day of a month, not in the future. */
   playingSince: string;
   preferredSide: PreferredSide;
-  tournamentExperience: TournamentExperience;
 };
 
 export type InvitationBox =
@@ -222,10 +229,14 @@ export type SuspendPlayerInput = {
   reporterMessage?: string | null | undefined;
 };
 
-export type TournamentExperience =
-  | 'A_FEW_TIMES'
-  | 'NEVER'
-  | 'REGULARLY';
+/** PRO-02: the whole form; a new level counts level ratings anew (D-093). */
+export type UpdateProfileInput = {
+  activities: Array<Activity>;
+  displayName: string;
+  level: PlayerLevel;
+  playingSince: string;
+  preferredSide: PreferredSide;
+};
 
 export type AdminPlayerRowFragment = { id: string, email: string | null, displayName: string, role: Role, status: AccountStatus, createdAt: string, areNoShowDisputesBlocked: boolean };
 
@@ -376,6 +387,14 @@ export type UnblockNoShowDisputesMutationVariables = Exact<{
 
 
 export type UnblockNoShowDisputesMutation = { unblockNoShowDisputes: { id: string, areNoShowDisputesBlocked: boolean } };
+
+export type DeletePlayerMutationVariables = Exact<{
+  id: string | number;
+  displayName: string;
+}>;
+
+
+export type DeletePlayerMutation = { deletePlayer: boolean };
 
 export type AvailabilityFieldsFragment = { clubs: Array<{ id: string, name: string, city: string, address: string | null }>, recurringWindows: Array<{ id: string, weekday: number, start: string, end: string }>, oneOffWindows: Array<{ id: string, date: string, start: string, end: string }> };
 
@@ -542,7 +561,26 @@ export type PlayerQueryVariables = Exact<{
 }>;
 
 
-export type PlayerQuery = { player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, playingSince: string | null, tournamentExperience: TournamentExperience | null, relationship: Relationship | null, followedByMe: boolean, canMessage: boolean, isBlockedByMe: boolean, clubs: Array<{ id: string, name: string }>, recurringWindows: Array<{ weekday: number, start: string, end: string }>, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } } | null };
+export type PlayerQuery = { player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, playingSince: string | null, activities: Array<Activity>, relationship: Relationship | null, followedByMe: boolean, canMessage: boolean, isBlockedByMe: boolean, clubs: Array<{ id: string, name: string }>, recurringWindows: Array<{ weekday: number, start: string, end: string }>, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } } | null };
+
+export type MyProfileQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MyProfileQuery = { me: { id: string, profile: { id: string, displayName: string, preferredSide: PreferredSide | null, level: PlayerLevel | null, playingSince: string | null, activities: Array<Activity> } } };
+
+export type UpdateProfileMutationVariables = Exact<{
+  input: UpdateProfileInput;
+}>;
+
+
+export type UpdateProfileMutation = { updateProfile: { id: string } };
+
+export type DeleteAccountMutationVariables = Exact<{
+  displayName: string;
+}>;
+
+
+export type DeleteAccountMutation = { deleteAccount: boolean };
 
 export type PlayerStatsFragment = { level: PlayerLevel | null, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } };
 
@@ -615,14 +653,14 @@ export type AvailablePlayersQueryVariables = Exact<{
 }>;
 
 
-export type AvailablePlayersQuery = { availablePlayers: Array<{ hasPendingInvitation: boolean, player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship: Relationship | null, followedByMe: boolean, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } }, free: Array<{ start: string, end: string }> }> };
+export type AvailablePlayersQuery = { availablePlayers: Array<{ hasPendingInvitation: boolean, player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, activities: Array<Activity>, relationship: Relationship | null, followedByMe: boolean, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } }, free: Array<{ start: string, end: string }> }> };
 
 export type ClubPlayersQueryVariables = Exact<{
   input: ClubPlayersInput;
 }>;
 
 
-export type ClubPlayersQuery = { clubPlayers: Array<{ player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship: Relationship | null, followedByMe: boolean, clubs: Array<{ id: string, name: string }>, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } }, recurringWindows: Array<{ weekday: number, start: string, end: string }> }> };
+export type ClubPlayersQuery = { clubPlayers: Array<{ player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, activities: Array<Activity>, relationship: Relationship | null, followedByMe: boolean, clubs: Array<{ id: string, name: string }>, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } }, recurringWindows: Array<{ weekday: number, start: string, end: string }> }> };
 
 export type FreeTogetherQueryVariables = Exact<{
   from: string;
@@ -1074,6 +1112,11 @@ export const UnblockNoShowDisputesDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<UnblockNoShowDisputesMutation, UnblockNoShowDisputesMutationVariables>;
+export const DeletePlayerDocument = new TypedDocumentString(`
+    mutation DeletePlayer($id: ID!, $displayName: String!) {
+  deletePlayer(id: $id, displayName: $displayName)
+}
+    `) as unknown as TypedDocumentString<DeletePlayerMutation, DeletePlayerMutationVariables>;
 export const MyAvailabilityDocument = new TypedDocumentString(`
     query MyAvailability {
   me {
@@ -1477,7 +1520,7 @@ export const PlayerDocument = new TypedDocumentString(`
     level
     preferredSide
     playingSince
-    tournamentExperience
+    activities
     relationship
     followedByMe
     canMessage
@@ -1507,6 +1550,33 @@ export const PlayerDocument = new TypedDocumentString(`
     rated
   }
 }`) as unknown as TypedDocumentString<PlayerQuery, PlayerQueryVariables>;
+export const MyProfileDocument = new TypedDocumentString(`
+    query MyProfile {
+  me {
+    id
+    profile {
+      id
+      displayName
+      preferredSide
+      level
+      playingSince
+      activities
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<MyProfileQuery, MyProfileQueryVariables>;
+export const UpdateProfileDocument = new TypedDocumentString(`
+    mutation UpdateProfile($input: UpdateProfileInput!) {
+  updateProfile(input: $input) {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<UpdateProfileMutation, UpdateProfileMutationVariables>;
+export const DeleteAccountDocument = new TypedDocumentString(`
+    mutation DeleteAccount($displayName: String!) {
+  deleteAccount(displayName: $displayName)
+}
+    `) as unknown as TypedDocumentString<DeleteAccountMutation, DeleteAccountMutationVariables>;
 export const PendingRatingsDocument = new TypedDocumentString(`
     query PendingRatings {
   pendingRatings {
@@ -1653,6 +1723,7 @@ export const AvailablePlayersDocument = new TypedDocumentString(`
       displayName
       level
       preferredSide
+      activities
       relationship
       followedByMe
       ...PlayerStats
@@ -1685,6 +1756,7 @@ export const ClubPlayersDocument = new TypedDocumentString(`
       displayName
       level
       preferredSide
+      activities
       relationship
       followedByMe
       ...PlayerStats

@@ -5,6 +5,7 @@ query AvailablePlayers($input: AvailablePlayersInput!) {
       displayName
       level
       preferredSide
+      activities
       relationship
       followedByMe
       ...PlayerStats
@@ -24,6 +25,7 @@ query ClubPlayers($input: ClubPlayersInput!) {
       displayName
       level
       preferredSide
+      activities
       relationship
       followedByMe
       ...PlayerStats

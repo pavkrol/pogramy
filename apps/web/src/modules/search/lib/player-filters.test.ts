@@ -20,6 +20,7 @@ const entry = (
     displayName,
     level: "C1_B3",
     preferredSide: "LEFT",
+    activities: ["MATCH"],
     relationship: "NONE",
     followedByMe: false,
     attendance: { attended: 0, rated: 0 },
@@ -30,13 +31,18 @@ const entry = (
 
 const PLAYERS = [
   entry("Anna"),
-  entry("Bartek", { level: "B2_B1", preferredSide: "RIGHT", relationship: "FRIEND" }),
-  entry("Celina", { preferredSide: "BOTH", followedByMe: true }),
-  entry("Darek", { level: "C3_C2", preferredSide: "RIGHT" }),
+  entry("Bartek", {
+    level: "B2_B1",
+    preferredSide: "RIGHT",
+    activities: ["MATCH", "TOURNAMENT"],
+    relationship: "FRIEND",
+  }),
+  entry("Celina", { preferredSide: "BOTH", activities: ["TRAINING"], followedByMe: true }),
+  entry("Darek", { level: "C3_C2", preferredSide: "RIGHT", activities: [] }),
 ];
 
 const names = (players: AvailablePlayer[]) => players.map((p) => p.player.displayName);
-const none = { levels: [], sides: [], isFriendsOnly: false };
+const none = { levels: [], sides: [], activities: [], isFriendsOnly: false };
 
 describe("filterPlayers", () => {
   it("keeps everyone without filters", () => {
@@ -51,6 +57,12 @@ describe("filterPlayers", () => {
 
   it("counts a player who plays both sides for either side", () => {
     expect(names(filterPlayers(PLAYERS, { ...none, sides: ["LEFT"] }))).toEqual(["Anna", "Celina"]);
+  });
+
+  it("keeps players interested in any chosen activity, never one who chose none", () => {
+    expect(
+      names(filterPlayers(PLAYERS, { ...none, activities: ["TRAINING", "TOURNAMENT"] })),
+    ).toEqual(["Bartek", "Celina"]);
   });
 
   it("keeps friends and followed players only", () => {
@@ -74,6 +86,11 @@ describe("countOptions", () => {
     expect(counts.sides).toEqual([
       { value: "LEFT", count: 2 },
       { value: "RIGHT", count: 1 },
+    ]);
+    expect(counts.activities).toEqual([
+      { value: "MATCH", count: 0 },
+      { value: "TRAINING", count: 1 },
+      { value: "TOURNAMENT", count: 0 },
     ]);
     expect(counts.friends).toBe(1);
   });
