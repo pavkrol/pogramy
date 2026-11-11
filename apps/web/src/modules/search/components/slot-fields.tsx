@@ -44,6 +44,7 @@ export const SlotFields = ({
         <ChoiceGroup
           id={hoursId}
           legend="Godziny"
+          isFittedOnDesktop
           choices={HOURS_CHOICES}
           value={isHoursMode ? "hours" : "day"}
           onValueChange={(mode) => {
