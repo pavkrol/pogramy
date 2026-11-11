@@ -8,6 +8,18 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-095 · Slot search: the whole day by default, hours on request
+
+- **Date:** 2026-11-11
+- **Status:** accepted; changes the „Cały dzień” switch of D-071
+- **Decision:**
+  - under the day, „Godziny” („Hours”) has two cards, one always chosen: „Cały dzień” („Whole day”, the default) and „Wybrane godziny” („Chosen hours”). The „Od” and „Do” fields show only with „Wybrane godziny”, empty at first; going back to „Cały dzień” clears them,
+  - a day without both hours searches the whole day: on desktop the results follow the day at once and switch to the slot when both hours are chosen; on phones and tablets „Pokaż graczy” with „Wybrane godziny” and a missing hour says „Wybierz godzinę”,
+  - above the results on phones and tablets the day and the hours are two chips: removing the hours goes back to the whole day, removing the day goes back to choosing it,
+  - the address keeps only `date`, `start` and `end`; no hours means the whole day, as in the API. `isWholeDay` is gone and ignored in old links.
+- **Reason:** most searches start from a day; asking for hours first hid players free at other times, and the switch with greyed-out fields did not show how to get back.
+- **Rejected options:** the switch under the hour fields (D-071); a „Wybierz godziny” link that unfolds the fields (the mode is less visible and the way back moves); one chip for the day and the hours.
+
 ## D-094 · Too few ratings: a grey ring with „?” instead of „Nowy gracz”
 
 - **Date:** 2026-11-10
@@ -307,7 +319,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-071 · Available players search: local slot, several clubs, filters on the client
 
 - **Date:** 2026-10-15
-- **Status:** accepted; details GAME-01 and D-070, clarifies D-001
+- **Status:** accepted; details GAME-01 and D-070, clarifies D-001; the „Cały dzień” switch replaced by D-095
 - **Decision:**
   - `availablePlayers` takes a day and local hours (`date`, `start`, `end`), with the same rules as a one-off window (D-068), instead of UTC instants; a slot of today must not have started (`SLOT_IN_PAST`),
   - it takes `clubIds` instead of one club: all of the viewer's clubs by default, only their own; the club of a game invitation is chosen when inviting (GAME-03). In the filters no club is ticked by default; ticking clubs narrows the search, and unticking the last one returns to all clubs,

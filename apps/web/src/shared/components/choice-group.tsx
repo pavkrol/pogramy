@@ -15,7 +15,10 @@ interface ChoiceGroupProps<T extends string> {
   description?: ReactNode;
   choices: Choice<T>[];
   error?: FormError;
-  registration: UseFormRegisterReturn;
+  // A form passes `registration`; outside a form the group is controlled with `value`.
+  registration?: UseFormRegisterReturn;
+  value?: T;
+  onValueChange?: (value: T) => void;
 }
 
 export const ChoiceGroup = <T extends string>({
@@ -25,6 +28,8 @@ export const ChoiceGroup = <T extends string>({
   choices,
   error,
   registration,
+  value,
+  onValueChange,
 }: ChoiceGroupProps<T>) => (
   <fieldset
     className="flex flex-col gap-2"
@@ -41,7 +46,18 @@ export const ChoiceGroup = <T extends string>({
           key={choice.value}
           className="group relative flex h-12 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md border border-input bg-card px-4 text-body-sm font-bold whitespace-nowrap transition has-checked:border-2 has-checked:border-secondary-foreground has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background"
         >
-          <input type="radio" value={choice.value} className="sr-only" {...registration} />
+          {registration ? (
+            <input type="radio" value={choice.value} className="sr-only" {...registration} />
+          ) : (
+            <input
+              type="radio"
+              name={id}
+              value={choice.value}
+              className="sr-only"
+              checked={value === choice.value}
+              onChange={() => onValueChange?.(choice.value)}
+            />
+          )}
           <Check aria-hidden className="hidden size-4 group-has-checked:block" strokeWidth={2.6} />
           {choice.label}
         </label>

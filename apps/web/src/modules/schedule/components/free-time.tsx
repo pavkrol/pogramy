@@ -21,7 +21,7 @@ export const FreeTime = ({ entry }: { entry: FreeTimeEntry }) => (
         {pluralForm(entry.players, HAVE)} wtedy wolne.{" "}
         <TextLink
           to="/search/slot"
-          search={{ date: entry.date, isWholeDay: true }}
+          search={{ date: entry.date }}
           className="text-caption font-bold underline-offset-3"
         >
           Pokaż

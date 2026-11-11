@@ -12,7 +12,7 @@ import {
   withFilters,
   withoutFilters,
 } from "../lib/player-filters";
-import type { SlotSearchParams } from "../lib/slot-search";
+import { hasHours, type SlotSearchParams } from "../lib/slot-search";
 import { FilterPanel } from "./filter-panel";
 import { SlotFields } from "./slot-fields";
 
@@ -75,6 +75,7 @@ export const SlotFiltersSheet = ({
   onClose,
 }: FiltersSheetProps<SlotSearchParams>) => {
   const [draft, setDraft] = useState(params);
+  const [isHoursMode, setIsHoursMode] = useState(() => hasHours(params));
   const results = useSlotResults(draft);
 
   return (
@@ -89,6 +90,8 @@ export const SlotFiltersSheet = ({
           <SlotFields
             slot={draft}
             onSlotChange={(slot) => setDraft({ ...draft, ...slot })}
+            isHoursMode={isHoursMode}
+            onHoursModeChange={setIsHoursMode}
             error={results.slotError}
           />
         }

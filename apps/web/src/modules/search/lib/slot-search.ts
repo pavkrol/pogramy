@@ -1,16 +1,12 @@
 import { availablePlayersSchema } from "@pogramy/validation";
 
-import { formatDayWithDate } from "@/shared/lib/dates";
-import { formatRange } from "@/shared/lib/time";
-
 import { parsePlayerFilterParams, type PlayerFilterParams } from "./player-filters";
 
-// The slot and the filters, all kept in the URL.
+// The slot and the filters, all kept in the URL; a day without hours is the whole day (D-095).
 export interface SlotSearchParams extends PlayerFilterParams {
   date?: string;
   start?: number;
   end?: number;
-  isWholeDay?: boolean;
 }
 
 const minutesOf = (value: unknown) =>
@@ -24,32 +20,24 @@ export const parseSlotSearchParams = (search: Record<string, unknown>): SlotSear
       : undefined,
   start: minutesOf(search.start),
   end: minutesOf(search.end),
-  isWholeDay: search.isWholeDay === true ? true : undefined,
   ...parsePlayerFilterParams(search),
 });
-
-// "wtorek 20.10, 19:00–20:00", or "wtorek 20.10, cały dzień" without hours.
-export const slotLabel = (date: string, start?: number, end?: number) =>
-  `${formatDayWithDate(date)}, ${
-    start !== undefined && end !== undefined ? formatRange(start, end) : "cały dzień"
-  }`;
 
 interface SlotInput {
   date?: string;
   start?: number;
   end?: number;
-  isWholeDay?: boolean;
 }
 
-// Without the whole-day switch both hours are required, although the API reads no hours as the whole day.
-export const checkSlot = ({ date, start, end, isWholeDay }: SlotInput) => {
-  const hours = isWholeDay ? {} : { start, end };
+// D-095: hours count once both are chosen; until then the search is for the whole day.
+export const checkSlot = ({ date, start, end }: SlotInput) => {
+  const hours = start !== undefined && end !== undefined ? { start, end } : {};
   const result = availablePlayersSchema.safeParse({ date, ...hours });
   if (!result.success) {
     return { error: result.error.issues[0]?.message };
   }
-  if (!isWholeDay && (start === undefined || end === undefined)) {
-    return { error: "Wybierz godzinę" };
-  }
   return { slot: { date: result.data.date, ...hours } };
 };
+
+// „Wybrane godziny” stays chosen while either hour is set.
+export const hasHours = ({ start, end }: SlotInput) => start !== undefined || end !== undefined;

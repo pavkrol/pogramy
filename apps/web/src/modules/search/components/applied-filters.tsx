@@ -1,13 +1,15 @@
 import { SlidersHorizontal } from "lucide-react";
 
 import type { Club } from "@/api/clubs/queries";
+import { formatDayWithDate } from "@/shared/lib/dates";
 import { ACTIVITY_LABELS, LEVEL_CODES, SIDE_LABELS } from "@/shared/lib/player";
+import { formatRange } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Chip } from "@/shared/ui/chip";
 
 import { appliedFilterCount, withoutFilters } from "../lib/player-filters";
-import { slotLabel, type SlotSearchParams } from "../lib/slot-search";
+import type { SlotSearchParams } from "../lib/slot-search";
 
 const without = <T,>(values: T[] | undefined, value: T) => {
   const rest = (values ?? []).filter((item) => item !== value);
@@ -34,7 +36,7 @@ export const AppliedFilters = <P extends SlotSearchParams>({
   className,
 }: AppliedFiltersProps<P>) => {
   const count = appliedFilterCount(params);
-  const { date, start, end, isWholeDay } = params;
+  const { date, start, end } = params;
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
@@ -49,18 +51,19 @@ export const AppliedFilters = <P extends SlotSearchParams>({
           )}
         </Button>
       )}
-      {isSlotShown && date && (isWholeDay || (start !== undefined && end !== undefined)) && (
+      {isSlotShown && date && (
         <Chip
-          label={isWholeDay ? slotLabel(date) : slotLabel(date, start, end)}
+          label={formatDayWithDate(date)}
           onRemove={() =>
-            onParamsChange({
-              ...params,
-              date: undefined,
-              start: undefined,
-              end: undefined,
-              isWholeDay: undefined,
-            })
+            onParamsChange({ ...params, date: undefined, start: undefined, end: undefined })
           }
+        />
+      )}
+      {/* D-095: removing the hours goes back to the whole day. */}
+      {isSlotShown && date && start !== undefined && end !== undefined && (
+        <Chip
+          label={formatRange(start, end)}
+          onRemove={() => onParamsChange({ ...params, start: undefined, end: undefined })}
         />
       )}
       {params.clubIds?.map((clubId) => (

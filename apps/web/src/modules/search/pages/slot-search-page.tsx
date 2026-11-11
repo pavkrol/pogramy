@@ -17,13 +17,14 @@ import { SearchHeader } from "../components/search-header";
 import { type SlotDraft, SlotFields } from "../components/slot-fields";
 import { useSlotResults } from "../hooks";
 import { filtersOf, withClubIds, withFilters } from "../lib/player-filters";
-import { checkSlot, type SlotSearchParams } from "../lib/slot-search";
+import { checkSlot, hasHours, type SlotSearchParams } from "../lib/slot-search";
 
 const SLOT_IN_PAST = "Ten termin już się zaczął. Wybierz późniejszą godzinę.";
 
 // Phones and tablets without a slot yet: the slot is the first thing to choose.
 const SlotForm = ({ onSubmit }: { onSubmit: (slot: SlotDraft) => void }) => {
   const [slot, setSlot] = useState<SlotDraft>({});
+  const [isHoursMode, setIsHoursMode] = useState(false);
   const [error, setError] = useState<string>();
 
   return (
@@ -33,10 +34,11 @@ const SlotForm = ({ onSubmit }: { onSubmit: (slot: SlotDraft) => void }) => {
       onSubmit={(event) => {
         event.preventDefault();
         const check = checkSlot(slot);
-        if (check.slot) {
+        const isHourMissing = isHoursMode && (slot.start === undefined || slot.end === undefined);
+        if (check.slot && !isHourMissing) {
           onSubmit(slot);
         } else {
-          setError(check.error);
+          setError(check.error ?? "Wybierz godzinę");
         }
       }}
     >
@@ -44,6 +46,11 @@ const SlotForm = ({ onSubmit }: { onSubmit: (slot: SlotDraft) => void }) => {
         slot={slot}
         onSlotChange={(next) => {
           setSlot(next);
+          setError(undefined);
+        }}
+        isHoursMode={isHoursMode}
+        onHoursModeChange={(next) => {
+          setIsHoursMode(next);
           setError(undefined);
         }}
         error={error}
@@ -82,6 +89,7 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
   const clubs = availability.clubs;
   const results = useSlotResults(params);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const [isHoursMode, setIsHoursMode] = useState(() => hasHours(params));
   const [invitee, setInvitee] = useState<{ player: InvitedPlayer; free: Interval[] }>();
   const { search } = results;
   const slot: Interval | undefined =
@@ -107,6 +115,8 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
                 <SlotFields
                   slot={params}
                   onSlotChange={(next) => onParamsChange({ ...params, ...next })}
+                  isHoursMode={isHoursMode}
+                  onHoursModeChange={setIsHoursMode}
                   error={results.slotError}
                 />
               }
@@ -122,7 +132,7 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
             <>
               <SlotForm onSubmit={(next) => onParamsChange({ ...params, ...next }, true)} />
               <p className="hidden rounded-lg border-2 border-dashed border-border p-6 text-center text-body text-muted-foreground lg:block lg:max-w-170 lg:flex-1 lg:self-start">
-                Wybierz dzień i godziny.
+                Wybierz dzień.
               </p>
             </>
           )}

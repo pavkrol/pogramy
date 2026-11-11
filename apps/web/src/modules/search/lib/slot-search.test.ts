@@ -36,13 +36,10 @@ const TOMORROW = (() => {
 })();
 
 describe("checkSlot", () => {
-  it("needs a day first, then both hours unless it is the whole day", () => {
+  it("needs a day; without both hours it is the whole day (D-095)", () => {
     expect(checkSlot({})).toEqual({ error: "Wybierz dzień" });
-    expect(checkSlot({ date: TOMORROW }).error).toBeDefined();
-    expect(checkSlot({ date: TOMORROW, start: 1080 })).toEqual({ error: "Wybierz godzinę" });
-    expect(checkSlot({ date: TOMORROW, isWholeDay: true, start: 1080 })).toEqual({
-      slot: { date: TOMORROW },
-    });
+    expect(checkSlot({ date: TOMORROW })).toEqual({ slot: { date: TOMORROW } });
+    expect(checkSlot({ date: TOMORROW, start: 1080 })).toEqual({ slot: { date: TOMORROW } });
     expect(checkSlot({ date: TOMORROW, start: 1080, end: 1110 }).error).toBe(
       "Termin musi trwać co najmniej godzinę",
     );
