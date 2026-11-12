@@ -85,6 +85,13 @@ import {
   markInvitationsSeen,
   sendInvitation,
 } from "../invitations/service.js";
+import {
+  hasUnreadNotifications,
+  listNotifications,
+  markNotificationsRead,
+  notificationSettings,
+  setNotificationEnabled,
+} from "../notifications/service.js";
 import { deleteAccount, updateProfile } from "../players/account.js";
 import { accountDeletedEmail } from "../players/emails.js";
 import { completeOnboarding } from "../players/onboarding.js";
@@ -200,6 +207,7 @@ export const resolvers: Resolvers = {
       }),
     ),
     pendingRatings: (_parent, _args, context) => pendingRatings(context.db, viewerIdOf(context)),
+    notifications: (_parent, _args, context) => listNotifications(context.db, viewerIdOf(context)),
     absences: (_parent, _args, context) => listAbsences(context.db, viewerIdOf(context)),
     clubPlayers: async (_parent, { input }, context) =>
       clubPlayers(
@@ -228,6 +236,14 @@ export const resolvers: Resolvers = {
         .catch((error: unknown) => context.log.error(error, "account deletion email failed"));
       return true;
     },
+    markNotificationsRead: (_parent, args, context) =>
+      markNotificationsRead(
+        context.db,
+        viewerIdOf(context),
+        parseInput(z.object({ ids: z.array(z.uuid()).max(100).nullish() }), args).ids,
+      ),
+    setNotificationEnabled: (_parent, { type, enabled }, context) =>
+      setNotificationEnabled(context.db, viewerIdOf(context), type, enabled),
     setMyClubs: (_parent, args, context) =>
       setMyClubs(
         context.db,
@@ -389,6 +405,8 @@ export const resolvers: Resolvers = {
     hasNewInvitations: (me, _args, { db }) => hasNewInvitations(db, me.id),
     hasScheduleUpdates: (me, _args, { db }) => hasScheduleUpdates(db, me.id),
     hasUnreadMessages: (me, _args, { db }) => hasUnreadMessages(db, me.id),
+    hasUnreadNotifications: (me, _args, { db }) => hasUnreadNotifications(db, me.id),
+    notificationSettings: (me) => notificationSettings(me.disabledNotificationTypes),
     adminAlerts: async (me, _args, { db }) =>
       me.role === "ADMIN"
         ? {
@@ -396,6 +414,25 @@ export const resolvers: Resolvers = {
             pendingClubSuggestions: await db.clubSuggestion.count({ where: { status: "PENDING" } }),
           }
         : null,
+  },
+
+  Notification: {
+    player: (notification, _args, { loaders }) =>
+      notification.actorId ? loaders.player.load(notification.actorId) : null,
+    invitation: (notification, _args, { db }) =>
+      notification.invitationId
+        ? db.invitation.findUnique({ where: { id: notification.invitationId } })
+        : null,
+    reportedAt: async (notification, _args, { db }) =>
+      notification.reportId
+        ? ((
+            await db.report.findUnique({
+              where: { id: notification.reportId },
+              select: { createdAt: true },
+            })
+          )?.createdAt ?? null)
+        : null,
+    isRead: (notification) => notification.readAt !== null,
   },
 
   Report: {

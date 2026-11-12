@@ -5,9 +5,13 @@ import { MemoryEmailSender } from "./email/email.js";
 import {
   DELETE_INACTIVE_CONVERSATIONS,
   DELETE_OLD_ADMIN_ACTIONS,
+  DELETE_OLD_NOTIFICATIONS,
+  DELIVER_NOTIFICATIONS,
+  EVERY_MINUTE_CRON,
   EXPIRE_INVITATIONS,
   HOURLY_CRON,
   NOTIFY_ADMINS_OF_REPORTS,
+  REMIND_OF_GAMES,
   REQUEST_RATINGS,
   RETENTION_CRON,
   SLOT_ENDS_CRON,
@@ -48,8 +52,11 @@ describe("background jobs (D-080)", () => {
       expect(schedules).toEqual([
         { name: DELETE_INACTIVE_CONVERSATIONS, cron: RETENTION_CRON, timezone: "Europe/Warsaw" },
         { name: DELETE_OLD_ADMIN_ACTIONS, cron: RETENTION_CRON, timezone: "Europe/Warsaw" },
+        { name: DELETE_OLD_NOTIFICATIONS, cron: RETENTION_CRON, timezone: "Europe/Warsaw" },
+        { name: DELIVER_NOTIFICATIONS, cron: EVERY_MINUTE_CRON, timezone: "Europe/Warsaw" },
         { name: EXPIRE_INVITATIONS, cron: SLOT_STARTS_CRON, timezone: "Europe/Warsaw" },
         { name: NOTIFY_ADMINS_OF_REPORTS, cron: HOURLY_CRON, timezone: "Europe/Warsaw" },
+        { name: REMIND_OF_GAMES, cron: SLOT_ENDS_CRON, timezone: "Europe/Warsaw" },
         { name: REQUEST_RATINGS, cron: SLOT_ENDS_CRON, timezone: "Europe/Warsaw" },
       ]);
     } finally {

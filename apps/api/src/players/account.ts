@@ -3,6 +3,7 @@ import type { UpdateProfileInput } from "@pogramy/validation";
 import type { Db } from "../db.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
+import { notifyCancelled } from "../notifications/service.js";
 
 export const DELETED_DISPLAY_NAME = "Usunięte konto";
 
@@ -30,12 +31,15 @@ export const ensureNameMatches = (displayName: string, typed: string) => {
 export const anonymisePlayer = async (tx: Prisma.TransactionClient, playerId: string) => {
   const now = new Date();
   const player = await tx.player.findUniqueOrThrow({ where: { id: playerId } });
+  const open = {
+    status: { in: ["PENDING" as const, "ACCEPTED" as const] },
+    slotStart: { gt: now },
+    OR: [{ inviterId: playerId }, { inviteeId: playerId }],
+  };
+  await notifyCancelled(tx, await tx.invitation.findMany({ where: open }), playerId, now);
+  await tx.notification.deleteMany({ where: { recipientId: playerId } });
   await tx.invitation.updateMany({
-    where: {
-      status: { in: ["PENDING", "ACCEPTED"] },
-      slotStart: { gt: now },
-      OR: [{ inviterId: playerId }, { inviteeId: playerId }],
-    },
+    where: open,
     data: { status: "CANCELLED", reason: "ACCOUNT_CLOSED", closedAt: now, seenAt: null },
   });
   await tx.message.updateMany({ where: { authorId: playerId }, data: { body: null } });

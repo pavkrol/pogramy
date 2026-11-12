@@ -1,0 +1,43 @@
+query Notifications {
+  notifications {
+    id
+    event
+    isRead
+    createdAt
+    reportedAt
+    player {
+      id
+      displayName
+    }
+    invitation {
+      id
+      slotStart
+      slotEnd
+      club {
+        id
+        name
+      }
+    }
+  }
+}
+
+mutation MarkNotificationsRead($ids: [ID!]) {
+  markNotificationsRead(ids: $ids)
+}
+
+query NotificationSettings {
+  me {
+    id
+    notificationSettings {
+      type
+      enabled
+    }
+  }
+}
+
+mutation SetNotificationEnabled($type: NotificationType!, $enabled: Boolean!) {
+  setNotificationEnabled(type: $type, enabled: $enabled) {
+    type
+    enabled
+  }
+}

@@ -46,6 +46,9 @@ erDiagram
     Report }o--o| Conversation : "from conversation"
     Report }o--o| AttendanceCheck : "no-show dispute"
     Player ||--o{ AdminAction : "performs (admin)"
+    Player ||--o{ Notification : "receives"
+    Notification }o--o| Invitation : "about"
+    Notification }o--o| Report : "about"
 
     Player {
         uuid id PK
@@ -170,6 +173,16 @@ erDiagram
         datetime remindedAt "optional"
         datetime submittedAt "optional"
         datetime absenceClosedAt "optional, the absent invitee closed the notice or disputed, D-092"
+    }
+    Notification {
+        uuid id PK
+        enum event "invitationReceived | invitationAccepted | invitationDeclined | invitationWithdrawn | gameCancelled | gameReminder | ratingRequest | markedAbsent | reportResolved | newMessage, D-096"
+        string dedupeKey UK "event + subject + recipient, D-044"
+        datetime readAt "optional"
+        datetime emailDueAt "optional, when the email is to go out"
+        datetime emailSentAt "optional"
+        int emailAttempts
+        datetime createdAt "deleted after 30 days, D-048"
     }
     Report {
         uuid id PK

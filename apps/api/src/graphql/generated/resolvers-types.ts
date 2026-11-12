@@ -1,5 +1,5 @@
 import type { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
-import type { Player as PlayerModel, Club as ClubModel, RecurringWindow as RecurringWindowModel, OneOffWindow as OneOffWindowModel, Invitation as InvitationModel, Message as MessageModel, AttendanceCheck as AttendanceCheckModel, FriendRequest as FriendRequestModel, Referral as ReferralModel, ClubSuggestion as ClubSuggestionModel, Report as ReportModel, AdminAction as AdminActionModel } from '../../generated/prisma/client.js';
+import type { Player as PlayerModel, Club as ClubModel, RecurringWindow as RecurringWindowModel, OneOffWindow as OneOffWindowModel, Invitation as InvitationModel, Message as MessageModel, AttendanceCheck as AttendanceCheckModel, FriendRequest as FriendRequestModel, Referral as ReferralModel, ClubSuggestion as ClubSuggestionModel, Report as ReportModel, Notification as NotificationModel, AdminAction as AdminActionModel } from '../../generated/prisma/client.js';
 import type { ConversationView as ConversationViewModel } from '../../conversations/service.js';
 import type { AbsenceView as AbsenceViewModel } from '../../ratings/disputes.js';
 import type { ReportMessageView as ReportMessageViewModel } from '../../admin/reports.js';
@@ -517,6 +517,8 @@ export type Me = {
   hasScheduleUpdates: Scalars['Boolean']['output'];
   /** A conversation has a message from the other player the viewer has not read (the dot at „Wiadomości”, D-081). */
   hasUnreadMessages: Scalars['Boolean']['output'];
+  /** A notification the viewer has not read (the dot at „Powiadomienia”, D-096). */
+  hasUnreadNotifications: Scalars['Boolean']['output'];
   id: Scalars['ID']['output'];
   /** Every notification type that can be turned off, with its state; all on by default (D-052, D-053). */
   notificationSettings: Array<NotificationSetting>;
@@ -590,6 +592,8 @@ export type Mutation = {
   markConversationRead: Scalars['Boolean']['output'];
   /** The viewer saw these changes; invitations where the viewer is not the party to notify are ignored (D-078, D-079). */
   markInvitationsSeen: Scalars['Boolean']['output'];
+  /** Marks the viewer's notifications as read: the given ones, or all without `ids` (D-096). */
+  markNotificationsRead: Scalars['Boolean']['output'];
   /** AVL-05. With declinePending, pending invitations in the period are declined (D-029). */
   pauseAvailability: Availability;
   /** GAME-10. `levelAssessment` is required when `attended` is true and not allowed when false. */
@@ -760,6 +764,11 @@ export type MutationMarkInvitationsSeenArgs = {
 };
 
 
+export type MutationMarkNotificationsReadArgs = {
+  ids?: InputMaybe<Array<Scalars['ID']['input']>>;
+};
+
+
 export type MutationPauseAvailabilityArgs = {
   declinePending?: Scalars['Boolean']['input'];
   until: Scalars['Date']['input'];
@@ -926,6 +935,34 @@ export type NoShowDisputeAvailability =
   /** Five disputes in the last 30 days; see `nextDisputeAt`. */
   | 'LIMIT_REACHED';
 
+/** One entry of „Powiadomienia” (D-096); kept 30 days. */
+export type Notification = {
+  __typename?: 'Notification';
+  createdAt: Scalars['DateTime']['output'];
+  event: NotificationEvent;
+  id: Scalars['ID']['output'];
+  invitation?: Maybe<Invitation>;
+  isRead: Scalars['Boolean']['output'];
+  /** The other player, when there is one. */
+  player?: Maybe<Player>;
+  /** REPORT_RESOLVED: when the viewer sent the report. */
+  reportedAt?: Maybe<Scalars['DateTime']['output']>;
+};
+
+/** What a notification reports (D-096). NEW_MESSAGE goes out by email only and is never listed. */
+export type NotificationEvent =
+  | 'GAME_CANCELLED'
+  | 'GAME_REMINDER'
+  | 'INVITATION_ACCEPTED'
+  | 'INVITATION_DECLINED'
+  | 'INVITATION_RECEIVED'
+  /** A pending invitation taken back, also by „Mam komplet”, a block or a closed account. */
+  | 'INVITATION_WITHDRAWN'
+  | 'MARKED_ABSENT'
+  | 'NEW_MESSAGE'
+  | 'RATING_REQUEST'
+  | 'REPORT_RESOLVED';
+
 export type NotificationSetting = {
   __typename?: 'NotificationSetting';
   enabled: Scalars['Boolean']['output'];
@@ -1065,6 +1102,8 @@ export type Query = {
    */
   invitations: Array<Invitation>;
   me: Me;
+  /** The viewer's notifications of the last 30 days, newest first, at most 100 (D-096). */
+  notifications: Array<Notification>;
   /** Ratings the viewer still has to give, the earliest finished game first (SYS-03, D-091). */
   pendingRatings: Array<AttendanceCheck>;
   /** A player's public profile (PRO-03). */
@@ -1521,6 +1560,8 @@ export type ResolversTypes = {
   Message: ResolverTypeWrapper<MessageModel>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
   NoShowDisputeAvailability: NoShowDisputeAvailability;
+  Notification: ResolverTypeWrapper<NotificationModel>;
+  NotificationEvent: NotificationEvent;
   NotificationSetting: ResolverTypeWrapper<NotificationSetting>;
   NotificationType: NotificationType;
   OneOffWindow: ResolverTypeWrapper<OneOffWindowModel>;
@@ -1599,6 +1640,7 @@ export type ResolversParentTypes = {
   Me: PlayerModel;
   Message: MessageModel;
   Mutation: Record<PropertyKey, never>;
+  Notification: NotificationModel;
   NotificationSetting: NotificationSetting;
   OneOffWindow: OneOffWindowModel;
   Player: PlayerModel;
@@ -1858,6 +1900,7 @@ export type MeResolvers<ContextType = GraphQLContext, ParentType extends Resolve
   hasNewInvitations?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   hasScheduleUpdates?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   hasUnreadMessages?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  hasUnreadNotifications?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   notificationSettings?: Resolver<Array<ResolversTypes['NotificationSetting']>, ParentType, ContextType>;
   onboardingCompleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
@@ -1897,6 +1940,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   grantAdmin?: Resolver<ResolversTypes['Admin'], ParentType, ContextType, RequireFields<MutationGrantAdminArgs, 'playerId'>>;
   markConversationRead?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationMarkConversationReadArgs, 'playerId'>>;
   markInvitationsSeen?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationMarkInvitationsSeenArgs, 'ids'>>;
+  markNotificationsRead?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, Partial<MutationMarkNotificationsReadArgs>>;
   pauseAvailability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationPauseAvailabilityArgs, 'declinePending' | 'until'>>;
   rateInvitee?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviteeArgs, 'attendanceCheckId' | 'attended'>>;
   rateInviter?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviterArgs, 'attendanceCheckId' | 'levelAssessment'>>;
@@ -1927,6 +1971,16 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   unregisterPushDevice?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationUnregisterPushDeviceArgs, 'expoPushToken'>>;
   updateClub?: Resolver<ResolversTypes['AdminClub'], ParentType, ContextType, RequireFields<MutationUpdateClubArgs, 'id' | 'input'>>;
   updateProfile?: Resolver<ResolversTypes['Me'], ParentType, ContextType, RequireFields<MutationUpdateProfileArgs, 'input'>>;
+};
+
+export type NotificationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Notification'] = ResolversParentTypes['Notification']> = {
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  event?: Resolver<ResolversTypes['NotificationEvent'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  invitation?: Resolver<Maybe<ResolversTypes['Invitation']>, ParentType, ContextType>;
+  isRead?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  player?: Resolver<Maybe<ResolversTypes['Player']>, ParentType, ContextType>;
+  reportedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
 };
 
 export type NotificationSettingResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['NotificationSetting'] = ResolversParentTypes['NotificationSetting']> = {
@@ -1982,6 +2036,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   invitation?: Resolver<Maybe<ResolversTypes['Invitation']>, ParentType, ContextType, RequireFields<QueryInvitationArgs, 'id'>>;
   invitations?: Resolver<Array<ResolversTypes['Invitation']>, ParentType, ContextType, Partial<QueryInvitationsArgs>>;
   me?: Resolver<ResolversTypes['Me'], ParentType, ContextType>;
+  notifications?: Resolver<Array<ResolversTypes['Notification']>, ParentType, ContextType>;
   pendingRatings?: Resolver<Array<ResolversTypes['AttendanceCheck']>, ParentType, ContextType>;
   player?: Resolver<Maybe<ResolversTypes['Player']>, ParentType, ContextType, RequireFields<QueryPlayerArgs, 'id'>>;
   referral?: Resolver<ResolversTypes['ReferralPreview'], ParentType, ContextType, RequireFields<QueryReferralArgs, 'token'>>;
@@ -2086,6 +2141,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   Me?: MeResolvers<ContextType>;
   Message?: MessageResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
+  Notification?: NotificationResolvers<ContextType>;
   NotificationSetting?: NotificationSettingResolvers<ContextType>;
   OneOffWindow?: OneOffWindowResolvers<ContextType>;
   Player?: PlayerResolvers<ContextType>;

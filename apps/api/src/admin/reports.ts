@@ -3,6 +3,7 @@ import type { AdminListInput, ReportDecisionInput, ReportSort } from "@pogramy/v
 import type { Db } from "../db.js";
 import type { Prisma, Report, ReportStatus } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
+import { notify } from "../notifications/service.js";
 import { voidNoShow } from "../ratings/disputes.js";
 import { logAction, matchesPlayer } from "./log.js";
 
@@ -125,6 +126,8 @@ export const closeReport = async (
       resolvedAt: new Date(),
     },
   });
+  // D-087: the reporter always learns that the report was looked at.
+  await notify(tx, [{ event: "REPORT_RESOLVED", recipientId: report.reporterId, reportId: id }]);
   await logAction(tx, {
     adminId,
     action: status === "CONFIRMED" ? "REPORT_CONFIRMED" : "REPORT_REJECTED",

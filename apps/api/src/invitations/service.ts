@@ -6,6 +6,7 @@ import type {
 
 import type { Db, Tx } from "../db.js";
 import { DomainError } from "../graphql/errors.js";
+import { notifyCancelled, notifyOtherParty } from "../notifications/service.js";
 import { warsawInstant, warsawNow } from "../time.js";
 import { notifiedPartyId } from "./notified-party.js";
 
@@ -101,9 +102,11 @@ export const sendInvitation = async (db: Db, viewerId: string, input: SendInvita
     if (pending >= MAX_PENDING_PER_INVITEE) {
       throw new DomainError("TOO_MANY_PENDING_INVITATIONS");
     }
-    return tx.invitation.create({
+    const invitation = await tx.invitation.create({
       data: { ...pair, clubId: input.clubId, slotStart, slotEnd },
     });
+    await notifyOtherParty(tx, "INVITATION_RECEIVED", [invitation], viewerId);
+    return invitation;
   });
 };
 
@@ -153,7 +156,7 @@ export const acceptInvitation = (db: Db, viewerId: string, id: string) =>
       where: { id },
       data: { status: "ACCEPTED", respondedAt: now, seenAt: null },
     });
-    await tx.invitation.updateMany({
+    const overlapping = await tx.invitation.findMany({
       where: {
         inviteeId: viewerId,
         status: "PENDING",
@@ -161,8 +164,13 @@ export const acceptInvitation = (db: Db, viewerId: string, id: string) =>
         slotStart: { lt: invitation.slotEnd },
         slotEnd: { gt: invitation.slotStart },
       },
+    });
+    await tx.invitation.updateMany({
+      where: { id: { in: overlapping.map((other) => other.id) } },
       data: { status: "DECLINED", reason: "SLOT_TAKEN", closedAt: now },
     });
+    await notifyOtherParty(tx, "INVITATION_ACCEPTED", [accepted], viewerId, now);
+    await notifyOtherParty(tx, "INVITATION_DECLINED", overlapping, viewerId, now);
     return accepted;
   });
 
@@ -171,6 +179,7 @@ export const declineInvitation = (db: Db, viewerId: string, id: string) =>
   db.$transaction(async (tx) => {
     const invitation = await receivedInvitation(tx, viewerId, id);
     const now = new Date();
+    await notifyOtherParty(tx, "INVITATION_DECLINED", [invitation], viewerId, now);
     return tx.invitation.update({
       where: { id },
       data: {
@@ -204,6 +213,7 @@ export const cancelInvitation = (db: Db, viewerId: string, input: CancelInvitati
     if (invitation.slotStart <= now) {
       throw new DomainError("SLOT_IN_PAST");
     }
+    await notifyCancelled(tx, [invitation], viewerId, now);
     return tx.invitation.update({
       where: { id: invitation.id },
       data: {
@@ -240,9 +250,9 @@ export const completeTeam = (db: Db, viewerId: string, acceptedInvitationId: str
         slotEnd: accepted.slotEnd,
         status: "PENDING",
       },
-      select: { id: true },
     });
     const ids = pending.map((invitation) => invitation.id);
+    await notifyCancelled(tx, pending, viewerId, now);
     await tx.invitation.updateMany({
       where: { id: { in: ids } },
       data: { status: "CANCELLED", reason: "SLOT_FILLED", closedAt: now, seenAt: null },

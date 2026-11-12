@@ -30,6 +30,7 @@ const config: CodegenConfig = {
           Referral: "../../generated/prisma/client.js#Referral",
           ClubSuggestion: "../../generated/prisma/client.js#ClubSuggestion",
           Report: "../../generated/prisma/client.js#Report",
+          Notification: "../../generated/prisma/client.js#Notification",
           ReportMessage: "../../admin/reports.js#ReportMessageView",
           AdminClub: "../../generated/prisma/client.js#Club",
           AdminAction: "../../generated/prisma/client.js#AdminAction",

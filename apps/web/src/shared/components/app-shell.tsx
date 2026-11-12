@@ -38,6 +38,9 @@ const NavItem = ({ to, label, icon: Icon, isActive, dotLabel }: NavItemProps) =>
   </Link>
 );
 
+// The screens reached from „Ty”.
+const ACCOUNT_SECTIONS: AppSection[] = ["availability", "profile", "notifications", "settings"];
+
 interface BottomNavProps {
   active: AppSection;
   name: string;
@@ -45,6 +48,7 @@ interface BottomNavProps {
   hasNewInvitations: boolean;
   hasScheduleUpdates: boolean;
   hasUnreadMessages: boolean;
+  hasUnreadNotifications: boolean;
   onSignOut: () => void;
 }
 
@@ -56,6 +60,7 @@ const BottomNav = ({
   hasNewInvitations,
   hasScheduleUpdates,
   hasUnreadMessages,
+  hasUnreadNotifications,
   onSignOut,
 }: BottomNavProps) => (
   <div className="pointer-events-none fixed inset-x-0 bottom-6.5 z-30 lg:hidden">
@@ -98,7 +103,8 @@ const BottomNav = ({
         <NavAccountMenu
           name={name}
           email={email}
-          isActive={active === "availability" || active === "profile"}
+          isActive={ACCOUNT_SECTIONS.includes(active)}
+          hasUnreadNotifications={hasUnreadNotifications}
           onSignOut={onSignOut}
           className={NAV_ITEM}
         />
@@ -123,6 +129,7 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
   const hasNewInvitations = me?.hasNewInvitations ?? false;
   const hasScheduleUpdates = me?.hasScheduleUpdates ?? false;
   const hasUnreadMessages = me?.hasUnreadMessages ?? false;
+  const hasUnreadNotifications = me?.hasUnreadNotifications ?? false;
   const adminAlerts = me?.adminAlerts;
   const hasAdminAlerts =
     adminAlerts !== null &&
@@ -140,6 +147,7 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
           hasNewInvitations={hasNewInvitations}
           hasScheduleUpdates={hasScheduleUpdates}
           hasUnreadMessages={hasUnreadMessages}
+          hasUnreadNotifications={hasUnreadNotifications}
           isAdmin={me?.role === "ADMIN"}
           hasAdminAlerts={hasAdminAlerts}
           onSignOut={onSignOut}
@@ -163,6 +171,7 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
           hasNewInvitations={hasNewInvitations}
           hasScheduleUpdates={hasScheduleUpdates}
           hasUnreadMessages={hasUnreadMessages}
+          hasUnreadNotifications={hasUnreadNotifications}
           onSignOut={onSignOut}
         />
       )}

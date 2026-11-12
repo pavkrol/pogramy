@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { availabilityQuery } from "@/api/availability/queries";
 import { invitationsQuery } from "@/api/invitations/queries";
+import { meQuery } from "@/api/me/queries";
 import { conversationsQuery } from "@/api/messages/queries";
 import { absencesQuery, pendingRatingsQuery } from "@/api/ratings/queries";
 import { AppShell } from "@/shared/components/app-shell";
@@ -11,6 +12,7 @@ import { toWarsawTime } from "@/shared/lib/dates";
 import { sessionQuery } from "@/shared/session/session";
 
 import { AbsenceSheet } from "../components/absence-sheet";
+import { NotificationsBell } from "../components/notifications-bell";
 import { RatingStepsSheet } from "../components/rating-sheet";
 import { StartTiles } from "../components/start-tiles";
 import { WeekSection } from "../components/week-section";
@@ -22,6 +24,7 @@ const FIRST_WEEKS = 2;
 // D-085: tiles with what needs attention, then the timeline from today.
 export const StartPage = ({ playerId }: { playerId: string }) => {
   const { data: session } = useQuery(sessionQuery);
+  const { data: me } = useQuery(meQuery(playerId));
   const { data: availability } = useSuspenseQuery(availabilityQuery(playerId));
   const [today] = weekDays(0).filter((day) => !day.past);
   const lastDay = weekDays(MAX_WEEKS_AHEAD).at(-1);
@@ -71,12 +74,18 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
     <AppShell active="start">
       <div className="flex gap-8">
         <main className="flex w-full max-w-150 flex-col gap-5.5 lg:gap-6">
-          <header className="flex flex-col gap-1">
-            <span className="text-body-sm text-muted-foreground">
-              Cześć, {session?.user.name ?? ""}
-            </span>
-            <h1 className="text-title-1">Start</h1>
-          </header>
+          <div className="flex items-start justify-between gap-3">
+            <header className="flex flex-col gap-1">
+              <span className="text-body-sm text-muted-foreground">
+                Cześć, {session?.user.name ?? ""}
+              </span>
+              <h1 className="text-title-1">Start</h1>
+            </header>
+            <NotificationsBell
+              playerId={playerId}
+              hasUnread={me?.hasUnreadNotifications ?? false}
+            />
+          </div>
           {tiles.length > 0 && (
             <StartTiles
               tiles={tiles}

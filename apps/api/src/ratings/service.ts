@@ -7,6 +7,7 @@ import {
 import type { Db } from "../db.js";
 import type { AttendanceCheck, Prisma } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
+import { notify, notifyOtherParty } from "../notifications/service.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -26,15 +27,35 @@ export interface LevelAssessmentSummary {
 export const requestRatings = async (db: Db, now = new Date()) => {
   const games = await db.invitation.findMany({
     where: { status: "ACCEPTED", slotEnd: { lte: now }, attendanceChecks: { none: {} } },
-    select: { id: true },
+    select: { id: true, inviterId: true, inviteeId: true },
   });
-  const { count } = await db.attendanceCheck.createMany({
-    data: games.flatMap(({ id }) => [
-      { invitationId: id, kind: "INVITER_RATES_INVITEE" as const, requestedAt: now },
-      { invitationId: id, kind: "INVITEE_RATES_INVITER" as const, requestedAt: now },
-    ]),
-    skipDuplicates: true,
-  });
+  const [{ count }] = await db.$transaction([
+    db.attendanceCheck.createMany({
+      data: games.flatMap(({ id }) => [
+        { invitationId: id, kind: "INVITER_RATES_INVITEE" as const, requestedAt: now },
+        { invitationId: id, kind: "INVITEE_RATES_INVITER" as const, requestedAt: now },
+      ]),
+      skipDuplicates: true,
+    }),
+    notify(
+      db,
+      games.flatMap((game) => [
+        {
+          event: "RATING_REQUEST" as const,
+          recipientId: game.inviterId,
+          actorId: game.inviteeId,
+          invitationId: game.id,
+        },
+        {
+          event: "RATING_REQUEST" as const,
+          recipientId: game.inviteeId,
+          actorId: game.inviterId,
+          invitationId: game.id,
+        },
+      ]),
+      now,
+    ),
+  ]);
   return count;
 };
 
@@ -117,6 +138,10 @@ export const rateInvitee = (db: Db, viewerId: string, input: RateInviteeInput) =
     const invitation = await tx.invitation.findUniqueOrThrow({
       where: { id: check.invitationId },
     });
+    if (!input.attended) {
+      // D-032: the only rating the rated player learns about.
+      await notifyOtherParty(tx, "MARKED_ABSENT", [invitation], viewerId);
+    }
     return tx.attendanceCheck.update({
       where: { id: check.id },
       data: {

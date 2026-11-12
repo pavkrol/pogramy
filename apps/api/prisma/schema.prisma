@@ -149,6 +149,22 @@ enum NotificationType {
   FORGOTTEN_PARTNER
 }
 
+/// What happened (D-096). The list and the email texts come from it; D-052 settings use NotificationType.
+enum NotificationEvent {
+  INVITATION_RECEIVED
+  INVITATION_ACCEPTED
+  INVITATION_DECLINED
+  /// A pending invitation taken back, also by „Mam komplet”, a block or a closed account.
+  INVITATION_WITHDRAWN
+  GAME_CANCELLED
+  GAME_REMINDER
+  RATING_REQUEST
+  MARKED_ABSENT
+  REPORT_RESOLVED
+  /// Email only, never on the list: „Wiadomości” has its own unread mark.
+  NEW_MESSAGE
+}
+
 // ─── Account ──────────────────────────────────────────────────────────────────
 // Better Auth tables (D-045); renaming a field needs the mapping in src/auth/auth.ts updated.
 
@@ -184,13 +200,15 @@ model Player {
   createdAt                 DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                 DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  authIdentities   AuthIdentity[]
-  sessions         Session[]
-  pushDevices      PushDevice[]
-  clubs            PlayerClub[]
-  recurringWindows RecurringWindow[]
-  oneOffWindows    OneOffWindow[]
-  clubSuggestions  ClubSuggestion[]
+  notifications       Notification[]    @relation("NotificationRecipient")
+  causedNotifications Notification[]    @relation("NotificationActor")
+  authIdentities      AuthIdentity[]
+  sessions            Session[]
+  pushDevices         PushDevice[]
+  clubs               PlayerClub[]
+  recurringWindows    RecurringWindow[]
+  oneOffWindows       OneOffWindow[]
+  clubSuggestions     ClubSuggestion[]
 
   sentFriendRequests     FriendRequest[] @relation("FriendRequestSender")
   receivedFriendRequests FriendRequest[] @relation("FriendRequestReceiver")
@@ -498,10 +516,11 @@ model Invitation {
   nextInvitation     Invitation? @relation("InvitationReschedule")
 
   attendanceChecks AttendanceCheck[]
+  // Invitee's inbox and conflict checks (D-027).
+  notifications    Notification[]
 
   // Entries in the pair's conversation (D-081).
   @@index([inviterId, inviteeId, createdAt])
-  // Invitee's inbox and conflict checks (D-027).
   @@index([inviteeId, status, slotStart])
   // Inviter's list and "Team complete" (same club, identical slot, D-040).
   @@index([inviterId, clubId, slotStart, slotEnd, status])
@@ -525,6 +544,8 @@ model Conversation {
   playerHigh Player    @relation("ConversationPlayerHigh", fields: [playerHighId], references: [id])
   messages   Message[]
   reports    Report[]
+
+  notifications Notification[]
 
   @@unique([playerLowId, playerHighId])
   @@index([playerHighId, lastActivityAt])
@@ -610,6 +631,8 @@ model Report {
   conversation    Conversation?    @relation(fields: [conversationId], references: [id], onDelete: SetNull)
   attendanceCheck AttendanceCheck? @relation(fields: [attendanceCheckId], references: [id])
 
+  notifications Notification[]
+
   @@index([status, createdAt])
   @@index([reportedId])
   // SR-API-04: reports per reporter in the last day.
@@ -641,3 +664,37 @@ model AdminAction {
 }
 
 // CHECK, partial unique and exclusion constraints live in hand-written migrations.
+
+// ─── Notifications ────────────────────────────────────────────────────────────
+
+/// The outbox (D-044) and the list in the app (D-096): written in the transaction of the event it reports.
+model Notification {
+  id             String            @id @default(uuid(7)) @db.Uuid
+  recipientId    String            @map("recipient_id") @db.Uuid
+  event          NotificationEvent
+  /// The other player, when there is one.
+  actorId        String?           @map("actor_id") @db.Uuid
+  invitationId   String?           @map("invitation_id") @db.Uuid
+  reportId       String?           @map("report_id") @db.Uuid
+  conversationId String?           @map("conversation_id") @db.Uuid
+  /// Event + subject + recipient: a repeated job run or request adds nothing (D-044).
+  dedupeKey      String            @unique @map("dedupe_key")
+  readAt         DateTime?         @map("read_at") @db.Timestamptz(3)
+  /// When the email is to go out; null when none is wanted or it is done.
+  emailDueAt     DateTime?         @map("email_due_at") @db.Timestamptz(3)
+  emailSentAt    DateTime?         @map("email_sent_at") @db.Timestamptz(3)
+  emailAttempts  Int               @default(0) @map("email_attempts")
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  recipient    Player        @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  actor        Player?       @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Cascade)
+  invitation   Invitation?   @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  report       Report?       @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, createdAt])
+  @@index([emailDueAt])
+  // Retention: 30 days (D-048).
+  @@index([createdAt])
+  @@map("notifications")
+}

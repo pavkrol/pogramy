@@ -3,6 +3,7 @@ import type { SendMessageInput } from "@pogramy/validation";
 import type { Db } from "../db.js";
 import type { Conversation, Invitation, Message, Player } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
+import { MESSAGE_EMAIL_DELAY_MS, notify } from "../notifications/service.js";
 import type { ViewerRelations } from "../players/relationships.js";
 import { decodeCursor, type Entry, entryCursor, mergeNewestFirst } from "./entries.js";
 
@@ -274,6 +275,21 @@ export const sendMessage = async (
       create: { ...pair, ...readBy(pair, viewerId, now), lastActivityAt: now, createdAt: now },
       update: { ...readBy(pair, viewerId, now), lastActivityAt: now },
     });
+    // D-096: one email for each stretch of unread messages, sent only if still unread after the delay.
+    await notify(
+      tx,
+      [
+        {
+          event: "NEW_MESSAGE",
+          recipientId: other.id,
+          actorId: viewerId,
+          conversationId: conversation.id,
+          round: String(lastReadOf(conversation, other.id)?.getTime() ?? 0),
+          emailDueAt: new Date(now.getTime() + MESSAGE_EMAIL_DELAY_MS),
+        },
+      ],
+      now,
+    );
     return tx.message.create({
       data: {
         conversationId: conversation.id,

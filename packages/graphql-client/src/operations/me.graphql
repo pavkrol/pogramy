@@ -5,6 +5,7 @@ query Me {
     hasNewInvitations
     hasScheduleUpdates
     hasUnreadMessages
+    hasUnreadNotifications
     role
     adminAlerts {
       openReports

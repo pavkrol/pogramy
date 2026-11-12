@@ -8,6 +8,8 @@ import { deleteInactiveConversations } from "./conversations/service.js";
 import type { Db } from "./db.js";
 import type { EmailSender } from "./email/email.js";
 import { expireInvitations } from "./invitations/service.js";
+import { deliverNotifications } from "./notifications/delivery.js";
+import { deleteOldNotifications, remindOfGames } from "./notifications/service.js";
 import { expireRatings, requestRatings } from "./ratings/service.js";
 
 export const EXPIRE_INVITATIONS = "expire-invitations";
@@ -15,8 +17,12 @@ export const DELETE_INACTIVE_CONVERSATIONS = "delete-inactive-conversations";
 export const DELETE_OLD_ADMIN_ACTIONS = "delete-old-admin-actions";
 export const NOTIFY_ADMINS_OF_REPORTS = "notify-admins-of-reports";
 export const REQUEST_RATINGS = "request-ratings";
+export const REMIND_OF_GAMES = "remind-of-games";
+export const DELIVER_NOTIFICATIONS = "deliver-notifications";
+export const DELETE_OLD_NOTIFICATIONS = "delete-old-notifications";
 // D-087: at most one email an hour about new reports.
 export const HOURLY_CRON = "0 * * * *";
+export const EVERY_MINUTE_CRON = "* * * * *";
 // D-081: daily, at night (Warsaw).
 export const RETENTION_CRON = "0 4 * * *";
 
@@ -92,6 +98,34 @@ export const startJobs = async (
     const requested = await requestRatings(db);
     const expired = await expireRatings(db);
     log.info({ requested, expired }, "ratings requested and expired");
+  });
+
+  // SYS-02: slots start on the same step, so the reminder goes out two hours ahead to the minute.
+  await boss.createQueue(REMIND_OF_GAMES);
+  await boss.schedule(REMIND_OF_GAMES, SLOT_ENDS_CRON, null, { tz: "Europe/Warsaw" });
+  await boss.work(REMIND_OF_GAMES, { pollingIntervalSeconds: 30 }, async () => {
+    const count = await remindOfGames(db);
+    log.info({ count }, "game reminders written");
+  });
+
+  // D-044: the outbox worker; every minute is often enough for email.
+  await boss.createQueue(DELIVER_NOTIFICATIONS);
+  await boss.schedule(DELIVER_NOTIFICATIONS, EVERY_MINUTE_CRON, null, { tz: "Europe/Warsaw" });
+  await boss.work(DELIVER_NOTIFICATIONS, { pollingIntervalSeconds: 10 }, async () => {
+    const sent = await deliverNotifications(db, email, webUrl, log);
+    if (sent > 0) {
+      log.info({ sent }, "notification emails sent");
+    }
+  });
+
+  await boss.createQueue(DELETE_OLD_NOTIFICATIONS);
+  await boss.schedule(DELETE_OLD_NOTIFICATIONS, RETENTION_CRON, null, {
+    tz: "Europe/Warsaw",
+    missed: "once",
+  });
+  await boss.work(DELETE_OLD_NOTIFICATIONS, { pollingIntervalSeconds: 30 }, async () => {
+    const count = await deleteOldNotifications(db);
+    log.info({ count }, "old notifications deleted");
   });
 
   return () => boss.stop({ graceful: true });

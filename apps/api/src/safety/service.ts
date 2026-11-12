@@ -3,6 +3,7 @@ import type { ReportPlayerInput } from "@pogramy/validation";
 import { findConversation } from "../conversations/service.js";
 import type { Db } from "../db.js";
 import { DomainError } from "../graphql/errors.js";
+import { notifyCancelled } from "../notifications/service.js";
 
 // D-086, SR-API-04: protection against abuse of blocks and reports.
 export const MAX_BLOCKS_PER_HOUR = 20;
@@ -53,12 +54,15 @@ export const blockPlayer = async (db: Db, viewerId: string, playerId: string) =>
       where: { status: "PENDING", OR: pair.map(({ a, b }) => ({ senderId: a, receiverId: b })) },
       data: { status: "CANCELLED", respondedAt: now },
     });
+    const open = {
+      status: { in: ["PENDING" as const, "ACCEPTED" as const] },
+      slotStart: { gt: now },
+      OR: pair.map(({ a, b }) => ({ inviterId: a, inviteeId: b })),
+    };
+    // D-020: reads like any other cancellation, so the block is not revealed.
+    await notifyCancelled(tx, await tx.invitation.findMany({ where: open }), viewerId, now);
     await tx.invitation.updateMany({
-      where: {
-        status: { in: ["PENDING", "ACCEPTED"] },
-        slotStart: { gt: now },
-        OR: pair.map(({ a, b }) => ({ inviterId: a, inviteeId: b })),
-      },
+      where: open,
       data: {
         status: "CANCELLED",
         reason: "BLOCKED",

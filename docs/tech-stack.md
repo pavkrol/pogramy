@@ -117,6 +117,7 @@ Accepting a game invitation takes the slot out of the invitee's availability (D-
 Rules:
 
 - **Outbox (D-044):** resolvers write notifications to an outbox table in the same transaction; a background worker delivers them.
+- **Until the mobile app exists (D-096):** every event is listed in „Powiadomienia” in the app; emails go out for a received and an accepted invitation, a cancelled game, the 2 h reminder, a new message still unread after 10 minutes, and a resolved report. The channels in the table above describe the state with push.
 - **Email as fallback:** no active push token or a delivery error from Expo. Web users get email.
 - **Push tokens:** a separate job checks delivery receipts from Expo and removes inactive tokens.
 - **Deduplication:** key = event + recipient.

@@ -8,6 +8,21 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-096 · Notifications: a list in the app and emails, before the mobile app
+
+- **Date:** 2026-11-11
+- **Status:** accepted; builds D-044 for email, narrows D-052 to emails for now; push and ACC-07 come with the mobile app
+- **Decision:**
+  - every event is written to the `notifications` table in the transaction that causes it (the outbox of D-044) and shows in „Powiadomienia”: a list of the last 30 days, newest first, at most 100. A row has an icon, the event as a fact („Zaproszenie przyjęte”), then the player, the slot and the club, and the time; unread rows are bold with a dot. Opening a row marks it as read and goes to „Zaproszenia” (a new invitation) or „Start” (everything about a game); „Oznacz jako przeczytane” marks all. Texts never inflect a name or depend on gender,
+  - listed events: invitation received, accepted, declined, taken back (also by „Mam komplet”, a block, a suspension or a deleted account), game cancelled, game in 2 hours (SYS-02), rating request, marked absent, report resolved. Messages are not listed: „Wiadomości” has its own unread mark,
+  - ways in: „Powiadomienia” in the sidebar (desktop) and in the „Ty” menu, both with a dot for unread ones, and a bell with the dot on „Start” on phones and tablets. The bell opens a small panel under it, like the „Ty” menu, „Nowe powiadomienia” with the unread ones only, or „Brak nowych powiadomień.”; a row there works like a row of the list,
+  - emails go out for: invitation received, invitation accepted, a cancelled arranged game, the reminder 2 hours before a game, a new message, and a resolved report (the admin's message for the reporter or a standard text, D-087). No email for a declined or taken-back invitation, a rating request or a no-show: the app shows them,
+  - a new message is emailed once per stretch of unread messages, only if it is still unread after 10 minutes, with the last unread message cut to 100 characters (D-047) and a link straight to the conversation,
+  - a worker runs every minute, re-reads the state before sending (a read conversation, an answered invitation, a suspended or deleted recipient and a turned-off type send nothing), retries a failure later each time and gives up after five tries,
+  - „Ustawienia” (in the „Ty” menu, and under „Profil” in the sidebar) has a „Powiadomienia” section with an „E-mail” group: a switch for each of the five emails a player can turn off; the report email is always sent. Switches affect emails only; the list always shows everything.
+- **Reason:** without the mobile app there is no push, and a player learned about an invitation only by opening the app. A list in the app is needed on both platforms anyway and keeps email for what cannot wait. Emailing every message would bury the inbox during a quick exchange.
+- **Rejected options:** an email for every event; messages on the list (a second unread mark for the same thing); settings reached only from the list; hiding turned-off types from the list.
+
 ## D-095 · Slot search: the whole day by default, hours on request
 
 - **Date:** 2026-11-11

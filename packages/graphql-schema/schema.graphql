@@ -224,6 +224,21 @@ enum NotificationType {
   FORGOTTEN_PARTNER
 }
 
+"What a notification reports (D-096). NEW_MESSAGE goes out by email only and is never listed."
+enum NotificationEvent {
+  INVITATION_RECEIVED
+  INVITATION_ACCEPTED
+  INVITATION_DECLINED
+  "A pending invitation taken back, also by „Mam komplet”, a block or a closed account."
+  INVITATION_WITHDRAWN
+  GAME_CANCELLED
+  GAME_REMINDER
+  RATING_REQUEST
+  MARKED_ABSENT
+  REPORT_RESOLVED
+  NEW_MESSAGE
+}
+
 "How the viewer relates to another player."
 enum Relationship {
   NONE
@@ -365,6 +380,19 @@ type LevelAssessmentSummary {
   rated: Int!
 }
 
+"One entry of „Powiadomienia” (D-096); kept 30 days."
+type Notification {
+  id: ID!
+  event: NotificationEvent!
+  "The other player, when there is one."
+  player: Player
+  invitation: Invitation
+  "REPORT_RESOLVED: when the viewer sent the report."
+  reportedAt: DateTime
+  isRead: Boolean!
+  createdAt: DateTime!
+}
+
 type NotificationSetting {
   type: NotificationType!
   enabled: Boolean!
@@ -390,6 +418,8 @@ type Me {
   hasUnreadMessages: Boolean!
   "An accepted or cancelled game the viewer has not seen yet, before its slot (the dot at „Terminarz”, D-079)."
   hasScheduleUpdates: Boolean!
+  "A notification the viewer has not read (the dot at „Powiadomienia”, D-096)."
+  hasUnreadNotifications: Boolean!
   "Every notification type that can be turned off, with its state; all on by default (D-052, D-053)."
   notificationSettings: [NotificationSetting!]!
   "Admins only, null for players: what waits in the panel (the dot at „Admin”, D-087)."
@@ -808,6 +838,8 @@ type Query {
     pageSize: Int = 25
     sortDirection: SortDirection = DESC
   ): AdminActionPage!
+  "The viewer's notifications of the last 30 days, newest first, at most 100 (D-096)."
+  notifications: [Notification!]!
 }
 
 """
@@ -847,6 +879,8 @@ type Mutation {
   unregisterPushDevice(expoPushToken: String!): Boolean!
   "ACC-08. Applies to push and the email fallback (D-052). RATING_REQUEST and MARKED_ABSENT fail with VALIDATION_FAILED (D-053)."
   setNotificationEnabled(type: NotificationType!, enabled: Boolean!): [NotificationSetting!]!
+  "Marks the viewer's notifications as read: the given ones, or all without `ids` (D-096)."
+  markNotificationsRead(ids: [ID!]): Boolean!
 
   # Availability
   "AVL-01. Replaces the declared clubs: 1–10 active clubs (D-064)."

@@ -4,6 +4,7 @@ import type { Db } from "../db.js";
 import type { Player, Prisma } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
 import type { AccountStatus } from "../graphql/generated/resolvers-types.js";
+import { notifyCancelled } from "../notifications/service.js";
 import { anonymisePlayer, ensureNameMatches } from "../players/account.js";
 import { logAction, matchesPlayer } from "./log.js";
 import { closeReport } from "./reports.js";
@@ -117,12 +118,14 @@ export const suspendPlayer = async (
         suspensionDetails: input.details || null,
       },
     });
+    const open = {
+      status: { in: ["PENDING" as const, "ACCEPTED" as const] },
+      slotStart: { gt: now },
+      OR: [{ inviterId: playerId }, { inviteeId: playerId }],
+    };
+    await notifyCancelled(tx, await tx.invitation.findMany({ where: open }), playerId, now);
     await tx.invitation.updateMany({
-      where: {
-        status: { in: ["PENDING", "ACCEPTED"] },
-        slotStart: { gt: now },
-        OR: [{ inviterId: playerId }, { inviteeId: playerId }],
-      },
+      where: open,
       data: { status: "CANCELLED", reason: "ACCOUNT_CLOSED", closedAt: now, seenAt: null },
     });
     await tx.session.deleteMany({ where: { playerId } });

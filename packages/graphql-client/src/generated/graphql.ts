@@ -121,6 +121,38 @@ export type NoShowDisputeAvailability =
   /** Five disputes in the last 30 days; see `nextDisputeAt`. */
   | 'LIMIT_REACHED';
 
+/** What a notification reports (D-096). NEW_MESSAGE goes out by email only and is never listed. */
+export type NotificationEvent =
+  | 'GAME_CANCELLED'
+  | 'GAME_REMINDER'
+  | 'INVITATION_ACCEPTED'
+  | 'INVITATION_DECLINED'
+  | 'INVITATION_RECEIVED'
+  /** A pending invitation taken back, also by „Mam komplet”, a block or a closed account. */
+  | 'INVITATION_WITHDRAWN'
+  | 'MARKED_ABSENT'
+  | 'NEW_MESSAGE'
+  | 'RATING_REQUEST'
+  | 'REPORT_RESOLVED';
+
+/** Notification types (D-052). RATING_REQUEST and MARKED_ABSENT cannot be turned off (D-053). Sign-in emails are not notifications. */
+export type NotificationType =
+  /** D-051. */
+  | 'FORGOTTEN_PARTNER'
+  | 'FRIEND_REQUEST_ACCEPTED'
+  | 'FRIEND_REQUEST_RECEIVED'
+  /** Arranged game reminder, 2 h before the slot. */
+  | 'GAME_REMINDER'
+  /** Accepted, or declined (including SLOT_TAKEN). */
+  | 'INVITATION_ANSWERED'
+  | 'INVITATION_CANCELLED'
+  | 'INVITATION_MESSAGE'
+  | 'INVITATION_RECEIVED'
+  | 'INVITATION_RESCHEDULED'
+  /** Marked as absent, with the „To pomyłka" action (D-032). */
+  | 'MARKED_ABSENT'
+  | 'RATING_REQUEST';
+
 /** Declared by the player, lowest to highest (D-065). */
 export type PlayerLevel =
   | 'A'
@@ -501,7 +533,7 @@ export type CompleteTeamMutation = { completeTeam: Array<{ id: string, status: I
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, role: Role, adminAlerts: { openReports: number, pendingClubSuggestions: number } | null, profile: { id: string, displayName: string } } };
+export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, hasUnreadNotifications: boolean, role: Role, adminAlerts: { openReports: number, pendingClubSuggestions: number } | null, profile: { id: string, displayName: string } } };
 
 export type ConversationMessageFragment = { id: string, body: string | null, createdAt: string, author: { id: string } };
 
@@ -548,6 +580,31 @@ export type MarkConversationReadMutationVariables = Exact<{
 
 
 export type MarkConversationReadMutation = { markConversationRead: boolean };
+
+export type NotificationsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type NotificationsQuery = { notifications: Array<{ id: string, event: NotificationEvent, isRead: boolean, createdAt: string, reportedAt: string | null, player: { id: string, displayName: string } | null, invitation: { id: string, slotStart: string, slotEnd: string, club: { id: string, name: string } } | null }> };
+
+export type MarkNotificationsReadMutationVariables = Exact<{
+  ids?: Array<string | number> | string | number | null | undefined;
+}>;
+
+
+export type MarkNotificationsReadMutation = { markNotificationsRead: boolean };
+
+export type NotificationSettingsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type NotificationSettingsQuery = { me: { id: string, notificationSettings: Array<{ type: NotificationType, enabled: boolean }> } };
+
+export type SetNotificationEnabledMutationVariables = Exact<{
+  type: NotificationType;
+  enabled: boolean;
+}>;
+
+
+export type SetNotificationEnabledMutation = { setNotificationEnabled: Array<{ type: NotificationType, enabled: boolean }> };
 
 export type CompleteOnboardingMutationVariables = Exact<{
   input: CompleteOnboardingInput;
@@ -1373,6 +1430,7 @@ export const MeDocument = new TypedDocumentString(`
     hasNewInvitations
     hasScheduleUpdates
     hasUnreadMessages
+    hasUnreadNotifications
     role
     adminAlerts {
       openReports
@@ -1504,6 +1562,54 @@ export const MarkConversationReadDocument = new TypedDocumentString(`
   markConversationRead(playerId: $playerId)
 }
     `) as unknown as TypedDocumentString<MarkConversationReadMutation, MarkConversationReadMutationVariables>;
+export const NotificationsDocument = new TypedDocumentString(`
+    query Notifications {
+  notifications {
+    id
+    event
+    isRead
+    createdAt
+    reportedAt
+    player {
+      id
+      displayName
+    }
+    invitation {
+      id
+      slotStart
+      slotEnd
+      club {
+        id
+        name
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<NotificationsQuery, NotificationsQueryVariables>;
+export const MarkNotificationsReadDocument = new TypedDocumentString(`
+    mutation MarkNotificationsRead($ids: [ID!]) {
+  markNotificationsRead(ids: $ids)
+}
+    `) as unknown as TypedDocumentString<MarkNotificationsReadMutation, MarkNotificationsReadMutationVariables>;
+export const NotificationSettingsDocument = new TypedDocumentString(`
+    query NotificationSettings {
+  me {
+    id
+    notificationSettings {
+      type
+      enabled
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<NotificationSettingsQuery, NotificationSettingsQueryVariables>;
+export const SetNotificationEnabledDocument = new TypedDocumentString(`
+    mutation SetNotificationEnabled($type: NotificationType!, $enabled: Boolean!) {
+  setNotificationEnabled(type: $type, enabled: $enabled) {
+    type
+    enabled
+  }
+}
+    `) as unknown as TypedDocumentString<SetNotificationEnabledMutation, SetNotificationEnabledMutationVariables>;
 export const CompleteOnboardingDocument = new TypedDocumentString(`
     mutation CompleteOnboarding($input: CompleteOnboardingInput!) {
   completeOnboarding(input: $input) {

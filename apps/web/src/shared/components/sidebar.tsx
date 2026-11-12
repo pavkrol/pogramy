@@ -1,11 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import {
+  Bell,
   CalendarClock,
   House,
   LogOut,
   Mail,
   MessageSquareText,
   Search,
+  Settings,
   Shield,
   UserRound,
   UserRoundPlus,
@@ -19,12 +21,21 @@ import { cn } from "@/shared/lib/utils";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
 export type AppSection =
-  "start" | "invitations" | "messages" | "availability" | "search" | "profile" | "admin";
+  | "start"
+  | "invitations"
+  | "messages"
+  | "notifications"
+  | "availability"
+  | "search"
+  | "profile"
+  | "settings"
+  | "admin";
 
 const LINKS = [
   { id: "start", label: "Start", icon: House, to: "/" },
   { id: "invitations", label: "Zaproszenia", icon: Mail, to: "/invitations" },
   { id: "messages", label: "Wiadomości", icon: MessageSquareText, to: "/messages" },
+  { id: "notifications", label: "Powiadomienia", icon: Bell, to: "/notifications" },
   { id: "availability", label: "Dostępność", icon: CalendarClock, to: "/availability" },
   { id: "search", label: "Szukam gracza", icon: Search, to: "/search" },
 ] as const;
@@ -39,6 +50,7 @@ interface SidebarProps {
   hasNewInvitations: boolean;
   hasScheduleUpdates: boolean;
   hasUnreadMessages: boolean;
+  hasUnreadNotifications: boolean;
   // D-087: „Admin” only for admins, with a dot while reports or club suggestions wait.
   isAdmin: boolean;
   hasAdminAlerts: boolean;
@@ -52,6 +64,7 @@ export const Sidebar = ({
   hasNewInvitations,
   hasScheduleUpdates,
   hasUnreadMessages,
+  hasUnreadNotifications,
   isAdmin,
   hasAdminAlerts,
   onSignOut,
@@ -79,6 +92,9 @@ export const Sidebar = ({
           )}
           {id === "messages" && hasUnreadMessages && (
             <NewDot label="Nieprzeczytane wiadomości" className="ml-auto" />
+          )}
+          {id === "notifications" && hasUnreadNotifications && (
+            <NewDot label="Nowe powiadomienia" className="ml-auto" />
           )}
         </Link>
       ))}
@@ -121,6 +137,14 @@ export const Sidebar = ({
       >
         <UserRound className="size-4.5" aria-hidden />
         Profil
+      </Link>
+      <Link
+        to="/settings"
+        aria-current={active === "settings" ? "page" : undefined}
+        className={cn(buttonVariants({ variant: "nav" }), active === "settings" && "bg-secondary")}
+      >
+        <Settings className="size-4.5" aria-hidden />
+        Ustawienia
       </Link>
       <ThemeToggle labelled />
       <Button variant="nav" onClick={onSignOut}>

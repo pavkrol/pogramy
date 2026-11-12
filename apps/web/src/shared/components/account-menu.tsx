@@ -1,6 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import { Link } from "@tanstack/react-router";
-import { CalendarClock, ChevronRight, LogOut, UserRound } from "lucide-react";
+import { Bell, CalendarClock, ChevronRight, LogOut, Settings, UserRound } from "lucide-react";
 
 import { ThemeIcon } from "@/shared/components/theme-toggle";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -8,6 +8,7 @@ import { cn } from "@/shared/lib/utils";
 
 import { Avatar } from "./avatar";
 import { MenuItem, MenuItemIcon, MenuSeparator } from "./menu-items";
+import { NewDot } from "./new-dot";
 
 const ITEM_CLASS_NAME =
   "flex h-control-md items-center gap-2.5 rounded-full px-4 text-body-sm font-bold outline-none data-highlighted:bg-selected";
@@ -62,6 +63,7 @@ interface NavAccountMenuProps {
   name: string;
   email: string;
   isActive: boolean;
+  hasUnreadNotifications: boolean;
   onSignOut: () => void;
   className: string;
 }
@@ -71,6 +73,7 @@ export const NavAccountMenu = ({
   name,
   email,
   isActive,
+  hasUnreadNotifications,
   onSignOut,
   className,
 }: NavAccountMenuProps) => {
@@ -103,11 +106,28 @@ export const NavAccountMenu = ({
               <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
             </MenuItem>
             <MenuSeparator />
+            <MenuItem render={<Link to="/notifications" />}>
+              <MenuItemIcon>
+                <Bell className="size-5" aria-hidden />
+              </MenuItemIcon>
+              <span className="flex-1">Powiadomienia</span>
+              {hasUnreadNotifications && <NewDot label="Nowe powiadomienia" />}
+              <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
+            </MenuItem>
+            <MenuSeparator />
             <MenuItem render={<Link to="/availability" />}>
               <MenuItemIcon>
                 <CalendarClock className="size-5" aria-hidden />
               </MenuItemIcon>
               <span className="flex-1">Dostępność</span>
+              <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
+            </MenuItem>
+            <MenuSeparator />
+            <MenuItem render={<Link to="/settings" />}>
+              <MenuItemIcon>
+                <Settings className="size-5" aria-hidden />
+              </MenuItemIcon>
+              <span className="flex-1">Ustawienia</span>
               <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
             </MenuItem>
             <MenuSeparator />
