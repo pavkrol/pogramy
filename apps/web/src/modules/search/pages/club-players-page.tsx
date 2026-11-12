@@ -4,6 +4,7 @@ import { useState } from "react";
 import { availabilityQuery } from "@/api/availability/queries";
 import { FAILURE, failureMessage } from "@/api/errors";
 import { AppShell } from "@/shared/components/app-shell";
+import { EmptyState } from "@/shared/components/empty-state";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 
 import { AppliedFilters } from "../components/applied-filters";
@@ -75,11 +76,14 @@ export const ClubPlayersPage = ({ playerId, params, onParamsChange }: ClubPlayer
                 <AlertTitle>{failureMessage(results.error, FAILURE.loadPlayers)}</AlertTitle>
               </Alert>
             )}
-            {isEmpty && (
+            {isEmpty && appliedFilterCount(params) > 0 && (
+              <EmptyState illustration="noMatches">
+                Nikt nie pasuje do wybranych filtrów.
+              </EmptyState>
+            )}
+            {isEmpty && appliedFilterCount(params) === 0 && (
               <p className="rounded-lg border-2 border-dashed border-border p-6 text-center text-body text-muted-foreground">
-                {appliedFilterCount(params) > 0
-                  ? "Nikt nie pasuje do wybranych filtrów."
-                  : "W Twoich klubach nie ma jeszcze innych graczy."}
+                W Twoich klubach nie ma jeszcze innych graczy.
               </p>
             )}
             {!results.isLoading && !results.error && results.players.length > 0 && (

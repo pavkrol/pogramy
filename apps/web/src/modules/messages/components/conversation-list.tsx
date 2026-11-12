@@ -3,6 +3,7 @@ import { Fragment } from "react";
 
 import type { ConversationSummary } from "@/api/messages/queries";
 import { Avatar } from "@/shared/components/avatar";
+import { EmptyState } from "@/shared/components/empty-state";
 import { EventTime } from "@/shared/components/event-time";
 import { NewDot } from "@/shared/components/new-dot";
 import { cn } from "@/shared/lib/utils";
@@ -96,8 +97,7 @@ export const ConversationList = ({
 );
 
 export const EmptyConversations = () => (
-  <div className="flex flex-col gap-1 rounded-lg border-2 border-dashed border-border p-6 text-center">
-    <strong className="text-title-3">Brak</strong>
-    <p className="text-body text-muted-foreground">Nie masz żadnych wiadomości.</p>
-  </div>
+  <EmptyState illustration="noMessages" title="Brak">
+    Nie masz żadnych wiadomości.
+  </EmptyState>
 );

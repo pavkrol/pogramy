@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { invitationsQuery } from "@/api/invitations/queries";
 import { AppShell } from "@/shared/components/app-shell";
+import { EmptyState } from "@/shared/components/empty-state";
 import { InvitationCard } from "@/shared/components/invitation-card";
 import { useNewInvitations } from "@/shared/hooks/use-new-invitations";
 import { ErrorState } from "@/shared/ui/error-state";
@@ -20,11 +21,10 @@ const EMPTY: Record<InvitationsTab, string> = {
   sent: "Żadne wysłane zaproszenie nie czeka na odpowiedź.",
 };
 
-const EmptyState = ({ tab }: { tab: InvitationsTab }) => (
-  <div className="flex flex-col gap-1 rounded-lg border-2 border-dashed border-border p-6 text-center">
-    <strong className="text-title-3">Brak</strong>
-    <p className="text-body text-muted-foreground">{EMPTY[tab]}</p>
-  </div>
+const EmptyInvitations = ({ tab }: { tab: InvitationsTab }) => (
+  <EmptyState illustration="noInvitations" title="Brak">
+    {EMPTY[tab]}
+  </EmptyState>
 );
 
 const SKELETON_CARDS = 3;
@@ -80,7 +80,7 @@ export const InvitationsPage = ({ viewerId, tab, onTabChange }: InvitationsPageP
               className="rounded-lg bg-card px-6 py-7 shadow-card"
             />
           )}
-          {shown.data?.length === 0 && <EmptyState tab={tab} />}
+          {shown.data?.length === 0 && <EmptyInvitations tab={tab} />}
           {shown.data && shown.data.length > 0 && (
             <ul className="flex flex-col gap-2.5">
               {shown.data.map((invitation) => (

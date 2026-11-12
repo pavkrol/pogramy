@@ -6,17 +6,19 @@ import { invitationsQuery } from "@/api/invitations/queries";
 import { meQuery } from "@/api/me/queries";
 import { conversationsQuery } from "@/api/messages/queries";
 import { absencesQuery, pendingRatingsQuery } from "@/api/ratings/queries";
+import { freeTogetherQuery } from "@/api/search/queries";
 import { AppShell } from "@/shared/components/app-shell";
 import { useNewInvitations } from "@/shared/hooks/use-new-invitations";
 import { toWarsawTime } from "@/shared/lib/dates";
 import { sessionQuery } from "@/shared/session/session";
 
 import { AbsenceSheet } from "../components/absence-sheet";
+import { EmptyWeek } from "../components/empty-week";
 import { NotificationsBell } from "../components/notifications-bell";
 import { RatingStepsSheet } from "../components/rating-sheet";
 import { StartTiles } from "../components/start-tiles";
 import { WeekSection } from "../components/week-section";
-import { MAX_WEEKS_AHEAD, weekDays, weekOffsetOf } from "../lib/schedule";
+import { isWeekEmpty, MAX_WEEKS_AHEAD, weekDays, weekOffsetOf } from "../lib/schedule";
 import { startTiles } from "../lib/start-tiles";
 
 const FIRST_WEEKS = 2;
@@ -26,8 +28,20 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
   const { data: session } = useQuery(sessionQuery);
   const { data: me } = useQuery(meQuery(playerId));
   const { data: availability } = useSuspenseQuery(availabilityQuery(playerId));
-  const [today] = weekDays(0).filter((day) => !day.past);
+  const thisWeek = weekDays(0).filter((day) => !day.past);
+  const [today] = thisWeek;
   const lastDay = weekDays(MAX_WEEKS_AHEAD).at(-1);
+  // The same queries as the current week's timeline, so they come from the cache.
+  const { data: thisWeekInvitations } = useQuery(
+    invitationsQuery({
+      status: ["PENDING", "ACCEPTED", "CANCELLED"],
+      from: today?.iso ?? "",
+      to: thisWeek.at(-1)?.iso ?? "",
+    }),
+  );
+  const { data: thisWeekFreeTime } = useQuery(
+    freeTogetherQuery(today?.iso ?? "", thisWeek.at(-1)?.iso ?? ""),
+  );
   const { data: received = [] } = useQuery(
     invitationsQuery({ box: "RECEIVED", status: ["PENDING"] }),
   );
@@ -48,6 +62,11 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
     .sort((a, b) => a.slotStart.localeCompare(b.slotStart));
   const hasAvailability =
     availability.recurringWindows.length > 0 || availability.oneOffWindows.length > 0;
+  const isEmptyWeekShown =
+    !hasAvailability &&
+    thisWeekInvitations !== undefined &&
+    thisWeekFreeTime !== undefined &&
+    isWeekEmpty(thisWeekInvitations, thisWeekFreeTime.length, playerId);
   const tiles = startTiles({
     received: received.length,
     sent: sent.length,
@@ -59,6 +78,7 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
     })),
     changes,
     hasAvailability,
+    isWeekEmpty: isEmptyWeekShown,
   });
 
   const [loadedWeeks, setLoadedWeeks] = useState(FIRST_WEEKS);
@@ -111,13 +131,16 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
             ))}
           </div>
         </main>
-        {tiles.length > 0 && (
-          <aside className="hidden w-85 shrink-0 pt-18 lg:block">
-            <StartTiles
-              tiles={tiles}
-              onRate={() => setIsRating(true)}
-              onAbsence={() => setIsReviewingAbsence(true)}
-            />
+        {(tiles.length > 0 || isEmptyWeekShown) && (
+          <aside className="hidden w-85 shrink-0 flex-col gap-6 pt-18 lg:flex">
+            {isEmptyWeekShown && <EmptyWeek />}
+            {tiles.length > 0 && (
+              <StartTiles
+                tiles={tiles}
+                onRate={() => setIsRating(true)}
+                onAbsence={() => setIsReviewingAbsence(true)}
+              />
+            )}
           </aside>
         )}
       </div>

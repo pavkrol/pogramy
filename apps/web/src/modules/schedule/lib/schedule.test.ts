@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   closedByOtherParty,
   invitationsOnDay,
+  isWeekEmpty,
   teamCompleteOffers,
   weekDays,
   weekHeading,
@@ -127,6 +128,21 @@ describe("closedByOtherParty (D-079)", () => {
       "filled",
     ]);
     expect(closedByOtherParty(invitations, VIEWER.id, new Date(SLOT.slotStart))).toEqual([]);
+  });
+});
+
+describe("isWeekEmpty (D-098)", () => {
+  const before = new Date("2026-10-09T10:00:00.000Z");
+
+  it("is empty only without games, invitations to answer, closed games and free time", () => {
+    const sent = entry("sent", { status: "PENDING" });
+    expect(isWeekEmpty([sent], 0, VIEWER.id, before)).toBe(true);
+    expect(isWeekEmpty([sent], 1, VIEWER.id, before)).toBe(false);
+    expect(isWeekEmpty([entry("game", { status: "ACCEPTED" })], 0, VIEWER.id, before)).toBe(false);
+    const received = entry("received", { status: "PENDING", inviter: ANNA, invitee: VIEWER });
+    expect(isWeekEmpty([received], 0, VIEWER.id, before)).toBe(false);
+    const closed = entry("closed", { status: "CANCELLED", reason: "BY_INVITEE" });
+    expect(isWeekEmpty([closed], 0, VIEWER.id, before)).toBe(false);
   });
 });
 

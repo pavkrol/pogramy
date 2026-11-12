@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import { invitationsQuery } from "@/api/invitations/queries";
 import { freeTogetherQuery } from "@/api/search/queries";
 import { InvitationCard } from "@/shared/components/invitation-card";
-import { TextLink } from "@/shared/components/text-link";
 import { Timeline, TimelineDay } from "@/shared/components/timeline";
 import { SHORT_WEEKDAYS } from "@/shared/lib/dates";
 import { toMinutes } from "@/shared/lib/time";
@@ -13,11 +12,13 @@ import { ErrorState } from "@/shared/ui/error-state";
 import {
   closedByOtherParty,
   invitationsOnDay,
+  isWeekEmpty,
   teamCompleteOffers,
   weekDays,
   weekHeading,
 } from "../lib/schedule";
 import { ClosedCard } from "./closed-card";
+import { EmptyWeek } from "./empty-week";
 import { FreeTime } from "./free-time";
 import { GameCard } from "./game-card";
 import { WeekSkeleton } from "./week-skeleton";
@@ -77,8 +78,7 @@ export const WeekSection = ({
   );
   const closed = closedByOtherParty(week ?? [], viewerId);
   const offers = teamCompleteOffers(week ?? [], viewerId);
-  const isEmpty =
-    games.length === 0 && received.length === 0 && closed.length === 0 && free?.length === 0;
+  const isEmpty = free !== undefined && isWeekEmpty(week ?? [], free.length, viewerId);
 
   return (
     <section aria-label={heading.title} className="flex flex-col gap-3.5">
@@ -100,13 +100,8 @@ export const WeekSection = ({
       {isLoaded && (
         <>
           {offset === 0 && isEmpty && !hasAvailability && (
-            <p className="pl-13 text-body-sm font-medium text-muted-foreground">
-              Brak wydarzeń w tym tygodniu.{" "}
-              <TextLink to="/availability" className="font-bold">
-                Ustaw dostępność
-              </TextLink>
-              , żeby inni mogli Cię znaleźć.
-            </p>
+            // D-098: on desktop it stands in the right column instead.
+            <EmptyWeek className="lg:hidden" />
           )}
           <div ref={endRef}>
             <Timeline isRelaxed>

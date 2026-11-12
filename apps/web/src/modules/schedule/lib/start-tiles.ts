@@ -24,6 +24,7 @@ interface StartTileInput {
   // Ordered by slot; D-079.
   changes: GameChange[];
   hasAvailability: boolean;
+  isWeekEmpty: boolean;
 }
 
 export type StartTile =
@@ -65,6 +66,7 @@ export const startTiles = ({
   absences,
   changes,
   hasAvailability,
+  isWeekEmpty,
 }: StartTileInput): StartTile[] => {
   const tiles: StartTile[] = [];
   // GAME-13, D-092: first, since a dispute can be sent only for a week.
@@ -108,7 +110,8 @@ export const startTiles = ({
       ],
     });
   }
-  if (!hasAvailability) {
+  // D-098: an empty week shows its own illustration with the link to „Dostępność”.
+  if (!hasAvailability && !isWeekEmpty) {
     tiles.push({ kind: "availability", tone: "warning", lines: ["Nie masz ustawionych terminów"] });
   }
   if (unreadConversations > 0) {

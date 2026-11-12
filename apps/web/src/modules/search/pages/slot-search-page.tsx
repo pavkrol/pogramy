@@ -4,6 +4,7 @@ import { useState } from "react";
 import { availabilityQuery } from "@/api/availability/queries";
 import { FAILURE, failureMessage } from "@/api/errors";
 import { AppShell } from "@/shared/components/app-shell";
+import { EmptyState } from "@/shared/components/empty-state";
 import { type InvitedPlayer, InviteSheet } from "@/shared/components/invite-sheet";
 import { type Interval, toMinutes } from "@/shared/lib/time";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
@@ -163,9 +164,9 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
                 </Alert>
               )}
               {!results.isLoading && !results.error && results.players.length === 0 && (
-                <p className="rounded-lg border-2 border-dashed border-border p-6 text-center text-body text-muted-foreground">
+                <EmptyState illustration="noMatches">
                   Nikt nie pasuje do wybranych filtrów.
-                </p>
+                </EmptyState>
               )}
               {!results.isLoading && !results.error && results.players.length > 0 && (
                 <>

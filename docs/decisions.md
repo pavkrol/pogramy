@@ -8,6 +8,17 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-098 · Empty states with illustrations; an empty week replaces the „Dostępność” tile
+
+- **Date:** 2026-11-12
+- **Status:** accepted; changes the „Dostępność” tile and the empty week of D-085
+- **Decision:**
+  - five empty states show an illustration (D-097) above their existing text instead of a dashed card: an empty current week (E1), no invitations (E2), no conversations (E3), no notifications (E4) and nobody matching the filters, in slot search and among club players (E5). Other empty messages keep the dashed card,
+  - one shared `EmptyState`: the illustration centred, 168 px wide on phones and tablets and 200 px on desktop (the wide E1: 280 and 320 px), then the optional title and the text. E1 and E2 have their own dark-theme files, with a sand racket; E3–E5 use one file for both themes,
+  - when the current week is empty and the player has no availability, the illustration with „Ustaw dostępność” takes the place of the „Dostępność” tile, which is then not shown. On phones and tablets it stands under „Ten tydzień”; on desktop at the top of the right column, above other tiles, and the timeline stays bare. With any game, invitation to answer, cancelled game or free time in the week, the tile shows as before.
+- **Reason:** the dashed card said the same as its text and made an empty screen look broken; the tile and the line under the week said the same thing twice, and on desktop the wide illustration did not fit next to the timeline.
+- **Rejected options:** the illustration inside the „Dostępność” tile (taller than the other tiles, pushes the week down on phones); keeping the tile next to the illustration; a pale grey racket in the dark theme (looked artificial).
+
 ## D-097 · Images shared by web and mobile live in `packages/assets`
 
 - **Date:** 2026-11-12
@@ -166,11 +177,11 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
   - tiles show only when they have something to report, those asking for action first, at most four; two per row on phones and tablets, an odd last tile takes the whole row:
     - „Zaproszenia” („2 czekają na Twoją odpowiedź”, `warning`, opens „Otrzymane”); with sent ones too, two lines „Otrzymane: …” and „Wysłane: 1 bez odpowiedzi”; sent ones alone: `brand`, opens „Wysłane”,
     - „Zmiany w grach”: changes from D-079 not yet seen (one: „Odwołane: cz 5.11, 19:00”, „Przyjęte zaproszenie: …”, „Skład już pełny: …”; more: „3 zmiany w Twoich grach”), scrolls to the day; it stays for the visit,
-    - „Dostępność”: only without any window, „Nie masz ustawionych terminów”,
+    - „Dostępność”: only without any window, „Nie masz ustawionych terminów”; not shown while the empty current week shows its illustration (D-098),
     - „Wiadomości”: „3 nieprzeczytane” (conversations with an unread message),
   - the timeline runs from today without week navigation, with headers „Ten tydzień 2–8 listopada”, „Przyszły tydzień 9–15 listopada”, then the range alone („16–22 listopada”). Further weeks load while scrolling, at most 8 weeks after the current one,
   - a day with something on it shows, by start time: arranged games (large time, „Odwołaj” on the card), invitations to answer, greyed cancellations (D-079) and the free time left after games, „Możesz grać 18:00–21:00”, with „4 osoby z Twoich klubów też mają wtedy wolne. Pokaż” (the whole-day search for that day). A day with nothing on it is one short line: the date and a dot,
-  - without any availability the current week says „Brak wydarzeń w tym tygodniu. Ustaw dostępność, żeby inni mogli Cię znaleźć.”,
+  - without any availability the current week says „Brak wydarzeń w tym tygodniu. Ustaw dostępność, żeby inni mogli Cię znaleźć.”, under an illustration (D-098),
   - the counter comes from `Query.freeTogether`: players the viewer can see in search (own clubs, friends, followed; not blocked, not paused), free for at least 60 minutes of that time after their own games. Only the number is returned,
   - more tiles come with their features: „Gracze z wolnym czasem”, „Oceń grę”, „Zaproszenia do znajomych”, „Dawno nie graliście”.
 - **Reason:** „Terminarz” with bars and week arrows showed availability well but did not say what needs attention now; the bars needed a legend, and empty days took as much room as busy ones. A continuous list reads like a feed of the coming days, and the free-time hint turns availability into a reason to invite someone.

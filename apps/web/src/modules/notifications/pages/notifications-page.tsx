@@ -6,6 +6,7 @@ import { Fragment } from "react";
 import { useMarkNotificationsRead } from "@/api/notifications/mutations";
 import { notificationsQuery } from "@/api/notifications/queries";
 import { AppShell } from "@/shared/components/app-shell";
+import { EmptyState } from "@/shared/components/empty-state";
 import { NotificationRow } from "@/shared/components/notification-row";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
@@ -55,9 +56,7 @@ export const NotificationsPage = ({ playerId }: { playerId: string }) => {
           </Button>
         </div>
         {notifications.length === 0 ? (
-          <p className="rounded-lg border-2 border-dashed border-border p-6 text-center text-body text-muted-foreground">
-            Nie masz powiadomień.
-          </p>
+          <EmptyState illustration="noNotifications">Nie masz powiadomień.</EmptyState>
         ) : (
           <nav
             aria-label="Powiadomienia"

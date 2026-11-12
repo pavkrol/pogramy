@@ -15,6 +15,7 @@
     "@base-ui/react": "^1.8.0",
     "@fontsource-variable/hanken-grotesk": "5.3.0",
     "@hookform/resolvers": "^5.9.1",
+    "@pogramy/assets": "workspace:*",
     "@pogramy/graphql-client": "workspace:*",
     "@pogramy/tokens": "workspace:*",
     "@pogramy/validation": "workspace:*",

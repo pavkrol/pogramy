@@ -123,6 +123,21 @@ export const closedByOtherParty = <T extends ScheduleInvitation>(
           invitation.invitee.id === viewerId)),
   );
 
+// Nothing on the week's timeline: no game, no invitation to answer, no closed game, no free time.
+export const isWeekEmpty = (
+  invitations: ScheduleInvitation[],
+  freeTimeCount: number,
+  viewerId: string,
+  now = new Date(),
+) =>
+  freeTimeCount === 0 &&
+  closedByOtherParty(invitations, viewerId, now).length === 0 &&
+  invitations.every(
+    (invitation) =>
+      invitation.status !== "ACCEPTED" &&
+      !(invitation.status === "PENDING" && invitation.invitee.id === viewerId),
+  );
+
 const slotKey = (invitation: ScheduleInvitation) =>
   `${invitation.club.id} ${invitation.slotStart} ${invitation.slotEnd}`;
 

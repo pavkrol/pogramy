@@ -10,6 +10,7 @@ const none = {
   absences: [],
   changes: [],
   hasAvailability: true,
+  isWeekEmpty: false,
 };
 
 describe("startTiles (D-085)", () => {
@@ -26,6 +27,7 @@ describe("startTiles (D-085)", () => {
       absences: [],
       changes: [{ status: "ACCEPTED", slotStart: "2026-11-03T18:00:00.000Z" }],
       hasAvailability: false,
+      isWeekEmpty: false,
     });
     expect(tiles.map((tile) => [tile.kind, tile.tone])).toEqual([
       ["invitations", "warning"],
@@ -38,6 +40,13 @@ describe("startTiles (D-085)", () => {
       "Wysłane: 1 bez odpowiedzi",
     ]);
     expect(tiles[3]?.lines).toEqual(["3 nieprzeczytane"]);
+  });
+
+  it("leaves availability to the empty week's illustration (D-098)", () => {
+    expect(startTiles({ ...none, hasAvailability: false, isWeekEmpty: true })).toEqual([]);
+    expect(startTiles({ ...none, hasAvailability: false })).toEqual([
+      { kind: "availability", tone: "warning", lines: ["Nie masz ustawionych terminów"] },
+    ]);
   });
 
   it("links sent invitations alone to their tab, after the rest", () => {

@@ -3207,7 +3207,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@pogramy/assets@workspace:packages/assets":
+"@pogramy/assets@workspace:*, @pogramy/assets@workspace:packages/assets":
   version: 0.0.0-use.local
   resolution: "@pogramy/assets@workspace:packages/assets"
   languageName: unknown
@@ -3268,6 +3268,7 @@ __metadata:
     "@base-ui/react": "npm:^1.8.0"
     "@fontsource-variable/hanken-grotesk": "npm:5.3.0"
     "@hookform/resolvers": "npm:^5.9.1"
+    "@pogramy/assets": "workspace:*"
     "@pogramy/graphql-client": "workspace:*"
     "@pogramy/tokens": "workspace:*"
     "@pogramy/validation": "workspace:*"
