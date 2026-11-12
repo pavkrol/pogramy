@@ -8,6 +8,14 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-097 · Images shared by web and mobile live in `packages/assets`
+
+- **Date:** 2026-11-12
+- **Status:** accepted
+- **Decision:** images used by both apps (the empty-state and success illustrations E1…X3) live in the `@pogramy/assets` workspace under `images/`, one SVG per image, with a `-dark` file where the dark theme needs its own version. The package has no code and no dependencies; apps import a file from it (`@pogramy/assets/images/E1.svg`). The app icon and the splash screen stay in `apps/mobile`, which alone uses them.
+- **Reason:** the mobile app (D-041) reuses the web screens, so the images must not live in one app; a package keeps one copy, and Vite gives an imported file a hashed name.
+- **Rejected options:** `apps/web/public` (the mobile app cannot reach it); `apps/web/src/assets` (outside the web app's folder structure and still web-only); a package named `illustrations` (too narrow for logos or other shared images).
+
 ## D-096 · Notifications: a list in the app and emails, before the mobile app
 
 - **Date:** 2026-11-11

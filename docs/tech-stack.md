@@ -22,9 +22,10 @@ packages/
   graphql-client/   .graphql operations + typed documents (web and mobile)
   validation/       zod schemas: business rules, env, external data
   tokens/           design tokens (Tailwind v4 theme for web and mobile)
+  assets/           images shared by web and mobile (empty states, success screens)
 ```
 
-**Shared:** contract and types, GraphQL operations, validation rules, tokens, domain logic.
+**Shared:** contract and types, GraphQL operations, validation rules, tokens, images, domain logic.
 **Separate:** UI components, navigation, screens.
 
 ## Web (`apps/web`)

@@ -3207,6 +3207,12 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@pogramy/assets@workspace:packages/assets":
+  version: 0.0.0-use.local
+  resolution: "@pogramy/assets@workspace:packages/assets"
+  languageName: unknown
+  linkType: soft
+
 "@pogramy/graphql-client@workspace:*, @pogramy/graphql-client@workspace:packages/graphql-client":
   version: 0.0.0-use.local
   resolution: "@pogramy/graphql-client@workspace:packages/graphql-client"
