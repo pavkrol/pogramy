@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
+import { Fragment } from "react";
 
 import { useSetNotificationEnabled } from "@/api/notifications/mutations";
 import { type NotificationSetting, notificationSettingsQuery } from "@/api/notifications/queries";
@@ -52,23 +53,25 @@ export const SettingsPage = ({ playerId }: { playerId: string }) => {
             Powiadomienia
           </h2>
           <span className="text-eyebrow text-muted-foreground uppercase">E-mail</span>
-          {EMAILS.map(({ type, label, description }) => (
-            <label
-              key={type}
-              className="flex min-h-15 items-center justify-between gap-4 rounded-lg bg-card px-4 py-3.5"
-            >
-              <span className="flex flex-col gap-0.5">
-                <span className="text-body font-bold">{label}</span>
-                {description && (
-                  <span className="text-caption text-muted-foreground">{description}</span>
-                )}
-              </span>
-              <Switch
-                checked={settings.find((setting) => setting.type === type)?.enabled ?? true}
-                onCheckedChange={(enabled) => setEnabled.mutate({ type, enabled })}
-              />
-            </label>
-          ))}
+          <div className="flex flex-col overflow-hidden rounded-lg bg-card">
+            {EMAILS.map(({ type, label, description }, index) => (
+              <Fragment key={type}>
+                {index > 0 && <span aria-hidden className="mx-4 h-px bg-border" />}
+                <label className="flex min-h-15 items-center justify-between gap-4 px-4 py-3.5">
+                  <span className="flex flex-col gap-0.5">
+                    <span className="text-body font-bold">{label}</span>
+                    {description && (
+                      <span className="text-caption text-muted-foreground">{description}</span>
+                    )}
+                  </span>
+                  <Switch
+                    checked={settings.find((setting) => setting.type === type)?.enabled ?? true}
+                    onCheckedChange={(enabled) => setEnabled.mutate({ type, enabled })}
+                  />
+                </label>
+              </Fragment>
+            ))}
+          </div>
         </section>
       </main>
     </AppShell>
