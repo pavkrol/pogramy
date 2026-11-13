@@ -70,7 +70,7 @@ export const Sidebar = ({
   onSignOut,
 }: SidebarProps) => (
   <aside className="flex h-full w-58 shrink-0 flex-col gap-7 border-r border-border bg-nav px-3.5 pt-7 pb-4">
-    <Wordmark className="px-2" />
+    <Wordmark className="px-4.5" />
     <nav aria-label="Główna nawigacja" className="flex flex-col gap-1">
       {LINKS.map(({ id, label, icon: Icon, to }) => (
         <Link
