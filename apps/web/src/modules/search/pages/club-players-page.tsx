@@ -82,9 +82,9 @@ export const ClubPlayersPage = ({ playerId, params, onParamsChange }: ClubPlayer
               </EmptyState>
             )}
             {isEmpty && appliedFilterCount(params) === 0 && (
-              <p className="rounded-lg border-2 border-dashed border-border p-6 text-center text-body text-muted-foreground">
+              <EmptyState illustration="clubs">
                 W Twoich klubach nie ma jeszcze innych graczy.
-              </p>
+              </EmptyState>
             )}
             {!results.isLoading && !results.error && results.players.length > 0 && (
               <>

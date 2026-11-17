@@ -1,11 +1,11 @@
 import { Link } from "@tanstack/react-router";
 
+import { Image } from "@/shared/components/image";
 import { ThemeToggle } from "@/shared/components/theme-toggle";
 import { Wordmark } from "@/shared/components/wordmark";
 import { buttonVariants } from "@/shared/ui/button";
 
 import { HEADLINE, PITCH } from "../constants";
-import { WeekPreview } from "./week-preview";
 
 // Phone layout; on desktop the same content is the left column of AuthLayout.
 export const WelcomeScreen = () => (
@@ -19,7 +19,9 @@ export const WelcomeScreen = () => (
         <h1 className="text-title-1">{HEADLINE}</h1>
         <p className="text-muted-foreground">{PITCH}</p>
       </div>
-      <WeekPreview className="mt-8 min-h-0 flex-1 overflow-hidden" />
+      <div className="mt-8 flex min-h-0 flex-1 items-center justify-center">
+        <Image name="welcome" className="max-h-full w-full object-contain" />
+      </div>
       <div className="flex flex-col gap-2.5 pt-6">
         <Link to="/sign-up" className={buttonVariants({ size: "lg" })}>
           Załóż konto

@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { CircleCheck } from "lucide-react";
 
 import { buttonVariants } from "@/shared/ui/button";
 
@@ -15,8 +14,7 @@ export const ResetPasswordPage = ({ token }: { token: string }) => {
   if (reset.isSuccess) {
     return (
       <AuthResult
-        icon={CircleCheck}
-        tone="success"
+        illustration="confirmed"
         title="Hasło zmienione"
         description="Zaloguj się nowym hasłem."
       >

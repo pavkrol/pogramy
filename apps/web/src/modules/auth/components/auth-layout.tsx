@@ -3,13 +3,13 @@ import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { Image } from "@/shared/components/image";
 import { ThemeToggle } from "@/shared/components/theme-toggle";
 import { Wordmark } from "@/shared/components/wordmark";
 import { useIsDesktop } from "@/shared/hooks/use-media-query";
 import { Button } from "@/shared/ui/button";
 
 import { AUTH_TITLE_ID, HEADLINE, PITCH } from "../constants";
-import { WeekPreview } from "./week-preview";
 import { WelcomeScreen } from "./welcome-screen";
 
 const DesktopLayout = ({ children }: { children: ReactNode }) => (
@@ -24,7 +24,7 @@ const DesktopLayout = ({ children }: { children: ReactNode }) => (
           <p className="text-display">{HEADLINE}</p>
           <p className="max-w-115 text-body-lg font-medium text-muted-foreground">{PITCH}</p>
         </div>
-        <WeekPreview className="max-w-110" />
+        <Image name="welcome" className="w-full max-w-110" />
       </div>
       <main className="w-115 shrink-0 rounded-xl bg-card p-10 shadow-float">{children}</main>
     </div>

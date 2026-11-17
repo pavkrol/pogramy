@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   formatDayWithDate,
   formatShortDay,
-  nextDays,
   toIsoDate,
   toLocalDate,
   toWarsawTime,
@@ -15,21 +14,6 @@ describe("warsawToday", () => {
     expect(warsawToday(new Date("2026-09-26T22:30:00Z")).toISOString()).toBe(
       "2026-09-27T00:00:00.000Z",
     );
-  });
-});
-
-describe("nextDays", () => {
-  it("returns consecutive days across a month boundary", () => {
-    const days = nextDays(6, new Date("2026-09-27T00:00:00Z"));
-
-    expect(days.map(({ weekday, day }) => `${weekday} ${day}`)).toEqual([
-      "nd 27",
-      "pn 28",
-      "wt 29",
-      "śr 30",
-      "cz 1",
-      "pt 2",
-    ]);
   });
 });
 

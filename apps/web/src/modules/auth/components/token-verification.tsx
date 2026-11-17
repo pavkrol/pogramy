@@ -1,5 +1,5 @@
 import { Link, Navigate } from "@tanstack/react-router";
-import { CircleCheck, CircleX, LoaderCircle } from "lucide-react";
+import { CircleX, LoaderCircle } from "lucide-react";
 
 import { buttonVariants } from "@/shared/ui/button";
 
@@ -75,8 +75,7 @@ export const TokenVerification = ({ kind, token }: TokenVerificationProps) => {
 
   return (
     <AuthResult
-      icon={CircleCheck}
-      tone="success"
+      illustration="confirmed"
       title="E-mail potwierdzony"
       description="Konto jest gotowe. Zacznij od ustawienia, kiedy możesz grać."
     >

@@ -1,5 +1,3 @@
-import { MailCheck } from "lucide-react";
-
 import { TextLink } from "@/shared/components/text-link";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 
@@ -16,8 +14,7 @@ export const SignUpPage = () => {
     return (
       <div className="flex flex-col gap-7">
         <AuthResult
-          icon={MailCheck}
-          tone="info"
+          illustration="linkSent"
           title="Sprawdź skrzynkę"
           description={
             <>

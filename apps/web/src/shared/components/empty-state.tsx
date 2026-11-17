@@ -1,27 +1,34 @@
-import emptyWeek from "@pogramy/assets/images/E1.svg";
-import emptyWeekDark from "@pogramy/assets/images/E1-dark.svg";
-import noInvitations from "@pogramy/assets/images/E2.svg";
-import noInvitationsDark from "@pogramy/assets/images/E2-dark.svg";
-import noMessages from "@pogramy/assets/images/E3.svg";
-import noNotifications from "@pogramy/assets/images/E4.svg";
-import noMatches from "@pogramy/assets/images/E5.svg";
 import type { ReactNode } from "react";
 
+import { Image, type ImageName } from "@/shared/components/image";
 import { cn } from "@/shared/lib/utils";
 
-export type Illustration =
-  "emptyWeek" | "noInvitations" | "noMessages" | "noNotifications" | "noMatches";
+type EmptyIllustration = Extract<
+  ImageName,
+  | "emptyWeek"
+  | "noInvitations"
+  | "noMessages"
+  | "noNotifications"
+  | "noMatches"
+  | "pickDay"
+  | "clubs"
+>;
 
-const ILLUSTRATIONS: Record<Illustration, { light: string; dark?: string; isWide?: boolean }> = {
-  emptyWeek: { light: emptyWeek, dark: emptyWeekDark, isWide: true },
-  noInvitations: { light: noInvitations, dark: noInvitationsDark },
-  noMessages: { light: noMessages },
-  noNotifications: { light: noNotifications },
-  noMatches: { light: noMatches },
+const DEFAULT_LOOK = { container: "gap-3", image: "w-42 lg:w-50", text: "text-body" };
+const SEARCH_TEXT = "text-body-lg font-medium";
+
+const LOOKS: Record<EmptyIllustration, typeof DEFAULT_LOOK> = {
+  emptyWeek: { container: "gap-3", image: "w-70 lg:w-80", text: "text-body-sm font-medium" },
+  noInvitations: DEFAULT_LOOK,
+  noMessages: DEFAULT_LOOK,
+  noNotifications: DEFAULT_LOOK,
+  noMatches: { ...DEFAULT_LOOK, container: "gap-6", text: SEARCH_TEXT },
+  pickDay: { container: "gap-6", image: "w-52", text: SEARCH_TEXT },
+  clubs: { container: "gap-6", image: "w-full max-w-88", text: SEARCH_TEXT },
 };
 
 interface EmptyStateProps {
-  illustration: Illustration;
+  illustration: EmptyIllustration;
   title?: string;
   children: ReactNode;
   className?: string;
@@ -29,19 +36,13 @@ interface EmptyStateProps {
 
 // D-098
 export const EmptyState = ({ illustration, title, children, className }: EmptyStateProps) => {
-  const { light, dark, isWide = false } = ILLUSTRATIONS[illustration];
-  const size = isWide ? "w-70 lg:w-80" : "w-42 lg:w-50";
+  const look = LOOKS[illustration];
   return (
-    <div className={cn("flex flex-col items-center gap-3 py-4 text-center", className)}>
-      <img src={light} alt="" className={cn(size, dark && "dark:hidden")} />
-      {dark && <img src={dark} alt="" className={cn(size, "hidden dark:block")} />}
+    <div className={cn("flex flex-col items-center py-4 text-center", look.container, className)}>
+      <Image name={illustration} className={look.image} />
       <div className="flex flex-col gap-1">
         {title && <strong className="text-title-3">{title}</strong>}
-        <p
-          className={cn("text-muted-foreground", isWide ? "text-body-sm font-medium" : "text-body")}
-        >
-          {children}
-        </p>
+        <p className={cn("text-muted-foreground", look.text)}>{children}</p>
       </div>
     </div>
   );

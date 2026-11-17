@@ -8,6 +8,20 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-099 · Illustrations on the welcome, onboarding and success screens
+
+- **Date:** 2026-11-17
+- **Status:** accepted; extends D-098
+- **Decision:**
+  - the welcome screen on phones and tablets and the left column of the desktop auth screens show one illustration (O1) instead of the week preview,
+  - success screens show an illustration instead of the icon in a circle: „Jesteś w grze!” (O5), „E-mail potwierdzony” and „Hasło zmienione” (S1), „Sprawdź skrzynkę” after sign-up, a sign-in link or a password reset (S2), „Konto usunięte” (S7). Error screens keep their icons,
+  - on desktop each onboarding step has its own illustration in the left column under the steps: „O Tobie” (O2), „Twój poziom” (O4), „Twoje kluby” (O3), centred between the steps and the bottom of the screen. Phones and tablets show none, so the form starts at the top,
+  - two more empty states use `EmptyState`: no other players in the player's clubs (O3) and, in slot search on desktop, the place of the results before a day is chosen, „Wybierz dzień.” (E6). The calendar is 208 px wide and the hall up to 352 px, so both stand about as tall; on the search screens (also E5) the text under the illustration is larger and further from it,
+  - on desktop, when the right column of „Start” has no tile and no empty week, it shows O5, centred in the height of the screen and staying there while the week list scrolls,
+  - one shared `Image` component maps every image to its light and, where one exists, dark file; these images use one file for both themes.
+- **Reason:** the week preview repeated what the app shows after sign-in; icons in circles looked like system dialogs next to the empty-state illustrations; an illustration on only one onboarding step looked accidental, and inside the form it pushed the fields down.
+- **Rejected options:** O3 above the clubs list in step 3 only; illustrations for the onboarding intro and the error screens (X1–X3), not for now; O1 in the empty right column of „Start” (the same image as the welcome screen).
+
 ## D-098 · Empty states with illustrations; an empty week replaces the „Dostępność” tile
 
 - **Date:** 2026-11-12

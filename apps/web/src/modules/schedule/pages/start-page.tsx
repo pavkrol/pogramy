@@ -8,6 +8,7 @@ import { conversationsQuery } from "@/api/messages/queries";
 import { absencesQuery, pendingRatingsQuery } from "@/api/ratings/queries";
 import { freeTogetherQuery } from "@/api/search/queries";
 import { AppShell } from "@/shared/components/app-shell";
+import { Image } from "@/shared/components/image";
 import { useNewInvitations } from "@/shared/hooks/use-new-invitations";
 import { toWarsawTime } from "@/shared/lib/dates";
 import { sessionQuery } from "@/shared/session/session";
@@ -62,10 +63,10 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
     .sort((a, b) => a.slotStart.localeCompare(b.slotStart));
   const hasAvailability =
     availability.recurringWindows.length > 0 || availability.oneOffWindows.length > 0;
+  const isThisWeekLoaded = thisWeekInvitations !== undefined && thisWeekFreeTime !== undefined;
   const isEmptyWeekShown =
     !hasAvailability &&
-    thisWeekInvitations !== undefined &&
-    thisWeekFreeTime !== undefined &&
+    isThisWeekLoaded &&
     isWeekEmpty(thisWeekInvitations, thisWeekFreeTime.length, playerId);
   const tiles = startTiles({
     received: received.length,
@@ -131,6 +132,12 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
             ))}
           </div>
         </main>
+        {tiles.length === 0 && !isEmptyWeekShown && isThisWeekLoaded && (
+          // Agreed exception to "no arbitrary values": the illustration centres in the scrolling area.
+          <aside className="sticky top-0 hidden h-[calc(100dvh-5rem)] w-85 shrink-0 items-center lg:flex">
+            <Image name="onboardingDone" className="w-full" />
+          </aside>
+        )}
         {(tiles.length > 0 || isEmptyWeekShown) && (
           <aside className="hidden w-85 shrink-0 flex-col gap-6 pt-18 lg:flex">
             {isEmptyWeekShown && <EmptyWeek />}

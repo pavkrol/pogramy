@@ -1,6 +1,5 @@
 import type { MagicLinkInput } from "@pogramy/validation";
 import type { UseMutationResult } from "@tanstack/react-query";
-import { MailCheck } from "lucide-react";
 import { useState } from "react";
 
 import { Alert, AlertTitle } from "@/shared/ui/alert";
@@ -33,12 +32,7 @@ export const EmailLinkFlow = ({
   return (
     <div className="flex flex-col gap-7">
       {sentTo ? (
-        <AuthResult
-          icon={MailCheck}
-          tone="info"
-          title="Sprawdź skrzynkę"
-          description={sentDescription}
-        >
+        <AuthResult illustration="linkSent" title="Sprawdź skrzynkę" description={sentDescription}>
           {authErrorMessage(request.error) && (
             <Alert tone="error">
               <AlertTitle>{authErrorMessage(request.error)}</AlertTitle>

@@ -132,9 +132,12 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
           {!search && (
             <>
               <SlotForm onSubmit={(next) => onParamsChange({ ...params, ...next }, true)} />
-              <p className="hidden rounded-lg border-2 border-dashed border-border p-6 text-center text-body text-muted-foreground lg:block lg:max-w-170 lg:flex-1 lg:self-start">
+              <EmptyState
+                illustration="pickDay"
+                className="hidden lg:flex lg:max-w-170 lg:flex-1 lg:self-start"
+              >
                 Wybierz dzień.
-              </p>
+              </EmptyState>
             </>
           )}
           {search && (

@@ -68,7 +68,3 @@ export const TimelineDay = ({
       <div className="min-w-0 flex-1">{children}</div>
     </li>
   );
-
-export const EmptyDay = () => (
-  <p className="pt-2.5 text-body-sm font-medium text-muted-foreground">Nic zaplanowanego</p>
-);

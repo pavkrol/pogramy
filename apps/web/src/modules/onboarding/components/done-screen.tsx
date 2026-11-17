@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarClock, Check, User } from "lucide-react";
+import { CalendarClock, User } from "lucide-react";
 
 import type { Club } from "@/api/clubs/queries";
+import { Image } from "@/shared/components/image";
 import { buttonVariants } from "@/shared/ui/button";
 
 import { LEVELS } from "../constants";
@@ -34,12 +35,7 @@ export const DoneScreen = ({ values, clubs }: DoneScreenProps) => {
     <div className="flex flex-1 flex-col justify-between gap-6 md:justify-center md:gap-10 lg:gap-7">
       <div className="flex flex-col gap-7">
         <div className="flex flex-col items-center gap-3.5 text-center">
-          <span
-            aria-hidden
-            className="flex size-18 items-center justify-center rounded-full bg-secondary text-secondary-foreground"
-          >
-            <Check className="size-9" strokeWidth={2.6} />
-          </span>
+          <Image name="onboardingDone" className="w-50" />
           <h1 className="text-title-1">Jesteś w grze!</h1>
           <p className="text-body font-medium text-muted-foreground">
             Profil gotowy. Został jeden krok, najważniejszy: powiedz, kiedy zwykle masz czas. Bez

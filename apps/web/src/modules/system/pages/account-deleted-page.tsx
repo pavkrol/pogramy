@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { CircleCheck } from "lucide-react";
 
+import { Image } from "@/shared/components/image";
 import { buttonVariants } from "@/shared/ui/button";
 
 import { StatusScreen } from "../components/status-screen";
@@ -8,14 +8,7 @@ import { StatusScreen } from "../components/status-screen";
 // ACC-06: shown once after the deletion; the session is already gone.
 export const AccountDeletedPage = () => (
   <StatusScreen
-    visual={
-      <span
-        aria-hidden
-        className="flex size-16 items-center justify-center rounded-full bg-selected text-muted-foreground"
-      >
-        <CircleCheck className="size-7.5" strokeWidth={2.2} />
-      </span>
-    }
+    visual={<Image name="accountDeleted" className="size-36" />}
     title="Konto usunięte"
     description="Twoje dane zostały usunięte, a umówione gry odwołane. Dziękujemy za wspólne granie."
   >

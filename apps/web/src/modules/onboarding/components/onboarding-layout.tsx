@@ -2,6 +2,7 @@ import { LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { PinnedAccountMenu } from "@/shared/components/account-menu";
+import { Image, type ImageName } from "@/shared/components/image";
 import { ThemeToggle } from "@/shared/components/theme-toggle";
 import { Wordmark } from "@/shared/components/wordmark";
 import { cn } from "@/shared/lib/utils";
@@ -11,6 +12,12 @@ import { Button } from "@/shared/ui/button";
 import { clearDraft } from "../lib/draft";
 import type { Step } from "../lib/onboarding-form";
 import { StepList } from "./step-progress";
+
+const STEP_ILLUSTRATIONS: Record<Step, ImageName> = {
+  1: "aboutYou",
+  2: "level",
+  3: "clubs",
+};
 
 interface OnboardingLayoutProps {
   playerId: string;
@@ -50,7 +57,8 @@ export const OnboardingLayout = ({
         )}
       >
         {step !== undefined && (
-          <aside className="sticky top-12 hidden w-95 shrink-0 flex-col gap-8 lg:flex">
+          // Agreed exception to "no arbitrary values": the step illustration centres in the screen height.
+          <aside className="sticky top-12 hidden h-[calc(100dvh-6rem)] w-95 shrink-0 flex-col gap-8 lg:flex">
             <div className="flex flex-col gap-3">
               <p className="text-display">Uzupełnijmy Twój profil.</p>
               <p className="text-body-lg font-medium text-muted-foreground">
@@ -58,6 +66,9 @@ export const OnboardingLayout = ({
               </p>
             </div>
             <StepList step={step} />
+            <div className="flex min-h-0 flex-1 items-center justify-center">
+              <Image name={STEP_ILLUSTRATIONS[step]} className="max-h-full w-72" />
+            </div>
           </aside>
         )}
         <main
