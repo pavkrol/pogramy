@@ -41,3 +41,6 @@ test-results/
 
 # Wrangler (Cloudflare) local state
 .wrangler/
+
+#claude output
+Claude outputs/

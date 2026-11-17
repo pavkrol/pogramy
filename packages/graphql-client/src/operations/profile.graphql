@@ -8,6 +8,10 @@ query MyProfile {
       level
       playingSince
       activities
+      clubs {
+        id
+        name
+      }
     }
   }
 }

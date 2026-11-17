@@ -6,6 +6,7 @@ import { Eye } from "lucide-react";
 import { useState } from "react";
 import { useController, useForm, useWatch } from "react-hook-form";
 
+import { clubsQuery } from "@/api/clubs/queries";
 import { applyFieldErrors, FAILURE, inlineFailure } from "@/api/errors";
 import { useUpdateProfile } from "@/api/profile/mutations";
 import { myProfileQuery } from "@/api/profile/queries";
@@ -21,15 +22,17 @@ import { Button, buttonVariants } from "@/shared/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/ui/field";
 import { Select } from "@/shared/ui/select";
 
+import { ClubsField } from "../components/clubs-field";
 import { DeleteAccountSection } from "../components/delete-account-section";
 
 const LEVELS = Object.keys(LEVEL_CODES).filter(
   (level): level is PlayerLevel => level in LEVEL_CODES,
 );
 
-// PRO-02, D-093: the onboarding questions without the clubs, which live in „Dostępność”.
+// PRO-02, D-093, D-100: the onboarding questions, clubs included.
 export const EditProfilePage = ({ playerId }: { playerId: string }) => {
   const { data: profile } = useSuspenseQuery(myProfileQuery(playerId));
+  const { data: clubs } = useSuspenseQuery(clubsQuery);
   const update = useUpdateProfile();
   const [savedLevel, setSavedLevel] = useState(profile.level);
   const form = useForm<UpdateProfileInput>({
@@ -40,12 +43,17 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
       level: profile.level ?? undefined,
       playingSince: profile.playingSince ?? "",
       activities: profile.activities,
+      clubIds: profile.clubs.map((club) => club.id),
     },
   });
   const { errors } = form.formState;
   const { field: playingSince, fieldState } = useController({
     control: form.control,
     name: "playingSince",
+  });
+  const { field: clubIds, fieldState: clubIdsState } = useController({
+    control: form.control,
+    name: "clubIds",
   });
   const level = useWatch({ control: form.control, name: "level" });
   const failure = inlineFailure(update.error, FAILURE.saveProfile);
@@ -120,6 +128,12 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
               <FieldError errors={[errors.level]} />
             </Field>
             <ActivityChoices error={errors.activities} registration={form.register("activities")} />
+            <ClubsField
+              clubs={clubs}
+              value={clubIds.value}
+              onChange={clubIds.onChange}
+              error={clubIdsState.error}
+            />
             {failure && (
               <Alert tone="error">
                 <AlertTitle>{failure}</AlertTitle>

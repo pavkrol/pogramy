@@ -1407,9 +1407,11 @@ export type Today = {
   pendingRatings: Array<AttendanceCheck>;
 };
 
-/** PRO-02: the whole form; a new level counts level ratings anew (D-093). */
+/** PRO-02: the whole form with the clubs; a new level counts level ratings anew (D-093, D-100). */
 export type UpdateProfileInput = {
   activities: Array<Activity>;
+  /** 1–10 active clubs; replaces the declared ones. */
+  clubIds: Array<Scalars['ID']['input']>;
   displayName: Scalars['String']['input'];
   level: PlayerLevel;
   playingSince: Scalars['Date']['input'];

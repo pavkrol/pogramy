@@ -38,18 +38,19 @@ export const clubIdsSchema = z
   .max(MAX_CLUBS, `Wybierz najwyżej ${MAX_CLUBS} klubów`)
   .refine((ids) => new Set(ids).size === ids.length, "Klub powtarza się na liście");
 
-// PRO-02, D-093: the same fields as onboarding, without the clubs.
+// PRO-02, D-093, D-100: the same fields as onboarding, clubs included.
 export const updateProfileSchema = z.object({
   displayName: displayNameSchema,
   preferredSide: z.enum(PREFERRED_SIDES, "Wybierz stronę"),
   level: z.enum(PLAYER_LEVELS, "Wybierz poziom"),
   playingSince: playingSinceSchema,
   activities: activitiesSchema,
+  clubIds: clubIdsSchema,
 });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 
-export const completeOnboardingSchema = updateProfileSchema.extend({ clubIds: clubIdsSchema });
+export const completeOnboardingSchema = updateProfileSchema;
 
 export type CompleteOnboardingInput = z.infer<typeof completeOnboardingSchema>;
 

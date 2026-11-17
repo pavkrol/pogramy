@@ -8,6 +8,16 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-100 · Clubs are changed in „Profil”, „Dostępność” and „Szukam gracza”
+
+- **Date:** 2026-11-17
+- **Status:** accepted; supersedes „without the clubs” in D-093
+- **Decision:**
+  - „Profil” asks „Gdzie zwykle grasz?” under the activities, as onboarding does: the chosen clubs as chips and „Zmień”, which opens the clubs sheet with „Gotowe”. The sheet only changes the form; „Zapisz zmiany” saves the clubs with the rest of the profile, in one transaction (`updateProfile` takes `clubIds`, 1–10 active clubs, as `completeOnboarding`),
+  - „Dostępność” keeps its „Twoje kluby” card, and „Szukam gracza” gets the same card under the two searches: „Zmień” opens the same sheet with „Zapisz kluby”, which saves at once (`setMyClubs`). Those screens have no other form.
+- **Reason:** players look for their clubs where they gave them in onboarding and where the profile preview shows them; „Dostępność” is about time, since windows apply to every club (D-036), and the search is where the choice of clubs matters. One form keeps one way of saving (Primer's save patterns): a section that saved on its own under „Zapisz zmiany” was unclear.
+- **Rejected options:** the „Twoje kluby” card under the profile form, saving on its own; „Profil” as a list of sections, each with its own screen (too much for five answers); moving the clubs out of „Dostępność”.
+
 ## D-099 · Illustrations on the welcome, onboarding and success screens
 
 - **Date:** 2026-11-17
@@ -79,7 +89,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-093 · Activities instead of tournament experience; profile editing and account deletion
 
 - **Date:** 2026-11-10
-- **Status:** accepted; supersedes the tournament experience of D-065; settles ACC-06 and ADM-05 (D-019, D-037)
+- **Status:** accepted; supersedes the tournament experience of D-065; settles ACC-06 and ADM-05 (D-019, D-037); profile without clubs superseded by D-100
 - **Decision:**
   - onboarding and the profile no longer ask about tournaments. Instead, optional and with any number of answers: „Jakiego rodzaju aktywności Cię interesują?” („What kind of activities are you interested in?”) with „Mecze” („Matches”, „Gra towarzyska”, friendly games), „Treningi” („Trainings”, „Wspólne treningi”, training together) and „Turnieje” („Tournaments”, „Ligi i turnieje, punktowane do PZP”, leagues and PZP-ranked tournaments). The profile shows the chosen ones as chips under the level and side; both searches get an „Aktywności” filter (any of the chosen; a player who chose none is left out while the filter is on). „Mecze” is a label of an activity, not a match object (D-016),
   - „Profil” (first in the „Ty” menu, under the name in the sidebar) edits the onboarding answers without the clubs: name, side, playing since, level (a select with the codes only, the descriptions stay in onboarding) and activities, saved with „Zapisz zmiany”; „Podgląd profilu” opens the profile as others see it. A changed level shows „Po zmianie poziomu oceny innych graczy liczą się od nowa.” („After a level change other players' ratings count anew.”): each level rating remembers the level it was given against, and „Poziom” counts only those for the current level (D-031, D-091),

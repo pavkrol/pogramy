@@ -10,6 +10,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toLocalTime } from "@/shared/lib/time";
 
 import { graphqlRequest } from "../client";
+import { myProfileQuery } from "../profile/queries";
 import { type Availability, availabilityQuery } from "./queries";
 
 interface Times {
@@ -70,9 +71,16 @@ export const useDeleteOneOffWindow = (playerId: string) =>
     onSuccess: useReplaceAvailability(playerId),
   });
 
-export const useSetMyClubs = (playerId: string) =>
-  useMutation({
+// The clubs also show in „Profil”, which refetches them.
+export const useSetMyClubs = (playerId: string) => {
+  const queryClient = useQueryClient();
+  const replaceAvailability = useReplaceAvailability(playerId);
+  return useMutation({
     mutationFn: async (clubIds: string[]) =>
       (await graphqlRequest(SetMyClubsDocument, { clubIds })).setMyClubs,
-    onSuccess: useReplaceAvailability(playerId),
+    onSuccess: (availability) => {
+      replaceAvailability(availability);
+      return queryClient.invalidateQueries({ queryKey: myProfileQuery(playerId).queryKey });
+    },
   });
+};

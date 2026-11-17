@@ -1,5 +1,6 @@
 import type { UpdateProfileInput } from "@pogramy/validation";
 
+import { ensureActiveClubs } from "../clubs/service.js";
 import type { Db } from "../db.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
@@ -7,17 +8,23 @@ import { notifyCancelled } from "../notifications/service.js";
 
 export const DELETED_DISPLAY_NAME = "Usunięte konto";
 
-// PRO-02, D-093
-export const updateProfile = async (db: Db, playerId: string, input: UpdateProfileInput) => {
-  const player = await db.player.findUniqueOrThrow({ where: { id: playerId } });
-  if (!player.onboardedAt) {
-    throw new DomainError("ONBOARDING_REQUIRED");
-  }
-  return db.player.update({
-    where: { id: playerId },
-    data: { ...input, playingSince: new Date(`${input.playingSince}T00:00:00Z`) },
+// PRO-02, D-093, D-100: the profile and its clubs in one transaction.
+export const updateProfile = (db: Db, playerId: string, input: UpdateProfileInput) =>
+  db.$transaction(async (tx) => {
+    const { clubIds, playingSince, ...profile } = input;
+    // Updating the row first locks it, so concurrent saves replace the clubs one after another.
+    const { count } = await tx.player.updateMany({
+      where: { id: playerId, onboardedAt: { not: null } },
+      data: { ...profile, playingSince: new Date(`${playingSince}T00:00:00Z`) },
+    });
+    if (count === 0) {
+      throw new DomainError("ONBOARDING_REQUIRED");
+    }
+    await ensureActiveClubs(tx, clubIds);
+    await tx.playerClub.deleteMany({ where: { playerId } });
+    await tx.playerClub.createMany({ data: clubIds.map((clubId) => ({ playerId, clubId })) });
+    return tx.player.findUniqueOrThrow({ where: { id: playerId } });
   });
-};
 
 export const ensureNameMatches = (displayName: string, typed: string) => {
   if (typed.trim() !== displayName) {

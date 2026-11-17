@@ -1007,13 +1007,15 @@ input CompleteOnboardingInput {
   clubIds: [ID!]!
 }
 
-"PRO-02: the whole form; a new level counts level ratings anew (D-093)."
+"PRO-02: the whole form with the clubs; a new level counts level ratings anew (D-093, D-100)."
 input UpdateProfileInput {
   displayName: String!
   preferredSide: PreferredSide!
   level: PlayerLevel!
   playingSince: Date!
   activities: [Activity!]!
+  "1–10 active clubs; replaces the declared ones."
+  clubIds: [ID!]!
 }
 
 input RegisterPushDeviceInput {

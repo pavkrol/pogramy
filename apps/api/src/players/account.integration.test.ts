@@ -68,8 +68,9 @@ const PROFILE = {
   activities: ["TRAINING", "TOURNAMENT"],
 };
 const UPDATE_PROFILE = `mutation ($input: UpdateProfileInput!) {
-  updateProfile(input: $input) { profile { displayName preferredSide level playingSince activities } }
+  updateProfile(input: $input) { profile { displayName preferredSide level playingSince activities clubs { name } } }
 }`;
+const profileInput = () => ({ ...PROFILE, clubIds: [clubId] });
 const LEVEL_RATED = `query ($id: ID!) { player(id: $id) { levelAssessment { rated } } }`;
 const DELETE_ACCOUNT = `mutation ($name: String!) { deleteAccount(displayName: $name) }`;
 const DELETE_PLAYER = `mutation ($id: ID!, $name: String!) { deletePlayer(id: $id, displayName: $name) }`;
@@ -84,20 +85,34 @@ beforeEach(async () => {
   adminId = await onboard("admin@example.com", "Admin", { role: "ADMIN" });
 });
 
-describe("updateProfile (PRO-02, D-093)", () => {
-  it("saves the whole form", async () => {
-    expect((await call(UPDATE_PROFILE, { input: PROFILE }, olaCookie)).data).toEqual({
-      updateProfile: { profile: PROFILE },
+describe("updateProfile (PRO-02, D-093, D-100)", () => {
+  it("saves the whole form and replaces the clubs", async () => {
+    const other = await t.db.club.create({ data: { name: "Padbox", city: "Gdańsk" } });
+    const input = { ...PROFILE, clubIds: [other.id] };
+    expect((await call(UPDATE_PROFILE, { input }, olaCookie)).data).toEqual({
+      updateProfile: { profile: { ...PROFILE, clubs: [{ name: "Padbox" }] } },
     });
   });
 
+  it("rejects an inactive club and keeps the profile unchanged", async () => {
+    const closed = await t.db.club.create({
+      data: { name: "Zamknięty", city: "Gdańsk", active: false },
+    });
+    const input = { ...profileInput(), displayName: "Inna", clubIds: [closed.id] };
+    expect((await call(UPDATE_PROFILE, { input }, olaCookie)).fields).toMatchObject([
+      { path: "clubIds" },
+    ]);
+    const player = await t.db.player.findUniqueOrThrow({ where: { id: olaId } });
+    expect(player.displayName).toBe("Ola");
+  });
+
   it("rejects a repeated activity and a player without onboarding", async () => {
-    const repeated = { ...PROFILE, activities: ["MATCH", "MATCH"] };
+    const repeated = { ...profileInput(), activities: ["MATCH", "MATCH"] };
     expect((await call(UPDATE_PROFILE, { input: repeated }, olaCookie)).fields).toMatchObject([
       { path: "activities" },
     ]);
     const newcomer = await signInCookie(t, "nowy@example.com");
-    expect((await call(UPDATE_PROFILE, { input: PROFILE }, newcomer)).code).toBe(
+    expect((await call(UPDATE_PROFILE, { input: profileInput() }, newcomer)).code).toBe(
       "ONBOARDING_REQUIRED",
     );
   });
@@ -134,9 +149,9 @@ describe("updateProfile (PRO-02, D-093)", () => {
       ).data?.player.levelAssessment.rated;
 
     expect(await ratedFor()).toBe(1);
-    await call(UPDATE_PROFILE, { input: PROFILE }, olaCookie);
+    await call(UPDATE_PROFILE, { input: profileInput() }, olaCookie);
     expect(await ratedFor()).toBe(0);
-    await call(UPDATE_PROFILE, { input: { ...PROFILE, level: "C1_B3" } }, olaCookie);
+    await call(UPDATE_PROFILE, { input: { ...profileInput(), level: "C1_B3" } }, olaCookie);
     expect(await ratedFor()).toBe(1);
   });
 });

@@ -5,9 +5,9 @@ import { useState } from "react";
 import { availabilityQuery } from "@/api/availability/queries";
 import { clubsQuery } from "@/api/clubs/queries";
 import { AppShell } from "@/shared/components/app-shell";
+import { ClubsCard } from "@/shared/components/clubs-card";
 import { Button } from "@/shared/ui/button";
 
-import { ClubsCard } from "../components/clubs-card";
 import { DeleteWindowDialog } from "../components/delete-window-dialog";
 import { QuickStart } from "../components/quick-start";
 import { WindowDialog, type WindowTarget } from "../components/window-dialog";

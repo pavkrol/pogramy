@@ -261,9 +261,11 @@ export type SuspendPlayerInput = {
   reporterMessage?: string | null | undefined;
 };
 
-/** PRO-02: the whole form; a new level counts level ratings anew (D-093). */
+/** PRO-02: the whole form with the clubs; a new level counts level ratings anew (D-093, D-100). */
 export type UpdateProfileInput = {
   activities: Array<Activity>;
+  /** 1–10 active clubs; replaces the declared ones. */
+  clubIds: Array<string | number>;
   displayName: string;
   level: PlayerLevel;
   playingSince: string;
@@ -623,7 +625,7 @@ export type PlayerQuery = { player: { id: string, displayName: string, level: Pl
 export type MyProfileQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MyProfileQuery = { me: { id: string, profile: { id: string, displayName: string, preferredSide: PreferredSide | null, level: PlayerLevel | null, playingSince: string | null, activities: Array<Activity> } } };
+export type MyProfileQuery = { me: { id: string, profile: { id: string, displayName: string, preferredSide: PreferredSide | null, level: PlayerLevel | null, playingSince: string | null, activities: Array<Activity>, clubs: Array<{ id: string, name: string }> } } };
 
 export type UpdateProfileMutationVariables = Exact<{
   input: UpdateProfileInput;
@@ -1667,6 +1669,10 @@ export const MyProfileDocument = new TypedDocumentString(`
       level
       playingSince
       activities
+      clubs {
+        id
+        name
+      }
     }
   }
 }
