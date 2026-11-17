@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AccountDeletedRouteImport } from './routes/account-deleted'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
 import { Route as AvailabilityRouteImport } from './routes/availability'
+import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as InvitationsRouteImport } from './routes/invitations'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
@@ -63,6 +64,11 @@ const AdminRouteRoute = AdminRouteRouteImport.update({
 const AvailabilityRoute = AvailabilityRouteImport.update({
   id: '/availability',
   path: '/availability',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FriendsRoute = FriendsRouteImport.update({
+  id: '/friends',
+  path: '/friends',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InvitationsRoute = InvitationsRouteImport.update({
@@ -202,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRouteRouteWithChildren
   '/account-deleted': typeof AccountDeletedRoute
   '/availability': typeof AvailabilityRoute
+  '/friends': typeof FriendsRoute
   '/invitations': typeof InvitationsRoute
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
@@ -232,6 +239,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account-deleted': typeof AccountDeletedRoute
   '/availability': typeof AvailabilityRoute
+  '/friends': typeof FriendsRoute
   '/invitations': typeof InvitationsRoute
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
@@ -266,6 +274,7 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/account-deleted': typeof AccountDeletedRoute
   '/availability': typeof AvailabilityRoute
+  '/friends': typeof FriendsRoute
   '/invitations': typeof InvitationsRoute
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
@@ -300,6 +309,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/account-deleted'
     | '/availability'
+    | '/friends'
     | '/invitations'
     | '/notifications'
     | '/onboarding'
@@ -330,6 +340,7 @@ export interface FileRouteTypes {
     | '/'
     | '/account-deleted'
     | '/availability'
+    | '/friends'
     | '/invitations'
     | '/notifications'
     | '/onboarding'
@@ -363,6 +374,7 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/account-deleted'
     | '/availability'
+    | '/friends'
     | '/invitations'
     | '/notifications'
     | '/onboarding'
@@ -397,6 +409,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   AccountDeletedRoute: typeof AccountDeletedRoute
   AvailabilityRoute: typeof AvailabilityRoute
+  FriendsRoute: typeof FriendsRoute
   InvitationsRoute: typeof InvitationsRoute
   NotificationsRoute: typeof NotificationsRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -442,6 +455,13 @@ declare module '@tanstack/react-router' {
       path: '/availability'
       fullPath: '/availability'
       preLoaderRoute: typeof AvailabilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/friends': {
+      id: '/friends'
+      path: '/friends'
+      fullPath: '/friends'
+      preLoaderRoute: typeof FriendsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/invitations': {
@@ -698,6 +718,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   AccountDeletedRoute: AccountDeletedRoute,
   AvailabilityRoute: AvailabilityRoute,
+  FriendsRoute: FriendsRoute,
   InvitationsRoute: InvitationsRoute,
   NotificationsRoute: NotificationsRoute,
   OnboardingRoute: OnboardingRoute,

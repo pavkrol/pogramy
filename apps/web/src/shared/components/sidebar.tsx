@@ -27,6 +27,7 @@ export type AppSection =
   | "notifications"
   | "availability"
   | "search"
+  | "friends"
   | "profile"
   | "settings"
   | "admin";
@@ -38,10 +39,8 @@ const LINKS = [
   { id: "notifications", label: "Powiadomienia", icon: Bell, to: "/notifications" },
   { id: "availability", label: "Dostępność", icon: CalendarClock, to: "/availability" },
   { id: "search", label: "Szukam gracza", icon: Search, to: "/search" },
+  { id: "friends", label: "Znajomi", icon: UserRoundPlus, to: "/friends" },
 ] as const;
-
-// Disabled until their screens exist.
-const UPCOMING = [{ label: "Znajomi", icon: UserRoundPlus }];
 
 interface SidebarProps {
   active: AppSection;
@@ -51,6 +50,7 @@ interface SidebarProps {
   hasScheduleUpdates: boolean;
   hasUnreadMessages: boolean;
   hasUnreadNotifications: boolean;
+  hasFriendRequests: boolean;
   // D-087: „Admin” only for admins, with a dot while reports or club suggestions wait.
   isAdmin: boolean;
   hasAdminAlerts: boolean;
@@ -65,6 +65,7 @@ export const Sidebar = ({
   hasScheduleUpdates,
   hasUnreadMessages,
   hasUnreadNotifications,
+  hasFriendRequests,
   isAdmin,
   hasAdminAlerts,
   onSignOut,
@@ -96,13 +97,10 @@ export const Sidebar = ({
           {id === "notifications" && hasUnreadNotifications && (
             <NewDot label="Nowe powiadomienia" className="ml-auto" />
           )}
+          {id === "friends" && hasFriendRequests && (
+            <NewDot label="Zaproszenia do znajomych" className="ml-auto" />
+          )}
         </Link>
-      ))}
-      {UPCOMING.map(({ label, icon: Icon }) => (
-        <Button key={label} variant="nav" className="font-semibold text-muted-foreground" disabled>
-          <Icon className="size-4.5" aria-hidden />
-          {label}
-        </Button>
       ))}
       {isAdmin && (
         <>

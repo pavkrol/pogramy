@@ -508,9 +508,15 @@ export type Me = {
   availability: Availability;
   email: Scalars['String']['output'];
   emailVerified: Scalars['Boolean']['output'];
+  /** Players who follow the viewer; read-only, a block is the only way to stop it (D-101). */
+  followers: Array<Player>;
   following: Array<Player>;
+  /** Pending ones, newest first; suspended and deleted players are left out (REL-05, D-101). */
   friendRequests: FriendRequests;
+  /** REL-05: by name; suspended and deleted players are left out, as in `following` and `followers`. */
   friends: Array<Player>;
+  /** A received pending friend request (the dot at „Znajomi”, D-101). */
+  hasFriendRequests: Scalars['Boolean']['output'];
   /** A received pending invitation the viewer has not seen yet (the dot at „Zaproszenia”, D-078). */
   hasNewInvitations: Scalars['Boolean']['output'];
   /** An accepted or cancelled game the viewer has not seen yet, before its slot (the dot at „Terminarz”, D-079). */
@@ -548,6 +554,7 @@ export type Mutation = {
   block: Player;
   /** ADM-04. Turns the player's no-show disputes off or back on (D-092). */
   blockNoShowDisputes: AdminPlayer;
+  /** REL-01. Only the sender, while pending. */
   cancelFriendRequest: FriendRequest;
   /** GAME-06. Pending: the inviter; accepted: either party, before the slot starts. Optional message for the other party (D-079). */
   cancelInvitation: Invitation;
@@ -584,7 +591,7 @@ export type Mutation = {
    * of the pair's conversation when chosen, and closes the absence (D-032, D-092).
    */
   disputeNoShow: Scalars['Boolean']['output'];
-  /** REL-04. */
+  /** REL-04. No consent needed (D-012); INVALID_STATE between friends (D-101). */
   follow: Player;
   /** ADM-06. Never the viewer's own role, never the last admin (D-087). */
   grantAdmin: Admin;
@@ -612,7 +619,7 @@ export type Mutation = {
   rescheduleInvitation: Invitation;
   /** ADM-02. With `accept`, creates the club from the suggestion (optionally edited). */
   resolveClubSuggestion: ClubSuggestion;
-  /** REL-02. */
+  /** REL-02. Accepting removes following in both directions (D-101). */
   respondToFriendRequest: FriendRequest;
   /** ADM-04. Cancelled invitations stay cancelled. */
   restorePlayer: AdminPlayer;
@@ -627,7 +634,7 @@ export type Mutation = {
    * (editing a group of days). Overlapping or touching windows on a day are merged (D-068).
    */
   saveRecurringWindows: Availability;
-  /** REL-01. */
+  /** REL-01. A pending request from that player is accepted instead; INVALID_STATE between friends (D-101). */
   sendFriendRequest: FriendRequest;
   /** GAME-03. At most 30 sent in an hour and 3 pending to the same player (D-076). */
   sendInvitation: Invitation;
@@ -951,6 +958,9 @@ export type Notification = {
 
 /** What a notification reports (D-096). NEW_MESSAGE goes out by email only and is never listed. */
 export type NotificationEvent =
+  | 'FRIEND_REQUEST_ACCEPTED'
+  /** In the app only, no email (D-101). */
+  | 'FRIEND_REQUEST_RECEIVED'
   | 'GAME_CANCELLED'
   | 'GAME_REMINDER'
   | 'INVITATION_ACCEPTED'
@@ -1896,9 +1906,11 @@ export type MeResolvers<ContextType = GraphQLContext, ParentType extends Resolve
   availability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType>;
   email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   emailVerified?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  followers?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
   following?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
   friendRequests?: Resolver<ResolversTypes['FriendRequests'], ParentType, ContextType>;
   friends?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
+  hasFriendRequests?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   hasNewInvitations?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   hasScheduleUpdates?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   hasUnreadMessages?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;

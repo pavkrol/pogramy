@@ -1,0 +1,74 @@
+fragment RelatedPlayer on Player {
+  id
+  displayName
+  level
+  preferredSide
+}
+
+query Relationships {
+  me {
+    id
+    friendRequests {
+      incoming {
+        id
+        sender {
+          ...RelatedPlayer
+        }
+      }
+      outgoing {
+        id
+        receiver {
+          ...RelatedPlayer
+        }
+      }
+    }
+    friends {
+      ...RelatedPlayer
+    }
+    following {
+      ...RelatedPlayer
+    }
+    followers {
+      ...RelatedPlayer
+    }
+  }
+}
+
+mutation SendFriendRequest($playerId: ID!) {
+  sendFriendRequest(playerId: $playerId) {
+    id
+    status
+  }
+}
+
+mutation RespondToFriendRequest($id: ID!, $accept: Boolean!) {
+  respondToFriendRequest(id: $id, accept: $accept) {
+    id
+    status
+  }
+}
+
+mutation CancelFriendRequest($id: ID!) {
+  cancelFriendRequest(id: $id) {
+    id
+    status
+  }
+}
+
+mutation RemoveFriend($playerId: ID!) {
+  removeFriend(playerId: $playerId)
+}
+
+mutation Follow($playerId: ID!) {
+  follow(playerId: $playerId) {
+    id
+    followedByMe
+  }
+}
+
+mutation Unfollow($playerId: ID!) {
+  unfollow(playerId: $playerId) {
+    id
+    followedByMe
+  }
+}

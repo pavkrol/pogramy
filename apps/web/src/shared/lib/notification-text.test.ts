@@ -29,6 +29,7 @@ describe("notificationDetails", () => {
 describe("notificationTarget", () => {
   it("opens the invitations for a new one, Start for games and nothing for a report", () => {
     expect(notificationTarget("INVITATION_RECEIVED")).toBe("/invitations");
+    expect(notificationTarget("FRIEND_REQUEST_RECEIVED")).toBe("/friends");
     expect(notificationTarget("GAME_CANCELLED")).toBe("/");
     expect(notificationTarget("REPORT_RESOLVED")).toBeUndefined();
   });

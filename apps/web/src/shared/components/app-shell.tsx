@@ -39,7 +39,13 @@ const NavItem = ({ to, label, icon: Icon, isActive, dotLabel }: NavItemProps) =>
 );
 
 // The screens reached from „Ty”.
-const ACCOUNT_SECTIONS: AppSection[] = ["availability", "profile", "notifications", "settings"];
+const ACCOUNT_SECTIONS: AppSection[] = [
+  "availability",
+  "profile",
+  "friends",
+  "notifications",
+  "settings",
+];
 
 interface BottomNavProps {
   active: AppSection;
@@ -49,6 +55,7 @@ interface BottomNavProps {
   hasScheduleUpdates: boolean;
   hasUnreadMessages: boolean;
   hasUnreadNotifications: boolean;
+  hasFriendRequests: boolean;
   onSignOut: () => void;
 }
 
@@ -61,6 +68,7 @@ const BottomNav = ({
   hasScheduleUpdates,
   hasUnreadMessages,
   hasUnreadNotifications,
+  hasFriendRequests,
   onSignOut,
 }: BottomNavProps) => (
   <div className="pointer-events-none fixed inset-x-0 bottom-6.5 z-30 lg:hidden">
@@ -105,6 +113,7 @@ const BottomNav = ({
           email={email}
           isActive={ACCOUNT_SECTIONS.includes(active)}
           hasUnreadNotifications={hasUnreadNotifications}
+          hasFriendRequests={hasFriendRequests}
           onSignOut={onSignOut}
           className={NAV_ITEM}
         />
@@ -130,6 +139,7 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
   const hasScheduleUpdates = me?.hasScheduleUpdates ?? false;
   const hasUnreadMessages = me?.hasUnreadMessages ?? false;
   const hasUnreadNotifications = me?.hasUnreadNotifications ?? false;
+  const hasFriendRequests = me?.hasFriendRequests ?? false;
   const adminAlerts = me?.adminAlerts;
   const hasAdminAlerts =
     adminAlerts !== null &&
@@ -148,6 +158,7 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
           hasScheduleUpdates={hasScheduleUpdates}
           hasUnreadMessages={hasUnreadMessages}
           hasUnreadNotifications={hasUnreadNotifications}
+          hasFriendRequests={hasFriendRequests}
           isAdmin={me?.role === "ADMIN"}
           hasAdminAlerts={hasAdminAlerts}
           onSignOut={onSignOut}
@@ -172,6 +183,7 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
           hasScheduleUpdates={hasScheduleUpdates}
           hasUnreadMessages={hasUnreadMessages}
           hasUnreadNotifications={hasUnreadNotifications}
+          hasFriendRequests={hasFriendRequests}
           onSignOut={onSignOut}
         />
       )}

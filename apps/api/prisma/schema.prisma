@@ -163,6 +163,9 @@ enum NotificationEvent {
   REPORT_RESOLVED
   /// Email only, never on the list: „Wiadomości” has its own unread mark.
   NEW_MESSAGE
+  /// In the app only (D-101).
+  FRIEND_REQUEST_RECEIVED
+  FRIEND_REQUEST_ACCEPTED
 }
 
 // ─── Account ──────────────────────────────────────────────────────────────────

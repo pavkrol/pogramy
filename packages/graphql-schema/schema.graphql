@@ -237,6 +237,9 @@ enum NotificationEvent {
   MARKED_ABSENT
   REPORT_RESOLVED
   NEW_MESSAGE
+  "In the app only, no email (D-101)."
+  FRIEND_REQUEST_RECEIVED
+  FRIEND_REQUEST_ACCEPTED
 }
 
 "How the viewer relates to another player."
@@ -408,9 +411,15 @@ type Me {
   onboardingCompleted: Boolean!
   profile: Player!
   availability: Availability!
+  "Pending ones, newest first; suspended and deleted players are left out (REL-05, D-101)."
   friendRequests: FriendRequests!
+  "REL-05: by name; suspended and deleted players are left out, as in `following` and `followers`."
   friends: [Player!]!
   following: [Player!]!
+  "Players who follow the viewer; read-only, a block is the only way to stop it (D-101)."
+  followers: [Player!]!
+  "A received pending friend request (the dot at „Znajomi”, D-101)."
+  hasFriendRequests: Boolean!
   referrals: [Referral!]!
   "A received pending invitation the viewer has not seen yet (the dot at „Zaproszenia”, D-078)."
   hasNewInvitations: Boolean!
@@ -941,14 +950,15 @@ type Mutation {
   closeAbsence(attendanceCheckId: ID!): Boolean!
 
   # Relationships
-  "REL-01."
+  "REL-01. A pending request from that player is accepted instead; INVALID_STATE between friends (D-101)."
   sendFriendRequest(playerId: ID!): FriendRequest!
-  "REL-02."
+  "REL-02. Accepting removes following in both directions (D-101)."
   respondToFriendRequest(id: ID!, accept: Boolean!): FriendRequest!
+  "REL-01. Only the sender, while pending."
   cancelFriendRequest(id: ID!): FriendRequest!
   "REL-03."
   removeFriend(playerId: ID!): Boolean!
-  "REL-04."
+  "REL-04. No consent needed (D-012); INVALID_STATE between friends (D-101)."
   follow(playerId: ID!): Player!
   unfollow(playerId: ID!): Player!
 

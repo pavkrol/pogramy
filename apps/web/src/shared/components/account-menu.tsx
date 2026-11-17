@@ -1,6 +1,14 @@
 import { Menu } from "@base-ui/react/menu";
 import { Link } from "@tanstack/react-router";
-import { Bell, CalendarClock, ChevronRight, LogOut, Settings, UserRound } from "lucide-react";
+import {
+  Bell,
+  CalendarClock,
+  ChevronRight,
+  LogOut,
+  Settings,
+  UserRound,
+  Users,
+} from "lucide-react";
 
 import { ThemeIcon } from "@/shared/components/theme-toggle";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -64,6 +72,7 @@ interface NavAccountMenuProps {
   email: string;
   isActive: boolean;
   hasUnreadNotifications: boolean;
+  hasFriendRequests: boolean;
   onSignOut: () => void;
   className: string;
 }
@@ -74,6 +83,7 @@ export const NavAccountMenu = ({
   email,
   isActive,
   hasUnreadNotifications,
+  hasFriendRequests,
   onSignOut,
   className,
 }: NavAccountMenuProps) => {
@@ -103,6 +113,15 @@ export const NavAccountMenu = ({
                 <UserRound className="size-5" aria-hidden />
               </MenuItemIcon>
               <span className="flex-1">Profil</span>
+              <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
+            </MenuItem>
+            <MenuSeparator />
+            <MenuItem render={<Link to="/friends" />}>
+              <MenuItemIcon>
+                <Users className="size-5" aria-hidden />
+              </MenuItemIcon>
+              <span className="flex-1">Znajomi</span>
+              {hasFriendRequests && <NewDot label="Zaproszenia do znajomych" />}
               <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
             </MenuItem>
             <MenuSeparator />

@@ -76,13 +76,13 @@ Inviter and Invitee are roles of the same account, not separate users.
 
 ### Relationships (REL)
 
-| ID     | Use case                           | Actor  | Notes                                                                   |
-| ------ | ---------------------------------- | ------ | ----------------------------------------------------------------------- |
-| REL-01 | Send a friend request              | Player | From a profile, after a rating or after signing up from a link (D-023). |
-| REL-02 | Accept or decline a friend request | Player |                                                                         |
-| REL-03 | Remove a friend                    | Player |                                                                         |
-| REL-04 | Follow / unfollow                  | Player | No consent from the other party (D-012).                                |
-| REL-05 | Manage relationships               | Player | Lists: friends, followed, blocked.                                      |
+| ID     | Use case                           | Actor  | Notes                                                                                                                                           |
+| ------ | ---------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| REL-01 | Send a friend request              | Player | From a profile, after a rating or after signing up from a link (D-023). A request to someone who already sent one becomes a friendship (D-101). |
+| REL-02 | Accept or decline a friend request | Player | On the profile or in „Znajomi”; accepting removes following in both directions; declining is silent (D-101).                                    |
+| REL-03 | Remove a friend                    | Player |                                                                                                                                                 |
+| REL-04 | Follow / unfollow                  | Player | No consent from the other party (D-012); not between friends (D-101).                                                                           |
+| REL-05 | Manage relationships               | Player | „Znajomi”: friends with requests, followed players, followers (read-only); no list of blocked players (D-086, D-101).                           |
 
 ### Pogramy invite links (REF)
 

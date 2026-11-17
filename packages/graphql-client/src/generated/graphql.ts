@@ -85,6 +85,12 @@ export type CompleteOnboardingInput = {
   preferredSide: PreferredSide;
 };
 
+export type FriendRequestStatus =
+  | 'ACCEPTED'
+  | 'CANCELLED'
+  | 'DECLINED'
+  | 'PENDING';
+
 export type InvitationBox =
   /** Invitations I received. */
   | 'RECEIVED'
@@ -123,6 +129,9 @@ export type NoShowDisputeAvailability =
 
 /** What a notification reports (D-096). NEW_MESSAGE goes out by email only and is never listed. */
 export type NotificationEvent =
+  | 'FRIEND_REQUEST_ACCEPTED'
+  /** In the app only, no email (D-101). */
+  | 'FRIEND_REQUEST_RECEIVED'
   | 'GAME_CANCELLED'
   | 'GAME_REMINDER'
   | 'INVITATION_ACCEPTED'
@@ -535,7 +544,7 @@ export type CompleteTeamMutation = { completeTeam: Array<{ id: string, status: I
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, hasUnreadNotifications: boolean, role: Role, adminAlerts: { openReports: number, pendingClubSuggestions: number } | null, profile: { id: string, displayName: string } } };
+export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, hasUnreadNotifications: boolean, hasFriendRequests: boolean, role: Role, adminAlerts: { openReports: number, pendingClubSuggestions: number } | null, profile: { id: string, displayName: string } } };
 
 export type ConversationMessageFragment = { id: string, body: string | null, createdAt: string, author: { id: string } };
 
@@ -685,6 +694,56 @@ export type CloseAbsenceMutationVariables = Exact<{
 
 
 export type CloseAbsenceMutation = { closeAbsence: boolean };
+
+export type RelatedPlayerFragment = { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null };
+
+export type RelationshipsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type RelationshipsQuery = { me: { id: string, friendRequests: { incoming: Array<{ id: string, sender: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null } }>, outgoing: Array<{ id: string, receiver: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null } }> }, friends: Array<{ id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null }>, following: Array<{ id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null }>, followers: Array<{ id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null }> } };
+
+export type SendFriendRequestMutationVariables = Exact<{
+  playerId: string | number;
+}>;
+
+
+export type SendFriendRequestMutation = { sendFriendRequest: { id: string, status: FriendRequestStatus } };
+
+export type RespondToFriendRequestMutationVariables = Exact<{
+  id: string | number;
+  accept: boolean;
+}>;
+
+
+export type RespondToFriendRequestMutation = { respondToFriendRequest: { id: string, status: FriendRequestStatus } };
+
+export type CancelFriendRequestMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type CancelFriendRequestMutation = { cancelFriendRequest: { id: string, status: FriendRequestStatus } };
+
+export type RemoveFriendMutationVariables = Exact<{
+  playerId: string | number;
+}>;
+
+
+export type RemoveFriendMutation = { removeFriend: boolean };
+
+export type FollowMutationVariables = Exact<{
+  playerId: string | number;
+}>;
+
+
+export type FollowMutation = { follow: { id: string, followedByMe: boolean } };
+
+export type UnfollowMutationVariables = Exact<{
+  playerId: string | number;
+}>;
+
+
+export type UnfollowMutation = { unfollow: { id: string, followedByMe: boolean } };
 
 export type BlockPlayerMutationVariables = Exact<{
   playerId: string | number;
@@ -872,6 +931,14 @@ export const PlayerStatsFragmentDoc = new TypedDocumentString(`
   }
 }
     `, {"fragmentName":"PlayerStats"}) as unknown as TypedDocumentString<PlayerStatsFragment, unknown>;
+export const RelatedPlayerFragmentDoc = new TypedDocumentString(`
+    fragment RelatedPlayer on Player {
+  id
+  displayName
+  level
+  preferredSide
+}
+    `, {"fragmentName":"RelatedPlayer"}) as unknown as TypedDocumentString<RelatedPlayerFragment, unknown>;
 export const AdminReportsDocument = new TypedDocumentString(`
     query AdminReports($status: ReportStatus, $search: String, $page: Int, $pageSize: Int, $sortBy: ReportSortField, $sortDirection: SortDirection) {
   adminReports(
@@ -1433,6 +1500,7 @@ export const MeDocument = new TypedDocumentString(`
     hasScheduleUpdates
     hasUnreadMessages
     hasUnreadNotifications
+    hasFriendRequests
     role
     adminAlerts {
       openReports
@@ -1806,6 +1874,86 @@ export const CloseAbsenceDocument = new TypedDocumentString(`
   closeAbsence(attendanceCheckId: $id)
 }
     `) as unknown as TypedDocumentString<CloseAbsenceMutation, CloseAbsenceMutationVariables>;
+export const RelationshipsDocument = new TypedDocumentString(`
+    query Relationships {
+  me {
+    id
+    friendRequests {
+      incoming {
+        id
+        sender {
+          ...RelatedPlayer
+        }
+      }
+      outgoing {
+        id
+        receiver {
+          ...RelatedPlayer
+        }
+      }
+    }
+    friends {
+      ...RelatedPlayer
+    }
+    following {
+      ...RelatedPlayer
+    }
+    followers {
+      ...RelatedPlayer
+    }
+  }
+}
+    fragment RelatedPlayer on Player {
+  id
+  displayName
+  level
+  preferredSide
+}`) as unknown as TypedDocumentString<RelationshipsQuery, RelationshipsQueryVariables>;
+export const SendFriendRequestDocument = new TypedDocumentString(`
+    mutation SendFriendRequest($playerId: ID!) {
+  sendFriendRequest(playerId: $playerId) {
+    id
+    status
+  }
+}
+    `) as unknown as TypedDocumentString<SendFriendRequestMutation, SendFriendRequestMutationVariables>;
+export const RespondToFriendRequestDocument = new TypedDocumentString(`
+    mutation RespondToFriendRequest($id: ID!, $accept: Boolean!) {
+  respondToFriendRequest(id: $id, accept: $accept) {
+    id
+    status
+  }
+}
+    `) as unknown as TypedDocumentString<RespondToFriendRequestMutation, RespondToFriendRequestMutationVariables>;
+export const CancelFriendRequestDocument = new TypedDocumentString(`
+    mutation CancelFriendRequest($id: ID!) {
+  cancelFriendRequest(id: $id) {
+    id
+    status
+  }
+}
+    `) as unknown as TypedDocumentString<CancelFriendRequestMutation, CancelFriendRequestMutationVariables>;
+export const RemoveFriendDocument = new TypedDocumentString(`
+    mutation RemoveFriend($playerId: ID!) {
+  removeFriend(playerId: $playerId)
+}
+    `) as unknown as TypedDocumentString<RemoveFriendMutation, RemoveFriendMutationVariables>;
+export const FollowDocument = new TypedDocumentString(`
+    mutation Follow($playerId: ID!) {
+  follow(playerId: $playerId) {
+    id
+    followedByMe
+  }
+}
+    `) as unknown as TypedDocumentString<FollowMutation, FollowMutationVariables>;
+export const UnfollowDocument = new TypedDocumentString(`
+    mutation Unfollow($playerId: ID!) {
+  unfollow(playerId: $playerId) {
+    id
+    followedByMe
+  }
+}
+    `) as unknown as TypedDocumentString<UnfollowMutation, UnfollowMutationVariables>;
 export const BlockPlayerDocument = new TypedDocumentString(`
     mutation BlockPlayer($playerId: ID!) {
   block(playerId: $playerId) {

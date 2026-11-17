@@ -11,7 +11,9 @@ export type NotificationEvent =
   | "RATING_REQUEST"
   | "MARKED_ABSENT"
   | "REPORT_RESOLVED"
-  | "NEW_MESSAGE";
+  | "NEW_MESSAGE"
+  | "FRIEND_REQUEST_RECEIVED"
+  | "FRIEND_REQUEST_ACCEPTED";
 
 interface NotificationSubject {
   player?: { displayName: string } | null;
@@ -31,6 +33,8 @@ export const NOTIFICATION_TITLES: Record<NotificationEvent, string> = {
   MARKED_ABSENT: "Nieobecność na meczu",
   REPORT_RESOLVED: "Zgłoszenie rozpatrzone",
   NEW_MESSAGE: "Nowa wiadomość",
+  FRIEND_REQUEST_RECEIVED: "Zaproszenie do znajomych",
+  FRIEND_REQUEST_ACCEPTED: "Zaproszenie do znajomych przyjęte",
 };
 
 // "17.11", in Warsaw time.
@@ -62,6 +66,9 @@ export const notificationDetails = ({ player, invitation, reportedAt }: Notifica
 export const notificationTarget = (event: NotificationEvent) => {
   if (event === "INVITATION_RECEIVED") {
     return "/invitations" as const;
+  }
+  if (event === "FRIEND_REQUEST_RECEIVED" || event === "FRIEND_REQUEST_ACCEPTED") {
+    return "/friends" as const;
   }
   return event === "REPORT_RESOLVED" ? undefined : ("/" as const);
 };

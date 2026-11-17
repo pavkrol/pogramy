@@ -8,6 +8,19 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-101 · Friends, followed players and followers
+
+- **Date:** 2026-11-17
+- **Status:** accepted; settles the open points on follows and on how friends differ from followed players (product-scope)
+- **Decision:**
+  - a player's profile shows the relationship under „Zaproś do gry” and „Napisz”: „Dodaj do znajomych” and „Obserwuj”; „Zaproszenie wysłane”, which takes the request back after a confirmation; „Odrzuć” and „Przyjmij do znajomych” for a received request; „Obserwujesz”, which stops following at once; „Znajomi”, which removes the friend after a confirmation,
+  - a friendship replaces following: accepting a request removes following in both directions, friends cannot follow each other, and removing a friend leaves no relationship. A request to someone who already sent one becomes a friendship at once,
+  - „Znajomi” (sidebar on desktop, the „Ty” menu on phones and tablets) has three tabs: „Znajomi” with received requests („Odrzuć”, „Przyjmij”), friends and sent requests („Cofnij”); „Obserwowani”; „Obserwujący”. A followed player sees who follows them but cannot remove a follower: a block is the only way (D-086). There is still no list of blocked players. A dot marks received requests,
+  - a received and an accepted friend request are notifications in the app, without email; a new follower is not notified. Declining is silent: the request only disappears for the sender,
+  - no request or follow across a block (SR-AUTHZ-04); suspended and deleted players are left out of every list.
+- **Reason:** following without consent stays light only if the followed player can see it; friends already see each other everywhere a followed player shows, so keeping both relations would only add states.
+- **Rejected options:** removing a follower without blocking; email about friend requests; a notification about a new follower; following and friendship side by side; a list of blocked players (D-086).
+
 ## D-100 · Clubs are changed in „Profil”, „Dostępność” and „Szukam gracza”
 
 - **Date:** 2026-11-17

@@ -8,6 +8,8 @@ import {
   MessageSquareText,
   Shield,
   Star,
+  UserRoundCheck,
+  UserRoundPlus,
   UserRoundX,
 } from "lucide-react";
 
@@ -32,6 +34,8 @@ const ICONS: Record<Notification["event"], LucideIcon> = {
   MARKED_ABSENT: UserRoundX,
   REPORT_RESOLVED: Shield,
   NEW_MESSAGE: MessageSquareText,
+  FRIEND_REQUEST_RECEIVED: UserRoundPlus,
+  FRIEND_REQUEST_ACCEPTED: UserRoundCheck,
 };
 
 const ROW =

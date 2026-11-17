@@ -156,8 +156,8 @@ Full stack: `tech-stack.md`. The most important:
 - [ ] Game invitation: whether the inviter must confirm after the invitee accepts (D-016).
 - [ ] Handling a wrongful "didn't show up" — to be revisited (D-032).
 - [ ] Pogramy invite link: expiry and revocation; whether to also offer "Follow" at the end of sign-up; how to pass the token after the app is installed.
-- [ ] Follows: whether a followed player knows who follows them and whether they can block it — decide later.
-- [ ] How friends differ from followed players beyond mutuality (e.g. list priority, notifications) — decide later.
+- [x] Follows: a followed player sees who follows them; a block is the only way to stop it (D-101).
+- [x] How friends differ from followed players: a friendship replaces following, friend requests are notified in the app (D-101).
 - [ ] Order of the available players list — decide later.
 - [ ] "Club players": order (no algorithm) and filters (D-025).
 - [x] Admin panel: scope and form — `/admin` in `apps/web`, desktop only, role on the account (D-087).

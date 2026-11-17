@@ -104,6 +104,19 @@ import {
   setNoShowDisputesBlocked,
 } from "../ratings/disputes.js";
 import { pendingRatings, rateInvitee, rateInviter } from "../ratings/service.js";
+import {
+  cancelFriendRequest,
+  follow,
+  followersOf,
+  followingOf,
+  friendRequestsOf,
+  friendsOf,
+  hasFriendRequests,
+  removeFriend,
+  respondToFriendRequest,
+  sendFriendRequest,
+  unfollow,
+} from "../relationships/service.js";
 import { blockPlayer, reportPlayer, unblockPlayer } from "../safety/service.js";
 import { availablePlayers, clubPlayers, freeTogether } from "../search/service.js";
 import { viewerIdOf } from "./context.js";
@@ -376,6 +389,20 @@ export const resolvers: Resolvers = {
       rateInvitee(context.db, viewerIdOf(context), parseInput(rateInviteeSchema, args)),
     disputeNoShow: (_parent, args, context) =>
       disputeNoShow(context.db, viewerIdOf(context), parseInput(disputeNoShowSchema, args)),
+    sendFriendRequest: (_parent, args, context) =>
+      sendFriendRequest(context.db, viewerIdOf(context), parseInput(playerIdArgs, args).playerId),
+    respondToFriendRequest: (_parent, args, context) => {
+      const { id, accept } = parseInput(z.object({ id: z.uuid(), accept: z.boolean() }), args);
+      return respondToFriendRequest(context.db, viewerIdOf(context), id, accept);
+    },
+    cancelFriendRequest: (_parent, args, context) =>
+      cancelFriendRequest(context.db, viewerIdOf(context), parseInput(idArgs, args).id),
+    removeFriend: (_parent, args, context) =>
+      removeFriend(context.db, viewerIdOf(context), parseInput(playerIdArgs, args).playerId),
+    follow: (_parent, args, context) =>
+      follow(context.db, viewerIdOf(context), parseInput(playerIdArgs, args).playerId),
+    unfollow: (_parent, args, context) =>
+      unfollow(context.db, viewerIdOf(context), parseInput(playerIdArgs, args).playerId),
     closeAbsence: (_parent, args, context) =>
       closeAbsence(
         context.db,
@@ -406,6 +433,11 @@ export const resolvers: Resolvers = {
     hasScheduleUpdates: (me, _args, { db }) => hasScheduleUpdates(db, me.id),
     hasUnreadMessages: (me, _args, { db }) => hasUnreadMessages(db, me.id),
     hasUnreadNotifications: (me, _args, { db }) => hasUnreadNotifications(db, me.id),
+    hasFriendRequests: (me, _args, { db }) => hasFriendRequests(db, me.id),
+    friendRequests: (me, _args, { db }) => friendRequestsOf(db, me.id),
+    friends: (me, _args, { db }) => friendsOf(db, me.id),
+    following: (me, _args, { db }) => followingOf(db, me.id),
+    followers: (me, _args, { db }) => followersOf(db, me.id),
     notificationSettings: (me) => notificationSettings(me.disabledNotificationTypes),
     adminAlerts: async (me, _args, { db }) =>
       me.role === "ADMIN"
@@ -414,6 +446,13 @@ export const resolvers: Resolvers = {
             pendingClubSuggestions: await db.clubSuggestion.count({ where: { status: "PENDING" } }),
           }
         : null,
+  },
+
+  FriendRequest: {
+    sender: async (request, _args, { loaders }) =>
+      requireLoaded(await loaders.player.load(request.senderId)),
+    receiver: async (request, _args, { loaders }) =>
+      requireLoaded(await loaders.player.load(request.receiverId)),
   },
 
   Notification: {

@@ -16,6 +16,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
 import { ProfileSection, ValueRow } from "../components/profile-section";
+import { RelationshipActions } from "../components/relationship-actions";
 
 const MONTH_YEAR = new Intl.DateTimeFormat("pl", {
   month: "long",
@@ -47,7 +48,7 @@ interface ProfilePageProps {
   date?: string;
 }
 
-// PRO-03, D-075, D-086, D-091: the parts with data so far; follows come later.
+// PRO-03, D-075, D-086, D-091, D-101
 export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
   const { data: player } = useSuspenseQuery(playerQuery(playerId));
   const { data: availability } = useSuspenseQuery(availabilityQuery(viewerId));
@@ -117,6 +118,9 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
                 <MessageSquareText aria-hidden />
                 Napisz
               </Link>
+            )}
+            {!isViewer && !player.isBlockedByMe && (
+              <RelationshipActions player={player} viewerId={viewerId} />
             )}
             {!isViewer && !player.isBlockedByMe && (
               <PlayerSafetyActions
