@@ -12,6 +12,7 @@ import { useUpdateProfile } from "@/api/profile/mutations";
 import { myProfileQuery } from "@/api/profile/queries";
 import { ActivityChoices } from "@/shared/components/activity-choices";
 import { AppShell } from "@/shared/components/app-shell";
+import { BioField } from "@/shared/components/bio-field";
 import { ChoiceGroup } from "@/shared/components/choice-group";
 import { PlayingSinceField } from "@/shared/components/playing-since-field";
 import { TextField } from "@/shared/components/text-field";
@@ -43,6 +44,7 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
       level: profile.level ?? undefined,
       playingSince: profile.playingSince ?? "",
       activities: profile.activities,
+      bio: profile.bio ?? "",
       clubIds: profile.clubs.map((club) => club.id),
     },
   });
@@ -56,6 +58,7 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
     name: "clubIds",
   });
   const level = useWatch({ control: form.control, name: "level" });
+  const bio = useWatch({ control: form.control, name: "bio" }) ?? "";
   const failure = inlineFailure(update.error, FAILURE.saveProfile);
 
   const save = form.handleSubmit((input) =>
@@ -128,6 +131,7 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
               <FieldError errors={[errors.level]} />
             </Field>
             <ActivityChoices error={errors.activities} registration={form.register("activities")} />
+            <BioField registration={form.register("bio")} length={bio.length} error={errors.bio} />
             <ClubsField
               clubs={clubs}
               value={clubIds.value}

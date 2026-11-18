@@ -45,6 +45,7 @@ export const useOnboardingForm = (playerId: string) => {
       displayName: me.profile.displayName,
       playingSince: "",
       activities: [],
+      bio: "",
       clubIds: [],
       ...draft?.values,
     },

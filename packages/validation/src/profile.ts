@@ -32,6 +32,11 @@ export const playingSinceSchema = z
   .refine((date) => date >= PLAYING_SINCE_MIN, "Wybierz rok od 1970")
   .refine((date) => date.slice(0, 7) <= currentWarsawMonth(), "Ta data jest jeszcze przed nami");
 
+// D-102: „Opis”, a few sentences; an empty one is stored as none.
+export const BIO_MAX_LENGTH = 200;
+
+export const bioSchema = z.string().trim().max(BIO_MAX_LENGTH, `Najwyżej ${BIO_MAX_LENGTH} znaków`);
+
 export const clubIdsSchema = z
   .array(z.uuid())
   .min(1, "Wybierz co najmniej jeden klub")
@@ -45,6 +50,7 @@ export const updateProfileSchema = z.object({
   level: z.enum(PLAYER_LEVELS, "Wybierz poziom"),
   playingSince: playingSinceSchema,
   activities: activitiesSchema,
+  bio: bioSchema.optional(),
   clubIds: clubIdsSchema,
 });
 

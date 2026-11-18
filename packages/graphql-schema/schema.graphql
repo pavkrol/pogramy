@@ -301,6 +301,8 @@ type Player {
   playingSince: Date
   "Empty when the player has not chosen any (D-093)."
   activities: [Activity!]!
+  "„Opis”: plain text, at most 200 characters; null when there is none (D-102)."
+  bio: String
   clubs: [Club!]!
   "Aggregate only; individual ratings are never exposed (D-031)."
   attendance: AttendanceSummary!
@@ -1014,6 +1016,8 @@ input CompleteOnboardingInput {
   "First day of a month, not in the future."
   playingSince: Date!
   activities: [Activity!]! = []
+  "Trimmed; empty means none (D-102)."
+  bio: String
   clubIds: [ID!]!
 }
 
@@ -1024,6 +1028,8 @@ input UpdateProfileInput {
   level: PlayerLevel!
   playingSince: Date!
   activities: [Activity!]!
+  "Trimmed; empty or missing removes it (D-102)."
+  bio: String
   "1–10 active clubs; replaces the declared ones."
   clubIds: [ID!]!
 }

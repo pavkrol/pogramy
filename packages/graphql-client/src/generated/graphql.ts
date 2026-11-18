@@ -77,6 +77,8 @@ export type ClubSortField =
 
 export type CompleteOnboardingInput = {
   activities?: Array<Activity>;
+  /** Trimmed; empty means none (D-102). */
+  bio?: string | null | undefined;
   clubIds: Array<string | number>;
   displayName: string;
   level: PlayerLevel;
@@ -273,6 +275,8 @@ export type SuspendPlayerInput = {
 /** PRO-02: the whole form with the clubs; a new level counts level ratings anew (D-093, D-100). */
 export type UpdateProfileInput = {
   activities: Array<Activity>;
+  /** Trimmed; empty or missing removes it (D-102). */
+  bio?: string | null | undefined;
   /** 1–10 active clubs; replaces the declared ones. */
   clubIds: Array<string | number>;
   displayName: string;
@@ -629,12 +633,12 @@ export type PlayerQueryVariables = Exact<{
 }>;
 
 
-export type PlayerQuery = { player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, playingSince: string | null, activities: Array<Activity>, relationship: Relationship | null, followedByMe: boolean, canMessage: boolean, isBlockedByMe: boolean, clubs: Array<{ id: string, name: string }>, recurringWindows: Array<{ weekday: number, start: string, end: string }>, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } } | null };
+export type PlayerQuery = { player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, playingSince: string | null, activities: Array<Activity>, bio: string | null, relationship: Relationship | null, followedByMe: boolean, canMessage: boolean, isBlockedByMe: boolean, clubs: Array<{ id: string, name: string }>, recurringWindows: Array<{ weekday: number, start: string, end: string }>, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } } | null };
 
 export type MyProfileQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MyProfileQuery = { me: { id: string, profile: { id: string, displayName: string, preferredSide: PreferredSide | null, level: PlayerLevel | null, playingSince: string | null, activities: Array<Activity>, clubs: Array<{ id: string, name: string }> } } };
+export type MyProfileQuery = { me: { id: string, profile: { id: string, displayName: string, preferredSide: PreferredSide | null, level: PlayerLevel | null, playingSince: string | null, activities: Array<Activity>, bio: string | null, clubs: Array<{ id: string, name: string }> } } };
 
 export type UpdateProfileMutationVariables = Exact<{
   input: UpdateProfileInput;
@@ -1697,6 +1701,7 @@ export const PlayerDocument = new TypedDocumentString(`
     preferredSide
     playingSince
     activities
+    bio
     relationship
     followedByMe
     canMessage
@@ -1737,6 +1742,7 @@ export const MyProfileDocument = new TypedDocumentString(`
       level
       playingSince
       activities
+      bio
       clubs {
         id
         name

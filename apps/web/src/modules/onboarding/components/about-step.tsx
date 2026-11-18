@@ -1,6 +1,7 @@
-import { useController, type UseFormReturn, useFormState } from "react-hook-form";
+import { useController, type UseFormReturn, useFormState, useWatch } from "react-hook-form";
 
 import { ActivityChoices } from "@/shared/components/activity-choices";
+import { BioField } from "@/shared/components/bio-field";
 import { ChoiceGroup } from "@/shared/components/choice-group";
 import { PlayingSinceField } from "@/shared/components/playing-since-field";
 import { TextField } from "@/shared/components/text-field";
@@ -12,6 +13,7 @@ export const AboutStep = ({ form }: { form: UseFormReturn<OnboardingValues> }) =
   const { register, control } = form;
   const { errors } = useFormState({ control });
   const { field: playingSince, fieldState } = useController({ control, name: "playingSince" });
+  const bio = useWatch({ control, name: "bio" }) ?? "";
 
   return (
     <div className="flex flex-col gap-6">
@@ -38,6 +40,7 @@ export const AboutStep = ({ form }: { form: UseFormReturn<OnboardingValues> }) =
         description="Wystarczy mniej więcej."
       />
       <ActivityChoices error={errors.activities} registration={register("activities")} />
+      <BioField registration={register("bio")} length={bio.length} error={errors.bio} />
     </div>
   );
 };

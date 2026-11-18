@@ -189,6 +189,8 @@ model Player {
   playingSince              DateTime?          @map("playing_since") @db.Date
   /// Optional; empty when none was chosen (D-093).
   activities                Activity[]         @default([])
+  /// Optional free text on the profile, at most 200 characters (D-102; CHECK in SQL).
+  bio                       String?
   availabilityPausedUntil   DateTime?          @map("availability_paused_until") @db.Date
   /// Turned-off types; empty = all on. Never RATING_REQUEST or MARKED_ABSENT (D-053).
   disabledNotificationTypes NotificationType[] @default([]) @map("disabled_notification_types")

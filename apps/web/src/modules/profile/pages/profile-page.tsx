@@ -134,6 +134,9 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
           {!player.isBlockedByMe && (
             <div className="flex min-w-0 flex-1 flex-col gap-3">
               <ProfileSection title="O graczu">
+                {player.bio && (
+                  <p className="pb-3 text-body wrap-break-word whitespace-pre-line">{player.bio}</p>
+                )}
                 <dl>
                   {player.playingSince && (
                     <ValueRow

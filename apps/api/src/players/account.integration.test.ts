@@ -94,6 +94,22 @@ describe("updateProfile (PRO-02, D-093, D-100)", () => {
     });
   });
 
+  it("saves a trimmed description, removes an empty one and refuses a long one (D-102)", async () => {
+    const BIO = `mutation ($input: UpdateProfileInput!) { updateProfile(input: $input) { profile { bio } } }`;
+    expect(
+      (await call(BIO, { input: { ...profileInput(), bio: "  Gram wieczorami.  " } }, olaCookie))
+        .data,
+    ).toEqual({
+      updateProfile: { profile: { bio: "Gram wieczorami." } },
+    });
+    expect((await call(BIO, { input: { ...profileInput(), bio: " " } }, olaCookie)).data).toEqual({
+      updateProfile: { profile: { bio: null } },
+    });
+    expect(
+      (await call(BIO, { input: { ...profileInput(), bio: "x".repeat(201) } }, olaCookie)).fields,
+    ).toMatchObject([{ path: "bio" }]);
+  });
+
   it("rejects an inactive club and keeps the profile unchanged", async () => {
     const closed = await t.db.club.create({
       data: { name: "Zamknięty", city: "Gdańsk", active: false },

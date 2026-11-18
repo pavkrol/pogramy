@@ -5,7 +5,7 @@ export type OnboardingValues = CompleteOnboardingInput;
 export type Step = 1 | 2 | 3;
 
 export const STEP_FIELDS: Record<Step, (keyof OnboardingValues)[]> = {
-  1: ["displayName", "preferredSide", "playingSince", "activities"],
+  1: ["displayName", "preferredSide", "playingSince", "activities", "bio"],
   2: ["level"],
   3: ["clubIds"],
 };

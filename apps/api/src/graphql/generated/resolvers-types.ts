@@ -276,6 +276,8 @@ export type ClubSuggestionStatus =
 
 export type CompleteOnboardingInput = {
   activities?: Array<Activity>;
+  /** Trimmed; empty means none (D-102). */
+  bio?: InputMaybe<Scalars['String']['input']>;
   clubIds: Array<Scalars['ID']['input']>;
   displayName: Scalars['String']['input'];
   level: PlayerLevel;
@@ -1013,6 +1015,8 @@ export type Player = {
   /** Aggregate only; individual ratings are never exposed (D-031). */
   attendance: AttendanceSummary;
   avatarUrl?: Maybe<Scalars['String']['output']>;
+  /** „Opis”: plain text, at most 200 characters; null when there is none (D-102). */
+  bio?: Maybe<Scalars['String']['output']>;
   /** The viewer may write to this player (MSG-01, D-074, D-081, SR-AUTHZ-07). */
   canMessage: Scalars['Boolean']['output'];
   clubs: Array<Club>;
@@ -1420,6 +1424,8 @@ export type Today = {
 /** PRO-02: the whole form with the clubs; a new level counts level ratings anew (D-093, D-100). */
 export type UpdateProfileInput = {
   activities: Array<Activity>;
+  /** Trimmed; empty or missing removes it (D-102). */
+  bio?: InputMaybe<Scalars['String']['input']>;
   /** 1–10 active clubs; replaces the declared ones. */
   clubIds: Array<Scalars['ID']['input']>;
   displayName: Scalars['String']['input'];
@@ -2013,6 +2019,7 @@ export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends Res
   activities?: Resolver<Array<ResolversTypes['Activity']>, ParentType, ContextType>;
   attendance?: Resolver<ResolversTypes['AttendanceSummary'], ParentType, ContextType>;
   avatarUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  bio?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   canMessage?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   clubs?: Resolver<Array<ResolversTypes['Club']>, ParentType, ContextType>;
   displayName?: Resolver<ResolversTypes['String'], ParentType, ContextType>;

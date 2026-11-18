@@ -11,11 +11,11 @@ export const DELETED_DISPLAY_NAME = "Usunięte konto";
 // PRO-02, D-093, D-100: the profile and its clubs in one transaction.
 export const updateProfile = (db: Db, playerId: string, input: UpdateProfileInput) =>
   db.$transaction(async (tx) => {
-    const { clubIds, playingSince, ...profile } = input;
+    const { clubIds, playingSince, bio, ...profile } = input;
     // Updating the row first locks it, so concurrent saves replace the clubs one after another.
     const { count } = await tx.player.updateMany({
       where: { id: playerId, onboardedAt: { not: null } },
-      data: { ...profile, playingSince: new Date(`${playingSince}T00:00:00Z`) },
+      data: { ...profile, bio: bio || null, playingSince: new Date(`${playingSince}T00:00:00Z`) },
     });
     if (count === 0) {
       throw new DomainError("ONBOARDING_REQUIRED");

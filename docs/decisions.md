@@ -8,6 +8,17 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-102 · „Opis” on the profile
+
+- **Date:** 2026-11-17
+- **Status:** accepted
+- **Decision:**
+  - an optional „Opis (opcjonalnie)” at the end of onboarding step 1 and in „Profil”, under the activities: plain text of at most 200 characters, with a counter („116/200”) under the field. Spaces at both ends are removed; an empty one is stored as none. Line breaks are kept,
+  - the player's profile shows it at the top of „O graczu”, above „Gra od”; without one the section looks as before. It is not shown on player cards in the searches,
+  - a description that breaks the rules is reported like the player (SEC-02); there is no separate review.
+- **Reason:** a few sentences let players say how and when they like to play, which the fixed fields do not; 200 characters fit two or three sentences and keep the profile short on a phone.
+- **Rejected options:** 150 characters (one sentence), 300 or 500 (a paragraph nobody reads, more to moderate); the label „O sobie”; showing it on search cards.
+
 ## D-101 · Friends, followed players and followers
 
 - **Date:** 2026-11-17

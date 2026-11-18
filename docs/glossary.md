@@ -30,6 +30,7 @@ One concept = one name in the UI, in the docs and in the code. The UI is Polish-
 | Level         | Poziom     | `level` (`D` / `c3C2` / `c1B3` / `b2B1` / `A`)     | The player's own declaration on bands known from americano and mexicano events, D lowest, A highest. Never computed from results (D-065). |
 | Playing since | Gra od     | `playingSince`                                     | Month and year the player started playing padel (D-065).                                                                                  |
 | Activities    | Aktywności | `activities` (`match` / `training` / `tournament`) | What kind of padel the player is interested in: „Mecze”, „Treningi”, „Turnieje”; optional, any of them (D-093).                           |
+| Description   | Opis       | `bio`                                              | Optional plain text on the profile, at most 200 characters, shown at the top of „O graczu” (D-102).                                       |
 | Clip          | Klip       | `clip`                                             | A short video of the player's game, as proof of level instead of a number. After MVP.                                                     |
 
 ## The loop
