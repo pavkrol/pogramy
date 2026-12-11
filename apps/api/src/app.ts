@@ -75,7 +75,14 @@ export const buildApp = async (
       // A surviving session of a suspended or deleted player counts as signed out (SR-AUTH-11).
       const active = player && !player.suspendedAt && !player.deletedAt;
       const viewerId = active ? player.id : null;
-      return { db, viewerId, loaders: createLoaders(db, viewerId), email, log: request.log };
+      return {
+        db,
+        viewerId,
+        loaders: createLoaders(db, viewerId),
+        email,
+        webUrl: env.WEB_URL,
+        log: request.log,
+      };
     },
   });
 

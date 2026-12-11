@@ -1,9 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react";
-import type { FormEvent } from "react";
+import { type FormEvent, useCallback, useState } from "react";
 
 import { clubsQuery } from "@/api/clubs/queries";
 import { FAILURE } from "@/api/errors";
+import { forgetReferral, pendingReferral } from "@/shared/lib/referral";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
@@ -13,6 +14,7 @@ import { DoneScreen } from "../components/done-screen";
 import { IntroScreen } from "../components/intro-screen";
 import { LevelStep } from "../components/level-step";
 import { OnboardingLayout } from "../components/onboarding-layout";
+import { ReferralStep } from "../components/referral-step";
 import { StepProgress } from "../components/step-progress";
 import { useOnboardingForm } from "../hooks";
 import type { Step } from "../lib/onboarding-form";
@@ -38,12 +40,19 @@ export const OnboardingPage = ({ playerId }: { playerId: string }) => {
   const { data: clubs } = useSuspenseQuery(clubsQuery);
   const onboarding = useOnboardingForm(playerId);
   const { form, step, titleRef } = onboarding;
+  const [referralToken, setReferralToken] = useState(pendingReferral);
+  const finishReferral = useCallback(() => {
+    forgetReferral();
+    setReferralToken(undefined);
+  }, []);
 
   if (onboarding.completedValues || !onboarding.isStarted) {
     return (
       <OnboardingLayout playerId={playerId}>
         <div className="flex flex-1 flex-col pt-6 pb-5 md:pt-0 lg:pb-0">
-          {onboarding.completedValues ? (
+          {onboarding.completedValues && referralToken ? (
+            <ReferralStep token={referralToken} onDone={finishReferral} />
+          ) : onboarding.completedValues ? (
             <DoneScreen values={onboarding.completedValues} clubs={clubs} />
           ) : (
             <IntroScreen name={onboarding.name} onStart={onboarding.start} />

@@ -10,6 +10,8 @@ export interface GraphQLContext {
   viewerId: string | null;
   loaders: Loaders;
   email: EmailSender;
+  // Links shown to players point to the web app (REF-01).
+  webUrl: string;
   log: FastifyBaseLogger;
 }
 

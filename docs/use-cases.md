@@ -86,12 +86,12 @@ Inviter and Invitee are roles of the same account, not separate users.
 
 ### Pogramy invite links (REF)
 
-| ID     | Use case                             | Actor  | Notes                                                                                           |
-| ------ | ------------------------------------ | ------ | ----------------------------------------------------------------------------------------------- |
-| REF-01 | Generate and share a link            | Player | Single-use, for a specific person (D-014).                                                      |
-| REF-02 | Revoke a link                        | Player | Expiry — open (D-014).                                                                          |
-| REF-03 | Sign up from a link                  | Guest  | Extends ACC-01; at the end „Dodać <osoba> do znajomych?" ("Add <person> as a friend?") (D-014). |
-| REF-04 | Open a link with an existing account | Player | The question "Add <person> as a friend?" (D-023).                                               |
+| ID     | Use case                             | Actor  | Notes                                                                                                                           |
+| ------ | ------------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| REF-01 | Generate and share a link            | Player | One permanent link per player, shared or copied from „Zaproś do aplikacji” (D-103).                                             |
+| REF-02 | Revoke a link                        | Player | „Utwórz nowy link” replaces it; the old one stops working at once (D-103).                                                      |
+| REF-03 | Sign up from a link                  | Guest  | Extends ACC-01; after onboarding „Dodać do znajomych?" with the inviter's card, „Dodaj do znajomych" or „Pomiń" (D-014, D-103). |
+| REF-04 | Open a link with an existing account | Player | The same question, unless the two are friends or a request is already sent (D-023, D-103).                                      |
 
 ### Messages (MSG)
 

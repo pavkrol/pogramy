@@ -224,7 +224,6 @@ model Player {
   blocking               Block[]         @relation("BlockBlocker")
   blockedBy              Block[]         @relation("BlockBlocked")
   createdReferrals       Referral[]      @relation("ReferralCreator")
-  redeemedReferrals      Referral[]      @relation("ReferralRedeemer")
 
   sentInvitations     Invitation[]   @relation("InvitationInviter")
   receivedInvitations Invitation[]   @relation("InvitationInvitee")
@@ -471,18 +470,15 @@ model Block {
 }
 
 /// Single-use Pogramy invite link (D-014). Expiry is still open, hence optional.
+/// D-103: one permanent link per player; a new one revokes the previous (one unrevoked per creator, partial unique index in SQL).
 model Referral {
-  id           String    @id @default(uuid(7)) @db.Uuid
-  creatorId    String    @map("creator_id") @db.Uuid
-  token        String    @unique
-  redeemedById String?   @map("redeemed_by_id") @db.Uuid
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  expiresAt    DateTime? @map("expires_at") @db.Timestamptz(3)
-  usedAt       DateTime? @map("used_at") @db.Timestamptz(3)
-  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+  id        String    @id @default(uuid(7)) @db.Uuid
+  creatorId String    @map("creator_id") @db.Uuid
+  token     String    @unique
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
 
-  creator    Player  @relation("ReferralCreator", fields: [creatorId], references: [id])
-  redeemedBy Player? @relation("ReferralRedeemer", fields: [redeemedById], references: [id])
+  creator Player @relation("ReferralCreator", fields: [creatorId], references: [id])
 
   @@index([creatorId])
   @@map("referrals")

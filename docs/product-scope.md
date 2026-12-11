@@ -81,7 +81,7 @@ Nothing here needs an algorithm — the hardest technical parts are push notific
 
 **Pogramy invite links** (D-014):
 
-- a single-use link generated for a specific person, consumed at sign-up,
+- one permanent link per player; „Utwórz nowy link” replaces it and the old one stops working (D-103),
 - signing up from a link creates no relationship automatically,
 - at the end of sign-up the question „Dodać <osoba> do znajomych?" ("Add <person> as a friend?") — "yes" sends a regular friend request, which the inviter must accept,
 - a recipient who already has an account sees the same question when opening the link (D-023).
@@ -155,7 +155,7 @@ Full stack: `tech-stack.md`. The most important:
 
 - [ ] Game invitation: whether the inviter must confirm after the invitee accepts (D-016).
 - [ ] Handling a wrongful "didn't show up" — to be revisited (D-032).
-- [ ] Pogramy invite link: expiry and revocation; whether to also offer "Follow" at the end of sign-up; how to pass the token after the app is installed.
+- [x] Pogramy invite link: one permanent link per player, replaced with „Utwórz nowy link”; only „Dodaj do znajomych” at the end of sign-up (D-103). Passing the token after the app is installed comes with the mobile app.
 - [x] Follows: a followed player sees who follows them; a block is the only way to stop it (D-101).
 - [x] How friends differ from followed players: a friendship replaces following, friend requests are notified in the app (D-101).
 - [ ] Order of the available players list — decide later.

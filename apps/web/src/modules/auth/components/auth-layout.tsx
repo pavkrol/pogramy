@@ -9,10 +9,15 @@ import { Wordmark } from "@/shared/components/wordmark";
 import { useIsDesktop } from "@/shared/hooks/use-media-query";
 import { Button } from "@/shared/ui/button";
 
-import { AUTH_TITLE_ID, HEADLINE, PITCH } from "../constants";
+import { AUTH_TITLE_ID, HEADLINE, type Invite, PITCH } from "../constants";
 import { WelcomeScreen } from "./welcome-screen";
 
-const DesktopLayout = ({ children }: { children: ReactNode }) => (
+interface LayoutProps {
+  children: ReactNode;
+  invite?: Invite;
+}
+
+const DesktopLayout = ({ children, invite }: LayoutProps) => (
   <div className="flex min-h-dvh flex-col px-10 pt-7.5 pb-12 xl:px-22">
     <header className="flex items-center justify-between">
       <Wordmark />
@@ -21,9 +26,10 @@ const DesktopLayout = ({ children }: { children: ReactNode }) => (
     <div className="flex flex-1 items-center justify-between gap-12 py-10">
       <div className="flex max-w-130 min-w-0 flex-1 flex-col gap-9">
         <div className="flex flex-col gap-3.5">
-          <p className="text-display">{HEADLINE}</p>
+          <p className="text-display">{invite?.headline ?? HEADLINE}</p>
           <p className="max-w-115 text-body-lg font-medium text-muted-foreground">{PITCH}</p>
         </div>
+        {invite && <div className="max-w-110">{invite.card}</div>}
         <Image name="welcome" className="w-full max-w-110" />
       </div>
       <main className="w-115 shrink-0 rounded-xl bg-card p-10 shadow-float">{children}</main>
@@ -33,13 +39,13 @@ const DesktopLayout = ({ children }: { children: ReactNode }) => (
 );
 
 // Closing (button, backdrop, Esc) animates the sheet out, then returns to the welcome screen.
-const MobileSheet = ({ children }: { children: ReactNode }) => {
+const MobileSheet = ({ children, invite }: LayoutProps) => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(true);
 
   return (
     <>
-      <WelcomeScreen />
+      <WelcomeScreen invite={invite} />
       <Drawer.Root
         open={isOpen}
         onOpenChange={setIsOpen}
@@ -77,9 +83,9 @@ const MobileSheet = ({ children }: { children: ReactNode }) => {
   );
 };
 
-export const AuthLayout = ({ children }: { children: ReactNode }) =>
+export const AuthLayout = ({ children, invite }: LayoutProps) =>
   useIsDesktop() ? (
-    <DesktopLayout>{children}</DesktopLayout>
+    <DesktopLayout invite={invite}>{children}</DesktopLayout>
   ) : (
-    <MobileSheet>{children}</MobileSheet>
+    <MobileSheet invite={invite}>{children}</MobileSheet>
   );

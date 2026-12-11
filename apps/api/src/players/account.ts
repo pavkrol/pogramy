@@ -61,7 +61,7 @@ export const anonymisePlayer = async (tx: Prisma.TransactionClient, playerId: st
   });
   await tx.block.deleteMany({ where: { OR: [{ blockerId: playerId }, { blockedId: playerId }] } });
   await tx.referral.updateMany({
-    where: { creatorId: playerId, usedAt: null, revokedAt: null },
+    where: { creatorId: playerId, revokedAt: null },
     data: { revokedAt: now },
   });
   await tx.playerClub.deleteMany({ where: { playerId } });

@@ -2,6 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { notFound, redirect } from "@tanstack/react-router";
 
 import { meQuery } from "@/api/me/queries";
+import { pendingReferral } from "@/shared/lib/referral";
 
 import { sessionQuery } from "./session";
 
@@ -21,6 +22,11 @@ export const requireOnboarding = async (queryClient: QueryClient, playerId: stri
   const me = await queryClient.ensureQueryData(meQuery(playerId));
   if (!me.onboardingCompleted) {
     throw redirect({ to: "/onboarding" });
+  }
+  // REF-04, D-103: a link opened before signing in is asked about first.
+  const token = pendingReferral();
+  if (token) {
+    throw redirect({ to: "/i/$token", params: { token } });
   }
 };
 

@@ -29,7 +29,6 @@ erDiagram
     Player ||--o{ Block : "blocks"
     Player ||--o{ Block : "is blocked"
     Player ||--o{ Referral : "creates link"
-    Referral }o--o| Player : "redeemed by"
 
     Player ||--o{ Invitation : "invites"
     Player ||--o{ Invitation : "is invited"
@@ -134,9 +133,7 @@ erDiagram
         uuid id PK
         string token UK
         datetime createdAt
-        datetime expiresAt "optional, open D-014"
-        datetime usedAt "optional"
-        datetime revokedAt "optional"
+        datetime revokedAt "set when a new link replaces it, D-103"
     }
     Invitation {
         uuid id PK
@@ -240,7 +237,7 @@ A player matches a search for a slot and a club when they declared that club (or
 | `Friendship`    | A friendship (mutual, D-012), created when a friend request is accepted (D-038). | Exactly 2 players; the pair is unique regardless of order.                                                             |
 | `Follow`        | A follow (one-way, D-012).                                                       | Follower → followed; the pair is unique.                                                                               |
 | `Block`         | A block (D-020).                                                                 | Blocker → blocked. Queries apply it in both directions, but it is stored one-way because only the blocker can unblock. |
-| `Referral`      | A single-use Pogramy invite link (D-014).                                        | Created by 1 player; redeemed by 0..1 player.                                                                          |
+| `Referral`      | A player's permanent invite link (D-103).                                        | Created by 1 player; one not revoked per player at a time.                                                             |
 
 ### Game loop
 
@@ -284,5 +281,4 @@ A player matches a search for a slot and a club when they declared that club (or
 
 ## Open
 
-1. **`Referral` expiry** (D-014) — field marked as open.
-2. **Grouping clubs by area** (later) — `Club.city` holds the real locality, so clubs just outside a city (e.g. Pruszcz Gdański for Gdańsk, Piaseczno for Warszawa) do not show up under it. Candidates: an area (agglomeration) on `Club`, and approximate club coordinates to list clubs by distance from the city the player picks in a filter — not from the player's own location.
+1. **Grouping clubs by area** (later) — `Club.city` holds the real locality, so clubs just outside a city (e.g. Pruszcz Gdański for Gdańsk, Piaseczno for Warszawa) do not show up under it. Candidates: an area (agglomeration) on `Club`, and approximate club coordinates to list clubs by distance from the city the player picks in a filter — not from the player's own location.

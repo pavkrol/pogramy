@@ -8,6 +8,18 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-103 · Invite links: one permanent link per player
+
+- **Date:** 2026-12-08
+- **Status:** accepted; supersedes „single-use, consumed at sign-up” in D-014 and settles its open points
+- **Decision:**
+  - every player has one permanent invite link (`/i/<token>`, 128 random bits), created the first time „Zaproś do aplikacji” opens in „Szukam gracza”. The sheet shows the link with „Udostępnij” (the system share sheet, only where the browser has one; text „Dołącz do mnie w Pogramy, znajdziemy razem graczy do padla: <link>”) and „Kopiuj link”. „Utwórz nowy link” asks „Utworzyć nowy link?” („Poprzedni link przestanie działać.”) and replaces it,
+  - opening the link signed out shows „<imię> zaprasza Cię do wspólnej gry.” with the inviter's card on the welcome screen, and on desktop the sign-up form next to it. The browser remembers the link; after onboarding the new player sees „Dodać do znajomych?” with „Dodaj do znajomych” or „Pomiń”, before „Jesteś w grze!”. A signed-in player sees the same question when opening a link, unless the two are friends, a request is already sent or it is their own link,
+  - „Dodaj do znajomych” sends an ordinary friend request the inviter has to accept (D-014); the link is not used up. An unknown or replaced link, or one whose creator is suspended or deleted, shows „Link jest nieważny”, the same in every case,
+  - the token reaches the mobile app later, with the app (`tech-stack.md`).
+- **Reason:** a link only leads to a friend request the inviter decides on, so a link that spreads costs at most a few requests to decline; one link is easier to share and to keep than a list of single-use links with limits and expiry.
+- **Rejected options:** single-use links valid 7 days, at most 10 at a time (planned first); „Obserwuj” at the end of sign-up; showing why a link is not valid.
+
 ## D-102 · „Opis” on the profile
 
 - **Date:** 2026-11-17
@@ -1047,7 +1059,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-014 · Pogramy invite links: single-use, no automatic relationship
 
 - **Date:** 2026-09-16
-- **Status:** accepted
+- **Status:** accepted; „single-use” and the open points superseded by D-103
 - **Decision:**
   - the invite link is single-use, generated for a specific person and consumed at sign-up,
   - redeeming it does not create any relationship automatically,

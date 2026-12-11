@@ -1,9 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { StatusScreen } from "@/shared/components/status-screen";
 import { buttonVariants } from "@/shared/ui/button";
-
-import { StatusScreen } from "../components/status-screen";
 
 const Row = ({ children }: { children: ReactNode }) => (
   <div className="flex items-center gap-4">

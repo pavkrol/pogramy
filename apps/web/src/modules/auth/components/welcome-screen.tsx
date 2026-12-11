@@ -5,10 +5,10 @@ import { ThemeToggle } from "@/shared/components/theme-toggle";
 import { Wordmark } from "@/shared/components/wordmark";
 import { buttonVariants } from "@/shared/ui/button";
 
-import { HEADLINE, PITCH } from "../constants";
+import { HEADLINE, type Invite, PITCH } from "../constants";
 
 // Phone layout; on desktop the same content is the left column of AuthLayout.
-export const WelcomeScreen = () => (
+export const WelcomeScreen = ({ invite }: { invite?: Invite }) => (
   <div className="flex h-dvh min-h-150 flex-col overflow-hidden px-5 pt-14 pb-8">
     <header className="-mt-2.5 flex items-center justify-between">
       <Wordmark />
@@ -16,9 +16,10 @@ export const WelcomeScreen = () => (
     </header>
     <main className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-col gap-3 pt-7.5">
-        <h1 className="text-title-1">{HEADLINE}</h1>
+        <h1 className="text-title-1">{invite?.headline ?? HEADLINE}</h1>
         <p className="text-muted-foreground">{PITCH}</p>
       </div>
+      {invite && <div className="pt-6">{invite.card}</div>}
       <div className="mt-8 flex min-h-0 flex-1 items-center justify-center">
         <Image name="welcome" className="max-h-full w-full object-contain" />
       </div>

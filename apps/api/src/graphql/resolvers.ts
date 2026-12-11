@@ -105,6 +105,13 @@ import {
 } from "../ratings/disputes.js";
 import { pendingRatings, rateInvitee, rateInviter } from "../ratings/service.js";
 import {
+  acceptReferralAsFriend,
+  referralCreator,
+  referralLinkOf,
+  referralUrl,
+  regenerateReferralLink,
+} from "../referrals/service.js";
+import {
   cancelFriendRequest,
   follow,
   followersOf,
@@ -138,6 +145,7 @@ const sortOf = ({
   sortDirection: sortDirection ?? undefined,
 });
 const playerIdArgs = z.object({ playerId: z.uuid() });
+const tokenArgs = z.object({ token: z.string().min(1).max(64) });
 const attendanceCheckArgs = z.object({ attendanceCheckId: z.uuid() });
 
 // A foreign key always points at an existing row; null would mean a broken database.
@@ -157,6 +165,10 @@ export const resolvers: Resolvers = {
     me: (_parent, _args, context) =>
       context.db.player.findUniqueOrThrow({ where: { id: viewerIdOf(context) } }),
     clubs: (_parent, { city }, { db }) => activeClubs(db, city),
+    referral: async (_parent, args, { db }) => {
+      const creator = await referralCreator(db, parseInput(tokenArgs, args).token);
+      return { valid: creator !== null, creator };
+    },
     availablePlayers: async (_parent, { input }, context) =>
       availablePlayers(
         context.db,
@@ -389,6 +401,10 @@ export const resolvers: Resolvers = {
       rateInvitee(context.db, viewerIdOf(context), parseInput(rateInviteeSchema, args)),
     disputeNoShow: (_parent, args, context) =>
       disputeNoShow(context.db, viewerIdOf(context), parseInput(disputeNoShowSchema, args)),
+    regenerateReferralLink: (_parent, _args, context) =>
+      regenerateReferralLink(context.db, viewerIdOf(context)),
+    acceptReferralAsFriend: (_parent, args, context) =>
+      acceptReferralAsFriend(context.db, viewerIdOf(context), parseInput(tokenArgs, args).token),
     sendFriendRequest: (_parent, args, context) =>
       sendFriendRequest(context.db, viewerIdOf(context), parseInput(playerIdArgs, args).playerId),
     respondToFriendRequest: (_parent, args, context) => {
@@ -434,6 +450,7 @@ export const resolvers: Resolvers = {
     hasUnreadMessages: (me, _args, { db }) => hasUnreadMessages(db, me.id),
     hasUnreadNotifications: (me, _args, { db }) => hasUnreadNotifications(db, me.id),
     hasFriendRequests: (me, _args, { db }) => hasFriendRequests(db, me.id),
+    referralLink: (me, _args, { db }) => referralLinkOf(db, me.id),
     friendRequests: (me, _args, { db }) => friendRequestsOf(db, me.id),
     friends: (me, _args, { db }) => friendsOf(db, me.id),
     following: (me, _args, { db }) => followingOf(db, me.id),
@@ -446,6 +463,10 @@ export const resolvers: Resolvers = {
             pendingClubSuggestions: await db.clubSuggestion.count({ where: { status: "PENDING" } }),
           }
         : null,
+  },
+
+  Referral: {
+    url: (referral, _args, { webUrl }) => referralUrl(webUrl, referral.token),
   },
 
   FriendRequest: {

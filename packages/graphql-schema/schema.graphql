@@ -422,7 +422,8 @@ type Me {
   followers: [Player!]!
   "A received pending friend request (the dot at „Znajomi”, D-101)."
   hasFriendRequests: Boolean!
-  referrals: [Referral!]!
+  "REF-01: the viewer's invite link, created on first read (D-103)."
+  referralLink: Referral!
   "A received pending invitation the viewer has not seen yet (the dot at „Zaproszenia”, D-078)."
   hasNewInvitations: Boolean!
   "A conversation has a message from the other player the viewer has not read (the dot at „Wiadomości”, D-081)."
@@ -612,15 +613,13 @@ type Referral {
   "Full link to share, e.g. https://pogramy.app/i/<token>."
   url: String!
   createdAt: DateTime!
-  expiresAt: DateTime
-  usedAt: DateTime
-  revokedAt: DateTime
-  redeemedBy: Player
 }
 
 "What opening an invite link shows (REF-03, REF-04). Public."
 type ReferralPreview {
+  "False for an unknown or replaced link, or when its creator is no longer active."
   valid: Boolean!
+  "Only the public profile (SR-PRIV-04); null when not valid."
   creator: Player
 }
 
@@ -965,12 +964,13 @@ type Mutation {
   unfollow(playerId: ID!): Player!
 
   # Invite links
-  "REF-01."
-  createReferral: Referral!
-  "REF-02."
-  revokeReferral(id: ID!): Referral!
-  "REF-04. Signed-in player opens a link: sends a friend request to its creator."
-  acceptReferralAsFriend(token: String!): FriendRequest!
+  "REF-02. A new invite link; the previous one stops working (D-103)."
+  regenerateReferralLink: Referral!
+  """
+  REF-03, REF-04. Sends a friend request to the link's creator, as `sendFriendRequest`. False when
+  none was sent: the link is not valid, it is the viewer's own, they are friends or one blocked the other.
+  """
+  acceptReferralAsFriend(token: String!): Boolean!
 
   # Safety
   "SEC-01. Removes the relationships and cancels pending and accepted invitations between the two, in one transaction (D-020, D-037, D-086)."

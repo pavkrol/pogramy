@@ -699,6 +699,31 @@ export type CloseAbsenceMutationVariables = Exact<{
 
 export type CloseAbsenceMutation = { closeAbsence: boolean };
 
+export type ReferralLinkQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ReferralLinkQuery = { me: { id: string, referralLink: { id: string, url: string } } };
+
+export type ReferralPreviewQueryVariables = Exact<{
+  token: string;
+  isSignedIn: boolean;
+}>;
+
+
+export type ReferralPreviewQuery = { referral: { valid: boolean, creator: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship?: Relationship | null } | null } };
+
+export type RegenerateReferralLinkMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type RegenerateReferralLinkMutation = { regenerateReferralLink: { id: string, url: string } };
+
+export type AcceptReferralAsFriendMutationVariables = Exact<{
+  token: string;
+}>;
+
+
+export type AcceptReferralAsFriendMutation = { acceptReferralAsFriend: boolean };
+
 export type RelatedPlayerFragment = { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null };
 
 export type RelationshipsQueryVariables = Exact<{ [key: string]: never; }>;
@@ -1880,6 +1905,44 @@ export const CloseAbsenceDocument = new TypedDocumentString(`
   closeAbsence(attendanceCheckId: $id)
 }
     `) as unknown as TypedDocumentString<CloseAbsenceMutation, CloseAbsenceMutationVariables>;
+export const ReferralLinkDocument = new TypedDocumentString(`
+    query ReferralLink {
+  me {
+    id
+    referralLink {
+      id
+      url
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ReferralLinkQuery, ReferralLinkQueryVariables>;
+export const ReferralPreviewDocument = new TypedDocumentString(`
+    query ReferralPreview($token: String!, $isSignedIn: Boolean!) {
+  referral(token: $token) {
+    valid
+    creator {
+      id
+      displayName
+      level
+      preferredSide
+      relationship @include(if: $isSignedIn)
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ReferralPreviewQuery, ReferralPreviewQueryVariables>;
+export const RegenerateReferralLinkDocument = new TypedDocumentString(`
+    mutation RegenerateReferralLink {
+  regenerateReferralLink {
+    id
+    url
+  }
+}
+    `) as unknown as TypedDocumentString<RegenerateReferralLinkMutation, RegenerateReferralLinkMutationVariables>;
+export const AcceptReferralAsFriendDocument = new TypedDocumentString(`
+    mutation AcceptReferralAsFriend($token: String!) {
+  acceptReferralAsFriend(token: $token)
+}
+    `) as unknown as TypedDocumentString<AcceptReferralAsFriendMutation, AcceptReferralAsFriendMutationVariables>;
 export const RelationshipsDocument = new TypedDocumentString(`
     query Relationships {
   me {

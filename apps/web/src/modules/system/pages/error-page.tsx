@@ -8,10 +8,9 @@ import { meQuery } from "@/api/me/queries";
 import { AppShell } from "@/shared/components/app-shell";
 import type { AppSection } from "@/shared/components/sidebar";
 import { StatusIcon } from "@/shared/components/status-icon";
+import { StatusScreen } from "@/shared/components/status-screen";
 import { sessionQuery } from "@/shared/session/session";
 import { Button } from "@/shared/ui/button";
-
-import { StatusScreen } from "../components/status-screen";
 
 const UNREACHABLE = {
   title: "Nie możemy połączyć się z serwerem",

@@ -1,0 +1,33 @@
+query ReferralLink {
+  me {
+    id
+    referralLink {
+      id
+      url
+    }
+  }
+}
+
+query ReferralPreview($token: String!, $isSignedIn: Boolean!) {
+  referral(token: $token) {
+    valid
+    creator {
+      id
+      displayName
+      level
+      preferredSide
+      relationship @include(if: $isSignedIn)
+    }
+  }
+}
+
+mutation RegenerateReferralLink {
+  regenerateReferralLink {
+    id
+    url
+  }
+}
+
+mutation AcceptReferralAsFriend($token: String!) {
+  acceptReferralAsFriend(token: $token)
+}

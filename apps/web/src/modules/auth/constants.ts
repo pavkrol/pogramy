@@ -1,5 +1,13 @@
+import type { ReactNode } from "react";
+
 // The mobile sheet is labelled by the page heading.
 export const AUTH_TITLE_ID = "auth-title";
+
+// REF-03, D-103: a link replaces the headline and shows who sent it.
+export interface Invite {
+  headline: string;
+  card: ReactNode;
+}
 
 export const HEADLINE = "Znajdź brakującego gracza do padla.";
 export const PITCH =

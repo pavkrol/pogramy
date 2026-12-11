@@ -1,9 +1,8 @@
 import { Link } from "@tanstack/react-router";
 
 import { Image } from "@/shared/components/image";
+import { StatusScreen } from "@/shared/components/status-screen";
 import { buttonVariants } from "@/shared/ui/button";
-
-import { StatusScreen } from "../components/status-screen";
 
 // ACC-06: shown once after the deletion; the session is already gone.
 export const AccountDeletedPage = () => (

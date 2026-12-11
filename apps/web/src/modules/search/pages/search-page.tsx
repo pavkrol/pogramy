@@ -7,7 +7,8 @@ import { clubsQuery } from "@/api/clubs/queries";
 import { AppShell } from "@/shared/components/app-shell";
 import { ClubsCard } from "@/shared/components/clubs-card";
 import { NavCard, NavRow } from "@/shared/components/nav-card";
-import { SheetDialog } from "@/shared/components/sheet-dialog";
+
+import { InviteLinkSheet } from "../components/invite-link-sheet";
 
 export const SearchPage = ({ playerId }: { playerId: string }) => {
   const { data: availability } = useSuspenseQuery(availabilityQuery(playerId));
@@ -42,9 +43,7 @@ export const SearchPage = ({ playerId }: { playerId: string }) => {
           <ClubsCard declared={availability.clubs} clubs={clubs} playerId={playerId} />
         </div>
       </main>
-      <SheetDialog open={isInviteOpen} onOpenChange={setIsInviteOpen} title="Zaproś do aplikacji">
-        <p className="text-body">Zostanie dodane w REF-01.</p>
-      </SheetDialog>
+      <InviteLinkSheet playerId={playerId} open={isInviteOpen} onOpenChange={setIsInviteOpen} />
     </AppShell>
   );
 };

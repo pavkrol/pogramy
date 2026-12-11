@@ -533,7 +533,8 @@ export type Me = {
   /** Profile basics and at least one club are set (D-024). */
   onboardingCompleted: Scalars['Boolean']['output'];
   profile: Player;
-  referrals: Array<Referral>;
+  /** REF-01: the viewer's invite link, created on first read (D-103). */
+  referralLink: Referral;
   role: Role;
 };
 
@@ -550,8 +551,11 @@ export type Mutation = {
   __typename?: 'Mutation';
   /** GAME-04. Declines the invitee's overlapping pending invitations (D-027). */
   acceptInvitation: Invitation;
-  /** REF-04. Signed-in player opens a link: sends a friend request to its creator. */
-  acceptReferralAsFriend: FriendRequest;
+  /**
+   * REF-03, REF-04. Sends a friend request to the link's creator, as `sendFriendRequest`. False when
+   * none was sent: the link is not valid, it is the viewer's own, they are friends or one blocked the other.
+   */
+  acceptReferralAsFriend: Scalars['Boolean']['output'];
   /** SEC-01. Removes the relationships and cancels pending and accepted invitations between the two, in one transaction (D-020, D-037, D-086). */
   block: Player;
   /** ADM-04. Turns the player's no-show disputes off or back on (D-092). */
@@ -573,8 +577,6 @@ export type Mutation = {
   confirmReport: Report;
   /** ADM-01. */
   createClub: AdminClub;
-  /** REF-01. */
-  createReferral: Referral;
   /** GAME-05. */
   declineInvitation: Invitation;
   /**
@@ -609,6 +611,8 @@ export type Mutation = {
   rateInvitee: AttendanceCheck;
   /** GAME-12. */
   rateInviter: AttendanceCheck;
+  /** REF-02. A new invite link; the previous one stops working (D-103). */
+  regenerateReferralLink: Referral;
   /** ACC-07. */
   registerPushDevice: Scalars['Boolean']['output'];
   /** ADM-03. On a NO_SHOW_DISPUTE `rejectReport` keeps the rating. */
@@ -627,8 +631,6 @@ export type Mutation = {
   restorePlayer: AdminPlayer;
   resumeAvailability: Availability;
   revokeAdmin: Scalars['Boolean']['output'];
-  /** REF-02. */
-  revokeReferral: Referral;
   /** AVL-04. A window on one day, today or later; with replaceWindowId that window is replaced. Overlaps are merged (D-068). */
   saveOneOffWindow: Availability;
   /**
@@ -844,11 +846,6 @@ export type MutationRestorePlayerArgs = {
 
 export type MutationRevokeAdminArgs = {
   playerId: Scalars['ID']['input'];
-};
-
-
-export type MutationRevokeReferralArgs = {
-  id: Scalars['ID']['input'];
 };
 
 
@@ -1249,19 +1246,17 @@ export type RecurringWindow = {
 export type Referral = {
   __typename?: 'Referral';
   createdAt: Scalars['DateTime']['output'];
-  expiresAt?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['ID']['output'];
-  redeemedBy?: Maybe<Player>;
-  revokedAt?: Maybe<Scalars['DateTime']['output']>;
   /** Full link to share, e.g. https://pogramy.app/i/<token>. */
   url: Scalars['String']['output'];
-  usedAt?: Maybe<Scalars['DateTime']['output']>;
 };
 
 /** What opening an invite link shows (REF-03, REF-04). Public. */
 export type ReferralPreview = {
   __typename?: 'ReferralPreview';
+  /** Only the public profile (SR-PRIV-04); null when not valid. */
   creator?: Maybe<Player>;
+  /** False for an unknown or replaced link, or when its creator is no longer active. */
   valid: Scalars['Boolean']['output'];
 };
 
@@ -1925,7 +1920,7 @@ export type MeResolvers<ContextType = GraphQLContext, ParentType extends Resolve
   notificationSettings?: Resolver<Array<ResolversTypes['NotificationSetting']>, ParentType, ContextType>;
   onboardingCompleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   profile?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
-  referrals?: Resolver<Array<ResolversTypes['Referral']>, ParentType, ContextType>;
+  referralLink?: Resolver<ResolversTypes['Referral'], ParentType, ContextType>;
   role?: Resolver<ResolversTypes['Role'], ParentType, ContextType>;
 };
 
@@ -1939,7 +1934,7 @@ export type MessageResolvers<ContextType = GraphQLContext, ParentType extends Re
 
 export type MutationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
   acceptInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationAcceptInvitationArgs, 'id'>>;
-  acceptReferralAsFriend?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationAcceptReferralAsFriendArgs, 'token'>>;
+  acceptReferralAsFriend?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationAcceptReferralAsFriendArgs, 'token'>>;
   block?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationBlockArgs, 'playerId'>>;
   blockNoShowDisputes?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType, RequireFields<MutationBlockNoShowDisputesArgs, 'playerId'>>;
   cancelFriendRequest?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationCancelFriendRequestArgs, 'id'>>;
@@ -1949,7 +1944,6 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   completeTeam?: Resolver<Array<ResolversTypes['Invitation']>, ParentType, ContextType, RequireFields<MutationCompleteTeamArgs, 'acceptedInvitationId'>>;
   confirmReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<MutationConfirmReportArgs, 'id' | 'input'>>;
   createClub?: Resolver<ResolversTypes['AdminClub'], ParentType, ContextType, RequireFields<MutationCreateClubArgs, 'input'>>;
-  createReferral?: Resolver<ResolversTypes['Referral'], ParentType, ContextType>;
   declineInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationDeclineInvitationArgs, 'id'>>;
   deleteAccount?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationDeleteAccountArgs, 'displayName'>>;
   deleteOneOffWindow?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationDeleteOneOffWindowArgs, 'id'>>;
@@ -1964,6 +1958,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   pauseAvailability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationPauseAvailabilityArgs, 'declinePending' | 'until'>>;
   rateInvitee?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviteeArgs, 'attendanceCheckId' | 'attended'>>;
   rateInviter?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviterArgs, 'attendanceCheckId' | 'levelAssessment'>>;
+  regenerateReferralLink?: Resolver<ResolversTypes['Referral'], ParentType, ContextType>;
   registerPushDevice?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRegisterPushDeviceArgs, 'input'>>;
   rejectReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<MutationRejectReportArgs, 'id' | 'input'>>;
   removeFriend?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRemoveFriendArgs, 'playerId'>>;
@@ -1974,7 +1969,6 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   restorePlayer?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType, RequireFields<MutationRestorePlayerArgs, 'id'>>;
   resumeAvailability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType>;
   revokeAdmin?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRevokeAdminArgs, 'playerId'>>;
-  revokeReferral?: Resolver<ResolversTypes['Referral'], ParentType, ContextType, RequireFields<MutationRevokeReferralArgs, 'id'>>;
   saveOneOffWindow?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationSaveOneOffWindowArgs, 'input'>>;
   saveRecurringWindows?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationSaveRecurringWindowsArgs, 'input'>>;
   sendFriendRequest?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationSendFriendRequestArgs, 'playerId'>>;
@@ -2074,12 +2068,8 @@ export type RecurringWindowResolvers<ContextType = GraphQLContext, ParentType ex
 
 export type ReferralResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Referral'] = ResolversParentTypes['Referral']> = {
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  expiresAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  redeemedBy?: Resolver<Maybe<ResolversTypes['Player']>, ParentType, ContextType>;
-  revokedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   url?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
-  usedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
 };
 
 export type ReferralPreviewResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['ReferralPreview'] = ResolversParentTypes['ReferralPreview']> = {
