@@ -11,6 +11,7 @@ import { InviteSheet } from "@/shared/components/invite-sheet";
 import { PlayerSafetyActions, UnblockButton } from "@/shared/components/player-safety-actions";
 import { PlayerStats } from "@/shared/components/player-stats";
 import { RecurringWindows } from "@/shared/components/recurring-windows";
+import { intlLocale } from "@/shared/lib/locale";
 import { ACTIVITY_LABELS, playerMeta } from "@/shared/lib/player";
 import { Badge } from "@/shared/ui/badge";
 import { Button, buttonVariants } from "@/shared/ui/button";
@@ -18,11 +19,12 @@ import { Button, buttonVariants } from "@/shared/ui/button";
 import { ProfileSection, ValueRow } from "../components/profile-section";
 import { RelationshipActions } from "../components/relationship-actions";
 
-const MONTH_YEAR = new Intl.DateTimeFormat("pl", {
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const monthYear = () =>
+  new Intl.DateTimeFormat(intlLocale(), {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 
 const BackButton = () => {
   const router = useRouter();
@@ -141,7 +143,7 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
                   {player.playingSince && (
                     <ValueRow
                       label="Gra od"
-                      value={MONTH_YEAR.format(new Date(`${player.playingSince}T00:00:00Z`))}
+                      value={monthYear().format(new Date(`${player.playingSince}T00:00:00Z`))}
                     />
                   )}
                   <ValueRow

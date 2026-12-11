@@ -1,9 +1,11 @@
 import { Drawer } from "@base-ui/react/drawer";
+import { useLingui } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import { Image } from "@/shared/components/image";
+import { LanguageToggle } from "@/shared/components/language-toggle";
 import { ThemeToggle } from "@/shared/components/theme-toggle";
 import { Wordmark } from "@/shared/components/wordmark";
 import { useIsDesktop } from "@/shared/hooks/use-media-query";
@@ -17,29 +19,38 @@ interface LayoutProps {
   invite?: Invite;
 }
 
-const DesktopLayout = ({ children, invite }: LayoutProps) => (
-  <div className="flex min-h-dvh flex-col px-10 pt-7.5 pb-12 xl:px-22">
-    <header className="flex items-center justify-between">
-      <Wordmark />
-      <ThemeToggle className="-mr-3" />
-    </header>
-    <div className="flex flex-1 items-center justify-between gap-12 py-10">
-      <div className="flex max-w-130 min-w-0 flex-1 flex-col gap-9">
-        <div className="flex flex-col gap-3.5">
-          <p className="text-display">{invite?.headline ?? HEADLINE}</p>
-          <p className="max-w-115 text-body-lg font-medium text-muted-foreground">{PITCH}</p>
+const DesktopLayout = ({ children, invite }: LayoutProps) => {
+  const { i18n } = useLingui();
+  return (
+    <div className="flex min-h-dvh flex-col px-10 pt-7.5 pb-12 xl:px-22">
+      <header className="flex items-center justify-between">
+        <Wordmark />
+        <div className="-mr-3 flex items-center">
+          <LanguageToggle />
+          <ThemeToggle />
         </div>
-        {invite && <div className="max-w-110">{invite.card}</div>}
-        <Image name="welcome" className="w-full max-w-110" />
+      </header>
+      <div className="flex flex-1 items-center justify-between gap-12 py-10">
+        <div className="flex max-w-130 min-w-0 flex-1 flex-col gap-9">
+          <div className="flex flex-col gap-3.5">
+            <p className="text-display">{invite?.headline ?? i18n._(HEADLINE)}</p>
+            <p className="max-w-115 text-body-lg font-medium text-muted-foreground">
+              {i18n._(PITCH)}
+            </p>
+          </div>
+          {invite && <div className="max-w-110">{invite.card}</div>}
+          <Image name="welcome" className="w-full max-w-110" />
+        </div>
+        <main className="w-115 shrink-0 rounded-xl bg-card p-10 shadow-float">{children}</main>
       </div>
-      <main className="w-115 shrink-0 rounded-xl bg-card p-10 shadow-float">{children}</main>
+      <footer className="text-caption text-muted-foreground">pogramy.app</footer>
     </div>
-    <footer className="text-caption text-muted-foreground">pogramy.app</footer>
-  </div>
-);
+  );
+};
 
 // Closing (button, backdrop, Esc) animates the sheet out, then returns to the welcome screen.
 const MobileSheet = ({ children, invite }: LayoutProps) => {
+  const { t } = useLingui();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(true);
 
@@ -66,7 +77,7 @@ const MobileSheet = ({ children, invite }: LayoutProps) => {
               >
                 <div className="flex justify-end px-3 pt-3">
                   <Drawer.Close
-                    render={<Button variant="ghost" size="icon" aria-label="Zamknij" />}
+                    render={<Button variant="ghost" size="icon" aria-label={t`Zamknij`} />}
                   >
                     <X className="size-5" />
                   </Drawer.Close>

@@ -502,6 +502,11 @@ export type LevelAssessmentSummary = {
   shouldBeLower: Scalars['Int']['output'];
 };
 
+/** Interface and email language (D-104). */
+export type Locale =
+  | 'EN'
+  | 'PL';
+
 /** The signed-in player, including private fields. */
 export type Me = {
   __typename?: 'Me';
@@ -528,6 +533,8 @@ export type Me = {
   /** A notification the viewer has not read (the dot at „Powiadomienia”, D-096). */
   hasUnreadNotifications: Scalars['Boolean']['output'];
   id: Scalars['ID']['output'];
+  /** Null until the app saves the language chosen before signing in (D-104). */
+  locale?: Maybe<Locale>;
   /** Every notification type that can be turned off, with its state; all on by default (D-052, D-053). */
   notificationSettings: Array<NotificationSetting>;
   /** Profile basics and at least one club are set (D-024). */
@@ -646,6 +653,8 @@ export type Mutation = {
   sendMessage: Message;
   /** ADM-01. Hidden clubs disappear from players' lists and keep their history (D-018). */
   setClubActive: AdminClub;
+  /** D-104: the language of the interface and of emails. */
+  setLocale: Me;
   /** AVL-01. Replaces the declared clubs: 1–10 active clubs (D-064). */
   setMyClubs: Availability;
   /** ACC-08. Applies to push and the email fallback (D-052). RATING_REQUEST and MARKED_ABSENT fail with VALIDATION_FAILED (D-053). */
@@ -878,6 +887,11 @@ export type MutationSendMessageArgs = {
 export type MutationSetClubActiveArgs = {
   active: Scalars['Boolean']['input'];
   id: Scalars['ID']['input'];
+};
+
+
+export type MutationSetLocaleArgs = {
+  locale: Locale;
 };
 
 
@@ -1569,6 +1583,7 @@ export type ResolversTypes = {
   LevelAssessment: LevelAssessment;
   LevelAssessmentSummary: ResolverTypeWrapper<LevelAssessmentSummary>;
   LocalTime: ResolverTypeWrapper<Scalars['LocalTime']['output']>;
+  Locale: Locale;
   Me: ResolverTypeWrapper<PlayerModel>;
   Message: ResolverTypeWrapper<MessageModel>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
@@ -1917,6 +1932,7 @@ export type MeResolvers<ContextType = GraphQLContext, ParentType extends Resolve
   hasUnreadMessages?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   hasUnreadNotifications?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  locale?: Resolver<Maybe<ResolversTypes['Locale']>, ParentType, ContextType>;
   notificationSettings?: Resolver<Array<ResolversTypes['NotificationSetting']>, ParentType, ContextType>;
   onboardingCompleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   profile?: Resolver<ResolversTypes['Player'], ParentType, ContextType>;
@@ -1975,6 +1991,7 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   sendInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationSendInvitationArgs, 'input'>>;
   sendMessage?: Resolver<ResolversTypes['Message'], ParentType, ContextType, RequireFields<MutationSendMessageArgs, 'body' | 'playerId'>>;
   setClubActive?: Resolver<ResolversTypes['AdminClub'], ParentType, ContextType, RequireFields<MutationSetClubActiveArgs, 'active' | 'id'>>;
+  setLocale?: Resolver<ResolversTypes['Me'], ParentType, ContextType, RequireFields<MutationSetLocaleArgs, 'locale'>>;
   setMyClubs?: Resolver<ResolversTypes['Availability'], ParentType, ContextType, RequireFields<MutationSetMyClubsArgs, 'clubIds'>>;
   setNotificationEnabled?: Resolver<Array<ResolversTypes['NotificationSetting']>, ParentType, ContextType, RequireFields<MutationSetNotificationEnabledArgs, 'enabled' | 'type'>>;
   suggestClub?: Resolver<ResolversTypes['ClubSuggestion'], ParentType, ContextType, RequireFields<MutationSuggestClubArgs, 'input'>>;

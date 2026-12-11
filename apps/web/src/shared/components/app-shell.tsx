@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { House, type LucideIcon, Mail, MessageSquareText, Search } from "lucide-react";
@@ -7,6 +8,7 @@ import { meQuery } from "@/api/me/queries";
 import { NavAccountMenu } from "@/shared/components/account-menu";
 import { NewDot } from "@/shared/components/new-dot";
 import { type AppSection, Sidebar } from "@/shared/components/sidebar";
+import { useAccountLocaleSync } from "@/shared/hooks/use-locale";
 import { cn } from "@/shared/lib/utils";
 import { sessionQuery } from "@/shared/session/session";
 import { useSignOutToStart } from "@/shared/session/use-sign-out";
@@ -70,57 +72,60 @@ const BottomNav = ({
   hasUnreadNotifications,
   hasFriendRequests,
   onSignOut,
-}: BottomNavProps) => (
-  <div className="pointer-events-none fixed inset-x-0 bottom-6.5 z-30 lg:hidden">
-    <div className="mx-auto w-full max-w-140 px-4 md:max-w-110 md:px-0">
-      <nav
-        aria-label="Główna nawigacja"
-        className="pointer-events-auto flex h-16 items-center gap-0.5 rounded-full bg-nav p-1.25 shadow-float"
-      >
-        <NavItem
-          to="/"
-          label="Start"
-          icon={House}
-          isActive={active === "start"}
-          dotLabel={hasScheduleUpdates ? "Zmiany w grach" : undefined}
-        />
-        <NavItem
-          to="/invitations"
-          label="Zaproszenia"
-          icon={Mail}
-          isActive={active === "invitations"}
-          dotLabel={hasNewInvitations ? "Nowe zaproszenia" : undefined}
-        />
-        <Link
-          to="/search"
-          aria-label="Szukam gracza"
-          aria-current={active === "search" ? "page" : undefined}
-          className="flex min-w-0 flex-1 justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+}: BottomNavProps) => {
+  const { t } = useLingui();
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-6.5 z-30 lg:hidden">
+      <div className="mx-auto w-full max-w-140 px-4 md:max-w-110 md:px-0">
+        <nav
+          aria-label={t`Główna nawigacja`}
+          className="pointer-events-auto flex h-16 items-center gap-0.5 rounded-full bg-nav p-1.25 shadow-float"
         >
-          <span className="flex size-17.5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-float ring-4 ring-nav">
-            <Search className="size-7" aria-hidden strokeWidth={2.4} />
-          </span>
-        </Link>
-        <NavItem
-          to="/messages"
-          label="Wiadomości"
-          icon={MessageSquareText}
-          isActive={active === "messages"}
-          dotLabel={hasUnreadMessages ? "Nieprzeczytane wiadomości" : undefined}
-        />
-        <NavAccountMenu
-          name={name}
-          email={email}
-          isActive={ACCOUNT_SECTIONS.includes(active)}
-          hasUnreadNotifications={hasUnreadNotifications}
-          hasFriendRequests={hasFriendRequests}
-          onSignOut={onSignOut}
-          className={NAV_ITEM}
-        />
-      </nav>
+          <NavItem
+            to="/"
+            label={t`Start`}
+            icon={House}
+            isActive={active === "start"}
+            dotLabel={hasScheduleUpdates ? t`Zmiany w grach` : undefined}
+          />
+          <NavItem
+            to="/invitations"
+            label={t`Zaproszenia`}
+            icon={Mail}
+            isActive={active === "invitations"}
+            dotLabel={hasNewInvitations ? t`Nowe zaproszenia` : undefined}
+          />
+          <Link
+            to="/search"
+            aria-label={t`Szukam gracza`}
+            aria-current={active === "search" ? "page" : undefined}
+            className="flex min-w-0 flex-1 justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className="flex size-17.5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-float ring-4 ring-nav">
+              <Search className="size-7" aria-hidden strokeWidth={2.4} />
+            </span>
+          </Link>
+          <NavItem
+            to="/messages"
+            label={t`Wiadomości`}
+            icon={MessageSquareText}
+            isActive={active === "messages"}
+            dotLabel={hasUnreadMessages ? t`Nieprzeczytane wiadomości` : undefined}
+          />
+          <NavAccountMenu
+            name={name}
+            email={email}
+            isActive={ACCOUNT_SECTIONS.includes(active)}
+            hasUnreadNotifications={hasUnreadNotifications}
+            hasFriendRequests={hasFriendRequests}
+            onSignOut={onSignOut}
+            className={NAV_ITEM}
+          />
+        </nav>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 interface AppShellProps {
   active: AppSection;
@@ -140,6 +145,7 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
   const hasUnreadMessages = me?.hasUnreadMessages ?? false;
   const hasUnreadNotifications = me?.hasUnreadNotifications ?? false;
   const hasFriendRequests = me?.hasFriendRequests ?? false;
+  useAccountLocaleSync(me?.locale);
   const adminAlerts = me?.adminAlerts;
   const hasAdminAlerts =
     adminAlerts !== null &&

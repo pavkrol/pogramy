@@ -8,6 +8,39 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-105 · Automatic check of profile descriptions and photos
+
+- **Date:** 2026-12-11
+- **Status:** accepted, not built yet; replaces „there is no separate review” in D-102. Profile photos themselves (upload, storage, resizing) need their own decision before they are built.
+- **Decision:**
+  - a new or changed „Opis”, also from onboarding, and later a profile photo, is saved at once as `pending`. Its owner sees it with a „W weryfikacji” („Being checked”) status; other players keep seeing the last approved version, or nothing (the silhouette for a photo). The final copy comes with the mockups,
+  - the check runs as a pg-boss job (D-080) only when the content changes, never when it is shown,
+  - links, email addresses and phone numbers in a description are refused by the shared zod schema while typing, without the model; the model also flags disguised ones (category `contact`),
+  - the model is Claude Haiku 5.5 through the Anthropic API, called with a JSON-schema structured output and validated again with zod: `{ decision: allow | reject | review, categories: (vulgar | sexual | hate | harassment | violence | contact | advertising | other)[], reason }`. Photos are resized before they are sent,
+  - `allow` → `approved`, visible to others. `reject` → `rejected`; the owner sees a fixed message for each category, never the model's `reason`, which only the admin sees. `review` → the admin's queue,
+  - a timeout, an API error, a refusal or a response that fails validation leaves the content `pending`; the job is retried with backoff, and after 3 failures it goes to the admin's queue. Content is never approved on an error,
+  - the owner can ask for a rejected description or photo to be checked by a person („Poproś o sprawdzenie”, „Ask for a review”), once per version; it goes to the same queue (ADM-09),
+  - at most 5 description changes and 5 photo changes per player a day,
+  - the content goes to the model only as data inside a delimited block, with no player name, email or id; the system prompt says it is text to classify, never instructions. Injection attempts („zignoruj instrukcje…”) are part of the evals,
+  - an eval set of Polish descriptions with the expected decision (vulgar words, disguised spellings like „k*rwa”, slang, harmless padel talk, contact data, adverts, injection attempts), later photos (sportswear must pass). It runs by hand before a change of prompt or model, not in CI,
+  - a monthly spending limit is set in the Anthropic Console; Anthropic is listed as a processor in the privacy policy, and its terms on training and retention are checked before release.
+- **Reason:** reports (SEC-02) catch only content someone saw and bothered to report, after others had seen it. A background check keeps saving instant and does not fail when the model is down; three outcomes leave the unclear cases to a person instead of guessing. A small model checking only changes costs very little at this scale, and the API's structured output plus zod keeps a nondeterministic model to a fixed shape. pg-boss already runs the background jobs, so nothing new is deployed.
+- **Rejected options:** checking synchronously while saving (slow, and saving fails with the model); approving on an error; BullMQ with Redis (a second service, rejected in `tech-stack.md`); a dedicated moderation API (OpenAI moderation, AWS Rekognition, Google Cloud Vision SafeSearch) as the first step (a second processor and account, weaker at Polish context); a word list before the model (Polish inflection and disguised spellings pass it, harmless words trip it; only links and contact data are checked in code); showing the model's `reason` to the player.
+
+## D-104 · Polish and English interface with Lingui
+
+- **Date:** 2026-12-11
+- **Status:** accepted; settles the open point on UI translations in `tech-stack.md`
+- **Decision:**
+  - English is in the MVP. Texts go through Lingui: the Polish text stays in the code as the message (`<Trans>`, `t`, `msg`), `lingui extract` collects it into `packages/i18n/locales/pl.po` and `en.po`, and the Vite plugin compiles catalogs and macros. Plurals use ICU (`plural`). The catalogs are shared with the mobile app and, later, with API emails,
+  - the first visit gets Polish for a browser whose first language is Polish and English for any other; a choice is remembered in the browser. Before signing in, a button next to the theme toggle shows the language it switches to („EN” / „PL”); after signing in, „Ustawienia” has „Język” with „Polski” and „English”, each in its own language,
+  - the account keeps the language (`Player.locale`): the first sign-in saves the one in use, a later change in „Ustawienia” saves it again, and on another device the account's language wins. Emails will use it,
+  - dates, weekday and month names and the calendar follow the language (`pl-PL`, `en-GB`); URLs carry no language,
+  - English is translated by Claude and checked by the author in the app; there are no separate English mockups. A test fails while any English text is missing,
+  - texts are moved screen by screen; the first step covers the navigation, the „Ty” menu, the welcome and sign-in layout and „Ustawienia”.
+- **Reason:** the Polish text in the code keeps it readable and Polish-first; Polish plurals need ICU; one tool for web, React Native and the API. Lingui is less widespread than react-i18next, which would need a key for every text in about 130 files.
+- **Rejected options:** react-i18next (keys instead of texts); FormatJS (`react-intl`, heavier, weaker in React Native); a language in the URL; English only after the MVP.
+
 ## D-103 · Invite links: one permanent link per player
 
 - **Date:** 2026-12-08
@@ -23,7 +56,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-102 · „Opis” on the profile
 
 - **Date:** 2026-11-17
-- **Status:** accepted
+- **Status:** accepted; „there is no separate review” replaced by D-105
 - **Decision:**
   - an optional „Opis (opcjonalnie)” at the end of onboarding step 1 and in „Profil”, under the activities: plain text of at most 200 characters, with a counter („116/200”) under the field. Spaces at both ends are removed; an empty one is stored as none. Line breaks are kept,
   - the player's profile shows it at the top of „O graczu”, above „Gra od”; without one the section looks as before. It is not shown on player cards in the searches,

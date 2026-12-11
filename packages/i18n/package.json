@@ -1,0 +1,25 @@
+{
+  "name": "@pogramy/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./locales/*": "./locales/*"
+  },
+  "scripts": {
+    "extract": "lingui extract --clean",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@lingui/core": "6.12.0"
+  },
+  "devDependencies": {
+    "@lingui/cli": "6.12.0",
+    "@lingui/conf": "6.12.0",
+    "@types/node": "^24",
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.2"
+  }
+}

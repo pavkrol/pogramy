@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { CircleX, UserRoundPlus } from "lucide-react";
@@ -36,9 +37,11 @@ const InvalidLink = () => {
 
 // REF-03, D-103: remembered until the new player is in, then asked about once.
 const SignedOutInvite = ({ token, creator }: { token: string; creator: ReferralCreator }) => {
+  const { t } = useLingui();
+  const name = creator.displayName;
   useEffect(() => rememberReferral(token), [token]);
   const invite: Invite = {
-    headline: `${creator.displayName} zaprasza Cię do wspólnej gry.`,
+    headline: t`${name} zaprasza Cię do wspólnej gry.`,
     card: <ReferralCreatorCard creator={creator} />,
   };
   return useIsDesktop() ? (

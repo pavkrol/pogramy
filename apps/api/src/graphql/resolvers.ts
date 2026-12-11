@@ -401,6 +401,11 @@ export const resolvers: Resolvers = {
       rateInvitee(context.db, viewerIdOf(context), parseInput(rateInviteeSchema, args)),
     disputeNoShow: (_parent, args, context) =>
       disputeNoShow(context.db, viewerIdOf(context), parseInput(disputeNoShowSchema, args)),
+    setLocale: (_parent, args, context) =>
+      context.db.player.update({
+        where: { id: viewerIdOf(context) },
+        data: { locale: parseInput(z.object({ locale: z.enum(["PL", "EN"]) }), args).locale },
+      }),
     regenerateReferralLink: (_parent, _args, context) =>
       regenerateReferralLink(context.db, viewerIdOf(context)),
     acceptReferralAsFriend: (_parent, args, context) =>

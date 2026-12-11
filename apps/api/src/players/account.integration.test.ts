@@ -85,6 +85,15 @@ beforeEach(async () => {
   adminId = await onboard("admin@example.com", "Admin", { role: "ADMIN" });
 });
 
+describe("setLocale (D-104)", () => {
+  it("starts empty and keeps the chosen language", async () => {
+    const LOCALE = `query { me { locale } }`;
+    expect((await call(LOCALE, {}, olaCookie)).data).toEqual({ me: { locale: null } });
+    await call(`mutation { setLocale(locale: EN) { locale } }`, {}, olaCookie);
+    expect((await call(LOCALE, {}, olaCookie)).data).toEqual({ me: { locale: "EN" } });
+  });
+});
+
 describe("updateProfile (PRO-02, D-093, D-100)", () => {
   it("saves the whole form and replaces the clubs", async () => {
     const other = await t.db.club.create({ data: { name: "Padbox", city: "Gdańsk" } });

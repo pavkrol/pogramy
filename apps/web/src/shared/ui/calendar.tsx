@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DayPicker, type DayPickerProps } from "react-day-picker";
-import { pl } from "react-day-picker/locale";
+import { enGB, pl } from "react-day-picker/locale";
 
+import { useLocale } from "@/shared/hooks/use-locale";
 import { cn } from "@/shared/lib/utils";
 import { buttonVariants } from "@/shared/ui/button";
 
@@ -14,10 +15,10 @@ const Chevron = ({ orientation }: { orientation?: "left" | "right" | "up" | "dow
     <ChevronRight className="size-5" aria-hidden />
   );
 
-// Polish month and weekday names, weeks from Monday, styled with the design tokens.
+// Month and weekday names in the active language, weeks from Monday, styled with the design tokens.
 export const Calendar = ({ className, classNames, ...props }: DayPickerProps) => (
   <DayPicker
-    locale={pl}
+    locale={useLocale() === "en" ? enGB : pl}
     weekStartsOn={1}
     showOutsideDays
     className={cn("w-full", className)}

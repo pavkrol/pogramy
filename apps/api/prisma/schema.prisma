@@ -150,6 +150,12 @@ enum NotificationType {
 }
 
 /// What happened (D-096). The list and the email texts come from it; D-052 settings use NotificationType.
+/// D-104
+enum Locale {
+  PL
+  EN
+}
+
 enum NotificationEvent {
   INVITATION_RECEIVED
   INVITATION_ACCEPTED
@@ -189,6 +195,8 @@ model Player {
   playingSince              DateTime?          @map("playing_since") @db.Date
   /// Optional; empty when none was chosen (D-093).
   activities                Activity[]         @default([])
+  /// Interface and email language; null until the app sets it after the first sign-in (D-104).
+  locale                    Locale?
   /// Optional free text on the profile, at most 200 characters (D-102; CHECK in SQL).
   bio                       String?
   availabilityPausedUntil   DateTime?          @map("availability_paused_until") @db.Date

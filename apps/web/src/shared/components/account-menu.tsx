@@ -1,4 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import {
   Bell,
@@ -27,12 +28,13 @@ interface AccountMenuProps {
 }
 
 export const AccountMenu = ({ onSignOut, className }: AccountMenuProps) => {
+  const { t } = useLingui();
   const { theme, label, toggle } = useTheme();
 
   return (
     <Menu.Root>
       <Menu.Trigger
-        aria-label="Menu konta"
+        aria-label={t`Menu konta`}
         className={cn(
           "flex size-icon-button shrink-0 rounded-full shadow-card outline-none focus-visible:ring-2 focus-visible:ring-ring",
           className,
@@ -49,7 +51,7 @@ export const AccountMenu = ({ onSignOut, className }: AccountMenuProps) => {
             </Menu.Item>
             <Menu.Item onClick={onSignOut} className={ITEM_CLASS_NAME}>
               <LogOut className="size-4.5" aria-hidden />
-              Wyloguj się
+              <Trans>Wyloguj się</Trans>
             </Menu.Item>
           </Menu.Popup>
         </Menu.Positioner>
@@ -87,6 +89,7 @@ export const NavAccountMenu = ({
   onSignOut,
   className,
 }: NavAccountMenuProps) => {
+  const { t } = useLingui();
   const { theme, label, toggle } = useTheme();
 
   return (
@@ -96,7 +99,7 @@ export const NavAccountMenu = ({
         className={cn(className, isActive ? "bg-secondary font-bold" : "text-muted-foreground")}
       >
         <Avatar className="size-6" />
-        Ty
+        <Trans>Ty</Trans>
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner side="top" align="end" sideOffset={24} className="z-40">
@@ -112,7 +115,9 @@ export const NavAccountMenu = ({
               <MenuItemIcon>
                 <UserRound className="size-5" aria-hidden />
               </MenuItemIcon>
-              <span className="flex-1">Profil</span>
+              <span className="flex-1">
+                <Trans>Profil</Trans>
+              </span>
               <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
             </MenuItem>
             <MenuSeparator />
@@ -120,8 +125,10 @@ export const NavAccountMenu = ({
               <MenuItemIcon>
                 <Users className="size-5" aria-hidden />
               </MenuItemIcon>
-              <span className="flex-1">Znajomi</span>
-              {hasFriendRequests && <NewDot label="Zaproszenia do znajomych" />}
+              <span className="flex-1">
+                <Trans>Znajomi</Trans>
+              </span>
+              {hasFriendRequests && <NewDot label={t`Zaproszenia do znajomych`} />}
               <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
             </MenuItem>
             <MenuSeparator />
@@ -129,8 +136,10 @@ export const NavAccountMenu = ({
               <MenuItemIcon>
                 <Bell className="size-5" aria-hidden />
               </MenuItemIcon>
-              <span className="flex-1">Powiadomienia</span>
-              {hasUnreadNotifications && <NewDot label="Nowe powiadomienia" />}
+              <span className="flex-1">
+                <Trans>Powiadomienia</Trans>
+              </span>
+              {hasUnreadNotifications && <NewDot label={t`Nowe powiadomienia`} />}
               <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
             </MenuItem>
             <MenuSeparator />
@@ -138,7 +147,9 @@ export const NavAccountMenu = ({
               <MenuItemIcon>
                 <CalendarClock className="size-5" aria-hidden />
               </MenuItemIcon>
-              <span className="flex-1">Dostępność</span>
+              <span className="flex-1">
+                <Trans>Dostępność</Trans>
+              </span>
               <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
             </MenuItem>
             <MenuSeparator />
@@ -146,7 +157,9 @@ export const NavAccountMenu = ({
               <MenuItemIcon>
                 <Settings className="size-5" aria-hidden />
               </MenuItemIcon>
-              <span className="flex-1">Ustawienia</span>
+              <span className="flex-1">
+                <Trans>Ustawienia</Trans>
+              </span>
               <ChevronRight className="size-4.5 text-muted-foreground" aria-hidden />
             </MenuItem>
             <MenuSeparator />
@@ -161,7 +174,7 @@ export const NavAccountMenu = ({
               <MenuItemIcon>
                 <LogOut className="size-5" aria-hidden />
               </MenuItemIcon>
-              Wyloguj się
+              <Trans>Wyloguj się</Trans>
             </MenuItem>
           </Menu.Popup>
         </Menu.Positioner>

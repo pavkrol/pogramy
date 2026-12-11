@@ -1,4 +1,5 @@
 import { toWarsawTime, warsawToday } from "@/shared/lib/dates";
+import { intlLocale } from "@/shared/lib/locale";
 
 // D-085: the timeline loads weeks as it scrolls, up to eight after the current one.
 export const MAX_WEEKS_AHEAD = 8;
@@ -44,11 +45,12 @@ export const weekOffsetOf = (isoDate: string, today = warsawToday()) => {
   return Math.floor((new Date(`${isoDate}T00:00:00Z`).getTime() - monday.getTime()) / WEEK_MS);
 };
 
-const dayAndMonth = new Intl.DateTimeFormat("pl-PL", {
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
+const dayAndMonth = () =>
+  new Intl.DateTimeFormat(intlLocale(), {
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
 
 // "5–11 października", or "28 września – 4 października" across months.
 export const weekRange = (days: ScheduleDay[]) => {
@@ -58,8 +60,8 @@ export const weekRange = (days: ScheduleDay[]) => {
     return "";
   }
   return first.getUTCMonth() === last.getUTCMonth()
-    ? `${first.getUTCDate()}–${dayAndMonth.format(last)}`
-    : `${dayAndMonth.format(first)} – ${dayAndMonth.format(last)}`;
+    ? `${first.getUTCDate()}–${dayAndMonth().format(last)}`
+    : `${dayAndMonth().format(first)} – ${dayAndMonth().format(last)}`;
 };
 
 // D-085: the next weeks after these two are named by their dates only.

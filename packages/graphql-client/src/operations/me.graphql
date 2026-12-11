@@ -7,6 +7,7 @@ query Me {
     hasUnreadMessages
     hasUnreadNotifications
     hasFriendRequests
+    locale
     role
     adminAlerts {
       openReports
@@ -16,5 +17,12 @@ query Me {
       id
       displayName
     }
+  }
+}
+
+mutation SetLocale($locale: Locale!) {
+  setLocale(locale: $locale) {
+    id
+    locale
   }
 }

@@ -18,6 +18,7 @@ COPY packages/graphql-schema/package.json packages/graphql-schema/
 COPY packages/graphql-client/package.json packages/graphql-client/
 COPY packages/tokens/package.json packages/tokens/
 COPY packages/validation/package.json packages/validation/
+COPY packages/i18n/package.json packages/i18n/
 COPY apps/api/prisma apps/api/prisma
 COPY apps/api/prisma.config.ts apps/api/
 RUN yarn workspaces focus @pogramy/api

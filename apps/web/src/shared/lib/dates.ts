@@ -1,17 +1,20 @@
 import { warsawDate } from "@pogramy/validation";
 
+import { intlLocale } from "@/shared/lib/locale";
+
 // Monday first, as in every calendar and day row of the app.
 export const SHORT_WEEKDAYS = ["pn", "wt", "śr", "cz", "pt", "sb", "nd"];
 
 // Midnight UTC of today's date in Warsaw: a calendar day, independent of the device time zone.
 export const warsawToday = (now = new Date()) => new Date(`${warsawDate(now)}T00:00:00Z`);
 
-const longWeekday = new Intl.DateTimeFormat("pl-PL", { weekday: "long", timeZone: "UTC" });
+const longWeekday = () =>
+  new Intl.DateTimeFormat(intlLocale(), { weekday: "long", timeZone: "UTC" });
 
 // "niedziela 27.09", from "YYYY-MM-DD".
 export const formatDayWithDate = (isoDate: string) => {
   const date = new Date(`${isoDate}T00:00:00Z`);
-  return `${longWeekday.format(date)} ${date.getUTCDate()}.${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+  return `${longWeekday().format(date)} ${date.getUTCDate()}.${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 };
 
 // The calendar works with local dates; forms and the API with "YYYY-MM-DD".

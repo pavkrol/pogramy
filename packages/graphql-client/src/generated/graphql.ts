@@ -121,6 +121,11 @@ export type LevelAssessment =
   | 'SHOULD_BE_HIGHER'
   | 'SHOULD_BE_LOWER';
 
+/** Interface and email language (D-104). */
+export type Locale =
+  | 'EN'
+  | 'PL';
+
 /** Whether the viewer can dispute a no-show now (D-092). */
 export type NoShowDisputeAvailability =
   | 'AVAILABLE'
@@ -548,7 +553,14 @@ export type CompleteTeamMutation = { completeTeam: Array<{ id: string, status: I
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, hasUnreadNotifications: boolean, hasFriendRequests: boolean, role: Role, adminAlerts: { openReports: number, pendingClubSuggestions: number } | null, profile: { id: string, displayName: string } } };
+export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, hasUnreadNotifications: boolean, hasFriendRequests: boolean, locale: Locale | null, role: Role, adminAlerts: { openReports: number, pendingClubSuggestions: number } | null, profile: { id: string, displayName: string } } };
+
+export type SetLocaleMutationVariables = Exact<{
+  locale: Locale;
+}>;
+
+
+export type SetLocaleMutation = { setLocale: { id: string, locale: Locale | null } };
 
 export type ConversationMessageFragment = { id: string, body: string | null, createdAt: string, author: { id: string } };
 
@@ -1530,6 +1542,7 @@ export const MeDocument = new TypedDocumentString(`
     hasUnreadMessages
     hasUnreadNotifications
     hasFriendRequests
+    locale
     role
     adminAlerts {
       openReports
@@ -1542,6 +1555,14 @@ export const MeDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<MeQuery, MeQueryVariables>;
+export const SetLocaleDocument = new TypedDocumentString(`
+    mutation SetLocale($locale: Locale!) {
+  setLocale(locale: $locale) {
+    id
+    locale
+  }
+}
+    `) as unknown as TypedDocumentString<SetLocaleMutation, SetLocaleMutationVariables>;
 export const ConversationsDocument = new TypedDocumentString(`
     query Conversations {
   conversations {

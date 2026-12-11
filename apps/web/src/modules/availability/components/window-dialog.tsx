@@ -15,6 +15,7 @@ import { applyFieldErrors, FAILURE, inlineFailure } from "@/api/errors";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
 import { TimeSelect } from "@/shared/components/time-select";
 import { SHORT_WEEKDAYS, toIsoDate, toLocalDate } from "@/shared/lib/dates";
+import { intlLocale } from "@/shared/lib/locale";
 import { cn } from "@/shared/lib/utils";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -140,11 +141,12 @@ const WeeklyForm = ({ group, playerId, onDone }: FormProps & { group?: Recurring
   );
 };
 
-const longDate = new Intl.DateTimeFormat("pl-PL", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-});
+const longDate = () =>
+  new Intl.DateTimeFormat(intlLocale(), {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 
 const OnceForm = ({ oneOff, playerId, onDone }: FormProps & { oneOff?: OneOffWindowItem }) => {
   const saveOneOff = useSaveOneOffWindow(playerId);
@@ -196,7 +198,7 @@ const OnceForm = ({ oneOff, playerId, onDone }: FormProps & { oneOff?: OneOffWin
               />
             </div>
             <p aria-live="polite" className="text-body-sm font-semibold">
-              {longDate.format(toLocalDate(field.value))}
+              {longDate().format(toLocalDate(field.value))}
             </p>
             <FieldError errors={[fieldState.error]} />
           </fieldset>

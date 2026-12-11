@@ -242,6 +242,12 @@ enum NotificationEvent {
   FRIEND_REQUEST_ACCEPTED
 }
 
+"Interface and email language (D-104)."
+enum Locale {
+  PL
+  EN
+}
+
 "How the viewer relates to another player."
 enum Relationship {
   NONE
@@ -422,6 +428,8 @@ type Me {
   followers: [Player!]!
   "A received pending friend request (the dot at „Znajomi”, D-101)."
   hasFriendRequests: Boolean!
+  "Null until the app saves the language chosen before signing in (D-104)."
+  locale: Locale
   "REF-01: the viewer's invite link, created on first read (D-103)."
   referralLink: Referral!
   "A received pending invitation the viewer has not seen yet (the dot at „Zaproszenia”, D-078)."
@@ -957,6 +965,8 @@ type Mutation {
   respondToFriendRequest(id: ID!, accept: Boolean!): FriendRequest!
   "REL-01. Only the sender, while pending."
   cancelFriendRequest(id: ID!): FriendRequest!
+  "D-104: the language of the interface and of emails."
+  setLocale(locale: Locale!): Me!
   "REL-03."
   removeFriend(playerId: ID!): Boolean!
   "REL-04. No consent needed (D-012); INVALID_STATE between friends (D-101)."

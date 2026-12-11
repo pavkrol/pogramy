@@ -23,25 +23,27 @@ packages/
   validation/       zod schemas: business rules, env, external data
   tokens/           design tokens (Tailwind v4 theme for web and mobile)
   assets/           images shared by web and mobile (empty states, success screens)
+  i18n/             Lingui config, PL/EN catalogs (.po) and language detection for web and mobile (D-104)
 ```
 
-**Shared:** contract and types, GraphQL operations, validation rules, tokens, images, domain logic.
+**Shared:** contract and types, GraphQL operations, validation rules, tokens, images, translations, domain logic.
 **Separate:** UI components, navigation, screens.
 
 ## Web (`apps/web`)
 
-| Area       | Technology                                                                                                                                                                                                                                       |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Build      | Vite 8 (Rolldown)                                                                                                                                                                                                                                |
-| UI runtime | React 19 + React Compiler (Babel preset through `@rolldown/plugin-babel`, D-056); `@babel/core` stays on 7 — `babel-plugin-react-compiler` 1.0 is built on `@babel/types` 7 and under Babel 8 silently skips components with default prop values |
-| Routing    | TanStack Router (file-based)                                                                                                                                                                                                                     |
-| Data       | TanStack Query + typed documents from codegen (`client-preset`, plain strings) sent with a small `fetch` wrapper                                                                                                                                 |
-| Components | shadcn/ui (Base UI); `class-variance-authority` for component variants and `tw-animate-css` for open/close animations, both required by shadcn/ui                                                                                                |
-| Calendar   | `react-day-picker` — accessible keyboard date grid with the Polish locale, styled in `shared/ui/calendar.tsx`; Base UI has no date picker                                                                                                        |
-| Styling    | Tailwind CSS v4; theme generated from `packages/tokens/tokens.json` (design system), dark theme follows the system; Hanken Grotesk self-hosted (`@fontsource`)                                                                                   |
-| Long lists | `@tanstack/react-virtual` — renders only the visible messages of a conversation and keeps the position when older ones load above (D-081)                                                                                                        |
-| Forms      | React Hook Form + `@hookform/resolvers` (zod), schemas from `packages/validation`                                                                                                                                                                |
-| Hosting    | Cloudflare (static SPA)                                                                                                                                                                                                                          |
+| Area         | Technology                                                                                                                                                                                                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Build        | Vite 8 (Rolldown)                                                                                                                                                                                                                                                                                                                    |
+| UI runtime   | React 19 + React Compiler (Babel preset through `@rolldown/plugin-babel`, D-056); `@babel/core` stays on 7 — `babel-plugin-react-compiler` 1.0 is built on `@babel/types` 7 and under Babel 8 silently skips components with default prop values                                                                                     |
+| Routing      | TanStack Router (file-based)                                                                                                                                                                                                                                                                                                         |
+| Data         | TanStack Query + typed documents from codegen (`client-preset`, plain strings) sent with a small `fetch` wrapper                                                                                                                                                                                                                     |
+| Components   | shadcn/ui (Base UI); `class-variance-authority` for component variants and `tw-animate-css` for open/close animations, both required by shadcn/ui                                                                                                                                                                                    |
+| Translations | Lingui (`@lingui/core`, `@lingui/react`, `@lingui/vite-plugin`; `@lingui/cli` and `@lingui/conf` in `packages/i18n`) — Polish text stays in the code as the source and is collected into `.po` catalogs, with Polish plurals and the same tool for React Native and API emails; the Vite plugin compiles catalogs and macros (D-104) |
+| Calendar     | `react-day-picker` — accessible keyboard date grid in the active language, styled in `shared/ui/calendar.tsx`; Base UI has no date picker                                                                                                                                                                                            |
+| Styling      | Tailwind CSS v4; theme generated from `packages/tokens/tokens.json` (design system), dark theme follows the system; Hanken Grotesk self-hosted (`@fontsource`)                                                                                                                                                                       |
+| Long lists   | `@tanstack/react-virtual` — renders only the visible messages of a conversation and keeps the position when older ones load above (D-081)                                                                                                                                                                                            |
+| Forms        | React Hook Form + `@hookform/resolvers` (zod), schemas from `packages/validation`                                                                                                                                                                                                                                                    |
+| Hosting      | Cloudflare (static SPA)                                                                                                                                                                                                                                                                                                              |
 
 Session: a cookie set by `api.<domain>` for the parent domain (same-site, also works on iOS).
 
@@ -83,9 +85,9 @@ Session: a cookie set by `api.<domain>` for the parent domain (same-site, also w
 
 Implementation: Better Auth (core + `magicLink` and `expo` plugins), mounted in the API at `/api/auth/*`, outside the GraphQL contract (D-045). Web: `HttpOnly` cookie; mobile: session in `expo-secure-store` through the Expo plugin. Links carrying a token are `https://` universal links / App Links. Hardening requirements: `security.md` (SR-AUTH).
 
-## Pogramy invite links (D-014)
+## Pogramy invite links (D-014, D-103)
 
-- Single-use link with a token, e.g. `pogramy.app/i/<token>`; consumed at sign-up.
+- One permanent link per player, e.g. `pogramy.app/i/<token>`; a new one replaces it.
 - App installed → universal link (iOS) / App Link (Android) opens the app.
 - App not installed → a web page with the invitation and store buttons. After installation the token has to be passed to the app (deferred deep linking) — method to be chosen, see "Open".
 
@@ -204,7 +206,6 @@ Domain: `pogramy.app` (Cloudflare Registrar and DNS). These need no code but tak
 - Mobile builds: locally on a Mac or EAS Build.
 - Mobile E2E (e.g. Maestro) — whether in MVP.
 - Icons: Lucide (adopted in the design system; default in shadcn/ui and RN Reusables).
-- UI translations (PL/EN): library, and whether EN is in MVP.
 - Passing the invite token after installation: a short code entered at sign-up (simplest), Play Install Referrer on Android, an external deferred deep linking service.
 
 ## Rejected

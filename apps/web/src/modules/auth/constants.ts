@@ -1,3 +1,4 @@
+import { msg } from "@lingui/core/macro";
 import type { ReactNode } from "react";
 
 // The mobile sheet is labelled by the page heading.
@@ -9,6 +10,5 @@ export interface Invite {
   card: ReactNode;
 }
 
-export const HEADLINE = "Znajdź brakującego gracza do padla.";
-export const PITCH =
-  "Ustaw, kiedy możesz grać, zobacz, kto ma wolne w tym samym czasie, i zaproś go do gry. Kort rezerwujesz tam, gdzie zawsze.";
+export const HEADLINE = msg`Znajdź brakującego gracza do padla.`;
+export const PITCH = msg`Ustaw, kiedy możesz grać, zobacz, kto ma wolne w tym samym czasie, i zaproś go do gry. Kort rezerwujesz tam, gdzie zawsze.`;

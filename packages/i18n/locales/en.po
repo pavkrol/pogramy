@@ -1,0 +1,175 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-11 13:15+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: ../../apps/web/src/modules/auth/pages/invite-page.tsx:44
+msgid "{name} zaprasza Cię do wspólnej gry."
+msgstr "{name} invites you to play together."
+
+#: ../../apps/web/src/modules/settings/pages/settings-page.tsx:34
+msgid "2 godziny przed terminem"
+msgstr "2 hours before the game"
+
+#: ../../apps/web/src/shared/components/account-menu.tsx:151
+#: ../../apps/web/src/shared/components/sidebar.tsx:42
+msgid "Dostępność"
+msgstr "Availability"
+
+#: ../../apps/web/src/modules/settings/pages/settings-page.tsx:107
+msgid "E-mail"
+msgstr "Email"
+
+#: ../../apps/web/src/modules/settings/pages/settings-page.tsx:29
+msgid "Gdy czeka nieprzeczytana od 10 minut"
+msgstr "When it has been unread for 10 minutes"
+
+#: ../../apps/web/src/shared/components/app-shell.tsx:81
+#: ../../apps/web/src/shared/components/sidebar.tsx:79
+msgid "Główna nawigacja"
+msgstr "Main navigation"
+
+#: ../../apps/web/src/modules/settings/pages/settings-page.tsx:73
+msgid "Język"
+msgstr "Language"
+
+#: ../../apps/web/src/modules/auth/components/welcome-screen.tsx:38
+msgid "Mam już konto"
+msgstr "I already have an account"
+
+#: ../../apps/web/src/shared/components/account-menu.tsx:37
+msgid "Menu konta"
+msgstr "Account menu"
+
+#: ../../apps/web/src/shared/components/app-shell.tsx:113
+#: ../../apps/web/src/shared/components/sidebar.tsx:99
+msgid "Nieprzeczytane wiadomości"
+msgstr "Unread messages"
+
+#: ../../apps/web/src/modules/settings/pages/settings-page.tsx:28
+msgid "Nowa wiadomość"
+msgstr "New message"
+
+#: ../../apps/web/src/shared/components/account-menu.tsx:142
+#: ../../apps/web/src/shared/components/sidebar.tsx:102
+msgid "Nowe powiadomienia"
+msgstr "New notifications"
+
+#: ../../apps/web/src/shared/components/app-shell.tsx:96
+#: ../../apps/web/src/shared/components/sidebar.tsx:93
+msgid "Nowe zaproszenia"
+msgstr "New invitations"
+
+#: ../../apps/web/src/shared/components/sidebar.tsx:124
+msgid "Nowe zgłoszenia"
+msgstr "New reports"
+
+#: ../../apps/web/src/modules/settings/pages/settings-page.tsx:25
+msgid "Odwołanie gry"
+msgstr "Game cancelled"
+
+#: ../../apps/web/src/modules/settings/pages/settings-page.tsx:104
+#: ../../apps/web/src/shared/components/account-menu.tsx:140
+#: ../../apps/web/src/shared/components/sidebar.tsx:41
+msgid "Powiadomienia"
+msgstr "Notifications"
+
+#: ../../apps/web/src/shared/components/account-menu.tsx:119
+#: ../../apps/web/src/shared/components/sidebar.tsx:143
+msgid "Profil"
+msgstr "Profile"
+
+#: ../../apps/web/src/modules/settings/pages/settings-page.tsx:24
+msgid "Przyjęcie zaproszenia"
+msgstr "Invitation accepted"
+
+#: ../../apps/web/src/modules/settings/pages/settings-page.tsx:33
+msgid "Przypomnienie przed grą"
+msgstr "Game reminder"
+
+#: ../../apps/web/src/shared/components/app-shell.tsx:86
+#: ../../apps/web/src/shared/components/sidebar.tsx:38
+msgid "Start"
+msgstr "Home"
+
+#: ../../apps/web/src/shared/components/app-shell.tsx:100
+#: ../../apps/web/src/shared/components/sidebar.tsx:43
+msgid "Szukam gracza"
+msgstr "Find a player"
+
+#: ../../apps/web/src/shared/components/account-menu.tsx:102
+msgid "Ty"
+msgstr "You"
+
+#: ../../apps/web/src/modules/auth/constants.ts:14
+msgid "Ustaw, kiedy możesz grać, zobacz, kto ma wolne w tym samym czasie, i zaproś go do gry. Kort rezerwujesz tam, gdzie zawsze."
+msgstr "Set when you can play, see who is free at the same time and invite them to a game. You book the court where you always do."
+
+#: ../../apps/web/src/modules/settings/pages/settings-page.tsx:68
+#: ../../apps/web/src/shared/components/account-menu.tsx:161
+#: ../../apps/web/src/shared/components/sidebar.tsx:154
+msgid "Ustawienia"
+msgstr "Settings"
+
+#: ../../apps/web/src/shared/components/app-shell.tsx:110
+#: ../../apps/web/src/shared/components/sidebar.tsx:40
+msgid "Wiadomości"
+msgstr "Messages"
+
+#: ../../apps/web/src/shared/hooks/use-theme.ts:13
+msgid "Włącz ciemny motyw"
+msgstr "Switch to dark theme"
+
+#: ../../apps/web/src/shared/hooks/use-theme.ts:13
+msgid "Włącz jasny motyw"
+msgstr "Switch to light theme"
+
+#: ../../apps/web/src/modules/settings/pages/settings-page.tsx:58
+msgid "Wróć"
+msgstr "Back"
+
+#: ../../apps/web/src/shared/components/account-menu.tsx:54
+#: ../../apps/web/src/shared/components/account-menu.tsx:177
+#: ../../apps/web/src/shared/components/sidebar.tsx:159
+msgid "Wyloguj się"
+msgstr "Sign out"
+
+#: ../../apps/web/src/modules/auth/components/welcome-screen.tsx:35
+msgid "Załóż konto"
+msgstr "Create account"
+
+#: ../../apps/web/src/modules/auth/components/auth-layout.tsx:80
+msgid "Zamknij"
+msgstr "Close"
+
+#: ../../apps/web/src/shared/components/app-shell.tsx:93
+#: ../../apps/web/src/shared/components/sidebar.tsx:39
+msgid "Zaproszenia"
+msgstr "Invitations"
+
+#: ../../apps/web/src/shared/components/account-menu.tsx:131
+#: ../../apps/web/src/shared/components/sidebar.tsx:105
+msgid "Zaproszenia do znajomych"
+msgstr "Friend requests"
+
+#: ../../apps/web/src/modules/settings/pages/settings-page.tsx:23
+msgid "Zaproszenie do gry"
+msgstr "Game invitation"
+
+#: ../../apps/web/src/shared/components/app-shell.tsx:89
+#: ../../apps/web/src/shared/components/sidebar.tsx:96
+msgid "Zmiany w grach"
+msgstr "Game updates"
+
+#: ../../apps/web/src/modules/auth/constants.ts:13
+msgid "Znajdź brakującego gracza do padla."
+msgstr "Find the missing player for padel."
+
+#: ../../apps/web/src/shared/components/account-menu.tsx:129
+#: ../../apps/web/src/shared/components/sidebar.tsx:44
+msgid "Znajomi"
+msgstr "Friends"

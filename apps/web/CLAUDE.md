@@ -65,4 +65,9 @@ The mobile app will reuse these screens and flows with RN Reusables, so:
 
 ## UI copy
 
-The UI is Polish-first with an English version; the i18n library is not chosen yet (open in `docs/tech-stack.md`). Do not add one without a recorded decision.
+The UI is Polish-first with an English version, through Lingui (D-104):
+
+- Every text a player sees goes through a macro: `<Trans>` in JSX, `t` from `useLingui()` (`@lingui/react/macro`) for attributes and strings, `msg` (`@lingui/core/macro`) for texts defined outside components, shown with `i18n._(…)`. The Polish text is the message.
+- Never build a sentence from pieces or inflect a name; put the whole sentence in one message with placeholders (`t\`${name} zaprasza Cię…\``), and plurals with `plural`.
+- After changing texts run `yarn workspace @pogramy/i18n extract` and fill the English in `packages/i18n/locales/en.po`; a test fails while any English text is missing.
+- Dates and numbers use `intlLocale()` from `src/shared/lib/locale.ts`, never a fixed `pl-PL`.

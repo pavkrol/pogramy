@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 
+import { lingui } from "@lingui/vite-plugin";
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
@@ -37,6 +38,11 @@ const preloadFont = (pattern: RegExp): Plugin => ({
 export default defineConfig({
   plugins: [
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
+    // D-104: compiles .po catalogs on import and the t / <Trans> macros.
+    lingui({
+      configPath: fileURLToPath(new URL("../../packages/i18n/lingui.config.ts", import.meta.url)),
+      macroTransform: true,
+    }),
     react(),
     babel({ presets: [reactCompilerPreset()] }),
     tailwindcss(),

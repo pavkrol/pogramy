@@ -118,6 +118,7 @@ Node 24 (`.nvmrc`), Yarn 4 via Corepack (`corepack enable`).
 - `yarn workspace @pogramy/tokens build` — regenerate `packages/tokens/theme.css` after changing `tokens.json`
 - `yarn test` — Vitest in every workspace that has a `test` script; API integration tests (`*.integration.test.ts`) start Postgres with Testcontainers, so Docker must be running
 - `yarn codegen` — GraphQL Code Generator (config in `packages/graphql-schema/codegen.ts`)
+- `yarn workspace @pogramy/i18n extract` — collect UI texts into `packages/i18n/locales/*.po` (D-104)
 - `docker compose up -d` — local Postgres on port 5433; then copy `apps/api/.env.example` to `apps/api/.env`, set `BETTER_AUTH_SECRET` (`openssl rand -base64 32`) and run `yarn workspace @pogramy/api prisma:migrate`
 - `yarn workspace @pogramy/api dev` — API with reload on http://localhost:4000 (`/graphql`, `/health`, `/api/auth/*`); in development, auth emails (verification, magic link, password reset) are printed to the console
 - `yarn workspace @pogramy/api prisma:seed` — development data: real padel clubs in Warszawa and Trójmiasto, dev players (`ola@example.com` … , password `pogramy-dev-password`) with clubs, availability and relationships; refuses to run in production
