@@ -1,3 +1,5 @@
+import { Trans } from "@lingui/react/macro";
+
 import { SheetDialog } from "@/shared/components/sheet-dialog";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -39,7 +41,7 @@ export const ConfirmSheet = ({
         {confirmLabel}
       </Button>
       <Button variant="ghost" size="lg" onClick={onClose}>
-        Anuluj
+        <Trans>Anuluj</Trans>
       </Button>
     </div>
   </SheetDialog>

@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 
 import { SheetDialog } from "@/shared/components/sheet-dialog";
@@ -65,7 +67,7 @@ export const DeleteAccountSheet = ({
         <p className="text-body font-bold">{note}</p>
         <TextField
           id="delete-account-name"
-          label={`Wpisz „${displayName}”, żeby potwierdzić`}
+          label={t`Wpisz „${displayName}”, żeby potwierdzić`}
           placeholder={displayName}
           autoComplete="off"
           value={typedName}
@@ -83,10 +85,10 @@ export const DeleteAccountSheet = ({
             size="lg"
             disabled={!isConfirmed || isPending}
           >
-            Usuń konto
+            <Trans>Usuń konto</Trans>
           </Button>
           <Button type="button" variant="ghost" size="lg" onClick={onClose}>
-            Anuluj
+            <Trans>Anuluj</Trans>
           </Button>
         </div>
       </form>

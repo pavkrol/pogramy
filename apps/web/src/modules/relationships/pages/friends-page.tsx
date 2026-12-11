@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
@@ -12,16 +14,23 @@ import { RelatedPlayerRow } from "../components/related-player-row";
 
 export type FriendsTab = "friends" | "following" | "followers";
 
-const TABS = [
-  ["friends", "Znajomi"],
-  ["following", "Obserwowani"],
-  ["followers", "Obserwujący"],
-] as const;
+const tabs = () =>
+  [
+    ["friends", t`Znajomi`],
+    ["following", t`Obserwowani`],
+    ["followers", t`Obserwujący`],
+  ] as const;
 
 const EMPTY: Record<FriendsTab, string> = {
-  friends: "Nie masz jeszcze znajomych.",
-  following: "Nikogo jeszcze nie obserwujesz.",
-  followers: "Nikt Cię jeszcze nie obserwuje.",
+  get friends() {
+    return t`Nie masz jeszcze znajomych.`;
+  },
+  get following() {
+    return t`Nikogo jeszcze nie obserwujesz.`;
+  },
+  get followers() {
+    return t`Nikt Cię jeszcze nie obserwuje.`;
+  },
 };
 
 const SKELETON_ROWS = 3;
@@ -71,11 +80,13 @@ export const FriendsPage = ({ viewerId, tab, onTabChange }: FriendsPageProps) =>
   return (
     <AppShell active="friends">
       <main className="flex w-full flex-col gap-5 lg:max-w-150">
-        <h1 className="text-title-1">Znajomi</h1>
-        <Tabs label="Znajomi" options={TABS} value={tab} onValueChange={onTabChange} />
-        <section role="tabpanel" aria-label={TABS.find(([value]) => value === tab)?.[1]}>
+        <h1 className="text-title-1">
+          <Trans>Znajomi</Trans>
+        </h1>
+        <Tabs label={t`Znajomi`} options={tabs()} value={tab} onValueChange={onTabChange} />
+        <section role="tabpanel" aria-label={tabs().find(([value]) => value === tab)?.[1]}>
           {relationships.isPending && (
-            <div role="status" aria-label="Wczytywanie" className="flex flex-col gap-2.5">
+            <div role="status" aria-label={t`Wczytywanie`} className="flex flex-col gap-2.5">
               {Array.from({ length: SKELETON_ROWS }, (_, index) => (
                 <div
                   key={index}
@@ -92,7 +103,7 @@ export const FriendsPage = ({ viewerId, tab, onTabChange }: FriendsPageProps) =>
           )}
           {relationships.isError && data === undefined && (
             <ErrorState
-              message="Nie udało się wczytać listy."
+              message={t`Nie udało się wczytać listy.`}
               isRetrying={relationships.isFetching}
               onRetry={() => void relationships.refetch()}
               className="rounded-lg bg-card px-6 py-7 shadow-card"
@@ -103,7 +114,7 @@ export const FriendsPage = ({ viewerId, tab, onTabChange }: FriendsPageProps) =>
           {data && !isEmpty && tab === "friends" && (
             <div className="flex flex-col gap-6">
               {incoming.length > 0 && (
-                <Section title="Zaproszenia do znajomych">
+                <Section title={t`Zaproszenia do znajomych`}>
                   {incoming.map((request) => (
                     <RelatedPlayerRow key={request.id} player={request.sender}>
                       <AnswerFriendRequest requestId={request.id} />
@@ -112,14 +123,14 @@ export const FriendsPage = ({ viewerId, tab, onTabChange }: FriendsPageProps) =>
                 </Section>
               )}
               {lists.friends.length > 0 && (
-                <Section title="Znajomi">
+                <Section title={t`Znajomi`}>
                   {lists.friends.map((player) => (
                     <RelatedPlayerRow key={player.id} player={player} />
                   ))}
                 </Section>
               )}
               {outgoing.length > 0 && (
-                <Section title="Wysłane">
+                <Section title={t`Wysłane`}>
                   {outgoing.map((request) => (
                     <RelatedPlayerRow
                       key={request.id}

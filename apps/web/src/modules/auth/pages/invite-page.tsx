@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react/macro";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate } from "@tanstack/react-router";
@@ -24,11 +26,11 @@ const InvalidLink = () => {
   return (
     <StatusScreen
       visual={<StatusIcon icon={CircleX} tone="error" />}
-      title="Link jest nieważny"
-      description="Poproś o nowy link osobę, która Cię zaprosiła."
+      title={t`Link jest nieważny`}
+      description={t`Poproś o nowy link osobę, która Cię zaprosiła.`}
       action={
         <Link to="/" className={buttonVariants({ size: "lg" })}>
-          Przejdź na stronę główną
+          <Trans>Przejdź na stronę główną</Trans>
         </Link>
       }
     />
@@ -75,7 +77,7 @@ const AskToAddFriend = ({ token, creator }: { token: string; creator: ReferralCr
   }
   return (
     <StatusScreen
-      title="Dodać do znajomych?"
+      title={t`Dodać do znajomych?`}
       isCentered
       action={
         <div className="flex flex-col gap-2">
@@ -86,7 +88,7 @@ const AskToAddFriend = ({ token, creator }: { token: string; creator: ReferralCr
               accept.mutate(token, {
                 onSuccess: (isSent) => {
                   if (isSent) {
-                    showToast({ tone: "success", title: "Zaproszenie do znajomych wysłane" });
+                    showToast({ tone: "success", title: t`Zaproszenie do znajomych wysłane` });
                   }
                   finish();
                 },
@@ -94,10 +96,10 @@ const AskToAddFriend = ({ token, creator }: { token: string; creator: ReferralCr
             }
           >
             <UserRoundPlus className="size-4.5" aria-hidden />
-            Dodaj do znajomych
+            <Trans>Dodaj do znajomych</Trans>
           </Button>
           <Button variant="ghost" size="lg" onClick={finish}>
-            Pomiń
+            <Trans>Pomiń</Trans>
           </Button>
         </div>
       }

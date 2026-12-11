@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { clubIdsSchema } from "@pogramy/validation";
 import { type ReactNode, useState } from "react";
 
@@ -49,7 +50,7 @@ export const ClubsSheet = ({
   };
 
   return (
-    <SheetDialog open={open} onOpenChange={onOpenChange} title="Twoje kluby">
+    <SheetDialog open={open} onOpenChange={onOpenChange} title={t`Twoje kluby`}>
       <div className="flex flex-col gap-5">
         <ClubPicker
           clubs={clubs}

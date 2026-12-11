@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { CloudOff, LoaderCircle, RefreshCw } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
@@ -31,7 +32,7 @@ export const ErrorState = ({
       ) : (
         <RefreshCw aria-hidden />
       )}
-      Spróbuj ponownie
+      <Trans>Spróbuj ponownie</Trans>
     </Button>
   </div>
 );

@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
@@ -55,7 +56,9 @@ export const TimelineDay = ({
         <span className="text-caption text-muted-foreground uppercase">{weekday}</span>
         <span className={cn("text-title-3", today && "text-timeline-dot")}>{day}</span>
         {today && hasTodayLabel && (
-          <span className="text-tab-label font-extrabold text-timeline-dot uppercase">dziś</span>
+          <span className="text-tab-label font-extrabold text-timeline-dot uppercase">
+            <Trans>dziś</Trans>
+          </span>
         )}
       </span>
       <span className="flex w-4 shrink-0 justify-center pt-2.5">

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { X } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
@@ -19,7 +20,7 @@ export const Chip = ({ label, onRemove, className }: ChipProps) => (
     {label}
     <button
       type="button"
-      aria-label={`Usuń: ${label}`}
+      aria-label={t`Usuń: ${label}`}
       className="relative flex size-6 items-center justify-center rounded-full text-muted-foreground outline-none after:absolute after:-inset-2.5 hover:bg-selected focus-visible:ring-2 focus-visible:ring-ring"
       onClick={onRemove}
     >

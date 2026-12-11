@@ -1,4 +1,5 @@
 import { Toast } from "@base-ui/react/toast";
+import { t } from "@lingui/core/macro";
 import { CircleCheck, CircleX, X } from "lucide-react";
 
 import { toastManager } from "@/shared/lib/toasts";
@@ -21,7 +22,7 @@ const ToastList = () => {
         <Toast.Description className="text-body-sm text-foreground" />
       </div>
       <Toast.Close
-        aria-label="Zamknij"
+        aria-label={t`Zamknij`}
         className="-my-2.5 flex size-11 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <X aria-hidden className="size-5" />

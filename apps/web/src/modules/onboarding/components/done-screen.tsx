@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { CalendarClock, User } from "lucide-react";
 
@@ -9,9 +11,15 @@ import { LEVELS } from "../constants";
 import type { OnboardingValues } from "../lib/onboarding-form";
 
 const SIDE_SUMMARY: Record<OnboardingValues["preferredSide"], string> = {
-  LEFT: "lewa strona",
-  RIGHT: "prawa strona",
-  BOTH: "obie strony",
+  get LEFT() {
+    return t`lewa strona`;
+  },
+  get RIGHT() {
+    return t`prawa strona`;
+  },
+  get BOTH() {
+    return t`obie strony`;
+  },
 };
 
 const formatMonth = (date: string) => {
@@ -36,10 +44,14 @@ export const DoneScreen = ({ values, clubs }: DoneScreenProps) => {
       <div className="flex flex-col gap-7">
         <div className="flex flex-col items-center gap-3.5 text-center">
           <Image name="onboardingDone" className="w-50" />
-          <h1 className="text-title-1">Jesteś w grze!</h1>
+          <h1 className="text-title-1">
+            <Trans>Jesteś w grze!</Trans>
+          </h1>
           <p className="text-body font-medium text-muted-foreground">
-            Profil gotowy. Został jeden krok, najważniejszy: powiedz, kiedy zwykle masz czas. Bez
-            tego nikt Cię nie znajdzie, gdy będzie szukać czwartego do gry.
+            <Trans>
+              Profil gotowy. Został jeden krok, najważniejszy: powiedz, kiedy zwykle masz czas. Bez
+              tego nikt Cię nie znajdzie, gdy będzie szukać czwartego do gry.
+            </Trans>
           </p>
         </div>
         <div className="flex items-center gap-3.5 rounded-lg bg-card p-4 shadow-card lg:border lg:border-border lg:shadow-none">
@@ -59,9 +71,11 @@ export const DoneScreen = ({ values, clubs }: DoneScreenProps) => {
               )}
             </span>
             <span className="text-body-sm font-medium text-muted-foreground">
-              gra od {formatMonth(values.playingSince)} · {SIDE_SUMMARY[values.preferredSide]}
-              <br />
-              {clubNames}
+              <Trans>
+                gra od {formatMonth(values.playingSince)} · {SIDE_SUMMARY[values.preferredSide]}
+                <br />
+                {clubNames}
+              </Trans>
             </span>
           </span>
         </div>
@@ -69,13 +83,13 @@ export const DoneScreen = ({ values, clubs }: DoneScreenProps) => {
       <div className="flex flex-col items-center gap-3.5">
         <Link to="/availability" className={buttonVariants({ size: "lg" })}>
           <CalendarClock className="size-5" aria-hidden />
-          Ustaw, kiedy grasz
+          <Trans>Ustaw, kiedy grasz</Trans>
         </Link>
         <Link to="/" className={buttonVariants({ variant: "link" })}>
-          Rozejrzę się najpierw
+          <Trans>Rozejrzę się najpierw</Trans>
         </Link>
         <p className="text-center text-caption text-muted-foreground">
-          O zaproszeniach damy Ci znać mailem. Zmienisz to w ustawieniach.
+          <Trans>O zaproszeniach damy Ci znać mailem. Zmienisz to w ustawieniach.</Trans>
         </p>
       </div>
     </div>

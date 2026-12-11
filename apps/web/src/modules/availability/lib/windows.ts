@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+
 import type { Availability } from "@/api/availability/queries";
 import { groupByHours } from "@/shared/lib/recurring";
 import { toMinutes } from "@/shared/lib/time";
@@ -36,17 +38,25 @@ export const oneOffWindowItems = (windows: Availability["oneOffWindows"]): OneOf
 // D-068
 export const QUICK_STARTS = [
   {
-    title: "Wieczory w tygodniu",
+    get title() {
+      return t`Wieczory w tygodniu`;
+    },
     weekdays: [1, 2, 3, 4, 5],
     start: 18 * 60,
     end: 22 * 60,
-    description: "Co tydzień od poniedziałku do piątku.",
+    get description() {
+      return t`Co tydzień od poniedziałku do piątku.`;
+    },
   },
   {
-    title: "Weekendowe przedpołudnia",
+    get title() {
+      return t`Weekendowe przedpołudnia`;
+    },
     weekdays: [6, 7],
     start: 9 * 60,
     end: 13 * 60,
-    description: "Co tydzień w sobotę i niedzielę.",
+    get description() {
+      return t`Co tydzień w sobotę i niedzielę.`;
+    },
   },
 ];

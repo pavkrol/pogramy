@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
@@ -33,11 +35,11 @@ const Illustration = () => (
 export const NotFoundPage = () => (
   <StatusScreen
     visual={<Illustration />}
-    title="Nie ma takiej strony"
-    description="Adres jest błędny albo strona została usunięta. Wróć na stronę główną."
+    title={t`Nie ma takiej strony`}
+    description={t`Adres jest błędny albo strona została usunięta. Wróć na stronę główną.`}
     action={
       <Link to="/" className={buttonVariants({ size: "lg" })}>
-        Przejdź do strony głównej
+        <Trans>Przejdź do strony głównej</Trans>
       </Link>
     }
   />

@@ -1,4 +1,5 @@
 import { Drawer } from "@base-ui/react/drawer";
+import { Trans } from "@lingui/react/macro";
 import { useLingui } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
@@ -43,7 +44,9 @@ const DesktopLayout = ({ children, invite }: LayoutProps) => {
         </div>
         <main className="w-115 shrink-0 rounded-xl bg-card p-10 shadow-float">{children}</main>
       </div>
-      <footer className="text-caption text-muted-foreground">pogramy.app</footer>
+      <footer className="text-caption text-muted-foreground">
+        <Trans>pogramy.app</Trans>
+      </footer>
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useQuery, useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useEffect, useLayoutEffect, useRef } from "react";
@@ -89,12 +90,12 @@ export const ConversationView = ({ viewerId, playerId, isPane }: ConversationVie
     return null;
   }
   const waitingNote = newest.isWaitingForReply
-    ? "Limit wysłanych wiadomości przekroczony. Zaczekaj na odpowiedź."
+    ? t`Limit wysłanych wiadomości przekroczony. Zaczekaj na odpowiedź.`
     : undefined;
 
   return (
     <section
-      aria-label="Rozmowa"
+      aria-label={t`Rozmowa`}
       className={cn("relative h-full", isPane ? "max-w-160 min-w-0 flex-1" : "mx-auto max-w-140")}
     >
       <div

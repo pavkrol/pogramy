@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZES } from "@pogramy/validation";
 import { usePrefetchQuery, useQuery } from "@tanstack/react-query";
 import { Ban, Eye, Flag, FlagOff, Trash2, Undo2 } from "lucide-react";
@@ -28,19 +30,49 @@ import { type AdminSearchParams, nextSort } from "../lib/search-params";
 
 type StatusFilter = AccountStatus | "ALL";
 
-const FILTERS = [
-  ["ALL", "Wszyscy"],
-  ["ACTIVE", "Aktywni"],
-  ["SUSPENDED", "Zawieszeni"],
-  ["DELETED", "Usunięci"],
-] as const;
+const filters = () =>
+  [
+    ["ALL", t`Wszyscy`],
+    ["ACTIVE", t`Aktywni`],
+    ["SUSPENDED", t`Zawieszeni`],
+    ["DELETED", t`Usunięci`],
+  ] as const;
 
 const COLUMNS = [
-  { label: "Gracz", className: "w-1/5", sortKey: "NAME" as const },
-  { label: "E-mail", className: "w-1/3", sortKey: "EMAIL" as const },
-  { label: "Dołączył", className: "w-1/6", sortKey: "CREATED_AT" as const },
-  { label: "Status", className: "w-1/6", sortKey: "STATUS" as const },
-  { label: "Akcje", className: "w-1/8" },
+  {
+    get label() {
+      return t`Gracz`;
+    },
+    className: "w-1/5",
+    sortKey: "NAME" as const,
+  },
+  {
+    get label() {
+      return t`E-mail`;
+    },
+    className: "w-1/3",
+    sortKey: "EMAIL" as const,
+  },
+  {
+    get label() {
+      return t`Dołączył`;
+    },
+    className: "w-1/6",
+    sortKey: "CREATED_AT" as const,
+  },
+  {
+    get label() {
+      return t`Status`;
+    },
+    className: "w-1/6",
+    sortKey: "STATUS" as const,
+  },
+  {
+    get label() {
+      return t`Akcje`;
+    },
+    className: "w-1/8",
+  },
 ];
 
 const DEFAULT_SORT = { key: "CREATED_AT", direction: "DESC" } as const;
@@ -67,24 +99,24 @@ const PlayerActions = ({ player, onSuspend, onDelete }: PlayerActionsProps) => {
         <TableActionLink
           to="/players/$playerId"
           params={{ playerId: player.id }}
-          label="Podgląd profilu"
+          label={t`Podgląd profilu`}
           icon={Eye}
         />
       ) : (
-        <TableAction label="Podgląd profilu" icon={Eye} disabled />
+        <TableAction label={t`Podgląd profilu`} icon={Eye} disabled />
       )}
       {(player.status === "ACTIVE" || player.status === "ONBOARDING") &&
         player.role !== "ADMIN" && (
-          <TableAction label="Zawieś konto" icon={Ban} onClick={onSuspend} />
+          <TableAction label={t`Zawieś konto`} icon={Ban} onClick={onSuspend} />
         )}
       {player.status === "SUSPENDED" && (
         <TableAction
-          label="Przywróć konto"
+          label={t`Przywróć konto`}
           icon={Undo2}
           disabled={restore.isPending}
           onClick={() =>
             restore.mutate(player.id, {
-              onSuccess: () => showToast({ tone: "success", title: "Konto przywrócone" }),
+              onSuccess: () => showToast({ tone: "success", title: t`Konto przywrócone` }),
             })
           }
         />
@@ -92,7 +124,7 @@ const PlayerActions = ({ player, onSuspend, onDelete }: PlayerActionsProps) => {
       <TableActionMenu
         actions={[
           {
-            label: isBlocked ? "Odblokuj spory o nieobecność" : "Zablokuj spory o nieobecność",
+            label: isBlocked ? t`Odblokuj spory o nieobecność` : t`Zablokuj spory o nieobecność`,
             icon: isBlocked ? Flag : FlagOff,
             disabled: setBlocked.isPending,
             onClick: () =>
@@ -102,14 +134,14 @@ const PlayerActions = ({ player, onSuspend, onDelete }: PlayerActionsProps) => {
                   onSuccess: () =>
                     showToast({
                       tone: "success",
-                      title: isBlocked ? "Spory odblokowane" : "Spory zablokowane",
+                      title: isBlocked ? t`Spory odblokowane` : t`Spory zablokowane`,
                     }),
                 },
               ),
           },
           ...(player.role === "ADMIN"
             ? []
-            : [{ label: "Usuń konto", icon: Trash2, isDestructive: true, onClick: onDelete }]),
+            : [{ label: t`Usuń konto`, icon: Trash2, isDestructive: true, onClick: onDelete }]),
         ]}
       />
     </span>
@@ -153,8 +185,8 @@ export const PlayersPage = ({ viewerId, params, onParamsChange }: PlayersPagePro
       <AdminToolbar
         filters={
           <FilterChips
-            label="Status"
-            options={FILTERS}
+            label={t`Status`}
+            options={filters()}
             value={status}
             onValueChange={(value) =>
               onParamsChange({
@@ -167,7 +199,7 @@ export const PlayersPage = ({ viewerId, params, onParamsChange }: PlayersPagePro
         }
         search={
           <SearchField
-            label="Szukaj po e-mailu lub imieniu"
+            label={t`Szukaj po e-mailu lub imieniu`}
             value={params.q ?? ""}
             onSearch={(q) => onParamsChange({ ...params, q: q || undefined, page: undefined })}
           />
@@ -178,20 +210,20 @@ export const PlayersPage = ({ viewerId, params, onParamsChange }: PlayersPagePro
         failure={
           list.isError && data === undefined
             ? {
-                message: "Nie udało się wczytać graczy.",
+                message: t`Nie udało się wczytać graczy.`,
                 isRetrying: list.isFetching,
                 onRetry: () => void list.refetch(),
               }
             : undefined
         }
         isUpdating={isPlaceholderData}
-        label="Gracze"
+        label={t`Gracze`}
         columns={COLUMNS}
         sort={sort}
         onSortChange={(key) => onParamsChange({ ...params, ...nextSort(sort, key, DEFAULT_SORT) })}
         footer={
           <Pagination
-            label="Gracze"
+            label={t`Gracze`}
             page={page}
             pageSize={pageSize}
             total={data?.total ?? 0}
@@ -210,12 +242,14 @@ export const PlayersPage = ({ viewerId, params, onParamsChange }: PlayersPagePro
         }
       >
         {data?.items.length === 0 && (
-          <DataTableEmpty columns={COLUMNS.length}>Brak graczy.</DataTableEmpty>
+          <DataTableEmpty columns={COLUMNS.length}>
+            <Trans>Brak graczy.</Trans>
+          </DataTableEmpty>
         )}
         {data?.items.map((player) => (
           <DataTableRow key={player.id}>
             <DataTableCell className="font-bold">
-              {player.status === "DELETED" ? "Usunięte konto" : player.displayName}
+              {player.status === "DELETED" ? t`Usunięte konto` : player.displayName}
             </DataTableCell>
             <DataTableCell className="text-muted-foreground">{player.email ?? "—"}</DataTableCell>
             <DataTableCell className="text-muted-foreground">

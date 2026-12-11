@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { LEVEL_ASSESSMENTS } from "@pogramy/validation";
 import { useState } from "react";
 
@@ -15,8 +17,12 @@ import { Button } from "@/shared/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 
 const RATE_ERRORS = {
-  NOT_FOUND: "Tej oceny już nie ma.",
-  INVALID_STATE: "Ta ocena jest już zapisana albo wygasła.",
+  get NOT_FOUND() {
+    return t`Tej oceny już nie ma.`;
+  },
+  get INVALID_STATE() {
+    return t`Ta ocena jest już zapisana albo wygasła.`;
+  },
 };
 
 export interface RatingRequest {
@@ -97,7 +103,14 @@ const Choice = <T extends string>({
 );
 
 const ATTENDANCE = ["yes", "no"] as const;
-const ATTENDANCE_LABELS = { yes: "Tak", no: "Nie" };
+const ATTENDANCE_LABELS = {
+  get yes() {
+    return t`Tak`;
+  },
+  get no() {
+    return t`Nie`;
+  },
+};
 
 interface RatingFormProps {
   request: RatingRequest;
@@ -113,7 +126,7 @@ export const RatingForm = ({ request, submitLabel, onSaved, onCancel }: RatingFo
   const [attendance, setAttendance] = useState<(typeof ATTENDANCE)[number] | null>(null);
   const [level, setLevel] = useState<LevelAssessment | null>(null);
   const rated = isInviter ? request.invitation.invitee : request.invitation.inviter;
-  const declared = rated.level ? ` (${LEVEL_CODES[rated.level]})` : "";
+  const declared = rated.level ? LEVEL_CODES[rated.level] : undefined;
   const isLevelAsked = !isInviter || attendance === "yes";
   const isComplete = isInviter ? attendance === "no" || level !== null : level !== null;
   const failure = inlineFailure(rate.error, FAILURE.rate, RATE_ERRORS);
@@ -138,7 +151,7 @@ export const RatingForm = ({ request, submitLabel, onSaved, onCancel }: RatingFo
       {isInviter && (
         <Choice
           id={`attendance-${request.id}`}
-          label="Czy gracz pojawił się na meczu?"
+          label={t`Czy gracz pojawił się na meczu?`}
           options={ATTENDANCE}
           labels={ATTENDANCE_LABELS}
           value={attendance}
@@ -149,7 +162,11 @@ export const RatingForm = ({ request, submitLabel, onSaved, onCancel }: RatingFo
       {isLevelAsked && (
         <Choice
           id={`level-${request.id}`}
-          label={`Czy poziom zgadzał się z deklarowanym${declared}?`}
+          label={
+            declared
+              ? t`Czy poziom zgadzał się z deklarowanym (${declared})?`
+              : t`Czy poziom zgadzał się z deklarowanym?`
+          }
           options={LEVEL_ASSESSMENTS}
           labels={LEVEL_ASSESSMENT_LABELS}
           value={level}
@@ -166,7 +183,7 @@ export const RatingForm = ({ request, submitLabel, onSaved, onCancel }: RatingFo
           {submitLabel}
         </Button>
         <Button variant="ghost" size="lg" onClick={onCancel}>
-          Anuluj
+          <Trans>Anuluj</Trans>
         </Button>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 
@@ -16,7 +17,7 @@ export const PasswordField = (props: Omit<TextFieldProps, "type" | "endAdornment
           type="button"
           variant="ghost"
           size="icon"
-          aria-label={isVisible ? "Ukryj hasło" : "Pokaż hasło"}
+          aria-label={isVisible ? t`Ukryj hasło` : t`Pokaż hasło`}
           aria-pressed={isVisible}
           onClick={() => setIsVisible((value) => !value)}
           className="text-muted-foreground"

@@ -1,3 +1,6 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
+
 import { FAILURE, inlineFailure } from "@/api/errors";
 import { useBlockPlayer } from "@/api/safety/mutations";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
@@ -6,8 +9,12 @@ import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
 const BLOCK_ERRORS = {
-  NOT_FOUND: "Ten profil jest już niedostępny.",
-  RATE_LIMITED: "W ciągu godziny można zablokować najwyżej 20 graczy. Spróbuj później.",
+  get NOT_FOUND() {
+    return t`Ten profil jest już niedostępny.`;
+  },
+  get RATE_LIMITED() {
+    return t`W ciągu godziny można zablokować najwyżej 20 graczy. Spróbuj później.`;
+  },
 };
 
 interface BlockSheetProps {
@@ -28,16 +35,18 @@ export const BlockSheet = ({ player, onClose }: BlockSheetProps) => {
           onClose();
         }
       }}
-      title={`Zablokować gracza ${player.displayName}?`}
+      title={t`Zablokować gracza ${player.displayName}?`}
     >
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-3 text-body">
           <p>
-            {player.displayName} nie znajdzie Cię w wyszukiwaniu, nie zaprosi do gry i nie napisze
-            do Ciebie. Wasze umówione gry i zaproszenia zostaną odwołane.
+            <Trans>
+              {player.displayName} nie znajdzie Cię w wyszukiwaniu, nie zaprosi do gry i nie napisze
+              do Ciebie. Wasze umówione gry i zaproszenia zostaną odwołane.
+            </Trans>
           </p>
           <p className="text-muted-foreground">
-            {player.displayName} nie dostanie informacji o blokadzie.
+            <Trans>{player.displayName} nie dostanie informacji o blokadzie.</Trans>
           </p>
         </div>
         <div className="sticky -bottom-8 -mx-5 -mb-8 flex flex-col gap-1 border-t border-border bg-background px-5 pt-3 pb-8 lg:bottom-0 lg:-mx-7 lg:mb-0 lg:px-7 lg:pb-0">
@@ -53,16 +62,16 @@ export const BlockSheet = ({ player, onClose }: BlockSheetProps) => {
             onClick={() =>
               block.mutate(player.id, {
                 onSuccess: () => {
-                  showToast({ tone: "success", title: "Gracz zablokowany" });
+                  showToast({ tone: "success", title: t`Gracz zablokowany` });
                   onClose();
                 },
               })
             }
           >
-            Zablokuj
+            <Trans>Zablokuj</Trans>
           </Button>
           <Button variant="ghost" size="lg" onClick={onClose}>
-            Anuluj
+            <Trans>Anuluj</Trans>
           </Button>
         </div>
       </div>

@@ -1,24 +1,20 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 import type { FieldError as FormError } from "react-hook-form";
 
 import { warsawToday } from "@/shared/lib/dates";
+import { intlLocale } from "@/shared/lib/locale";
 import { FieldDescription, FieldError } from "@/shared/ui/field";
 import { Select } from "@/shared/ui/select";
 
-const MONTHS = [
-  "styczeń",
-  "luty",
-  "marzec",
-  "kwiecień",
-  "maj",
-  "czerwiec",
-  "lipiec",
-  "sierpień",
-  "wrzesień",
-  "październik",
-  "listopad",
-  "grudzień",
-];
+// Month names in the active language, in the form used on their own („styczeń”, „January”).
+const monthNames = () =>
+  Array.from({ length: 12 }, (_, month) =>
+    new Intl.DateTimeFormat(intlLocale(), { month: "long", timeZone: "UTC" }).format(
+      new Date(Date.UTC(2000, month, 1)),
+    ),
+  );
 
 const FIRST_PLAYING_YEAR = 1970;
 
@@ -71,33 +67,35 @@ export const PlayingSinceField = ({
         description ? "playingSince-description playingSince-error" : "playingSince-error"
       }
     >
-      <legend className="mb-2 text-body-sm font-bold">Od kiedy grasz w padla?</legend>
+      <legend className="mb-2 text-body-sm font-bold">
+        <Trans>Od kiedy grasz w padla?</Trans>
+      </legend>
       <div className="grid grid-cols-[3fr_2fr] gap-2">
         <Select
-          aria-label="Miesiąc"
+          aria-label={t`Miesiąc`}
           aria-invalid={invalid}
           value={month}
           onChange={(event) => update(year, event.target.value)}
           onBlur={onBlur}
         >
           <option value="" disabled>
-            miesiąc
+            <Trans>miesiąc</Trans>
           </option>
-          {MONTHS.map((name, index) => (
+          {monthNames().map((name, index) => (
             <option key={name} value={String(index + 1)}>
               {name}
             </option>
           ))}
         </Select>
         <Select
-          aria-label="Rok"
+          aria-label={t`Rok`}
           aria-invalid={invalid}
           value={year}
           onChange={(event) => update(event.target.value, month)}
           onBlur={onBlur}
         >
           <option value="" disabled>
-            rok
+            <Trans>rok</Trans>
           </option>
           {years.map((option) => (
             <option key={option} value={String(option)}>

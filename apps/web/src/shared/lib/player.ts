@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type { ACTIVITIES, PLAYER_LEVELS, PREFERRED_SIDES } from "@pogramy/validation";
 
 export type PlayerLevel = (typeof PLAYER_LEVELS)[number];
@@ -14,20 +15,30 @@ export const LEVEL_CODES: Record<PlayerLevel, string> = {
 };
 
 export const SIDE_LABELS: Record<PreferredSide, string> = {
-  LEFT: "Lewa",
-  RIGHT: "Prawa",
-  BOTH: "Obie",
+  get LEFT() {
+    return t`Lewa`;
+  },
+  get RIGHT() {
+    return t`Prawa`;
+  },
+  get BOTH() {
+    return t`Obie`;
+  },
 };
 
-export const SIDE_CHOICES = (["LEFT", "RIGHT", "BOTH"] as const).map((value) => ({
-  value,
-  label: SIDE_LABELS[value],
-}));
+export const sideChoices = () =>
+  (["LEFT", "RIGHT", "BOTH"] as const).map((value) => ({ value, label: SIDE_LABELS[value] }));
 
 export const SIDE_TEXT: Record<PreferredSide, string> = {
-  LEFT: "lewa strona",
-  RIGHT: "prawa strona",
-  BOTH: "obie strony",
+  get LEFT() {
+    return t`lewa strona`;
+  },
+  get RIGHT() {
+    return t`prawa strona`;
+  },
+  get BOTH() {
+    return t`obie strony`;
+  },
 };
 
 // "C1/B3 · prawa strona", or only what the player declared.
@@ -44,13 +55,25 @@ export const playerMeta = (player: {
 
 // D-093, in this order everywhere.
 export const ACTIVITY_LABELS: Record<Activity, string> = {
-  MATCH: "Mecze",
-  TRAINING: "Treningi",
-  TOURNAMENT: "Turnieje",
+  get MATCH() {
+    return t`Mecze`;
+  },
+  get TRAINING() {
+    return t`Treningi`;
+  },
+  get TOURNAMENT() {
+    return t`Turnieje`;
+  },
 };
 
 export const ACTIVITY_DESCRIPTIONS: Record<Activity, string> = {
-  MATCH: "Gra towarzyska",
-  TRAINING: "Wspólne treningi",
-  TOURNAMENT: "Ligi i turnieje, punktowane do PZP",
+  get MATCH() {
+    return t`Gra towarzyska`;
+  },
+  get TRAINING() {
+    return t`Wspólne treningi`;
+  },
+  get TOURNAMENT() {
+    return t`Ligi i turnieje, punktowane do PZP`;
+  },
 };

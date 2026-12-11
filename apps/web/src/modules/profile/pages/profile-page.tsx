@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, notFound, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { CalendarPlus, ChevronLeft, MessageSquareText } from "lucide-react";
@@ -34,7 +36,7 @@ const BackButton = () => {
     <Button
       variant="ghost"
       size="icon"
-      aria-label="Wróć"
+      aria-label={t`Wróć`}
       className="-ml-2.5 lg:ml-0"
       onClick={() => (canGoBack ? router.history.back() : void navigate({ to: "/search" }))}
     >
@@ -84,13 +86,13 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
               <h1 className="mt-2 text-title-1">{player.displayName}</h1>
               {player.isBlockedByMe ? (
                 <Badge tone="neutral" className="mt-1">
-                  Zablokowane
+                  <Trans>Zablokowane</Trans>
                 </Badge>
               ) : (
                 <>
                   <span className="text-body text-muted-foreground">{playerMeta(player)}</span>
                   {player.activities.length > 0 && (
-                    <ul aria-label="Aktywności" className="mt-1 flex justify-center gap-1.5">
+                    <ul aria-label={t`Aktywności`} className="mt-1 flex justify-center gap-1.5">
                       {player.activities.map((activity) => (
                         <li key={activity}>
                           <Badge tone="secondary" size="md">
@@ -108,7 +110,7 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
             {!isViewer && !player.isBlockedByMe && (
               <Button size="lg" onClick={() => setIsInviteOpen(true)}>
                 <CalendarPlus aria-hidden />
-                Zaproś do gry
+                <Trans>Zaproś do gry</Trans>
               </Button>
             )}
             {player.canMessage && (
@@ -118,7 +120,7 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
                 className={buttonVariants({ variant: "secondary" })}
               >
                 <MessageSquareText aria-hidden />
-                Napisz
+                <Trans>Napisz</Trans>
               </Link>
             )}
             {!isViewer && !player.isBlockedByMe && (
@@ -135,25 +137,25 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
           </section>
           {!player.isBlockedByMe && (
             <div className="flex min-w-0 flex-1 flex-col gap-3">
-              <ProfileSection title="O graczu">
+              <ProfileSection title={t`O graczu`}>
                 {player.bio && (
                   <p className="pb-3 text-body wrap-break-word whitespace-pre-line">{player.bio}</p>
                 )}
                 <dl>
                   {player.playingSince && (
                     <ValueRow
-                      label="Gra od"
+                      label={t`Gra od`}
                       value={monthYear().format(new Date(`${player.playingSince}T00:00:00Z`))}
                     />
                   )}
                   <ValueRow
-                    label="Kluby"
+                    label={t`Kluby`}
                     value={player.clubs.map((club) => club.name).join(", ")}
                   />
                 </dl>
               </ProfileSection>
               {player.recurringWindows.length > 0 && (
-                <ProfileSection title="Stałe terminy">
+                <ProfileSection title={t`Stałe terminy`}>
                   <div className="pt-2 pb-3">
                     <RecurringWindows windows={player.recurringWindows} />
                   </div>

@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { Copy, RefreshCw, Share2 } from "lucide-react";
 import { useState } from "react";
@@ -9,8 +11,6 @@ import { showToast } from "@/shared/lib/toasts";
 import { Button } from "@/shared/ui/button";
 import { ErrorState } from "@/shared/ui/error-state";
 import { Skeleton } from "@/shared/ui/skeleton";
-
-const SHARE_TEXT = "Dołącz do mnie w Pogramy, znajdziemy razem graczy do padla:";
 
 interface InviteLinkSheetProps {
   playerId: string;
@@ -27,12 +27,14 @@ export const InviteLinkSheet = ({ playerId, open, onOpenChange }: InviteLinkShee
   const url = link.data?.url;
 
   const share = (shared: string) =>
-    void navigator.share({ text: `${SHARE_TEXT} ${shared}` }).catch(() => undefined);
+    void navigator
+      .share({ text: t`Dołącz do mnie w Pogramy, znajdziemy razem graczy do padla: ${shared}` })
+      .catch(() => undefined);
 
   const copy = (copied: string) =>
     void navigator.clipboard.writeText(copied).then(
-      () => showToast({ tone: "success", title: "Link skopiowany" }),
-      () => showToast({ tone: "error", title: "Nie udało się skopiować linku" }),
+      () => showToast({ tone: "success", title: t`Link skopiowany` }),
+      () => showToast({ tone: "error", title: t`Nie udało się skopiować linku` }),
     );
 
   return (
@@ -42,11 +44,13 @@ export const InviteLinkSheet = ({ playerId, open, onOpenChange }: InviteLinkShee
         setIsConfirming(false);
         onOpenChange(isOpen);
       }}
-      title={isConfirming ? "Utworzyć nowy link?" : "Zaproś do aplikacji"}
+      title={isConfirming ? t`Utworzyć nowy link?` : t`Zaproś do aplikacji`}
     >
       {isConfirming ? (
         <div className="flex flex-col gap-5">
-          <p className="text-body">Poprzedni link przestanie działać.</p>
+          <p className="text-body">
+            <Trans>Poprzedni link przestanie działać.</Trans>
+          </p>
           <div className="flex flex-col gap-1">
             <Button
               variant="destructive"
@@ -56,15 +60,15 @@ export const InviteLinkSheet = ({ playerId, open, onOpenChange }: InviteLinkShee
                 regenerate.mutate(undefined, {
                   onSuccess: () => {
                     setIsConfirming(false);
-                    showToast({ tone: "success", title: "Nowy link utworzony" });
+                    showToast({ tone: "success", title: t`Nowy link utworzony` });
                   },
                 })
               }
             >
-              Utwórz nowy link
+              <Trans>Utwórz nowy link</Trans>
             </Button>
             <Button variant="ghost" size="lg" onClick={() => setIsConfirming(false)}>
-              Anuluj
+              <Trans>Anuluj</Trans>
             </Button>
           </div>
         </div>
@@ -73,7 +77,7 @@ export const InviteLinkSheet = ({ playerId, open, onOpenChange }: InviteLinkShee
           {link.isPending && (
             <div
               role="status"
-              aria-label="Wczytywanie"
+              aria-label={t`Wczytywanie`}
               className="flex flex-col gap-3 rounded-lg bg-card p-4 shadow-card"
             >
               <Skeleton className="h-4 w-4/5" />
@@ -82,7 +86,7 @@ export const InviteLinkSheet = ({ playerId, open, onOpenChange }: InviteLinkShee
           )}
           {link.isError && link.data === undefined && (
             <ErrorState
-              message="Nie udało się wczytać linku."
+              message={t`Nie udało się wczytać linku.`}
               isRetrying={link.isFetching}
               onRetry={() => void link.refetch()}
               className="rounded-lg bg-card px-6 py-7 shadow-card"
@@ -96,18 +100,18 @@ export const InviteLinkSheet = ({ playerId, open, onOpenChange }: InviteLinkShee
                   {canShare && (
                     <Button className="flex-1" onClick={() => share(url)}>
                       <Share2 aria-hidden />
-                      Udostępnij
+                      <Trans>Udostępnij</Trans>
                     </Button>
                   )}
                   <Button variant="outline" className="flex-1" onClick={() => copy(url)}>
                     <Copy aria-hidden />
-                    Kopiuj link
+                    <Trans>Kopiuj link</Trans>
                   </Button>
                 </div>
               </div>
               <Button variant="ghost" size="lg" onClick={() => setIsConfirming(true)}>
                 <RefreshCw className="size-4.5" aria-hidden />
-                Utwórz nowy link
+                <Trans>Utwórz nowy link</Trans>
               </Button>
             </>
           )}

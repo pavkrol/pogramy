@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import {
   ArrowDown,
   ArrowUp,
@@ -195,12 +197,14 @@ export const Pagination = ({
       <span className="flex items-center gap-4">
         {!isLoading && (
           <span className="text-caption text-muted-foreground">
-            {label}: {from}–{to} z {total}
+            <Trans>
+              {label}: {from}–{to} z {total}
+            </Trans>
           </span>
         )}
         {pageSizes && onPageSizeChange && (
           <label className="flex items-center gap-2 text-caption text-muted-foreground">
-            Na stronę
+            <Trans>Na stronę</Trans>
             <Select
               size="sm"
               value={pageSize}
@@ -217,7 +221,7 @@ export const Pagination = ({
         {(isLoading || isUpdating) && (
           <LoaderCircle
             role="status"
-            aria-label="Wczytywanie"
+            aria-label={t`Wczytywanie`}
             className="size-4 animate-spin text-muted-foreground"
           />
         )}
@@ -227,7 +231,7 @@ export const Pagination = ({
           variant="ghost"
           size="icon"
           className="size-9"
-          aria-label="Poprzednia strona"
+          aria-label={t`Poprzednia strona`}
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
@@ -254,7 +258,7 @@ export const Pagination = ({
           variant="ghost"
           size="icon"
           className="size-9"
-          aria-label="Następna strona"
+          aria-label={t`Następna strona`}
           disabled={page >= pageCount}
           onClick={() => onPageChange(page + 1)}
         >

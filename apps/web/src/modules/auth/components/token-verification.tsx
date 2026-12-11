@@ -1,10 +1,12 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Link, Navigate } from "@tanstack/react-router";
 import { CircleX, LoaderCircle } from "lucide-react";
 
 import { buttonVariants } from "@/shared/ui/button";
 
 import { useVerifyToken } from "../hooks";
-import { INVALID_TOKEN_MESSAGE } from "../lib/auth-errors";
+import { invalidTokenMessage } from "../lib/auth-errors";
 import { AuthHeader } from "./auth-header";
 import { BackToSignIn } from "./auth-links";
 import { AuthResult } from "./auth-result";
@@ -20,11 +22,11 @@ const Invalid = ({ kind }: Pick<TokenVerificationProps, "kind">) => (
       <AuthResult
         icon={CircleX}
         tone="error"
-        title="Link wygasł"
-        description={INVALID_TOKEN_MESSAGE}
+        title={t`Link wygasł`}
+        description={invalidTokenMessage()}
       >
         <Link to="/magic-link" className={buttonVariants({ size: "lg" })}>
-          Wyślij nowy link
+          <Trans>Wyślij nowy link</Trans>
         </Link>
       </AuthResult>
     ) : (
@@ -32,11 +34,11 @@ const Invalid = ({ kind }: Pick<TokenVerificationProps, "kind">) => (
       <AuthResult
         icon={CircleX}
         tone="error"
-        title="Link wygasł"
-        description="Link jest nieprawidłowy albo wygasł. Zaloguj się, a wyślemy nowy."
+        title={t`Link wygasł`}
+        description={t`Link jest nieprawidłowy albo wygasł. Zaloguj się, a wyślemy nowy.`}
       >
         <Link to="/sign-in" className={buttonVariants({ size: "lg" })}>
-          Zaloguj się
+          <Trans>Zaloguj się</Trans>
         </Link>
       </AuthResult>
     )}
@@ -55,15 +57,15 @@ export const TokenVerification = ({ kind, token }: TokenVerificationProps) => {
     return (
       <div className="flex flex-col gap-7">
         <AuthHeader
-          title={kind === "email" ? "Potwierdzenie e-maila" : "Logowanie"}
-          description="Chwilę, sprawdzamy link z e-maila."
+          title={kind === "email" ? t`Potwierdzenie e-maila` : t`Logowanie`}
+          description={t`Chwilę, sprawdzamy link z e-maila.`}
         />
         <div
           role="status"
           className="flex items-center gap-3 rounded-lg bg-card p-4 text-button font-semibold shadow-card"
         >
           <LoaderCircle className="size-5.5 animate-spin text-muted-foreground" aria-hidden />
-          Sprawdzamy link…
+          <Trans>Sprawdzamy link…</Trans>
         </div>
       </div>
     );
@@ -76,11 +78,11 @@ export const TokenVerification = ({ kind, token }: TokenVerificationProps) => {
   return (
     <AuthResult
       illustration="confirmed"
-      title="E-mail potwierdzony"
-      description="Konto jest gotowe. Zacznij od ustawienia, kiedy możesz grać."
+      title={t`E-mail potwierdzony`}
+      description={t`Konto jest gotowe. Zacznij od ustawienia, kiedy możesz grać.`}
     >
       <Link to="/" className={buttonVariants({ size: "lg" })}>
-        Przejdź do aplikacji
+        <Trans>Przejdź do aplikacji</Trans>
       </Link>
     </AuthResult>
   );

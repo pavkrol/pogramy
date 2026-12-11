@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Fragment } from "react";
 
 import { cn } from "@/shared/lib/utils";
@@ -16,7 +17,7 @@ const BUBBLES = [
 export const ConversationListSkeleton = () => (
   <div
     role="status"
-    aria-label="Wczytywanie"
+    aria-label={t`Wczytywanie`}
     className="flex flex-col overflow-hidden rounded-lg bg-card shadow-card"
   >
     {ROWS.map((key, index) => (
@@ -37,7 +38,7 @@ export const ConversationListSkeleton = () => (
 export const ConversationPaneSkeleton = () => (
   <div
     role="status"
-    aria-label="Wczytywanie rozmowy"
+    aria-label={t`Wczytywanie rozmowy`}
     className="flex max-w-160 min-w-0 flex-1 flex-col justify-end gap-2.5 pb-28"
   >
     {BUBBLES.map(({ key, className, isMine }) => (

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 
@@ -8,7 +9,7 @@ export const SearchHeader = ({ title }: { title: string }) => (
     <Link
       to="/search"
       activeOptions={{ exact: true }}
-      aria-label="Wróć do wyszukiwania"
+      aria-label={t`Wróć do wyszukiwania`}
       className={buttonVariants({ variant: "ghost", size: "icon", className: "-ml-2.5 lg:ml-0" })}
     >
       <ChevronLeft className="size-6" aria-hidden />

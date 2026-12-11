@@ -1,4 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Ban, Ellipsis, Flag, type LucideIcon, UserRoundCheck } from "lucide-react";
 import { Fragment, useState } from "react";
 
@@ -33,7 +35,7 @@ const useUnblock = (playerId: string) => {
     isPending: unblock.isPending,
     unblockPlayer: () =>
       unblock.mutate(playerId, {
-        onSuccess: () => showToast({ tone: "success", title: "Gracz odblokowany" }),
+        onSuccess: () => showToast({ tone: "success", title: t`Gracz odblokowany` }),
         onError: (error) => {
           if (!isUnhandledFailure(error)) {
             showToast({ tone: "error", title: failureMessage(error, FAILURE.unblock) });
@@ -47,7 +49,7 @@ export const UnblockButton = ({ playerId }: { playerId: string }) => {
   const { unblockPlayer, isPending } = useUnblock(playerId);
   return (
     <Button variant="secondary" disabled={isPending} onClick={unblockPlayer}>
-      Odblokuj
+      <Trans>Odblokuj</Trans>
     </Button>
   );
 };
@@ -65,9 +67,9 @@ export const PlayerSafetyActions = ({
 
   const actions: Action[] = [
     player.isBlockedByMe
-      ? { label: "Odblokuj", icon: UserRoundCheck, run: unblockPlayer }
-      : { label: "Zablokuj", icon: Ban, run: () => setOpenSheet("block") },
-    { label: "Zgłoś", icon: Flag, run: () => setOpenSheet("report") },
+      ? { label: t`Odblokuj`, icon: UserRoundCheck, run: unblockPlayer }
+      : { label: t`Zablokuj`, icon: Ban, run: () => setOpenSheet("block") },
+    { label: t`Zgłoś`, icon: Flag, run: () => setOpenSheet("report") },
   ];
 
   return (
@@ -75,7 +77,7 @@ export const PlayerSafetyActions = ({
       {variant === "menu" ? (
         <Menu.Root>
           <Menu.Trigger
-            aria-label="Więcej"
+            aria-label={t`Więcej`}
             className={cn(
               "flex size-11 shrink-0 items-center justify-center rounded-full bg-card shadow-card outline-none focus-visible:ring-2 focus-visible:ring-ring",
               className,

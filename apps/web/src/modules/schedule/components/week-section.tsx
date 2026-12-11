@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
@@ -5,7 +6,7 @@ import { invitationsQuery } from "@/api/invitations/queries";
 import { freeTogetherQuery } from "@/api/search/queries";
 import { InvitationCard } from "@/shared/components/invitation-card";
 import { Timeline, TimelineDay } from "@/shared/components/timeline";
-import { SHORT_WEEKDAYS } from "@/shared/lib/dates";
+import { shortWeekdays } from "@/shared/lib/dates";
 import { toMinutes } from "@/shared/lib/time";
 import { ErrorState } from "@/shared/ui/error-state";
 
@@ -90,7 +91,7 @@ export const WeekSection = ({
       </h2>
       {failed.length > 0 && (
         <ErrorState
-          message="Nie udało się wczytać tego tygodnia."
+          message={t`Nie udało się wczytać tego tygodnia.`}
           isRetrying={failed.some((query) => query.isFetching)}
           onRetry={retry}
           className="rounded-lg bg-card p-5 shadow-card"
@@ -159,7 +160,7 @@ export const WeekSection = ({
                   <TimelineDay
                     key={day.iso}
                     id={`day-${day.iso}`}
-                    weekday={SHORT_WEEKDAYS[day.weekday - 1] ?? ""}
+                    weekday={shortWeekdays()[day.weekday - 1] ?? ""}
                     day={day.date.getUTCDate()}
                     today={day.today}
                     hasTodayLabel

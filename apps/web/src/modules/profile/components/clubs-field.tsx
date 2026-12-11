@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 import type { FieldError as FormFieldError } from "react-hook-form";
 
@@ -22,10 +24,10 @@ export const ClubsField = ({ clubs, value, onChange, error }: ClubsFieldProps) =
     <div role="group" aria-labelledby="clubs-label" className="flex flex-col gap-2.5">
       <div className="flex items-center justify-between">
         <span id="clubs-label" className="text-body-sm font-bold">
-          Gdzie zwykle grasz?
+          <Trans>Gdzie zwykle grasz?</Trans>
         </span>
         <Button type="button" variant="link" className="-mr-3" onClick={() => setIsChoosing(true)}>
-          Zmień
+          <Trans>Zmień</Trans>
         </Button>
       </div>
       <ul className="flex flex-wrap gap-2">
@@ -44,7 +46,7 @@ export const ClubsField = ({ clubs, value, onChange, error }: ClubsFieldProps) =
         onOpenChange={setIsChoosing}
         clubs={clubs}
         selected={value}
-        confirmLabel="Gotowe"
+        confirmLabel={t`Gotowe`}
         onConfirm={(clubIds) => {
           onChange(clubIds);
           setIsChoosing(false);

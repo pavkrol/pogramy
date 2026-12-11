@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react";
 import { type FormEvent, useCallback, useState } from "react";
@@ -21,20 +23,42 @@ import type { Step } from "../lib/onboarding-form";
 
 const TITLES: Record<Step, { title: string; description: string }> = {
   1: {
-    title: "Kilka słów o Tobie",
-    description: "Zajmie to minutę. Wszystko zmienisz później w profilu.",
+    get title() {
+      return t`Kilka słów o Tobie`;
+    },
+    get description() {
+      return t`Zajmie to minutę. Wszystko zmienisz później w profilu.`;
+    },
   },
   2: {
-    title: "Na jakim poziomie grasz?",
-    description: "Wybierz opis, który najbardziej do Ciebie pasuje.",
+    get title() {
+      return t`Na jakim poziomie grasz?`;
+    },
+    get description() {
+      return t`Wybierz opis, który najbardziej do Ciebie pasuje.`;
+    },
   },
   3: {
-    title: "Gdzie zwykle grasz?",
-    description: "Zaznacz kluby, w których bywasz. Tam poszukamy Ci graczy.",
+    get title() {
+      return t`Gdzie zwykle grasz?`;
+    },
+    get description() {
+      return t`Zaznacz kluby, w których bywasz. Tam poszukamy Ci graczy.`;
+    },
   },
 };
 
-const NEXT_LABEL: Record<Step, string> = { 1: "Dalej", 2: "Dalej", 3: "No to pogramy!" };
+const NEXT_LABEL: Record<Step, string> = {
+  get 1() {
+    return t`Dalej`;
+  },
+  get 2() {
+    return t`Dalej`;
+  },
+  get 3() {
+    return t`No to pogramy!`;
+  },
+};
 
 export const OnboardingPage = ({ playerId }: { playerId: string }) => {
   const { data: clubs } = useSuspenseQuery(clubsQuery);
@@ -79,7 +103,7 @@ export const OnboardingPage = ({ playerId }: { playerId: string }) => {
               type="button"
               variant="ghost"
               size="icon"
-              aria-label="Wstecz"
+              aria-label={t`Wstecz`}
               className="-ml-2.5"
               onClick={onboarding.back}
             >
@@ -94,7 +118,7 @@ export const OnboardingPage = ({ playerId }: { playerId: string }) => {
         <div className="flex flex-col gap-6 pt-7 pb-2 lg:gap-7 lg:p-0">
           <div className="flex flex-col gap-2">
             <span className="hidden text-caption font-bold text-muted-foreground lg:block">
-              Krok {step} z 3
+              <Trans>Krok {step} z 3</Trans>
             </span>
             <h1 ref={titleRef} tabIndex={-1} className="text-title-1 outline-none">
               {title}
@@ -121,7 +145,7 @@ export const OnboardingPage = ({ playerId }: { playerId: string }) => {
               onClick={onboarding.back}
             >
               <ChevronLeft className="size-4.5" aria-hidden />
-              Wstecz
+              <Trans>Wstecz</Trans>
             </Button>
           ) : (
             <span className="hidden lg:block" />

@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { clubSchema } from "@pogramy/validation";
 import { useForm } from "react-hook-form";
 
@@ -12,7 +14,11 @@ import { Button } from "@/shared/ui/button";
 
 import { SheetFooter } from "./sheet-footer";
 
-const CLUB_ERRORS = { DUPLICATE_CLUB: "W tym mieście jest już klub o tej nazwie." };
+const CLUB_ERRORS = {
+  get DUPLICATE_CLUB() {
+    return t`W tym mieście jest już klub o tej nazwie.`;
+  },
+};
 
 interface ClubDialogProps {
   // Without a club: a new one.
@@ -34,7 +40,7 @@ export const ClubDialog = ({ club, onClose }: ClubDialogProps) => {
       { id: club?.id, input },
       {
         onSuccess: () => {
-          showToast({ tone: "success", title: club ? "Klub zapisany" : "Klub dodany" });
+          showToast({ tone: "success", title: club ? t`Klub zapisany` : t`Klub dodany` });
           onClose();
         },
         onError: (error) => applyFieldErrors(form, error),
@@ -50,25 +56,30 @@ export const ClubDialog = ({ club, onClose }: ClubDialogProps) => {
           onClose();
         }
       }}
-      title={club ? "Edytuj klub" : "Dodaj klub"}
+      title={club ? t`Edytuj klub` : t`Dodaj klub`}
     >
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
-        <TextField id="club-name" label="Nazwa" error={errors.name} {...form.register("name")} />
-        <TextField id="club-city" label="Miasto" error={errors.city} {...form.register("city")} />
+        <TextField id="club-name" label={t`Nazwa`} error={errors.name} {...form.register("name")} />
+        <TextField
+          id="club-city"
+          label={t`Miasto`}
+          error={errors.city}
+          {...form.register("city")}
+        />
         <TextField
           id="club-address"
-          label="Adres"
+          label={t`Adres`}
           error={errors.address}
           {...form.register("address")}
         />
         <SheetFooter
-          failure={inlineFailure(save.error, "Nie udało się zapisać klubu.", CLUB_ERRORS)}
+          failure={inlineFailure(save.error, t`Nie udało się zapisać klubu.`, CLUB_ERRORS)}
         >
           <Button type="submit" size="lg" disabled={save.isPending}>
-            Zapisz
+            <Trans>Zapisz</Trans>
           </Button>
           <Button type="button" variant="ghost" size="lg" onClick={onClose}>
-            Anuluj
+            <Trans>Anuluj</Trans>
           </Button>
         </SheetFooter>
       </form>

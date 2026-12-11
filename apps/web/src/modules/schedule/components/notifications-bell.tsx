@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { Bell } from "lucide-react";
 import { Fragment, useState } from "react";
@@ -33,17 +35,21 @@ const NewNotifications = ({ playerId, onOpen }: NewNotificationsProps) => {
     return (
       <ErrorState
         className="px-4 pt-2 pb-5"
-        message="Nie udało się wczytać powiadomień."
+        message={t`Nie udało się wczytać powiadomień.`}
         isRetrying={list.isFetching}
         onRetry={() => void list.refetch()}
       />
     );
   }
   if (unread.length === 0) {
-    return <p className="px-4 pb-4 text-body-sm text-muted-foreground">Brak nowych powiadomień.</p>;
+    return (
+      <p className="px-4 pb-4 text-body-sm text-muted-foreground">
+        <Trans>Brak nowych powiadomień.</Trans>
+      </p>
+    );
   }
   return (
-    <nav aria-label="Nowe powiadomienia" className="flex flex-col pb-1.5">
+    <nav aria-label={t`Nowe powiadomienia`} className="flex flex-col pb-1.5">
       {unread.map((notification, index) => (
         <Fragment key={notification.id}>
           {index > 0 && <span aria-hidden className="ml-18 h-px bg-border" />}
@@ -74,16 +80,16 @@ export const NotificationsBell = ({ playerId, hasUnread }: NotificationsBellProp
     <PanelPopover
       open={isOpen}
       onOpenChange={setIsOpen}
-      title="Nowe powiadomienia"
+      title={t`Nowe powiadomienia`}
       trigger={
         <button
           type="button"
-          aria-label="Nowe powiadomienia"
+          aria-label={t`Nowe powiadomienia`}
           className="relative flex size-11 shrink-0 items-center justify-center rounded-full bg-card shadow-card outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
         >
           <Bell className="size-5.5" aria-hidden />
           {hasUnread && (
-            <NewDot label="Są nowe" className="absolute top-2 right-2.5 ring-2 ring-card" />
+            <NewDot label={t`Są nowe`} className="absolute top-2 right-2.5 ring-2 ring-card" />
           )}
         </button>
       }

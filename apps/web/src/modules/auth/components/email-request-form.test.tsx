@@ -1,3 +1,5 @@
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -6,7 +8,11 @@ import { EmailRequestForm } from "./email-request-form";
 
 const renderForm = () => {
   const onSubmit = vi.fn();
-  render(<EmailRequestForm onSubmit={onSubmit} pending={false} error={null} />);
+  render(
+    <I18nProvider i18n={i18n}>
+      <EmailRequestForm onSubmit={onSubmit} pending={false} error={null} />
+    </I18nProvider>,
+  );
   return { onSubmit, user: userEvent.setup() };
 };
 

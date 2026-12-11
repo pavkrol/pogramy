@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { BIO_MAX_LENGTH } from "@pogramy/validation";
 import type { FieldError as FormFieldError, UseFormRegisterReturn } from "react-hook-form";
 
@@ -13,7 +14,9 @@ interface BioFieldProps {
 // D-102: the counter shows the limit before the player reaches it.
 export const BioField = ({ registration, length, error }: BioFieldProps) => (
   <Field>
-    <FieldLabel htmlFor="bio">Opis (opcjonalnie)</FieldLabel>
+    <FieldLabel htmlFor="bio">
+      <Trans>Opis (opcjonalnie)</Trans>
+    </FieldLabel>
     <Textarea
       id="bio"
       rows={4}

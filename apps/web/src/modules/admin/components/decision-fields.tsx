@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import type { FieldError as FormFieldError, UseFormRegisterReturn } from "react-hook-form";
 
 import { Field, FieldError, FieldLabel } from "@/shared/ui/field";
@@ -14,7 +15,9 @@ interface DecisionFieldsProps {
 export const DecisionFields = ({ note, message, noteError, messageError }: DecisionFieldsProps) => (
   <>
     <Field>
-      <FieldLabel htmlFor="admin-note">Notatka dla adminów</FieldLabel>
+      <FieldLabel htmlFor="admin-note">
+        <Trans>Notatka dla adminów</Trans>
+      </FieldLabel>
       <Textarea
         id="admin-note"
         aria-invalid={Boolean(noteError)}
@@ -24,7 +27,9 @@ export const DecisionFields = ({ note, message, noteError, messageError }: Decis
       <FieldError id="admin-note-error" errors={[noteError]} />
     </Field>
     <Field>
-      <FieldLabel htmlFor="reporter-message">Wiadomość do zgłaszającego (opcjonalnie)</FieldLabel>
+      <FieldLabel htmlFor="reporter-message">
+        <Trans>Wiadomość do zgłaszającego (opcjonalnie)</Trans>
+      </FieldLabel>
       <Textarea
         id="reporter-message"
         aria-invalid={Boolean(messageError)}
@@ -34,8 +39,10 @@ export const DecisionFields = ({ note, message, noteError, messageError }: Decis
       <FieldError id="reporter-message-error" errors={[messageError]} />
     </Field>
     <p className="text-body-sm text-muted-foreground">
-      Zgłaszający dostanie ją w powiadomieniu. Bez wiadomości dostanie standardową informację o
-      decyzji.
+      <Trans>
+        Zgłaszający dostanie ją w powiadomieniu. Bez wiadomości dostanie standardową informację o
+        decyzji.
+      </Trans>
     </p>
   </>
 );

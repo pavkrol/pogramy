@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { SlidersHorizontal } from "lucide-react";
 
 import type { Club } from "@/api/clubs/queries";
@@ -43,7 +45,7 @@ export const AppliedFilters = <P extends SlotSearchParams>({
       {onOpenFilters && (
         <Button size="sm" className="shrink-0" onClick={onOpenFilters}>
           <SlidersHorizontal aria-hidden />
-          Filtry
+          <Trans>Filtry</Trans>
           {count > 0 && (
             <span className="flex size-5 items-center justify-center rounded-full bg-primary-foreground text-caption text-primary">
               {count}
@@ -98,7 +100,7 @@ export const AppliedFilters = <P extends SlotSearchParams>({
       ))}
       {params.isFriendsOnly && (
         <Chip
-          label="Tylko znajomi i obserwowani"
+          label={t`Tylko znajomi i obserwowani`}
           onRemove={() => onParamsChange({ ...params, isFriendsOnly: undefined })}
         />
       )}
@@ -109,7 +111,7 @@ export const AppliedFilters = <P extends SlotSearchParams>({
           className="shrink-0"
           onClick={() => onParamsChange(withoutFilters(params))}
         >
-          Wyczyść
+          <Trans>Wyczyść</Trans>
         </Button>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type { LEVEL_ASSESSMENTS } from "@pogramy/validation";
 import { MIN_RATINGS_SHOWN } from "@pogramy/validation";
 
@@ -11,9 +12,15 @@ export interface LevelCounts {
 }
 
 export const LEVEL_ASSESSMENT_LABELS: Record<LevelAssessment, string> = {
-  CORRECT: "Prawidłowy",
-  SHOULD_BE_HIGHER: "Powinien być wyższy",
-  SHOULD_BE_LOWER: "Powinien być niższy",
+  get CORRECT() {
+    return t`Prawidłowy`;
+  },
+  get SHOULD_BE_HIGHER() {
+    return t`Powinien być wyższy`;
+  },
+  get SHOULD_BE_LOWER() {
+    return t`Powinien być niższy`;
+  },
 };
 
 // D-091, D-094: each measure on its own; below the minimum it shows a „?” ring.

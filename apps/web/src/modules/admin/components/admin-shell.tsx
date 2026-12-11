@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { Monitor } from "lucide-react";
 import type { ReactNode } from "react";
@@ -8,11 +10,36 @@ import { cn } from "@/shared/lib/utils";
 import { TabLinks } from "@/shared/ui/tabs";
 
 const TABS = [
-  { to: "/admin/reports", label: "Zgłoszenia" },
-  { to: "/admin/players", label: "Gracze" },
-  { to: "/admin/clubs", label: "Kluby" },
-  { to: "/admin/admins", label: "Admini" },
-  { to: "/admin/log", label: "Dziennik" },
+  {
+    to: "/admin/reports",
+    get label() {
+      return t`Zgłoszenia`;
+    },
+  },
+  {
+    to: "/admin/players",
+    get label() {
+      return t`Gracze`;
+    },
+  },
+  {
+    to: "/admin/clubs",
+    get label() {
+      return t`Kluby`;
+    },
+  },
+  {
+    to: "/admin/admins",
+    get label() {
+      return t`Admini`;
+    },
+  },
+  {
+    to: "/admin/log",
+    get label() {
+      return t`Dziennik`;
+    },
+  },
 ] as const;
 
 export type AdminTab = (typeof TABS)[number]["to"];
@@ -36,7 +63,9 @@ export const AdminShell = ({ isTable = false, children }: AdminShellProps) => (
       <span className="flex size-16 items-center justify-center rounded-full bg-selected text-primary">
         <Monitor aria-hidden className="size-7" />
       </span>
-      <p className="text-body-lg">Panel admina nie jest dostępny na urządzeniach mobilnych.</p>
+      <p className="text-body-lg">
+        <Trans>Panel admina nie jest dostępny na urządzeniach mobilnych.</Trans>
+      </p>
     </div>
     <main className={cn("hidden flex-col gap-5 lg:flex", isTable && "lg:h-full")}>{children}</main>
   </AppShell>
@@ -57,11 +86,13 @@ export const AdminHeader = ({ viewerId, tab, action }: AdminHeaderProps) => {
   return (
     <div className="flex shrink-0 flex-col gap-5">
       <div className="flex h-11 items-center justify-between">
-        <h1 className="text-title-1">Admin</h1>
+        <h1 className="text-title-1">
+          <Trans>Admin</Trans>
+        </h1>
         {action}
       </div>
       <TabLinks
-        label="Sekcje panelu"
+        label={t`Sekcje panelu`}
         current={tab}
         links={TABS.map(({ to, label }) => {
           const count = counts[to] ?? 0;

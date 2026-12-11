@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import type { ReactNode } from "react";
 
 import type { PlayerStats as Stats } from "@/api/ratings/queries";
@@ -43,7 +45,7 @@ const Stat = ({ label, value, segments, size, isStacked, children }: StatProps) 
     trigger={
       <button
         type="button"
-        aria-label={`${label}: ${value ?? "brak danych"}`}
+        aria-label={`${label}: ${value ?? t`brak danych`}`}
         className={cn(
           "relative flex min-h-11 min-w-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring",
           isStacked
@@ -96,7 +98,7 @@ export const PlayerStats = ({ player, size, isStacked = false, className }: Play
   const isAttendanceShown = hasEnoughRatings(attendance.rated);
   const isLevelShown = hasEnoughRatings(level.rated);
   const absent = attendance.rated - attendance.attended;
-  const declared = player.level ? ` ${LEVEL_CODES[player.level]}` : "";
+  const declared = player.level ? LEVEL_CODES[player.level] : undefined;
   return (
     // Two equal columns, so the rings stay in place whatever the values (D-091).
     <div
@@ -106,7 +108,7 @@ export const PlayerStats = ({ player, size, isStacked = false, className }: Play
       )}
     >
       <Stat
-        label="Frekwencja"
+        label={t`Frekwencja`}
         value={isAttendanceShown ? `${attendance.attended}/${attendance.rated}` : undefined}
         size={size}
         isStacked={isStacked}
@@ -117,13 +119,13 @@ export const PlayerStats = ({ player, size, isStacked = false, className }: Play
       >
         <p>
           {isAttendanceShown
-            ? "Obecność na umówionych meczach według zapraszających."
-            : "Gracz rozegrał zbyt mało meczów, żeby wyświetlić dane o frekwencji."}
+            ? t`Obecność na umówionych meczach według zapraszających.`
+            : t`Gracz rozegrał zbyt mało meczów, żeby wyświetlić dane o frekwencji.`}
         </p>
       </Stat>
       {isStacked && <span aria-hidden className="my-1 w-px bg-border" />}
       <Stat
-        label="Poziom"
+        label={t`Poziom`}
         value={isLevelShown ? LEVEL_ASSESSMENT_LABELS[prevailingLevel(level)] : undefined}
         size={size}
         isStacked={isStacked}
@@ -135,7 +137,13 @@ export const PlayerStats = ({ player, size, isStacked = false, className }: Play
       >
         {isLevelShown ? (
           <>
-            <p>Ocena innych graczy w porównaniu z deklaracją{declared}.</p>
+            <p>
+              {declared ? (
+                <Trans>Ocena innych graczy w porównaniu z deklaracją {declared}.</Trans>
+              ) : (
+                <Trans>Ocena innych graczy w porównaniu z deklaracją.</Trans>
+              )}
+            </p>
             <LegendRow
               tone="CORRECT"
               label={LEVEL_ASSESSMENT_LABELS.CORRECT}
@@ -153,7 +161,9 @@ export const PlayerStats = ({ player, size, isStacked = false, className }: Play
             />
           </>
         ) : (
-          <p>Gracz rozegrał zbyt mało meczów, żeby wyświetlić dane o ocenie poziomu.</p>
+          <p>
+            <Trans>Gracz rozegrał zbyt mało meczów, żeby wyświetlić dane o ocenie poziomu.</Trans>
+          </p>
         )}
       </Stat>
     </div>

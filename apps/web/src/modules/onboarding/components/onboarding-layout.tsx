@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { LogOut } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -43,7 +44,7 @@ export const OnboardingLayout = ({
         <div className="-mr-3 flex items-center gap-1">
           <Button variant="ghost" onClick={onSignOut}>
             <LogOut className="size-4.5" aria-hidden />
-            Wyloguj się
+            <Trans>Wyloguj się</Trans>
           </Button>
           <ThemeToggle />
         </div>
@@ -60,9 +61,13 @@ export const OnboardingLayout = ({
           // Agreed exception to "no arbitrary values": the step illustration centres in the screen height.
           <aside className="sticky top-12 hidden h-[calc(100dvh-6rem)] w-95 shrink-0 flex-col gap-8 lg:flex">
             <div className="flex flex-col gap-3">
-              <p className="text-display">Uzupełnijmy Twój profil.</p>
+              <p className="text-display">
+                <Trans>Uzupełnijmy Twój profil.</Trans>
+              </p>
               <p className="text-body-lg font-medium text-muted-foreground">
-                Trzy krótkie kroki i jesteś w grze. Wszystko zmienisz później w profilu.
+                <Trans>
+                  Trzy krótkie kroki i jesteś w grze. Wszystko zmienisz później w profilu.
+                </Trans>
               </p>
             </div>
             <StepList step={step} />

@@ -1,3 +1,6 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
+
 import { TextLink } from "@/shared/components/text-link";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 
@@ -15,18 +18,24 @@ export const SignUpPage = () => {
       <div className="flex flex-col gap-7">
         <AuthResult
           illustration="linkSent"
-          title="Sprawdź skrzynkę"
+          title={t`Sprawdź skrzynkę`}
           description={
             <>
-              Wysłaliśmy link na{" "}
-              <b className="font-bold text-foreground">{signUp.variables.email}</b>. Kliknij go,
-              żeby potwierdzić adres i zacząć.
+              <Trans>
+                Wysłaliśmy link na{" "}
+                <b className="font-bold text-foreground">{signUp.variables.email}</b>. Kliknij go,
+                żeby potwierdzić adres i zacząć.
+              </Trans>
             </>
           }
         >
           <Alert tone="info">
-            <AlertTitle>Nie widzisz wiadomości?</AlertTitle>
-            <AlertDescription>Zajrzyj do spamu. Link działa 24 godziny.</AlertDescription>
+            <AlertTitle>
+              <Trans>Nie widzisz wiadomości?</Trans>
+            </AlertTitle>
+            <AlertDescription>
+              <Trans>Zajrzyj do spamu. Link działa 24 godziny.</Trans>
+            </AlertDescription>
           </Alert>
         </AuthResult>
         <BackToSignIn />
@@ -36,7 +45,7 @@ export const SignUpPage = () => {
 
   return (
     <div className="flex flex-col gap-7">
-      <AuthHeader title="Załóż konto" />
+      <AuthHeader title={t`Załóż konto`} />
       <div className="flex flex-col gap-5">
         <SignUpForm signUp={signUp} />
         <OrDivider />
@@ -45,7 +54,9 @@ export const SignUpPage = () => {
         </div>
       </div>
       <AuthFooter>
-        Masz już konto? <TextLink to="/sign-in">Zaloguj się</TextLink>
+        <Trans>
+          Masz już konto? <TextLink to="/sign-in">Zaloguj się</TextLink>
+        </Trans>
       </AuthFooter>
     </div>
   );

@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZES } from "@pogramy/validation";
 import { usePrefetchQuery, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -22,19 +24,48 @@ import { type AdminSearchParams, nextSort } from "../lib/search-params";
 
 type StatusFilter = ReportStatus | "ALL";
 
-const FILTERS = [
-  ["OPEN", "Otwarte"],
-  ["CONFIRMED", "Potwierdzone"],
-  ["REJECTED", "Odrzucone"],
-  ["ALL", "Wszystkie"],
-] as const;
+const filters = () =>
+  [
+    ["OPEN", t`Otwarte`],
+    ["CONFIRMED", t`Potwierdzone`],
+    ["REJECTED", t`Odrzucone`],
+    ["ALL", t`Wszystkie`],
+  ] as const;
 
 const COLUMNS = [
-  { label: "Zgłoszony gracz", className: "w-1/4", sortKey: "REPORTED" as const },
-  { label: "Powód", className: "w-1/4" },
-  { label: "Zgłaszający", className: "w-1/6" },
-  { label: "Data", className: "w-1/6", sortKey: "CREATED_AT" as const },
-  { label: "Status", className: "w-1/6", sortKey: "STATUS" as const },
+  {
+    get label() {
+      return t`Zgłoszony gracz`;
+    },
+    className: "w-1/4",
+    sortKey: "REPORTED" as const,
+  },
+  {
+    get label() {
+      return t`Powód`;
+    },
+    className: "w-1/4",
+  },
+  {
+    get label() {
+      return t`Zgłaszający`;
+    },
+    className: "w-1/6",
+  },
+  {
+    get label() {
+      return t`Data`;
+    },
+    className: "w-1/6",
+    sortKey: "CREATED_AT" as const,
+  },
+  {
+    get label() {
+      return t`Status`;
+    },
+    className: "w-1/6",
+    sortKey: "STATUS" as const,
+  },
 ];
 
 const DEFAULT_SORT = { key: "CREATED_AT", direction: "DESC" } as const;
@@ -77,8 +108,8 @@ export const ReportsPage = ({ viewerId, params, onParamsChange }: ReportsPagePro
       <AdminToolbar
         filters={
           <FilterChips
-            label="Status"
-            options={FILTERS}
+            label={t`Status`}
+            options={filters()}
             value={status}
             onValueChange={(value) =>
               onParamsChange({
@@ -91,7 +122,7 @@ export const ReportsPage = ({ viewerId, params, onParamsChange }: ReportsPagePro
         }
         search={
           <SearchField
-            label="Szukaj gracza"
+            label={t`Szukaj gracza`}
             value={params.q ?? ""}
             onSearch={(q) => onParamsChange({ ...params, q: q || undefined, page: undefined })}
           />
@@ -102,20 +133,20 @@ export const ReportsPage = ({ viewerId, params, onParamsChange }: ReportsPagePro
         failure={
           list.isError && data === undefined
             ? {
-                message: "Nie udało się wczytać zgłoszeń.",
+                message: t`Nie udało się wczytać zgłoszeń.`,
                 isRetrying: list.isFetching,
                 onRetry: () => void list.refetch(),
               }
             : undefined
         }
         isUpdating={isPlaceholderData}
-        label="Zgłoszenia"
+        label={t`Zgłoszenia`}
         columns={COLUMNS}
         sort={sort}
         onSortChange={(key) => onParamsChange({ ...params, ...nextSort(sort, key, DEFAULT_SORT) })}
         footer={
           <Pagination
-            label="Zgłoszenia"
+            label={t`Zgłoszenia`}
             page={page}
             pageSize={pageSize}
             total={data?.total ?? 0}
@@ -134,7 +165,9 @@ export const ReportsPage = ({ viewerId, params, onParamsChange }: ReportsPagePro
         }
       >
         {data?.items.length === 0 && (
-          <DataTableEmpty columns={COLUMNS.length}>Brak zgłoszeń.</DataTableEmpty>
+          <DataTableEmpty columns={COLUMNS.length}>
+            <Trans>Brak zgłoszeń.</Trans>
+          </DataTableEmpty>
         )}
         {data?.items.map((report) => (
           <DataTableRow

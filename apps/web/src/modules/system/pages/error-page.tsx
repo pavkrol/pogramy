@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useQueryClient, useQueryErrorResetBoundary } from "@tanstack/react-query";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { CloudOff, LoaderCircle, RefreshCw, TriangleAlert, WifiOff } from "lucide-react";
@@ -13,9 +15,12 @@ import { sessionQuery } from "@/shared/session/session";
 import { Button } from "@/shared/ui/button";
 
 const UNREACHABLE = {
-  title: "Nie możemy połączyć się z serwerem",
-  description:
-    "Serwer chwilowo nie odpowiada. Zwykle to kwestia minuty. Spróbuj ponownie za chwilę.",
+  get title() {
+    return t`Nie możemy połączyć się z serwerem`;
+  },
+  get description() {
+    return t`Serwer chwilowo nie odpowiada. Zwykle to kwestia minuty. Spróbuj ponownie za chwilę.`;
+  },
 };
 
 const SECTIONS: [string, AppSection][] = [
@@ -97,12 +102,12 @@ export const ErrorPage = ({ error }: { error: unknown }) => {
       {isRetrying ? (
         <>
           <LoaderCircle className="size-5 animate-spin" aria-hidden />
-          Łączymy…
+          <Trans>Łączymy…</Trans>
         </>
       ) : (
         <>
           <RefreshCw className="size-5" aria-hidden />
-          Spróbuj ponownie
+          <Trans>Spróbuj ponownie</Trans>
         </>
       )}
     </Button>
@@ -113,12 +118,11 @@ export const ErrorPage = ({ error }: { error: unknown }) => {
     failure.kind === "offline"
       ? {
           visual: <StatusIcon icon={WifiOff} tone={neutralTone} />,
-          title: "Brak internetu",
-          description:
-            "Nie masz połączenia z internetem. Sprawdź Wi-Fi albo dane komórkowe i spróbuj ponownie.",
+          title: t`Brak internetu`,
+          description: t`Nie masz połączenia z internetem. Sprawdź Wi-Fi albo dane komórkowe i spróbuj ponownie.`,
           children: (
             <p className="text-caption text-muted-foreground">
-              Gdy połączenie wróci, spróbujemy sami.
+              <Trans>Gdy połączenie wróci, spróbujemy sami.</Trans>
             </p>
           ),
         }
@@ -126,10 +130,12 @@ export const ErrorPage = ({ error }: { error: unknown }) => {
         ? { visual: <StatusIcon icon={CloudOff} tone={neutralTone} />, ...UNREACHABLE }
         : {
             visual: <StatusIcon icon={TriangleAlert} tone="error" />,
-            title: "Coś poszło nie tak po naszej stronie",
-            description: "Serwer zwrócił błąd. To nie Twoja wina. Spróbuj ponownie za chwilę.",
+            title: t`Coś poszło nie tak po naszej stronie`,
+            description: t`Serwer zwrócił błąd. To nie Twoja wina. Spróbuj ponownie za chwilę.`,
             children: failure.status !== undefined && (
-              <p className="text-caption text-muted-foreground">Kod błędu: {failure.status}</p>
+              <p className="text-caption text-muted-foreground">
+                <Trans>Kod błędu: {failure.status}</Trans>
+              </p>
             ),
           };
 

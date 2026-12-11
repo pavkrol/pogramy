@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+
 import { toWarsawTime } from "@/shared/lib/dates";
 import { toLocalTime } from "@/shared/lib/time";
 
@@ -22,7 +24,7 @@ export const formatEventTime = (instant: string, now = new Date()) => {
   const elapsed = now.getTime() - new Date(instant).getTime();
   const full = formatDateTime(instant);
   if (elapsed < MINUTE_MS) {
-    return { label: "przed chwilą", full, isRelative: true };
+    return { label: t`przed chwilą`, full, isRelative: true };
   }
   if (elapsed < HOUR_MS) {
     return { label: `${Math.floor(elapsed / MINUTE_MS)} min temu`, full, isRelative: true };

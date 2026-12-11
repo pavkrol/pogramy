@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { useId } from "react";
 import type { FieldError as FormError } from "react-hook-form";
 
@@ -32,7 +33,7 @@ export const TimeSelect = ({ name, value, onChange, onBlur, error, disabled }: T
         disabled={disabled}
       >
         <option value="" disabled>
-          Wybierz
+          <Trans>Wybierz</Trans>
         </option>
         {TIME_OPTIONS.map((minutes) => (
           <option key={minutes} value={minutes}>

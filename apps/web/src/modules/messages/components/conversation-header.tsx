@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 
@@ -17,7 +18,7 @@ const BackButton = () => {
     <Button
       variant="ghost"
       size="icon"
-      aria-label="Wróć"
+      aria-label={t`Wróć`}
       className="size-11 bg-card shadow-card hover:bg-card"
       onClick={() => (canGoBack ? router.history.back() : void navigate({ to: "/messages" }))}
     >

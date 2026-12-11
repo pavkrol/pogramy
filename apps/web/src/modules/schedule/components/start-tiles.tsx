@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import {
   CalendarClock,
   CalendarDays,
@@ -28,7 +29,7 @@ const TileLink = ({ tile, onRate, onAbsence }: TileProps) => {
           to="/invitations"
           search={{ tab: tile.tab === "sent" ? "sent" : undefined }}
           icon={Mail}
-          title="Zaproszenia"
+          title={t`Zaproszenia`}
         />
       );
     case "changes":
@@ -38,19 +39,24 @@ const TileLink = ({ tile, onRate, onAbsence }: TileProps) => {
           to="/"
           hash={`day-${tile.day}`}
           icon={CalendarDays}
-          title="Zmiany w grach"
+          title={t`Zmiany w grach`}
         />
       );
     case "absence":
       return (
-        <NavCardButton {...common} icon={UserX} title="Nieobecność na meczu" onClick={onAbsence} />
+        <NavCardButton
+          {...common}
+          icon={UserX}
+          title={t`Nieobecność na meczu`}
+          onClick={onAbsence}
+        />
       );
     case "ratings":
-      return <NavCardButton {...common} icon={SquareCheck} title="Oceń grę" onClick={onRate} />;
+      return <NavCardButton {...common} icon={SquareCheck} title={t`Oceń grę`} onClick={onRate} />;
     case "availability":
-      return <NavCard {...common} to="/availability" icon={CalendarClock} title="Dostępność" />;
+      return <NavCard {...common} to="/availability" icon={CalendarClock} title={t`Dostępność`} />;
     case "messages":
-      return <NavCard {...common} to="/messages" icon={MessageSquareText} title="Wiadomości" />;
+      return <NavCard {...common} to="/messages" icon={MessageSquareText} title={t`Wiadomości`} />;
   }
 };
 

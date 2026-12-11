@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+
 import { toMinutes } from "./time";
 
 export interface WeeklyWindow {
@@ -13,14 +15,14 @@ export interface WeeklyGroup<T extends WeeklyWindow> {
   end: number;
 }
 
-const PLURAL_WEEKDAYS = [
-  "poniedziałki",
-  "wtorki",
-  "środy",
-  "czwartki",
-  "piątki",
-  "soboty",
-  "niedziele",
+const pluralWeekdays = () => [
+  t`poniedziałki`,
+  t`wtorki`,
+  t`środy`,
+  t`czwartki`,
+  t`piątki`,
+  t`soboty`,
+  t`niedziele`,
 ];
 
 // D-068: the API keeps one window per weekday; screens show days with identical hours as one term.
@@ -47,15 +49,17 @@ const sameDays = (weekdays: number[], expected: number[]) =>
 
 export const weekdaysLabel = (weekdays: number[]) => {
   if (weekdays.length === 7) {
-    return "Codziennie";
+    return t`Codziennie`;
   }
   if (sameDays(weekdays, [1, 2, 3, 4, 5])) {
-    return "Od poniedziałku do piątku";
+    return t`Od poniedziałku do piątku`;
   }
   if (sameDays(weekdays, [6, 7])) {
-    return "Weekendy";
+    return t`Weekendy`;
   }
-  const names = [...weekdays].sort((a, b) => a - b).map((day) => PLURAL_WEEKDAYS[day - 1] ?? "");
+  const plural = pluralWeekdays();
+  const names = [...weekdays].sort((a, b) => a - b).map((day) => plural[day - 1] ?? "");
   const last = names.pop() ?? "";
-  return capitalise(names.length > 0 ? `${names.join(", ")} i ${last}` : last);
+  const list = names.join(", ");
+  return capitalise(names.length > 0 ? t`${list} i ${last}` : last);
 };

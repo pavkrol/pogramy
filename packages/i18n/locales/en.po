@@ -7,53 +7,1293 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
-#: ../../apps/web/src/modules/auth/pages/invite-page.tsx:44
+#. placeholder {0}: absences.length
+#: ../../apps/web/src/modules/schedule/lib/start-tiles.ts:82
+msgid "{0, plural, one {# nieobecność do sprawdzenia} few {# nieobecności do sprawdzenia} many {# nieobecności do sprawdzenia} other {# nieobecności do sprawdzenia}}"
+msgstr "{0, plural, one {# absence to review} other {# absences to review}}"
+
+#. placeholder {0}: entry.players
+#: ../../apps/web/src/modules/schedule/components/free-time.tsx:17
+msgid "{0, plural, one {# osoba z Twoich klubów też ma wtedy wolne.} few {# osoby z Twoich klubów też mają wtedy wolne.} many {# osób z Twoich klubów też ma wtedy wolne.} other {# osoby z Twoich klubów też ma wtedy wolne.}}"
+msgstr "{0, plural, one {# player from your clubs is free then too.} other {# players from your clubs are free then too.}}"
+
+#. placeholder {0}: changes.length
+#: ../../apps/web/src/modules/schedule/lib/start-tiles.ts:103
+msgid "{0, plural, one {# zmiana w Twoich grach} few {# zmiany w Twoich grach} many {# zmian w Twoich grach} other {# zmiany w Twoich grach}}"
+msgstr "{0, plural, one {# change in your games} other {# changes in your games}}"
+
+#. placeholder {0}: player.displayName
+#. placeholder {1}: free.intervals .map((interval) => formatRange(interval.start, interval.end)) .join(", ")
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:274
+msgid "{0} ma wolne {1}."
+msgstr "{0} is free {1}."
+
+#. placeholder {0}: player.displayName
+#: ../../apps/web/src/shared/components/block-sheet.tsx:49
+msgid "{0} nie dostanie informacji o blokadzie."
+msgstr "{0} won't be told about the block."
+
+#. placeholder {0}: player.displayName
+#: ../../apps/web/src/shared/components/block-sheet.tsx:43
+msgid "{0} nie znajdzie Cię w wyszukiwaniu, nie zaprosi do gry i nie napisze do Ciebie. Wasze umówione gry i zaproszenia zostaną odwołane."
+msgstr "{0} won't find you in search, invite you to a game or message you. Your arranged games and invitations will be cancelled."
+
+#. placeholder {0}: reporter.recentNoShowDisputes
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:145
+msgid "{0} z {MAX_NO_SHOW_DISPUTES}"
+msgstr "{0} of {MAX_NO_SHOW_DISPUTES}"
+
+#: ../../apps/web/src/shared/ui/step-progress.tsx:22
+msgid "{label} {current} z {total}"
+msgstr "{label} {current} of {total}"
+
+#: ../../apps/web/src/shared/ui/data-table.tsx:200
+msgid "{label}: {from}–{to} z {total}"
+msgstr "{label}: {from}–{to} of {total}"
+
+#: ../../apps/web/src/shared/lib/recurring.ts:64
+msgid "{list} i {last}"
+msgstr "{list} and {last}"
+
+#: ../../apps/web/src/modules/auth/pages/invite-page.tsx:46
 msgid "{name} zaprasza Cię do wspólnej gry."
 msgstr "{name} invites you to play together."
+
+#: ../../apps/web/src/modules/schedule/lib/start-tiles.ts:119
+msgid "{pendingRatings, plural, one {# gra czeka na ocenę} few {# gry czekają na ocenę} many {# gier czeka na ocenę} other {# gry czeka na ocenę}}"
+msgstr "{pendingRatings, plural, one {# game to rate} other {# games to rate}}"
+
+#: ../../apps/web/src/modules/schedule/lib/start-tiles.ts:47
+msgid "{received, plural, one {# czeka na Twoją odpowiedź} few {# czekają na Twoją odpowiedź} many {# czeka na Twoją odpowiedź} other {# czeka na Twoją odpowiedź}}"
+msgstr "{received, plural, one {# waiting for your answer} other {# waiting for your answer}}"
+
+#: ../../apps/web/src/modules/schedule/lib/start-tiles.ts:141
+msgid "{unreadConversations, plural, one {# nieprzeczytana} few {# nieprzeczytane} many {# nieprzeczytanych} other {# nieprzeczytanej}}"
+msgstr "{unreadConversations, plural, one {# unread} other {# unread}}"
+
+#: ../../apps/web/src/modules/schedule/components/game-card.tsx:38
+msgid "{waiting, plural, one {# zaproszenie na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.} few {# zaproszenia na ten termin czekają na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.} many {# zaproszeń na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.} other {# zaproszenia na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.}}"
+msgstr "{waiting, plural, one {# invitation for this time slot is waiting for an answer. “Team complete” cancels it as no longer needed.} other {# invitations for this time slot are waiting for an answer. “Team complete” cancels them as no longer needed.}}"
+
+#: ../../apps/web/src/modules/auth/components/auth-links.tsx:25
+msgid "<0/>albo<1/>"
+msgstr "<0/>or<1/>"
+
+#: ../../apps/web/src/modules/search/pages/slot-search-page.tsx:71
+msgid "<0/>Ma wolne"
+msgstr "<0/>Free"
+
+#: ../../apps/web/src/modules/search/pages/slot-search-page.tsx:78
+msgid "<0/>Twój termin"
+msgstr "<0/>Your time slot"
+
+#: ../../apps/web/src/modules/onboarding/components/level-step.tsx:16
+msgid "<0>Pasuje tylko część zdań?</0> Wybierz kartę, na której zgadza się najwięcej. Nie grasz w wydarzeniach? Patrz tylko na grę. Wahasz się? Wybierz niższy, po pierwszej grze partner powie, czy pasuje."
+msgstr "<0>Only some sentences fit?</0> Choose the card that matches most. You don't play events? Look only at the game. Not sure? Choose the lower one; after the first game your partner will tell you whether it fits."
 
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:34
 msgid "2 godziny przed terminem"
 msgstr "2 hours before the game"
 
+#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:90
+#: ../../apps/web/src/modules/admin/pages/admins-page.tsx:23
+#: ../../apps/web/src/modules/admin/pages/log-page.tsx:33
+#: ../../apps/web/src/shared/components/sidebar.tsx:123
+msgid "Admin"
+msgstr "Admin"
+
+#: ../../apps/web/src/modules/admin/pages/admins-page.tsx:35
+msgid "Admin od"
+msgstr "Admin since"
+
+#: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:119
+msgid "Admin widzi zgłoszenia z kopiami rozmów, może zawieszać konta i nadawać rolę admina."
+msgstr "An admin sees reports with copies of conversations, can suspend accounts and grant the admin role."
+
+#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:34
+#: ../../apps/web/src/modules/admin/pages/admins-page.tsx:97
+#: ../../apps/web/src/modules/admin/pages/admins-page.tsx:101
+msgid "Admini"
+msgstr "Admins"
+
+#: ../../apps/web/src/modules/admin/components/club-dialog.tsx:71
+#: ../../apps/web/src/modules/admin/lib/labels.ts:120
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:43
+msgid "Adres"
+msgstr "Address"
+
+#: ../../apps/web/src/modules/system/pages/not-found-page.tsx:39
+msgid "Adres jest błędny albo strona została usunięta. Wróć na stronę główną."
+msgstr "The address is wrong or the page was removed. Go back to the home page."
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:25
+msgid "Adres może mieć najwyżej 200 znaków"
+msgstr "The address can have at most 200 characters"
+
+#: ../../apps/web/src/modules/admin/pages/admins-page.tsx:47
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:63
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:72
+msgid "Akcje"
+msgstr "Actions"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:32
+msgid "Aktywne"
+msgstr "Active"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:36
+msgid "Aktywni"
+msgstr "Active"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:47
+msgid "Aktywność powtarza się na liście"
+msgstr "An activity is listed twice"
+
+#: ../../apps/web/src/modules/profile/pages/profile-page.tsx:95
+#: ../../apps/web/src/modules/search/components/filter-panel.tsx:111
+msgid "Aktywności"
+msgstr "Activities"
+
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:172
+msgid "Aktywny"
+msgstr "Active"
+
+#: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:144
+#: ../../apps/web/src/modules/admin/components/club-dialog.tsx:82
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:137
+#: ../../apps/web/src/modules/admin/components/suspend-dialog.tsx:152
+#: ../../apps/web/src/modules/availability/components/delete-window-dialog.tsx:64
+#: ../../apps/web/src/modules/schedule/components/rating-form.tsx:186
+#: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:71
+#: ../../apps/web/src/shared/components/block-sheet.tsx:74
+#: ../../apps/web/src/shared/components/confirm-sheet.tsx:44
+#: ../../apps/web/src/shared/components/delete-account-sheet.tsx:91
+#: ../../apps/web/src/shared/components/report-sheet.tsx:149
+msgid "Anuluj"
+msgstr "Cancel"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:92
+msgid "Bandeją i viborą utrzymuję się przy siatce, wolejem kończę punkt."
+msgstr "With bandeja and víbora I stay at the net, and I finish the point with a volley."
+
+#: ../../apps/web/src/modules/search/components/club-player-row.tsx:27
+msgid "Bez stałych terminów"
+msgstr "No weekly hours"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:91
+msgid "Blokada sporów o nieobecność"
+msgstr "Absence disputes blocked"
+
+#: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:32
+#: ../../apps/web/src/modules/messages/components/conversation-list.tsx:102
+msgid "Brak"
+msgstr "None"
+
+#: ../../apps/web/src/shared/components/player-stats.tsx:48
+msgid "brak danych"
+msgstr "no data"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:246
+msgid "Brak graczy."
+msgstr "No players."
+
+#: ../../apps/web/src/api/failures.ts:45
+#: ../../apps/web/src/modules/system/pages/error-page.tsx:121
+msgid "Brak internetu"
+msgstr "No internet"
+
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:161
+msgid "Brak klubów."
+msgstr "No clubs."
+
+#: ../../apps/web/src/modules/schedule/components/notifications-bell.tsx:47
+msgid "Brak nowych powiadomień."
+msgstr "No new notifications."
+
+#: ../../apps/web/src/modules/admin/pages/log-page.tsx:142
+msgid "Brak wpisów."
+msgstr "No entries."
+
+#: ../../apps/web/src/modules/schedule/components/empty-week.tsx:8
+msgid "Brak wydarzeń w tym tygodniu. <0>Ustaw dostępność</0>, żeby inni mogli Cię znaleźć."
+msgstr "Nothing this week. <0>Set your availability</0> so others can find you."
+
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:169
+msgid "Brak zgłoszeń."
+msgstr "No reports."
+
+#: ../../apps/web/src/modules/search/components/slot-fields.tsx:21
+msgid "Cały dzień"
+msgstr "All day"
+
+#: ../../apps/web/src/modules/auth/components/token-verification.tsx:61
+msgid "Chwilę, sprawdzamy link z e-maila."
+msgstr "One moment, we're checking the link from the email."
+
+#: ../../apps/web/src/modules/auth/components/reset-password-form.tsx:39
+#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:57
+msgid "Co najmniej 10 znaków"
+msgstr "At least 10 characters"
+
+#: ../../apps/web/src/modules/auth/components/reset-password-form.tsx:40
+msgid "Co najmniej 10 znaków. Najlepiej kilka słów."
+msgstr "At least 10 characters. A few words work best."
+
+#: ../../apps/web/src/modules/availability/components/window-dialog.tsx:243
+#: ../../apps/web/src/modules/availability/components/window-dialog.tsx:250
+#: ../../apps/web/src/modules/availability/components/windows-list.tsx:86
+msgid "Co tydzień"
+msgstr "Weekly"
+
+#: ../../apps/web/src/modules/availability/lib/windows.ts:48
+msgid "Co tydzień od poniedziałku do piątku."
+msgstr "Every week, Monday to Friday."
+
+#: ../../apps/web/src/modules/availability/lib/windows.ts:59
+msgid "Co tydzień w sobotę i niedzielę."
+msgstr "Every week on Saturday and Sunday."
+
+#: ../../apps/web/src/shared/lib/recurring.ts:52
+msgid "Codziennie"
+msgstr "Every day"
+
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:183
+msgid "Cofnąć zaproszenie do znajomych?"
+msgstr "Take back the friend request?"
+
+#: ../../apps/web/src/modules/relationships/components/friend-request-actions.tsx:63
+msgid "Cofnij"
+msgstr "Take back"
+
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:184
+msgid "Cofnij zaproszenie"
+msgstr "Take back request"
+
+#: ../../apps/web/src/api/failures.ts:61
+#: ../../apps/web/src/modules/system/pages/error-page.tsx:133
+msgid "Coś poszło nie tak po naszej stronie"
+msgstr "Something went wrong on our side"
+
+#: ../../apps/web/src/modules/auth/lib/auth-errors.ts:44
+#: ../../apps/web/src/modules/auth/lib/auth-errors.ts:51
+msgid "Coś poszło nie tak. Sprawdź połączenie i spróbuj ponownie."
+msgstr "Something went wrong. Check your connection and try again."
+
+#. Thursday, two letters
+#: ../../apps/web/src/shared/lib/dates.ts:11
+msgid "cz"
+msgstr "Th"
+
+#: ../../apps/web/src/modules/messages/lib/entries.ts:94
+#: ../../apps/web/src/shared/components/invitation-card.tsx:82
+msgid "Czeka na odpowiedź"
+msgstr "Waiting for an answer"
+
+#: ../../apps/web/src/modules/schedule/pages/start-page.tsx:103
+msgid "Cześć, {name}"
+msgstr "Hi, {name}"
+
+#: ../../apps/web/src/modules/onboarding/components/intro-screen.tsx:17
+msgid "Cześć, {name}!"
+msgstr "Hi, {name}!"
+
+#: ../../apps/web/src/shared/lib/recurring.ts:22
+msgid "czwartki"
+msgstr "Thursdays"
+
+#: ../../apps/web/src/modules/schedule/components/rating-form.tsx:154
+msgid "Czy gracz pojawił się na meczu?"
+msgstr "Did the player show up?"
+
+#: ../../apps/web/src/modules/schedule/components/rating-form.tsx:167
+msgid "Czy poziom zgadzał się z deklarowanym ({declared})?"
+msgstr "Did the level match the declared one ({declared})?"
+
+#: ../../apps/web/src/modules/schedule/components/rating-form.tsx:168
+msgid "Czy poziom zgadzał się z deklarowanym?"
+msgstr "Did the level match the declared one?"
+
+#: ../../apps/web/src/modules/admin/pages/log-page.tsx:39
+msgid "Czynność"
+msgstr "Action"
+
+#: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:53
+#: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:56
+msgid "Dalej"
+msgstr "Next"
+
+#: ../../apps/web/src/modules/admin/pages/log-page.tsx:26
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:243
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:57
+msgid "Data"
+msgstr "Date"
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:304
+msgid "Decyzja"
+msgstr "Decision"
+
+#: ../../apps/web/src/modules/search/pages/club-players-page.tsx:44
+#: ../../apps/web/src/modules/search/pages/search-page.tsx:37
+msgid "Do regularnej gry"
+msgstr "For regular games"
+
+#: ../../apps/web/src/shared/components/report-sheet.tsx:125
+msgid "Do zgłoszenia dołączymy kopię tej rozmowy."
+msgstr "We'll attach a copy of this conversation to the report."
+
+#: ../../apps/web/src/modules/auth/pages/invite-page.tsx:80
+#: ../../apps/web/src/modules/onboarding/components/referral-step.tsx:40
+msgid "Dodać do znajomych?"
+msgstr "Add as a friend?"
+
+#: ../../apps/web/src/modules/availability/components/quick-start.tsx:31
+msgid "Dodaj"
+msgstr "Add"
+
+#: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:60
+#: ../../apps/web/src/modules/admin/pages/admins-page.tsx:81
+msgid "Dodaj admina"
+msgstr "Add admin"
+
+#: ../../apps/web/src/modules/auth/pages/invite-page.tsx:99
+#: ../../apps/web/src/modules/onboarding/components/referral-step.tsx:60
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:158
+msgid "Dodaj do znajomych"
+msgstr "Add friend"
+
+#: ../../apps/web/src/modules/admin/components/club-dialog.tsx:59
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:110
+msgid "Dodaj klub"
+msgstr "Add club"
+
+#: ../../apps/web/src/modules/availability/components/window-dialog.tsx:281
+#: ../../apps/web/src/modules/availability/pages/availability-page.tsx:48
+msgid "Dodaj termin"
+msgstr "Add hours"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:73
+msgid "Dodanie klubu"
+msgstr "Club added"
+
+#: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:31
+msgid "Dołącz do mnie w Pogramy, znajdziemy razem graczy do padla: {shared}"
+msgstr "Join me on Pogramy and let's find padel players together: {shared}"
+
+#: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:137
+msgid "Dołącz kopię Waszej rozmowy"
+msgstr "Attach a copy of your conversation"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:58
+msgid "Dołączył"
+msgstr "Joined"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:45
+msgid "Dopiero zaczynam"
+msgstr "Just starting"
+
+#: ../../apps/web/src/modules/schedule/components/start-tiles.tsx:57
 #: ../../apps/web/src/shared/components/account-menu.tsx:151
 #: ../../apps/web/src/shared/components/sidebar.tsx:42
 msgid "Dostępność"
 msgstr "Availability"
 
+#: ../../apps/web/src/modules/admin/pages/log-page.tsx:45
+msgid "Dotyczy"
+msgstr "About"
+
+#: ../../apps/web/src/shared/components/day-field.tsx:22
+msgid "Dzień"
+msgstr "Day"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:38
+msgid "Dzień powtarza się na liście"
+msgstr "A day is listed twice"
+
+#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:40
+#: ../../apps/web/src/modules/admin/pages/log-page.tsx:116
+msgid "Dziennik"
+msgstr "Log"
+
+#: ../../apps/web/src/shared/components/timeline.tsx:60
+msgid "dziś"
+msgstr "today"
+
+#: ../../apps/web/src/modules/messages/lib/entries.ts:32
+msgid "Dziś"
+msgstr "Today"
+
+#: ../../apps/web/src/modules/schedule/components/game-card.tsx:104
+msgid "Dziś · umówiona gra"
+msgstr "Today · arranged game"
+
+#: ../../apps/web/src/modules/admin/pages/admins-page.tsx:29
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:51
+#: ../../apps/web/src/modules/auth/components/email-request-form.tsx:34
+#: ../../apps/web/src/modules/auth/components/sign-in-form.tsx:38
+#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:46
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:107
 msgid "E-mail"
 msgstr "Email"
 
+#: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:75
+msgid "E-mail lub imię"
+msgstr "Email or name"
+
+#: ../../apps/web/src/modules/auth/components/token-verification.tsx:81
+msgid "E-mail potwierdzony"
+msgstr "Email confirmed"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:76
+msgid "Edycja klubu"
+msgstr "Club edited"
+
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:177
+msgid "Edytuj"
+msgstr "Edit"
+
+#: ../../apps/web/src/modules/admin/components/club-dialog.tsx:59
+msgid "Edytuj klub"
+msgstr "Edit club"
+
+#: ../../apps/web/src/shared/lib/report-categories.ts:15
+msgid "Fałszywe konto"
+msgstr "Fake account"
+
+#: ../../apps/web/src/modules/search/components/applied-filters.tsx:48
+#: ../../apps/web/src/modules/search/components/filters-sheet.tsx:44
+#: ../../apps/web/src/modules/search/pages/club-players-page.tsx:47
+#: ../../apps/web/src/modules/search/pages/slot-search-page.tsx:117
+msgid "Filtry"
+msgstr "Filters"
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:134
+#: ../../apps/web/src/shared/components/player-stats.tsx:111
+msgid "Frekwencja"
+msgstr "Attendance"
+
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:29
 msgid "Gdy czeka nieprzeczytana od 10 minut"
 msgstr "When it has been unread for 10 minutes"
+
+#: ../../apps/web/src/modules/system/pages/error-page.tsx:125
+msgid "Gdy połączenie wróci, spróbujemy sami."
+msgstr "When the connection is back, we'll try again ourselves."
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:27
+msgid "Gdzie zwykle grasz"
+msgstr "Where you usually play"
+
+#: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:43
+#: ../../apps/web/src/modules/profile/components/clubs-field.tsx:27
+msgid "Gdzie zwykle grasz?"
+msgstr "Where do you usually play?"
 
 #: ../../apps/web/src/shared/components/app-shell.tsx:81
 #: ../../apps/web/src/shared/components/sidebar.tsx:79
 msgid "Główna nawigacja"
 msgstr "Main navigation"
 
+#: ../../apps/web/src/modules/search/components/slot-fields.tsx:57
+msgid "Godziny"
+msgstr "Hours"
+
+#: ../../apps/web/src/modules/profile/components/clubs-field.tsx:49
+msgid "Gotowe"
+msgstr "Done"
+
+#: ../../apps/web/src/modules/profile/pages/profile-page.tsx:147
+msgid "Gra od"
+msgstr "Playing since"
+
+#. placeholder {0}: formatMonth(values.playingSince)
+#. placeholder {1}: SIDE_SUMMARY[values.preferredSide]
+#: ../../apps/web/src/modules/onboarding/components/done-screen.tsx:74
+msgid "gra od {0} · {1}<0/>{clubNames}"
+msgstr "playing since {0} · {1}<0/>{clubNames}"
+
+#: ../../apps/web/src/shared/components/cancel-sheet.tsx:55
+#: ../../apps/web/src/shared/lib/notification-text.ts:41
+msgid "Gra odwołana"
+msgstr "Game cancelled"
+
+#: ../../apps/web/src/shared/lib/player.ts:73
+msgid "Gra towarzyska"
+msgstr "Friendly games"
+
+#: ../../apps/web/src/shared/lib/notification-text.ts:44
+msgid "Gra za 2 godziny"
+msgstr "Game in 2 hours"
+
+#: ../../apps/web/src/modules/schedule/components/game-card.tsx:104
+msgid "Gra zakończona"
+msgstr "Game over"
+
+#: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:65
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:44
+msgid "Gracz"
+msgstr "Player"
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:326
+msgid "Gracz nie dołączył kopii rozmowy."
+msgstr "The player did not attach a copy of the conversation."
+
+#: ../../apps/web/src/shared/components/player-safety-actions.tsx:38
+msgid "Gracz odblokowany"
+msgstr "Player unblocked"
+
+#: ../../apps/web/src/shared/components/player-stats.tsx:123
+msgid "Gracz rozegrał zbyt mało meczów, żeby wyświetlić dane o frekwencji."
+msgstr "The player has played too few games to show attendance."
+
+#: ../../apps/web/src/shared/components/player-stats.tsx:165
+msgid "Gracz rozegrał zbyt mało meczów, żeby wyświetlić dane o ocenie poziomu."
+msgstr "The player has played too few games to show level ratings."
+
+#: ../../apps/web/src/shared/components/block-sheet.tsx:65
+msgid "Gracz zablokowany"
+msgstr "Player blocked"
+
+#: ../../apps/web/src/modules/admin/components/suspend-dialog.tsx:124
+msgid "Gracz zostanie wylogowany, a jego zaproszenia odwołane. Dostanie maila z powodem i informacją, że może się odwołać, odpowiadając na wiadomość."
+msgstr "The player will be signed out and their invitations cancelled. They'll get an email with the reason and a note that they can appeal by replying to it."
+
+#: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:86
+#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:22
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:49
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:220
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:226
+msgid "Gracze"
+msgstr "Players"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:65
+msgid "Gram americano i mexicano w kategoriach C, zwykle w środku stawki."
+msgstr "I play americano and mexicano in C categories, usually mid-table."
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:59
+msgid "Gram dla frajdy"
+msgstr "Playing for fun"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:87
+msgid "Gram pewnie"
+msgstr "Playing with confidence"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:64
+msgid "Gram przy siatce, ale wolej nie zawsze siedzi."
+msgstr "I play at the net, but my volley doesn't always land."
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:101
+msgid "Gram turniejowo"
+msgstr "Playing tournaments"
+
+#: ../../apps/web/src/modules/auth/components/sign-in-form.tsx:48
+#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:55
+msgid "Hasło"
+msgstr "Password"
+
+#: ../../apps/web/src/modules/auth/lib/auth-errors.ts:25
+msgid "Hasło jest za długie."
+msgstr "The password is too long."
+
+#: ../../apps/web/src/modules/auth/lib/auth-errors.ts:22
+msgid "Hasło jest za krótkie."
+msgstr "The password is too short."
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:28
+msgid "Hasło może mieć najwyżej {PASSWORD_MAX_LENGTH} znaków"
+msgstr "The password can have at most {PASSWORD_MAX_LENGTH} characters"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:27
+msgid "Hasło musi mieć co najmniej {PASSWORD_MIN_LENGTH} znaków"
+msgstr "The password must have at least {PASSWORD_MIN_LENGTH} characters"
+
+#: ../../apps/web/src/modules/auth/pages/reset-password-page.tsx:20
+msgid "Hasło zmienione"
+msgstr "Password changed"
+
+#: ../../apps/web/src/modules/admin/components/delete-player-dialog.tsx:34
+msgid "Historia gier i oceny zostaną u innych graczy, bez danych tego konta."
+msgstr "Game history and ratings stay with the other players, without this account's data."
+
+#: ../../apps/web/src/modules/profile/components/delete-account-section.tsx:42
+msgid "Historia gier i oceny zostaną u innych graczy, bez Twoich danych."
+msgstr "Game history and ratings stay with the other players, without your data."
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:258
+msgid "Historia gracza"
+msgstr "Player history"
+
+#: ../../apps/web/src/modules/onboarding/components/about-step.tsx:25
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:99
+msgid "Imię albo jak na Ciebie wołają znajomi."
+msgstr "Your name or what your friends call you."
+
+#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:38
+msgid "Imię lub pseudonim"
+msgstr "Name or nickname"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:11
+msgid "Imię, strona kortu, od kiedy grasz, co Cię interesuje"
+msgstr "Name, court side, playing since, what you're into"
+
+#: ../../apps/web/src/shared/lib/report-categories.ts:18
+msgid "Inne"
+msgstr "Other"
+
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:230
+msgid "Inny klub"
+msgstr "Another club"
+
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:176
+msgid "Inny klub…"
+msgstr "Another club…"
+
+#: ../../apps/web/src/modules/onboarding/components/about-step.tsx:23
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:97
+msgid "Jak się nazywasz?"
+msgstr "What's your name?"
+
+#: ../../apps/web/src/shared/components/activity-choices.tsx:26
+msgid "Jakiego rodzaju aktywności Cię interesują? <0>(opcjonalnie)</0>"
+msgstr "What kind of activities are you into? <0>(optional)</0>"
+
+#: ../../apps/web/src/modules/availability/components/window-dialog.tsx:244
+#: ../../apps/web/src/modules/availability/components/window-dialog.tsx:253
+#: ../../apps/web/src/modules/availability/components/windows-list.tsx:102
+msgid "Jednorazowo"
+msgstr "Date-specific"
+
+#: ../../apps/web/src/modules/search/pages/search-page.tsx:44
+msgid "Jednorazowy link dla osoby, z którą grasz"
+msgstr "A link for someone you play with"
+
+#: ../../apps/web/src/modules/auth/pages/magic-link-page.tsx:10
+msgid "Jeśli masz konto, za chwilę dostaniesz link do logowania. Działa 5 minut."
+msgstr "If you have an account, you'll get a sign-in link in a moment. It works for 5 minutes."
+
+#: ../../apps/web/src/modules/auth/pages/forgot-password-page.tsx:10
+msgid "Jeśli masz konto, za chwilę dostaniesz link do ustawienia nowego hasła."
+msgstr "If you have an account, you'll get a link to set a new password in a moment."
+
+#: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:118
+msgid "Jeśli nie zgadzasz się, możesz wysłać zgłoszenie:"
+msgstr "If you disagree, you can send a report:"
+
+#: ../../apps/web/src/modules/profile/components/delete-account-section.tsx:14
+msgid "Jesteś jedynym adminem. Zanim usuniesz konto, nadaj rolę admina innej osobie."
+msgstr "You're the only admin. Before deleting your account, give the admin role to someone else."
+
+#: ../../apps/web/src/modules/onboarding/components/done-screen.tsx:48
+msgid "Jesteś w grze!"
+msgstr "You're in the game!"
+
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:73
 msgid "Język"
 msgstr "Language"
+
+#: ../../apps/web/src/modules/availability/pages/availability-page.tsx:36
+msgid "Kiedy możesz pograć?"
+msgstr "When can you play?"
+
+#: ../../apps/web/src/modules/availability/components/window-dialog.tsx:192
+msgid "Kiedy?"
+msgstr "When?"
+
+#: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:27
+msgid "Kilka słów o Tobie"
+msgstr "A few words about you"
+
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:152
+msgid "Klub"
+msgstr "Club"
+
+#: ../../apps/web/src/modules/admin/components/club-dialog.tsx:43
+msgid "Klub dodany"
+msgstr "Club added"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:53
+msgid "Klub powtarza się na liście"
+msgstr "A club is listed twice"
+
+#: ../../apps/web/src/modules/admin/components/club-dialog.tsx:43
+msgid "Klub zapisany"
+msgstr "Club saved"
+
+#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:28
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:135
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:141
+#: ../../apps/web/src/modules/profile/pages/profile-page.tsx:152
+#: ../../apps/web/src/modules/search/components/filter-panel.tsx:71
+msgid "Kluby"
+msgstr "Clubs"
+
+#. placeholder {0}: failure.status
+#: ../../apps/web/src/modules/system/pages/error-page.tsx:137
+msgid "Kod błędu: {0}"
+msgstr "Error code: {0}"
+
+#: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:26
+msgid "Kolejne zgłoszenie wyślesz od {day}."
+msgstr "You can send another one from {day}."
+
+#: ../../apps/web/src/modules/admin/components/delete-player-dialog.tsx:11
+msgid "Konta admina nie można usunąć."
+msgstr "An admin account can't be deleted."
+
+#: ../../apps/web/src/modules/auth/components/token-verification.tsx:82
+msgid "Konto jest gotowe. Zacznij od ustawienia, kiedy możesz grać."
+msgstr "Your account is ready. Start by setting when you can play."
+
+#: ../../apps/web/src/modules/messages/lib/other-player.ts:13
+msgid "Konto niedostępne"
+msgstr "Account unavailable"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:119
+msgid "Konto przywrócone"
+msgstr "Account restored"
+
+#: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:28
+msgid "Konto tego gracza jest zawieszone."
+msgstr "This player's account is suspended."
+
+#: ../../apps/web/src/modules/admin/components/delete-player-dialog.tsx:45
+#: ../../apps/web/src/modules/system/pages/account-deleted-page.tsx:13
+msgid "Konto usunięte"
+msgstr "Account deleted"
+
+#: ../../apps/web/src/modules/auth/lib/auth-errors.ts:16
+#: ../../apps/web/src/modules/auth/lib/auth-errors.ts:19
+msgid "Konto z tym adresem już istnieje. Zaloguj się."
+msgstr "An account with this address already exists. Sign in."
+
+#: ../../apps/web/src/modules/admin/components/suspend-dialog.tsx:64
+msgid "Konto zawieszone"
+msgstr "Account suspended"
+
+#: ../../apps/web/src/modules/auth/components/auth-links.tsx:40
+msgid "Kontynuuj z Apple"
+msgstr "Continue with Apple"
+
+#: ../../apps/web/src/modules/auth/components/auth-links.tsx:37
+msgid "Kontynuuj z Google"
+msgstr "Continue with Google"
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:55
+msgid "Kopia rozmowy"
+msgstr "Copy of the conversation"
+
+#: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:108
+msgid "Kopiuj link"
+msgstr "Copy link"
+
+#. placeholder {0}: STEPS.length
+#. placeholder {1}: STEPS[step - 1]?.title
+#: ../../apps/web/src/modules/onboarding/components/step-progress.tsx:13
+msgid "Krok {step} z {0} · {1}"
+msgstr "Step {step} of {0} · {1}"
+
+#: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:121
+msgid "Krok {step} z 3"
+msgstr "Step {step} of 3"
+
+#: ../../apps/web/src/modules/onboarding/components/step-progress.tsx:39
+msgid "Kroki"
+msgstr "Steps"
+
+#: ../../apps/web/src/modules/system/pages/error-page.tsx:105
+msgid "Łączymy…"
+msgstr "Connecting…"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:73
+msgid "Łapię rytm"
+msgstr "Finding my rhythm"
+
+#: ../../apps/web/src/shared/lib/player.ts:19
+msgid "Lewa"
+msgstr "Left"
+
+#: ../../apps/web/src/modules/onboarding/components/done-screen.tsx:15
+#: ../../apps/web/src/shared/lib/player.ts:36
+msgid "lewa strona"
+msgstr "left side"
+
+#: ../../apps/web/src/shared/lib/player.ts:79
+msgid "Ligi i turnieje, punktowane do PZP"
+msgstr "Leagues and PZP-ranked tournaments"
+
+#: ../../apps/web/src/modules/messages/components/composer.tsx:21
+#: ../../apps/web/src/modules/messages/components/conversation-view.tsx:93
+msgid "Limit wysłanych wiadomości przekroczony. Zaczekaj na odpowiedź."
+msgstr "You've reached the message limit. Wait for a reply."
+
+#: ../../apps/web/src/modules/auth/lib/auth-errors.ts:6
+msgid "Link jest nieprawidłowy albo wygasł. Poproś o nowy."
+msgstr "The link is invalid or has expired. Ask for a new one."
+
+#: ../../apps/web/src/modules/auth/components/token-verification.tsx:38
+msgid "Link jest nieprawidłowy albo wygasł. Zaloguj się, a wyślemy nowy."
+msgstr "The link is invalid or has expired. Sign in and we'll send a new one."
+
+#: ../../apps/web/src/modules/auth/pages/invite-page.tsx:29
+msgid "Link jest nieważny"
+msgstr "The link is not valid"
+
+#: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:36
+msgid "Link skopiowany"
+msgstr "Link copied"
+
+#: ../../apps/web/src/modules/auth/components/token-verification.tsx:25
+#: ../../apps/web/src/modules/auth/components/token-verification.tsx:37
+msgid "Link wygasł"
+msgstr "The link has expired"
+
+#: ../../apps/web/src/modules/auth/lib/auth-errors.ts:31
+msgid "Link wygasł. Poproś o nowy."
+msgstr "The link has expired. Ask for a new one."
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:78
+msgid "Lobem odsuwam rywali od siatki; bandeję już gram, choć nie zawsze tam, gdzie chcę."
+msgstr "I push opponents back from the net with a lob; I play the bandeja, though not always where I want."
+
+#: ../../apps/web/src/modules/auth/components/token-verification.tsx:60
+msgid "Logowanie"
+msgstr "Signing in"
 
 #: ../../apps/web/src/modules/auth/components/welcome-screen.tsx:38
 msgid "Mam już konto"
 msgstr "I already have an account"
 
+#: ../../apps/web/src/modules/schedule/components/game-card.tsx:57
+msgid "Mam komplet — odwołaj pozostałe"
+msgstr "Team complete — cancel the rest"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:105
+msgid "Mam pełen zestaw: bandeja, vibora i smecz, który kończy punkt, także wyrzucony za kort."
+msgstr "I have the full set: bandeja, víbora and a smash that ends the point, also one hit out of the court."
+
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:36
+msgid "Masz już 3 zaproszenia czekające na odpowiedź tej osoby."
+msgstr "You already have 3 invitations waiting for this player's answer."
+
+#: ../../apps/web/src/modules/auth/pages/sign-up-page.tsx:57
+msgid "Masz już konto? <0>Zaloguj się</0>"
+msgstr "Already have an account? <0>Sign in</0>"
+
+#: ../../apps/web/src/shared/components/invitation-card.tsx:21
+msgid "Masz już umówioną grę w tym czasie."
+msgstr "You already have a game arranged at this time."
+
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:30
+msgid "Masz już zaproszenie do tej osoby na ten czas."
+msgstr "You've already invited this player for this time."
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:239
+msgid "Mecz"
+msgstr "Game"
+
+#: ../../apps/web/src/shared/lib/player.ts:61
+msgid "Mecze"
+msgstr "Matches"
+
 #: ../../apps/web/src/shared/components/account-menu.tsx:37
 msgid "Menu konta"
 msgstr "Account menu"
+
+#: ../../apps/web/src/modules/admin/components/club-dialog.tsx:65
+#: ../../apps/web/src/modules/admin/lib/labels.ts:117
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:36
+msgid "Miasto"
+msgstr "City"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:24
+msgid "Miasto może mieć najwyżej 100 znaków"
+msgstr "The city can have at most 100 characters"
+
+#: ../../apps/web/src/shared/components/playing-since-field.tsx:82
+msgid "miesiąc"
+msgstr "month"
+
+#: ../../apps/web/src/shared/components/playing-since-field.tsx:75
+msgid "Miesiąc"
+msgstr "Month"
+
+#. placeholder {0}: formatRange(toMinutes(entry.start), toMinutes(entry.end))
+#: ../../apps/web/src/modules/schedule/components/free-time.tsx:13
+msgid "Możesz grać {0}"
+msgstr "You can play {0}"
+
+#: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:35
+msgid "Na jakim poziomie grasz?"
+msgstr "What level do you play at?"
+
+#: ../../apps/web/src/modules/search/pages/search-page.tsx:31
+#: ../../apps/web/src/modules/search/pages/slot-search-page.tsx:114
+msgid "Na konkretny termin"
+msgstr "For a specific time slot"
+
+#: ../../apps/web/src/shared/ui/data-table.tsx:207
+msgid "Na stronę"
+msgstr "Per page"
+
+#: ../../apps/web/src/modules/search/pages/search-page.tsx:38
+msgid "Na wspólne mecze, treningi, turnieje"
+msgstr "For matches, training and tournaments together"
+
+#: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:141
+msgid "Nadaj rolę admina"
+msgstr "Grant the admin role"
+
+#: ../../apps/web/src/modules/admin/pages/admins-page.tsx:41
+msgid "Nadał"
+msgstr "Granted by"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:85
+msgid "Nadanie roli admina"
+msgstr "Admin role granted"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:35
+msgid "Najpóźniej 24:00"
+msgstr "24:00 at the latest"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:34
+msgid "Najwcześniej 6:00"
+msgstr "6:00 at the earliest"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:51
+msgid "Najwyżej {BIO_MAX_LENGTH} znaków"
+msgstr "At most {BIO_MAX_LENGTH} characters"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:30
+msgid "Najwyżej 40 znaków"
+msgstr "At most 40 characters"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:41
+msgid "Najwyżej rok do przodu"
+msgstr "At most a year ahead"
+
+#: ../../apps/web/src/modules/profile/pages/profile-page.tsx:123
+msgid "Napisz"
+msgstr "Message"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:15
+msgid "Napisz notatkę"
+msgstr "Write a note"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:46
+msgid "Napisz wiadomość"
+msgstr "Write a message"
+
+#: ../../apps/web/src/shared/ui/data-table.tsx:261
+msgid "Następna strona"
+msgstr "Next page"
+
+#: ../../apps/web/src/modules/admin/components/club-dialog.tsx:62
+#: ../../apps/web/src/modules/admin/lib/labels.ts:114
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:29
+msgid "Nazwa"
+msgstr "Name"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:22
+msgid "Nazwa może mieć najwyżej 100 znaków"
+msgstr "The name can have at most 100 characters"
+
+#. Sunday, two letters
+#: ../../apps/web/src/shared/lib/dates.ts:14
+msgid "nd"
+msgstr "Su"
+
+#: ../../apps/web/src/shared/lib/report-categories.ts:9
+msgid "Nękanie lub obraźliwe wiadomości"
+msgstr "Harassment or offensive messages"
+
+#: ../../apps/web/src/shared/components/club-picker.tsx:78
+msgid "Nic jeszcze nie wybrano"
+msgstr "Nothing selected yet"
+
+#: ../../apps/web/src/modules/schedule/components/rating-form.tsx:111
+msgid "Nie"
+msgstr "No"
+
+#: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:34
+msgid "Nie ma już tego konta."
+msgstr "This account no longer exists."
+
+#: ../../apps/web/src/modules/system/pages/not-found-page.tsx:38
+msgid "Nie ma takiej strony"
+msgstr "Page not found"
+
+#: ../../apps/web/src/modules/availability/components/windows-list.tsx:87
+msgid "Nie masz jeszcze stałych terminów. Dodaj je albo skorzystaj z szybkiego startu."
+msgstr "You have no weekly hours yet. Add them or use the quick start."
+
+#: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:26
+msgid "Nie masz jeszcze znajomych."
+msgstr "You have no friends here yet."
+
+#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:28
+msgid "Nie masz konta? <0>Załóż je</0>"
+msgstr "No account yet? <0>Create one</0>"
+
+#: ../../apps/web/src/modules/system/pages/error-page.tsx:122
+msgid "Nie masz połączenia z internetem. Sprawdź Wi-Fi albo dane komórkowe i spróbuj ponownie."
+msgstr "You're offline. Check your Wi-Fi or mobile data and try again."
+
+#: ../../apps/web/src/modules/notifications/pages/notifications-page.tsx:64
+msgid "Nie masz powiadomień."
+msgstr "You have no notifications."
+
+#: ../../apps/web/src/modules/schedule/lib/start-tiles.ts:133
+msgid "Nie masz ustawionych terminów"
+msgstr "You haven't set your hours"
+
+#: ../../apps/web/src/modules/messages/components/conversation-list.tsx:103
+msgid "Nie masz żadnych wiadomości."
+msgstr "You have no messages."
+
+#: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:24
+msgid "Nie masz zaproszeń czekających na odpowiedź."
+msgstr "You have no invitations waiting for an answer."
+
+#: ../../apps/web/src/api/failures.ts:53
+#: ../../apps/web/src/modules/system/pages/error-page.tsx:19
+msgid "Nie możemy połączyć się z serwerem"
+msgstr "We can't reach the server"
+
+#: ../../apps/web/src/modules/messages/components/composer.tsx:24
+#: ../../apps/web/src/modules/messages/components/composer.tsx:27
+msgid "Nie możesz już pisać w tej rozmowie."
+msgstr "You can no longer write in this conversation."
+
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:42
+msgid "Nie można zaprosić tej osoby."
+msgstr "You can't invite this player."
+
+#: ../../apps/web/src/shared/components/cancel-sheet.tsx:100
+msgid "Nie odwołuj"
+msgstr "Keep it"
+
+#: ../../apps/web/src/modules/auth/components/sign-in-form.tsx:54
+#: ../../apps/web/src/modules/auth/pages/forgot-password-page.tsx:8
+msgid "Nie pamiętasz hasła?"
+msgstr "Forgot your password?"
+
+#: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:124
+msgid "Nie udało się nadać roli."
+msgstr "Couldn't grant the role."
+
+#: ../../apps/web/src/api/errors.ts:42
+msgid "Nie udało się odblokować gracza. Spróbuj ponownie."
+msgstr "Couldn't unblock the player. Try again."
+
+#: ../../apps/web/src/modules/admin/pages/admins-page.tsx:67
+msgid "Nie udało się odebrać roli."
+msgstr "Couldn't remove the role."
+
+#: ../../apps/web/src/api/errors.ts:27
+msgid "Nie udało się odpowiedzieć na zaproszenie. Spróbuj ponownie."
+msgstr "Couldn't answer the invitation. Try again."
+
+#: ../../apps/web/src/api/errors.ts:33
+msgid "Nie udało się odwołać pozostałych zaproszeń. Spróbuj ponownie."
+msgstr "Couldn't cancel the other invitations. Try again."
+
+#: ../../apps/web/src/api/errors.ts:30
+msgid "Nie udało się odwołać. Spróbuj ponownie."
+msgstr "Couldn't cancel. Try again."
+
+#: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:37
+msgid "Nie udało się skopiować linku"
+msgstr "Couldn't copy the link"
+
+#: ../../apps/web/src/api/errors.ts:54
+msgid "Nie udało się usunąć konta. Spróbuj ponownie."
+msgstr "Couldn't delete the account. Try again."
+
+#: ../../apps/web/src/api/errors.ts:15
+msgid "Nie udało się usunąć. Sprawdź połączenie i spróbuj ponownie."
+msgstr "Couldn't delete. Check your connection and try again."
+
+#: ../../apps/web/src/modules/admin/pages/admins-page.tsx:91
+msgid "Nie udało się wczytać adminów."
+msgstr "Couldn't load the admins."
+
+#: ../../apps/web/src/modules/admin/pages/log-page.tsx:109
+msgid "Nie udało się wczytać dziennika."
+msgstr "Couldn't load the log."
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:213
+msgid "Nie udało się wczytać graczy."
+msgstr "Couldn't load the players."
+
+#: ../../apps/web/src/api/errors.ts:18
+msgid "Nie udało się wczytać graczy. Sprawdź połączenie i spróbuj ponownie."
+msgstr "Couldn't load the players. Check your connection and try again."
+
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:128
+msgid "Nie udało się wczytać klubów."
+msgstr "Couldn't load the clubs."
+
+#: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:89
+msgid "Nie udało się wczytać linku."
+msgstr "Couldn't load the link."
+
+#: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:106
+msgid "Nie udało się wczytać listy."
+msgstr "Couldn't load the list."
+
+#: ../../apps/web/src/modules/schedule/components/notifications-bell.tsx:38
+msgid "Nie udało się wczytać powiadomień."
+msgstr "Couldn't load the notifications."
+
+#: ../../apps/web/src/api/errors.ts:21
+msgid "Nie udało się wczytać profilu. Sprawdź połączenie i spróbuj ponownie."
+msgstr "Couldn't load the profile. Check your connection and try again."
+
+#: ../../apps/web/src/modules/messages/pages/messages-page.tsx:33
+msgid "Nie udało się wczytać rozmów."
+msgstr "Couldn't load the conversations."
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:75
+msgid "Nie udało się wczytać rozmowy."
+msgstr "Couldn't load the conversation."
+
+#: ../../apps/web/src/modules/schedule/components/week-section.tsx:94
+msgid "Nie udało się wczytać tego tygodnia."
+msgstr "Couldn't load this week."
+
+#: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:86
+msgid "Nie udało się wczytać zaproszeń."
+msgstr "Couldn't load the invitations."
+
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:136
+msgid "Nie udało się wczytać zgłoszeń."
+msgstr "Couldn't load the reports."
+
+#: ../../apps/web/src/api/errors.ts:36
+msgid "Nie udało się wysłać wiadomości. Spróbuj ponownie."
+msgstr "Couldn't send the message. Try again."
+
+#: ../../apps/web/src/api/errors.ts:24
+msgid "Nie udało się wysłać zaproszenia. Sprawdź połączenie i spróbuj ponownie."
+msgstr "Couldn't send the invitation. Check your connection and try again."
+
+#: ../../apps/web/src/api/errors.ts:45
+#: ../../apps/web/src/api/errors.ts:51
+msgid "Nie udało się wysłać zgłoszenia. Spróbuj ponownie."
+msgstr "Couldn't send the report. Try again."
+
+#: ../../apps/web/src/api/errors.ts:39
+msgid "Nie udało się zablokować gracza. Spróbuj ponownie."
+msgstr "Couldn't block the player. Try again."
+
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:131
+msgid "Nie udało się zapisać decyzji."
+msgstr "Couldn't save the decision."
+
+#: ../../apps/web/src/modules/admin/components/club-dialog.tsx:76
+msgid "Nie udało się zapisać klubu."
+msgstr "Couldn't save the club."
+
+#: ../../apps/web/src/api/errors.ts:48
+msgid "Nie udało się zapisać oceny. Spróbuj ponownie."
+msgstr "Couldn't save the rating. Try again."
+
+#: ../../apps/web/src/api/errors.ts:12
+msgid "Nie udało się zapisać profilu. Sprawdź połączenie i spróbuj ponownie."
+msgstr "Couldn't save the profile. Check your connection and try again."
+
+#: ../../apps/web/src/api/errors.ts:57
+msgid "Nie udało się zapisać zmiany. Spróbuj ponownie."
+msgstr "Couldn't save the change. Try again."
+
+#: ../../apps/web/src/api/errors.ts:9
+msgid "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie."
+msgstr "Couldn't save. Check your connection and try again."
+
+#: ../../apps/web/src/modules/admin/components/suspend-dialog.tsx:141
+msgid "Nie udało się zawiesić konta."
+msgstr "Couldn't suspend the account."
+
+#: ../../apps/web/src/modules/auth/pages/sign-up-page.tsx:34
+msgid "Nie widzisz wiadomości?"
+msgstr "Can't see the email?"
+
+#: ../../apps/web/src/shared/components/club-picker.tsx:88
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:108
+msgid "Nie znaleźliśmy takiego klubu."
+msgstr "We couldn't find that club."
+
+#: ../../apps/web/src/modules/messages/lib/entries.ts:101
+msgid "Nieaktualne"
+msgstr "No longer valid"
+
+#: ../../apps/web/src/shared/lib/recurring.ts:25
+msgid "niedziele"
+msgstr "Sundays"
+
+#: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:95
+#: ../../apps/web/src/modules/schedule/components/start-tiles.tsx:50
+#: ../../apps/web/src/shared/lib/notification-text.ts:50
+msgid "Nieobecność na meczu"
+msgstr "Absent from a game"
+
+#: ../../apps/web/src/modules/auth/lib/auth-errors.ts:10
+msgid "Nieprawidłowy e-mail lub hasło."
+msgstr "Wrong email or password."
+
+#: ../../apps/web/src/modules/messages/components/conversation-list.tsx:65
+#: ../../apps/web/src/shared/components/notification-row.tsx:70
+#: ../../apps/web/src/shared/components/notification-row.tsx:76
+msgid "Nieprzeczytane"
+msgstr "Unread"
 
 #: ../../apps/web/src/shared/components/app-shell.tsx:113
 #: ../../apps/web/src/shared/components/sidebar.tsx:99
 msgid "Nieprzeczytane wiadomości"
 msgstr "Unread messages"
 
+#: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:29
+msgid "Nikogo jeszcze nie obserwujesz."
+msgstr "You're not following anyone yet."
+
+#: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:32
+msgid "Nikt Cię jeszcze nie obserwuje."
+msgstr "No one is following you yet."
+
+#: ../../apps/web/src/modules/search/pages/club-players-page.tsx:83
+#: ../../apps/web/src/modules/search/pages/slot-search-page.tsx:179
+msgid "Nikt nie pasuje do wybranych filtrów."
+msgstr "No one matches the selected filters."
+
+#: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:59
+msgid "No to pogramy!"
+msgstr "Let's play!"
+
+#: ../../apps/web/src/modules/admin/components/decision-fields.tsx:19
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:312
+msgid "Notatka dla adminów"
+msgstr "Note for admins"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:16
+msgid "Notatka może mieć najwyżej {MAX_ADMIN_NOTE_LENGTH} znaków"
+msgstr "The note can have at most {MAX_ADMIN_NOTE_LENGTH} characters"
+
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:28
+#: ../../apps/web/src/shared/lib/notification-text.ts:56
 msgid "Nowa wiadomość"
 msgstr "New message"
 
+#: ../../apps/web/src/modules/schedule/components/closed-card.tsx:29
+#: ../../apps/web/src/modules/schedule/components/game-card.tsx:107
+#: ../../apps/web/src/shared/components/invitation-card.tsx:77
+msgid "Nowe"
+msgstr "New"
+
+#: ../../apps/web/src/modules/auth/components/reset-password-form.tsx:37
+msgid "Nowe hasło"
+msgstr "New password"
+
+#: ../../apps/web/src/modules/schedule/components/notifications-bell.tsx:52
+#: ../../apps/web/src/modules/schedule/components/notifications-bell.tsx:83
+#: ../../apps/web/src/modules/schedule/components/notifications-bell.tsx:87
 #: ../../apps/web/src/shared/components/account-menu.tsx:142
 #: ../../apps/web/src/shared/components/sidebar.tsx:102
 msgid "Nowe powiadomienia"
@@ -68,42 +1308,922 @@ msgstr "New invitations"
 msgid "Nowe zgłoszenia"
 msgstr "New reports"
 
+#: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:63
+msgid "Nowy link utworzony"
+msgstr "New link created"
+
+#: ../../apps/web/src/modules/profile/pages/profile-page.tsx:140
+msgid "O graczu"
+msgstr "About the player"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:8
+msgid "O Tobie"
+msgstr "About you"
+
+#: ../../apps/web/src/modules/onboarding/components/done-screen.tsx:92
+msgid "O zaproszeniach damy Ci znać mailem. Zmienisz to w ustawieniach."
+msgstr "We'll email you about invitations. You can change this in settings."
+
+#: ../../apps/web/src/shared/components/player-stats.tsx:122
+msgid "Obecność na umówionych meczach według zapraszających."
+msgstr "Showing up for arranged games, according to the inviters."
+
+#: ../../apps/web/src/shared/lib/player.ts:25
+msgid "Obie"
+msgstr "Both"
+
+#: ../../apps/web/src/modules/onboarding/components/done-screen.tsx:21
+#: ../../apps/web/src/shared/lib/player.ts:42
+msgid "obie strony"
+msgstr "both sides"
+
+#: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:20
+msgid "Obserwowani"
+msgstr "Following"
+
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:95
+msgid "Obserwuj"
+msgstr "Follow"
+
+#: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:21
+msgid "Obserwujący"
+msgstr "Followers"
+
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:85
+#: ../../apps/web/src/modules/search/components/player-row.tsx:23
+#: ../../apps/web/src/modules/search/components/player-row.tsx:36
+msgid "Obserwujesz"
+msgstr "Following"
+
+#: ../../apps/web/src/modules/schedule/components/game-card.tsx:140
+#: ../../apps/web/src/modules/schedule/components/rating-sheet.tsx:26
+#: ../../apps/web/src/modules/schedule/components/rating-sheet.tsx:54
+#: ../../apps/web/src/modules/schedule/components/start-tiles.tsx:55
+#: ../../apps/web/src/shared/lib/notification-text.ts:47
+msgid "Oceń grę"
+msgstr "Rate the game"
+
+#: ../../apps/web/src/modules/schedule/components/rating-sheet.tsx:57
+msgid "Ocena"
+msgstr "Rating"
+
+#: ../../apps/web/src/shared/components/player-stats.tsx:142
+msgid "Ocena innych graczy w porównaniu z deklaracją {declared}."
+msgstr "Other players' rating compared with the declared {declared}."
+
+#: ../../apps/web/src/shared/components/player-stats.tsx:144
+msgid "Ocena innych graczy w porównaniu z deklaracją."
+msgstr "Other players' rating compared with the declared level."
+
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:51
+msgid "Ocena unieważniona"
+msgstr "Rating voided"
+
+#: ../../apps/web/src/modules/schedule/components/rating-sheet.tsx:17
+msgid "Ocena zapisana"
+msgstr "Rating saved"
+
+#: ../../apps/web/src/modules/schedule/components/rating-sheet.tsx:17
+msgid "Oceny zapisane"
+msgstr "Ratings saved"
+
+#: ../../apps/web/src/shared/components/playing-since-field.tsx:71
+msgid "Od kiedy grasz w padla?"
+msgstr "Since when have you played padel?"
+
+#: ../../apps/web/src/shared/lib/recurring.ts:55
+msgid "Od poniedziałku do piątku"
+msgstr "Monday to Friday"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:49
+msgid "Odbicia od ściany wciąż mnie zaskakują, wymiany są krótkie."
+msgstr "Balls off the wall still surprise me, rallies are short."
+
+#: ../../apps/web/src/modules/admin/pages/admins-page.tsx:121
+msgid "Odbierz rolę"
+msgstr "Remove role"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:94
+msgid "Odblokowanie sporów o nieobecność"
+msgstr "Absence disputes unblocked"
+
+#: ../../apps/web/src/shared/components/player-safety-actions.tsx:52
+#: ../../apps/web/src/shared/components/player-safety-actions.tsx:70
+msgid "Odblokuj"
+msgstr "Unblock"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:127
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:175
+msgid "Odblokuj spory o nieobecność"
+msgstr "Unblock absence disputes"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:88
+msgid "Odebranie roli admina"
+msgstr "Admin role removed"
+
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:33
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:59
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:288
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:121
+#: ../../apps/web/src/modules/relationships/components/friend-request-actions.tsx:39
+#: ../../apps/web/src/shared/components/invitation-card.tsx:111
+msgid "Odrzuć"
+msgstr "Decline"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:61
+msgid "Odrzucenie zgłoszenia"
+msgstr "Report rejected"
+
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:56
+msgid "Odrzucić spór?"
+msgstr "Reject the dispute?"
+
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:30
+msgid "Odrzucić zgłoszenie?"
+msgstr "Reject the report?"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:23
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:288
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:31
+#: ../../apps/web/src/modules/messages/lib/entries.ts:102
+msgid "Odrzucone"
+msgstr "Rejected"
+
+#: ../../apps/web/src/shared/components/cancel-sheet.tsx:71
+msgid "Odwołać grę?"
+msgstr "Cancel the game?"
+
+#: ../../apps/web/src/shared/components/cancel-sheet.tsx:71
+msgid "Odwołać zaproszenie?"
+msgstr "Cancel the invitation?"
+
+#: ../../apps/web/src/modules/schedule/components/game-card.tsx:134
+#: ../../apps/web/src/shared/components/invitation-card.tsx:130
+msgid "Odwołaj"
+msgstr "Cancel"
+
+#: ../../apps/web/src/shared/components/cancel-sheet.tsx:97
+msgid "Odwołaj grę"
+msgstr "Cancel game"
+
+#: ../../apps/web/src/shared/components/cancel-sheet.tsx:97
+msgid "Odwołaj zaproszenie"
+msgstr "Cancel invitation"
+
+#: ../../apps/web/src/modules/messages/lib/entries.ts:109
+#: ../../apps/web/src/modules/schedule/components/closed-card.tsx:34
+#: ../../apps/web/src/modules/schedule/lib/start-tiles.ts:37
+msgid "Odwołane"
+msgstr "Cancelled"
+
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:25
 msgid "Odwołanie gry"
 msgstr "Game cancelled"
 
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:249
+#: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:122
+#: ../../apps/web/src/shared/components/report-sheet.tsx:113
+msgid "Opis"
+msgstr "Description"
+
+#: ../../apps/web/src/shared/components/bio-field.tsx:18
+#: ../../apps/web/src/shared/components/report-sheet.tsx:113
+msgid "Opis (opcjonalnie)"
+msgstr "Description (optional)"
+
+#: ../../apps/web/src/modules/admin/components/suspend-dialog.tsx:112
+msgid "Opis dla gracza"
+msgstr "Description for the player"
+
+#: ../../apps/web/src/modules/admin/components/suspend-dialog.tsx:112
+msgid "Opis dla gracza (opcjonalnie)"
+msgstr "Description for the player (optional)"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:19
+msgid "Opis może mieć najwyżej {MAX_SUSPENSION_DETAILS_LENGTH} znaków"
+msgstr "The description can have at most {MAX_SUSPENSION_DETAILS_LENGTH} characters"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:19
+msgid "Opis, który do Ciebie pasuje"
+msgstr "The description that fits you"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:20
+msgid "Opisz powód"
+msgstr "Describe the reason"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:60
+msgid "Opisz, co się stało"
+msgstr "Describe what happened"
+
+#: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:18
+#: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:76
+msgid "Otrzymane"
+msgstr "Received"
+
+#: ../../apps/web/src/modules/schedule/lib/start-tiles.ts:55
+msgid "Otrzymane: {waiting}"
+msgstr "Received: {waiting}"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:64
+msgid "Otwarcie kopii rozmowy"
+msgstr "Conversation copy opened"
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:58
+msgid "Otwarcie zapisuje się w dzienniku"
+msgstr "Opening it is recorded in the log"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:11
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:29
+msgid "Otwarte"
+msgstr "Open"
+
+#: ../../apps/web/src/modules/notifications/pages/notifications-page.tsx:45
+#: ../../apps/web/src/modules/notifications/pages/notifications-page.tsx:59
+msgid "Oznacz jako przeczytane"
+msgstr "Mark as read"
+
+#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:67
+msgid "Panel admina nie jest dostępny na urządzeniach mobilnych."
+msgstr "The admin panel isn't available on mobile devices."
+
+#: ../../apps/web/src/shared/lib/recurring.ts:23
+msgid "piątki"
+msgstr "Fridays"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:77
+msgid "Piłki po jednej ścianie odbieram pewnie, po dwóch jeszcze bywa różnie."
+msgstr "I return balls off one wall with confidence; off two walls it still varies."
+
+#. Monday, two letters
+#: ../../apps/web/src/shared/lib/dates.ts:8
+msgid "pn"
+msgstr "Mo"
+
+#: ../../apps/web/src/modules/onboarding/components/about-step.tsx:31
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:105
+msgid "Po której stronie zazwyczaj grasz?"
+msgstr "Which side do you usually play?"
+
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:134
+msgid "Po zmianie poziomu oceny innych graczy liczą się od nowa."
+msgstr "After a level change, other players' ratings count anew."
+
+#: ../../apps/web/src/modules/auth/pages/forgot-password-page.tsx:9
+msgid "Podaj e-mail konta. Wyślemy link do ustawienia nowego hasła."
+msgstr "Enter your account email. We'll send a link to set a new password."
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:31
+msgid "Podaj hasło"
+msgstr "Enter your password"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:29
+msgid "Podaj imię lub pseudonim"
+msgstr "Enter a name or nickname"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:26
+msgid "Podaj poprawny adres e-mail"
+msgstr "Enter a valid email address"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:102
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:106
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:90
+msgid "Podgląd profilu"
+msgstr "Profile preview"
+
+#: ../../apps/web/src/shared/components/wordmark.tsx:9
+#: ../../apps/web/src/shared/components/wordmark.tsx:10
+msgid "Pogramy"
+msgstr "Pogramy"
+
+#: ../../apps/web/src/modules/auth/components/auth-layout.tsx:48
+#: ../../apps/web/src/shared/components/status-screen.tsx:48
+msgid "pogramy.app"
+msgstr "pogramy.app"
+
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:179
+#: ../../apps/web/src/modules/schedule/components/free-time.tsx:29
+msgid "Pokaż"
+msgstr "Show"
+
+#: ../../apps/web/src/modules/search/pages/slot-search-page.tsx:62
+msgid "Pokaż graczy"
+msgstr "Show players"
+
+#: ../../apps/web/src/shared/components/password-field.tsx:20
+msgid "Pokaż hasło"
+msgstr "Show password"
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:69
+msgid "Pokaż kopię rozmowy"
+msgstr "Show conversation copy"
+
+#: ../../apps/web/src/modules/search/components/filters-sheet.tsx:60
+msgid "Pokaż wyniki"
+msgstr "Show results"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:82
+msgid "Pokazanie klubu"
+msgstr "Club shown"
+
+#: ../../apps/web/src/modules/auth/pages/invite-page.tsx:102
+#: ../../apps/web/src/modules/onboarding/components/referral-step.tsx:63
+msgid "Pomiń"
+msgstr "Skip"
+
+#: ../../apps/web/src/shared/lib/recurring.ts:19
+msgid "poniedziałki"
+msgstr "Mondays"
+
+#: ../../apps/web/src/modules/auth/pages/invite-page.tsx:30
+msgid "Poproś o nowy link osobę, która Cię zaprosiła."
+msgstr "Ask the person who invited you for a new link."
+
+#: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:52
+msgid "Poprzedni link przestanie działać."
+msgstr "The previous link will stop working."
+
+#: ../../apps/web/src/shared/ui/data-table.tsx:234
+msgid "Poprzednia strona"
+msgstr "Previous page"
+
+#: ../../apps/web/src/modules/onboarding/components/step-progress.tsx:19
+msgid "Postęp"
+msgstr "Progress"
+
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:22
+msgid "Potwierdź"
+msgstr "Confirm"
+
+#: ../../apps/web/src/modules/auth/lib/auth-errors.ts:13
+msgid "Potwierdź adres e-mail. Wysłaliśmy Ci nowy link."
+msgstr "Confirm your email address. We've sent you a new link."
+
+#: ../../apps/web/src/modules/auth/components/token-verification.tsx:60
+msgid "Potwierdzenie e-maila"
+msgstr "Confirming your email"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:58
+msgid "Potwierdzenie zgłoszenia"
+msgstr "Report confirmed"
+
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:19
+msgid "Potwierdzić zgłoszenie?"
+msgstr "Confirm the report?"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:17
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:285
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:30
+msgid "Potwierdzone"
+msgstr "Confirmed"
+
+#: ../../apps/web/src/modules/notifications/pages/notifications-page.tsx:39
+#: ../../apps/web/src/modules/notifications/pages/notifications-page.tsx:68
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:104
 #: ../../apps/web/src/shared/components/account-menu.tsx:140
 #: ../../apps/web/src/shared/components/sidebar.tsx:41
 msgid "Powiadomienia"
 msgstr "Notifications"
 
+#: ../../apps/web/src/shared/lib/player-stats.ts:22
+msgid "Powinien być niższy"
+msgstr "Should be lower"
+
+#: ../../apps/web/src/shared/lib/player-stats.ts:19
+msgid "Powinien być wyższy"
+msgstr "Should be higher"
+
+#: ../../apps/web/src/modules/admin/components/suspend-dialog.tsx:86
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:238
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:45
+#: ../../apps/web/src/shared/components/report-sheet.tsx:87
+msgid "Powód"
+msgstr "Reason"
+
+#: ../../apps/web/src/modules/onboarding/components/level-step.tsx:29
+#: ../../apps/web/src/modules/search/components/filter-panel.tsx:81
+#: ../../apps/web/src/shared/components/player-stats.tsx:128
+msgid "Poziom"
+msgstr "Level"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:59
+msgid "Poziomu nie ocenia się przy nieobecności"
+msgstr "The level isn't rated when the player was absent"
+
+#: ../../apps/web/src/modules/schedule/components/game-card.tsx:53
+msgid "Pozostałe zaproszenia odwołane"
+msgstr "Other invitations cancelled"
+
+#: ../../apps/web/src/shared/lib/player.ts:22
+msgid "Prawa"
+msgstr "Right"
+
+#: ../../apps/web/src/modules/onboarding/components/done-screen.tsx:18
+#: ../../apps/web/src/shared/lib/player.ts:39
+msgid "prawa strona"
+msgstr "right side"
+
+#: ../../apps/web/src/shared/lib/player-stats.ts:16
+msgid "Prawidłowy"
+msgstr "As declared"
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:233
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:82
 #: ../../apps/web/src/shared/components/account-menu.tsx:119
 #: ../../apps/web/src/shared/components/sidebar.tsx:143
 msgid "Profil"
 msgstr "Profile"
 
+#: ../../apps/web/src/modules/onboarding/components/done-screen.tsx:51
+msgid "Profil gotowy. Został jeden krok, najważniejszy: powiedz, kiedy zwykle masz czas. Bez tego nikt Cię nie znajdzie, gdy będzie szukać czwartego do gry."
+msgstr "Your profile is ready. One step is left, the most important one: tell us when you're usually free. Without it, no one will find you when they need a fourth player."
+
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:71
+msgid "Profil zapisany"
+msgstr "Profile saved"
+
+#: ../../apps/web/src/modules/admin/components/delete-player-dialog.tsx:31
+msgid "Profil, kluby i dostępność znikną, a imię zastąpi „Usunięte konto”."
+msgstr "The profile, clubs and availability will disappear, and the name will be replaced with “Deleted account”."
+
+#: ../../apps/web/src/shared/lib/event-time.ts:27
+msgid "przed chwilą"
+msgstr "just now"
+
+#: ../../apps/web/src/modules/auth/components/token-verification.tsx:85
+msgid "Przejdź do aplikacji"
+msgstr "Go to the app"
+
+#: ../../apps/web/src/modules/system/pages/not-found-page.tsx:42
+msgid "Przejdź do strony głównej"
+msgstr "Go to the home page"
+
+#: ../../apps/web/src/modules/auth/pages/invite-page.tsx:33
+#: ../../apps/web/src/modules/system/pages/account-deleted-page.tsx:18
+msgid "Przejdź na stronę główną"
+msgstr "Go to the home page"
+
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:24
 msgid "Przyjęcie zaproszenia"
 msgstr "Invitation accepted"
+
+#: ../../apps/web/src/modules/messages/lib/entries.ts:98
+msgid "Przyjęte"
+msgstr "Accepted"
+
+#: ../../apps/web/src/modules/schedule/lib/start-tiles.ts:35
+msgid "Przyjęte zaproszenie"
+msgstr "Accepted invitation"
+
+#: ../../apps/web/src/modules/relationships/components/friend-request-actions.tsx:42
+#: ../../apps/web/src/shared/components/invitation-card.tsx:122
+msgid "Przyjmij"
+msgstr "Accept"
+
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:130
+msgid "Przyjmij do znajomych"
+msgstr "Accept friend request"
 
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:33
 msgid "Przypomnienie przed grą"
 msgstr "Game reminder"
 
+#: ../../apps/web/src/modules/schedule/lib/schedule.ts:76
+msgid "Przyszły tydzień"
+msgstr "Next week"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:114
+msgid "Przywróć konto"
+msgstr "Restore account"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:70
+msgid "Przywrócenie konta"
+msgstr "Account restored"
+
+#. Friday, two letters
+#: ../../apps/web/src/shared/lib/dates.ts:12
+msgid "pt"
+msgstr "Fr"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:107
+msgid "Regularnie gram turnieje PZP i najwyższe kategorie wydarzeń, bywam na podium."
+msgstr "I regularly play PZP tournaments and the top event categories, and sometimes reach the podium."
+
+#: ../../apps/web/src/modules/availability/components/window-dialog.tsx:287
+msgid "Rodzaj terminu"
+msgstr "How often"
+
+#: ../../apps/web/src/shared/components/playing-since-field.tsx:98
+msgid "rok"
+msgstr "year"
+
+#: ../../apps/web/src/shared/components/playing-since-field.tsx:91
+msgid "Rok"
+msgstr "Year"
+
+#: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:135
+msgid "Rola admina nadana"
+msgstr "Admin role granted"
+
+#: ../../apps/web/src/modules/admin/pages/admins-page.tsx:62
+msgid "Rola admina odebrana"
+msgstr "Admin role removed"
+
+#: ../../apps/web/src/modules/messages/lib/entries.ts:97
+msgid "Rozegrane"
+msgstr "Played"
+
+#: ../../apps/web/src/modules/onboarding/components/done-screen.tsx:89
+msgid "Rozejrzę się najpierw"
+msgstr "I'll look around first"
+
+#: ../../apps/web/src/modules/messages/components/conversation-view.tsx:98
+msgid "Rozmowa"
+msgstr "Conversation"
+
+#: ../../apps/web/src/modules/messages/components/conversation-list.tsx:85
+msgid "Rozmowy"
+msgstr "Conversations"
+
+#: ../../apps/web/src/modules/schedule/components/notifications-bell.tsx:92
+msgid "Są nowe"
+msgstr "There are new ones"
+
+#. Saturday, two letters
+#: ../../apps/web/src/shared/lib/dates.ts:13
+msgid "sb"
+msgstr "Sa"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:91
+msgid "Ściany, także dwie, rzadko są dla mnie problemem; kontruję po ścianie."
+msgstr "Walls, even two, rarely trouble me; I counter-attack off the wall."
+
+#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:95
+msgid "Sekcje panelu"
+msgstr "Panel sections"
+
+#: ../../apps/web/src/modules/system/pages/error-page.tsx:22
+msgid "Serwer chwilowo nie odpowiada. Zwykle to kwestia minuty. Spróbuj ponownie za chwilę."
+msgstr "The server isn't responding right now. It usually takes a minute. Try again shortly."
+
+#: ../../apps/web/src/modules/system/pages/error-page.tsx:134
+msgid "Serwer zwrócił błąd. To nie Twoja wina. Spróbuj ponownie za chwilę."
+msgstr "The server returned an error. It's not your fault. Try again shortly."
+
+#: ../../apps/web/src/modules/messages/lib/entries.ts:105
+#: ../../apps/web/src/modules/schedule/components/closed-card.tsx:34
+#: ../../apps/web/src/modules/schedule/lib/start-tiles.ts:37
+msgid "Skład już pełny"
+msgstr "Team already complete"
+
+#: ../../apps/web/src/shared/lib/recurring.ts:24
+msgid "soboty"
+msgstr "Saturdays"
+
+#: ../../apps/web/src/shared/lib/report-categories.ts:12
+msgid "Spam lub oszustwo"
+msgstr "Spam or fraud"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:107
+msgid "Spór o nieobecność"
+msgstr "Absence dispute"
+
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:62
+msgid "Spór odrzucony"
+msgstr "Dispute rejected"
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:142
+msgid "Spory o nieobecność w ciągu 30 dni"
+msgstr "Absence disputes in 30 days"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:137
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:168
+msgid "Spory odblokowane"
+msgstr "Disputes unblocked"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:137
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:168
+msgid "Spory zablokowane"
+msgstr "Disputes blocked"
+
+#: ../../apps/web/src/api/failures.ts:56
+msgid "Sprawdź połączenie i spróbuj ponownie."
+msgstr "Check your connection and try again."
+
+#: ../../apps/web/src/modules/auth/components/email-link-flow.tsx:39
+#: ../../apps/web/src/modules/auth/pages/sign-up-page.tsx:21
+msgid "Sprawdź skrzynkę"
+msgstr "Check your inbox"
+
+#: ../../apps/web/src/api/failures.ts:48
+msgid "Sprawdź Wi-Fi albo dane komórkowe i spróbuj ponownie."
+msgstr "Check your Wi-Fi or mobile data and try again."
+
+#: ../../apps/web/src/modules/auth/components/token-verification.tsx:68
+msgid "Sprawdzamy link…"
+msgstr "Checking the link…"
+
+#: ../../apps/web/src/modules/system/pages/error-page.tsx:110
+#: ../../apps/web/src/shared/ui/error-state.tsx:35
+msgid "Spróbuj ponownie"
+msgstr "Try again"
+
+#: ../../apps/web/src/api/failures.ts:64
+msgid "Spróbuj ponownie za chwilę."
+msgstr "Try again shortly."
+
+#. Wednesday, two letters
+#: ../../apps/web/src/shared/lib/dates.ts:10
+msgid "śr"
+msgstr "We"
+
+#: ../../apps/web/src/shared/lib/recurring.ts:21
+msgid "środy"
+msgstr "Wednesdays"
+
+#: ../../apps/web/src/modules/profile/pages/profile-page.tsx:158
+msgid "Stałe terminy"
+msgstr "Weekly hours"
+
+#: ../../apps/web/src/modules/schedule/pages/start-page.tsx:106
 #: ../../apps/web/src/shared/components/app-shell.tsx:86
 #: ../../apps/web/src/shared/components/sidebar.tsx:38
 msgid "Start"
 msgstr "Home"
 
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:56
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:65
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:188
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:64
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:111
+msgid "Status"
+msgstr "Status"
+
+#: ../../apps/web/src/modules/search/components/filter-panel.tsx:96
+msgid "Strona"
+msgstr "Page"
+
+#: ../../apps/web/src/modules/admin/pages/log-page.tsx:51
+msgid "Szczegóły"
+msgstr "Details"
+
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:125
+msgid "Szukaj gracza"
+msgstr "Search for a player"
+
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:117
+#: ../../apps/web/src/shared/components/club-picker.tsx:52
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:99
+msgid "Szukaj klubu"
+msgstr "Search clubs"
+
+#: ../../apps/web/src/shared/components/club-picker.tsx:53
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:100
+msgid "Szukaj klubu albo miejscowości"
+msgstr "Search for a club or town"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:202
+msgid "Szukaj po e-mailu lub imieniu"
+msgstr "Search by email or name"
+
+#: ../../apps/web/src/modules/admin/pages/log-page.tsx:98
+msgid "Szukaj: admin, gracz lub klub"
+msgstr "Search: admin, player or club"
+
+#: ../../apps/web/src/modules/search/pages/search-page.tsx:24
 #: ../../apps/web/src/shared/components/app-shell.tsx:100
 #: ../../apps/web/src/shared/components/sidebar.tsx:43
 msgid "Szukam gracza"
 msgstr "Find a player"
 
+#: ../../apps/web/src/modules/availability/components/quick-start.tsx:16
+msgid "Szybki start"
+msgstr "Quick start"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:50
+msgid "Ta data jest jeszcze przed nami"
+msgstr "That date is still ahead"
+
+#: ../../apps/web/src/modules/schedule/components/game-card.tsx:21
+#: ../../apps/web/src/modules/schedule/components/game-card.tsx:24
+msgid "Ta gra jest już nieaktualna."
+msgstr "This game is no longer valid."
+
+#: ../../apps/web/src/modules/schedule/components/rating-form.tsx:24
+msgid "Ta ocena jest już zapisana albo wygasła."
+msgstr "This rating is already saved or has expired."
+
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:45
+msgid "Ta osoba jest przez Ciebie zablokowana."
+msgstr "You've blocked this player."
+
+#: ../../apps/web/src/modules/schedule/components/rating-form.tsx:108
+msgid "Tak"
+msgstr "Yes"
+
+#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:40
+msgid "Tak zobaczą Cię inni gracze."
+msgstr "This is how other players will see you."
+
+#: ../../apps/web/src/modules/admin/components/suspend-dialog.tsx:22
+msgid "Tego konta nie można zawiesić: jest już zawieszone albo należy do admina."
+msgstr "This account can't be suspended: it's already suspended or belongs to an admin."
+
+#: ../../apps/web/src/modules/profile/components/delete-account-section.tsx:44
+msgid "Tego nie da się cofnąć."
+msgstr "This can't be undone."
+
+#: ../../apps/web/src/modules/admin/components/delete-player-dialog.tsx:36
+msgid "Tego nie da się cofnąć. Gracz dostanie e-mail o usunięciu konta."
+msgstr "This can't be undone. The player will get an email about the deletion."
+
+#: ../../apps/web/src/modules/availability/components/window-dialog.tsx:35
+msgid "Tego terminu już nie ma. Odśwież stronę."
+msgstr "These hours no longer exist. Refresh the page."
+
+#: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:30
+msgid "Tego zgłoszenia nie można już wysłać."
+msgstr "This report can no longer be sent."
+
+#: ../../apps/web/src/modules/schedule/components/rating-form.tsx:21
+msgid "Tej oceny już nie ma."
+msgstr "This rating no longer exists."
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:40
+msgid "Ten dzień już minął"
+msgstr "This day has passed"
+
+#: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:25
+msgid "Ten gracz jest już adminem."
+msgstr "This player is already an admin."
+
+#: ../../apps/web/src/modules/messages/lib/other-player.ts:23
+msgid "Ten gracz jest zablokowany, więc nie można już pisać w tej rozmowie."
+msgstr "You've blocked this player, so you can no longer write in this conversation."
+
+#: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:31
+msgid "Ten gracz nie ukończył jeszcze rejestracji."
+msgstr "This player hasn't finished signing up yet."
+
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:24
+#: ../../apps/web/src/shared/components/block-sheet.tsx:13
+#: ../../apps/web/src/shared/components/report-sheet.tsx:22
+msgid "Ten profil jest już niedostępny."
+msgstr "This profile is no longer available."
+
+#: ../../apps/web/src/modules/schedule/components/game-card.tsx:27
+#: ../../apps/web/src/shared/components/cancel-sheet.tsx:29
+#: ../../apps/web/src/shared/components/invitation-card.tsx:30
+msgid "Ten termin już się zaczął."
+msgstr "This time slot has already started."
+
+#: ../../apps/web/src/modules/search/pages/slot-search-page.tsx:25
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:27
+msgid "Ten termin już się zaczął. Wybierz późniejszą godzinę."
+msgstr "This time slot has already started. Choose a later time."
+
+#: ../../apps/web/src/modules/schedule/lib/schedule.ts:73
+msgid "Ten tydzień"
+msgstr "This week"
+
+#: ../../apps/web/src/modules/search/components/filter-panel.tsx:70
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:252
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:254
+msgid "Termin"
+msgstr "Time slot"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:36
+msgid "Termin musi trwać co najmniej godzinę"
+msgstr "Hours must cover at least one hour"
+
+#: ../../apps/web/src/modules/admin/components/delete-player-dialog.tsx:14
+msgid "To konto jest już usunięte."
+msgstr "This account is already deleted."
+
+#: ../../apps/web/src/modules/admin/components/suspend-dialog.tsx:25
+msgid "To konto nie istnieje albo zostało usunięte."
+msgstr "This account doesn't exist or has been deleted."
+
+#: ../../apps/web/src/modules/relationships/components/friend-request-actions.tsx:11
+#: ../../apps/web/src/shared/components/cancel-sheet.tsx:23
+#: ../../apps/web/src/shared/components/cancel-sheet.tsx:26
+#: ../../apps/web/src/shared/components/invitation-card.tsx:24
+#: ../../apps/web/src/shared/components/invitation-card.tsx:27
+msgid "To zaproszenie jest już nieaktualne."
+msgstr "This invitation is no longer valid."
+
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:69
+msgid "To zgłoszenie jest już rozpatrzone."
+msgstr "This report has already been resolved."
+
+#: ../../apps/web/src/shared/lib/player.ts:64
+msgid "Treningi"
+msgstr "Training"
+
+#: ../../apps/web/src/modules/onboarding/components/onboarding-layout.tsx:68
+msgid "Trzy krótkie kroki i jesteś w grze. Wszystko zmienisz później w profilu."
+msgstr "Three short steps and you're in the game. You can change everything later in your profile."
+
+#: ../../apps/web/src/modules/availability/components/windows-list.tsx:103
+msgid "Tu pojawią się terminy na konkretny dzień, np. gdy wyjątkowo masz wolne."
+msgstr "Date-specific hours will show here, e.g. when you're free for once."
+
+#: ../../apps/web/src/shared/lib/player.ts:67
+msgid "Turnieje"
+msgstr "Tournaments"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:16
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:118
+msgid "Twój poziom"
+msgstr "Your level"
+
+#: ../../apps/web/src/modules/profile/components/delete-account-section.tsx:39
+msgid "Twój profil, kluby i dostępność znikną."
+msgstr "Your profile, clubs and availability will disappear."
+
+#: ../../apps/web/src/modules/system/pages/account-deleted-page.tsx:14
+msgid "Twoje dane zostały usunięte, a umówione gry odwołane. Dziękujemy za wspólne granie."
+msgstr "Your data has been deleted and your arranged games cancelled. Thanks for playing together."
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:24
+#: ../../apps/web/src/shared/components/clubs-card.tsx:33
+#: ../../apps/web/src/shared/components/clubs-sheet.tsx:53
+msgid "Twoje kluby"
+msgstr "Your clubs"
+
+#: ../../apps/web/src/modules/auth/lib/auth-errors.ts:34
+msgid "Twoje konto jest zawieszone. Szczegóły i informację o odwołaniu wysłaliśmy mailem."
+msgstr "Your account is suspended. We've emailed you the details and how to appeal."
+
+#: ../../apps/web/src/modules/profile/components/delete-account-section.tsx:41
+msgid "Twoje wiadomości zostaną usunięte."
+msgstr "Your messages will be deleted."
+
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:33
+msgid "Twoje zaproszenie na ten czas zostało już odrzucone. Wybierz inne godziny."
+msgstr "Your invitation for this time has already been declined. Choose other hours."
+
 #: ../../apps/web/src/shared/components/account-menu.tsx:102
 msgid "Ty"
 msgstr "You"
+
+#: ../../apps/web/src/modules/search/components/applied-filters.tsx:103
+#: ../../apps/web/src/modules/search/components/filter-panel.tsx:131
+msgid "Tylko znajomi i obserwowani"
+msgstr "Only friends and people you follow"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:50
+msgid "Uczę się, gdzie stać i kiedy podejść do siatki."
+msgstr "I'm learning where to stand and when to move to the net."
+
+#: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:103
+msgid "Udostępnij"
+msgstr "Share"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:79
+msgid "Ukrycie klubu"
+msgstr "Club hidden"
+
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:179
+msgid "Ukryj"
+msgstr "Hide"
+
+#: ../../apps/web/src/shared/components/password-field.tsx:20
+msgid "Ukryj hasło"
+msgstr "Hide password"
+
+#: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:172
+msgid "Ukryty"
+msgstr "Hidden"
+
+#: ../../apps/web/src/modules/schedule/components/game-card.tsx:104
+msgid "Umówiona gra"
+msgstr "Arranged game"
+
+#: ../../apps/web/src/modules/admin/components/delete-player-dialog.tsx:32
+#: ../../apps/web/src/modules/profile/components/delete-account-section.tsx:40
+msgid "Umówione gry i zaproszenia zostaną odwołane."
+msgstr "Arranged games and invitations will be cancelled."
+
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:45
+msgid "Unieważnić ocenę?"
+msgstr "Void the rating?"
+
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:48
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:285
+msgid "Unieważnij ocenę"
+msgstr "Void rating"
+
+#: ../../apps/web/src/modules/auth/components/reset-password-form.tsx:45
+msgid "Ustaw hasło"
+msgstr "Set password"
+
+#: ../../apps/web/src/modules/auth/pages/reset-password-page.tsx:33
+msgid "Ustaw nowe hasło"
+msgstr "Set a new password"
+
+#: ../../apps/web/src/modules/onboarding/components/done-screen.tsx:86
+msgid "Ustaw, kiedy grasz"
+msgstr "Set when you play"
 
 #: ../../apps/web/src/modules/auth/constants.ts:14
 msgid "Ustaw, kiedy możesz grać, zobacz, kto ma wolne w tym samym czasie, i zaproś go do gry. Kort rezerwujesz tam, gdzie zawsze."
@@ -115,10 +2235,215 @@ msgstr "Set when you can play, see who is free at the same time and invite them 
 msgid "Ustawienia"
 msgstr "Settings"
 
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:167
+msgid "Usuń"
+msgstr "Delete"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:144
+#: ../../apps/web/src/modules/profile/components/delete-account-section.tsx:33
+#: ../../apps/web/src/shared/components/delete-account-sheet.tsx:88
+msgid "Usuń konto"
+msgstr "Delete account"
+
+#: ../../apps/web/src/modules/availability/components/delete-window-dialog.tsx:61
+msgid "Usuń termin"
+msgstr "Delete hours"
+
+#: ../../apps/web/src/modules/availability/components/windows-list.tsx:42
+msgid "Usuń termin: {title}, {hours}"
+msgstr "Delete hours: {title}, {hours}"
+
+#: ../../apps/web/src/shared/ui/chip.tsx:23
+msgid "Usuń: {label}"
+msgstr "Remove: {label}"
+
+#. placeholder {0}: player.displayName
+#: ../../apps/web/src/modules/admin/components/delete-player-dialog.tsx:29
+msgid "Usunąć konto gracza {0}?"
+msgstr "Delete the account of {0}?"
+
+#: ../../apps/web/src/modules/profile/components/delete-account-section.tsx:37
+msgid "Usunąć konto?"
+msgstr "Delete account?"
+
+#: ../../apps/web/src/modules/availability/components/delete-window-dialog.tsx:50
+msgid "Usunąć termin?"
+msgstr "Delete these hours?"
+
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:166
+msgid "Usunąć ze znajomych?"
+msgstr "Remove from friends?"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:38
+msgid "Usunięci"
+msgstr "Deleted"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:97
+msgid "Usunięcie konta"
+msgstr "Account deleted"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:50
+msgid "Usunięte"
+msgstr "Deleted"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:252
+#: ../../apps/web/src/modules/messages/lib/other-player.ts:11
+msgid "Usunięte konto"
+msgstr "Deleted account"
+
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:173
+msgid "Usunięto ze znajomych"
+msgstr "Removed from friends"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:63
+msgid "Utrzymuję wymianę z końca kortu i odbijam piłkę po tylnej ścianie, jeśli nie leci za szybko."
+msgstr "I keep a rally going from the back of the court and return the ball off the back wall if it isn't too fast."
+
+#: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:68
+#: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:114
+msgid "Utwórz nowy link"
+msgstr "Create a new link"
+
+#: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:47
+msgid "Utworzyć nowy link?"
+msgstr "Create a new link?"
+
+#: ../../apps/web/src/modules/onboarding/components/onboarding-layout.tsx:65
+msgid "Uzupełnijmy Twój profil."
+msgstr "Let's complete your profile."
+
+#: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:23
+msgid "W ciągu 30 dni można wysłać najwyżej {limit} sporów o nieobecność."
+msgstr "You can send at most {limit} absence disputes in 30 days."
+
+#: ../../apps/web/src/shared/components/report-sheet.tsx:25
+msgid "W ciągu doby można wysłać najwyżej 10 zgłoszeń. Spróbuj później."
+msgstr "You can send at most 10 reports a day. Try later."
+
+#: ../../apps/web/src/shared/components/block-sheet.tsx:16
+msgid "W ciągu godziny można zablokować najwyżej 20 graczy. Spróbuj później."
+msgstr "You can block at most 20 players an hour. Try later."
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:93
+msgid "W kategoriach B walczę o podium; gram w lidze albo w turniejach PZP."
+msgstr "In B categories I fight for the podium; I play in a league or in PZP tournaments."
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:79
+msgid "W kategoriach C bywam na podium i próbuję sił w B."
+msgstr "In C categories I sometimes reach the podium and I'm trying B."
+
+#: ../../apps/web/src/modules/availability/components/window-dialog.tsx:88
+msgid "W które dni?"
+msgstr "Which days?"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:38
+msgid "W rejestracji"
+msgstr "Signing up"
+
+#: ../../apps/web/src/modules/messages/lib/other-player.ts:24
+msgid "W tej rozmowie nie można już pisać."
+msgstr "You can no longer write in this conversation."
+
+#: ../../apps/web/src/modules/search/pages/club-players-page.tsx:88
+msgid "W Twoich klubach nie ma jeszcze innych graczy."
+msgstr "There are no other players in your clubs yet."
+
+#: ../../apps/web/src/modules/availability/pages/availability-page.tsx:39
+msgid "W tych terminach inni zobaczą Cię, gdy będzie im brakowało gracza. Dotyczy wszystkich Twoich klubów."
+msgstr "During these hours others will see you when they're missing a player. This applies to all your clubs."
+
+#: ../../apps/web/src/modules/admin/components/club-dialog.tsx:19
+msgid "W tym mieście jest już klub o tej nazwie."
+msgstr "There's already a club with this name in this city."
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:152
+msgid "Wcześniejsze spory o nieobecność"
+msgstr "Earlier absence disputes"
+
+#: ../../apps/web/src/modules/messages/lib/entries.ts:35
+msgid "Wczoraj"
+msgstr "Yesterday"
+
+#: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:78
+#: ../../apps/web/src/modules/messages/components/skeletons.tsx:20
+#: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:89
+#: ../../apps/web/src/modules/schedule/components/week-skeleton.tsx:15
+#: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:80
+#: ../../apps/web/src/shared/components/route-progress.tsx:13
+#: ../../apps/web/src/shared/ui/data-table.tsx:224
+msgid "Wczytywanie"
+msgstr "Loading"
+
+#: ../../apps/web/src/modules/messages/components/skeletons.tsx:41
+msgid "Wczytywanie rozmowy"
+msgstr "Loading the conversation"
+
+#: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:100
+msgid "Według oceny zapraszającego nie było Cię na tym meczu. Ta nieobecność obniża frekwencję na Twoim profilu."
+msgstr "According to the inviter, you weren't at this game. This absence lowers the attendance on your profile."
+
+#: ../../apps/web/src/modules/availability/lib/windows.ts:53
+msgid "Weekendowe przedpołudnia"
+msgstr "Weekend mornings"
+
+#: ../../apps/web/src/shared/lib/recurring.ts:58
+msgid "Weekendy"
+msgstr "Weekends"
+
+#: ../../apps/web/src/modules/messages/components/composer.tsx:75
+msgid "Wiadomość"
+msgstr "Message"
+
+#: ../../apps/web/src/shared/components/cancel-sheet.tsx:80
+msgid "Wiadomość (opcjonalnie)"
+msgstr "Message (optional)"
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:315
+msgid "Wiadomość do zgłaszającego"
+msgstr "Message to the reporter"
+
+#: ../../apps/web/src/modules/admin/components/decision-fields.tsx:31
+msgid "Wiadomość do zgłaszającego (opcjonalnie)"
+msgstr "Message to the reporter (optional)"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:17
+msgid "Wiadomość może mieć najwyżej {MAX_ADMIN_NOTE_LENGTH} znaków"
+msgstr "The message can have at most {MAX_ADMIN_NOTE_LENGTH} characters"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:44
+msgid "Wiadomość może mieć najwyżej {MAX_CANCELLATION_MESSAGE} znaków"
+msgstr "The message can have at most {MAX_CANCELLATION_MESSAGE} characters"
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:100
+#: ../../apps/web/src/modules/messages/components/timeline-items.tsx:31
+#: ../../apps/web/src/modules/messages/lib/entries.ts:81
+msgid "Wiadomość usunięta"
+msgstr "Message deleted"
+
+#: ../../apps/web/src/modules/messages/pages/messages-page.tsx:62
+#: ../../apps/web/src/modules/messages/pages/messages-page.tsx:79
+#: ../../apps/web/src/modules/schedule/components/start-tiles.tsx:59
 #: ../../apps/web/src/shared/components/app-shell.tsx:110
 #: ../../apps/web/src/shared/components/sidebar.tsx:40
 msgid "Wiadomości"
 msgstr "Messages"
+
+#: ../../apps/web/src/modules/admin/components/delete-player-dialog.tsx:33
+msgid "Wiadomości zostaną usunięte."
+msgstr "Messages will be deleted."
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:65
+msgid "Wiadomości: {count}"
+msgstr "Messages: {count}"
+
+#: ../../apps/web/src/shared/components/player-safety-actions.tsx:80
+#: ../../apps/web/src/shared/components/table-action.tsx:57
+msgid "Więcej"
+msgstr "More"
+
+#: ../../apps/web/src/modules/availability/lib/windows.ts:42
+msgid "Wieczory w tygodniu"
+msgstr "Weekday evenings"
 
 #: ../../apps/web/src/shared/hooks/use-theme.ts:13
 msgid "Włącz ciemny motyw"
@@ -128,48 +2453,619 @@ msgstr "Switch to dark theme"
 msgid "Włącz jasny motyw"
 msgstr "Switch to light theme"
 
+#: ../../apps/web/src/modules/search/components/player-row.tsx:130
+msgid "Wolne"
+msgstr "Free"
+
+#: ../../apps/web/src/modules/admin/pages/log-page.tsx:122
+msgid "Wpisy"
+msgstr "Entries"
+
+#: ../../apps/web/src/shared/components/delete-account-sheet.tsx:70
+msgid "Wpisz „{displayName}”, żeby potwierdzić"
+msgstr "Type “{displayName}” to confirm"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:56
+msgid "Wpisz imię"
+msgstr "Enter the name"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:23
+msgid "Wpisz miasto"
+msgstr "Enter the city"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:21
+msgid "Wpisz nazwę"
+msgstr "Enter the name"
+
+#: ../../apps/web/src/modules/messages/components/conversation-header.tsx:21
+#: ../../apps/web/src/modules/notifications/pages/notifications-page.tsx:29
+#: ../../apps/web/src/modules/profile/pages/profile-page.tsx:39
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:58
+#: ../../apps/web/src/shared/components/sheet-dialog.tsx:44
+#: ../../apps/web/src/shared/components/sheet-dialog.tsx:83
 msgid "Wróć"
 msgstr "Back"
 
+#: ../../apps/web/src/modules/auth/components/auth-links.tsx:15
+msgid "Wróć do logowania"
+msgstr "Back to sign in"
+
+#: ../../apps/web/src/modules/search/components/search-header.tsx:12
+msgid "Wróć do wyszukiwania"
+msgstr "Back to search"
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:197
+msgid "Wróć do zgłoszeń"
+msgstr "Back to reports"
+
+#: ../../apps/web/src/shared/lib/player.ts:76
+msgid "Wspólne treningi"
+msgstr "Training together"
+
+#: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:106
+#: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:148
+msgid "Wstecz"
+msgstr "Back"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:35
+msgid "Wszyscy"
+msgstr "All"
+
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:32
+msgid "Wszystkie"
+msgstr "All"
+
+#. Tuesday, two letters
+#: ../../apps/web/src/shared/lib/dates.ts:9
+msgid "wt"
+msgstr "Tu"
+
+#: ../../apps/web/src/shared/lib/recurring.ts:20
+msgid "wtorki"
+msgstr "Tuesdays"
+
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:168
+#: ../../apps/web/src/shared/components/time-select.tsx:36
+msgid "Wybierz"
+msgstr "Choose"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:37
+msgid "Wybierz co najmniej jeden dzień"
+msgstr "Choose at least one day"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:45
+msgid "Wybierz co najmniej jeden klub"
+msgstr "Choose at least one club"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:39
+msgid "Wybierz dzień"
+msgstr "Choose a day"
+
+#: ../../apps/web/src/modules/search/pages/slot-search-page.tsx:145
+msgid "Wybierz dzień."
+msgstr "Choose a day."
+
+#: ../../apps/web/src/modules/search/pages/slot-search-page.tsx:44
+#: ../../apps/web/src/shared/lib/validation-messages.ts:32
+msgid "Wybierz godzinę"
+msgstr "Choose an hour"
+
+#: ../../apps/web/src/modules/auth/pages/reset-password-page.tsx:34
+msgid "Wybierz hasło, którego nie używasz nigdzie indziej."
+msgstr "Choose a password you don't use anywhere else."
+
+#: ../../apps/web/src/modules/availability/components/quick-start.tsx:19
+msgid "Wybierz jeden z poniższych terminów albo dodaj własny."
+msgstr "Choose one of the options below or add your own hours."
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:42
+msgid "Wybierz klub"
+msgstr "Choose a club"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:48
+msgid "Wybierz miesiąc i rok"
+msgstr "Choose a month and year"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:52
+msgid "Wybierz najwyżej {MAX_CLUBS} klubów"
+msgstr "Choose at most {MAX_CLUBS} clubs"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:57
+msgid "Wybierz ocenę poziomu"
+msgstr "Choose a level rating"
+
+#: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:38
+msgid "Wybierz opis, który najbardziej do Ciebie pasuje."
+msgstr "Choose the description that fits you best."
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:33
+msgid "Wybierz pełną godzinę albo wpół do"
+msgstr "Choose a full or half hour"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:18
+msgid "Wybierz powód"
+msgstr "Choose a reason"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:55
+msgid "Wybierz poziom"
+msgstr "Choose a level"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:49
+msgid "Wybierz rok od 1970"
+msgstr "Choose a year from 1970"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:54
+msgid "Wybierz stronę"
+msgstr "Choose a side"
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:58
+msgid "Wybierz, czy gracz pojawił się na meczu"
+msgstr "Choose whether the player showed up"
+
+#: ../../apps/web/src/shared/components/club-picker.tsx:61
+msgid "Wybrane"
+msgstr "Selected"
+
+#: ../../apps/web/src/modules/search/components/slot-fields.tsx:27
+msgid "Wybrane godziny"
+msgstr "Chosen hours"
+
+#: ../../apps/web/src/shared/components/club-picker.tsx:62
+msgid "Wybrane: {count}"
+msgstr "Selected: {count}"
+
+#: ../../apps/web/src/shared/components/club-picker.tsx:63
+msgid "Wybrane: {count} (najwyżej {MAX_CLUBS})"
+msgstr "Selected: {count} (at most {MAX_CLUBS})"
+
+#: ../../apps/web/src/modules/search/components/applied-filters.tsx:114
+#: ../../apps/web/src/modules/search/components/filters-sheet.tsx:49
+#: ../../apps/web/src/shared/components/search-field.tsx:48
+msgid "Wyczyść"
+msgstr "Clear"
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:51
+msgid "Wydarzenia: jeszcze nie, albo pierwsze americano dla początkujących."
+msgstr "Events: not yet, or a first americano for beginners."
+
+#: ../../apps/web/src/modules/messages/lib/entries.ts:111
+msgid "Wygasło"
+msgstr "Expired"
+
+#: ../../apps/web/src/modules/onboarding/components/onboarding-layout.tsx:47
 #: ../../apps/web/src/shared/components/account-menu.tsx:54
 #: ../../apps/web/src/shared/components/account-menu.tsx:177
 #: ../../apps/web/src/shared/components/sidebar.tsx:159
 msgid "Wyloguj się"
 msgstr "Sign out"
 
+#: ../../apps/web/src/modules/search/pages/club-players-page.tsx:60
+#: ../../apps/web/src/modules/search/pages/slot-search-page.tsx:151
+msgid "Wyniki"
+msgstr "Results"
+
+#. placeholder {0}: results.players.length
+#: ../../apps/web/src/modules/search/pages/club-players-page.tsx:95
+#: ../../apps/web/src/modules/search/pages/slot-search-page.tsx:186
+msgid "Wyniki: {0}"
+msgstr "Results: {0}"
+
+#. placeholder {0}: signUp.variables.email
+#: ../../apps/web/src/modules/auth/pages/sign-up-page.tsx:24
+msgid "Wysłaliśmy link na <0>{0}</0>. Kliknij go, żeby potwierdzić adres i zacząć."
+msgstr "We've sent a link to <0>{0}</0>. Click it to confirm your address and get started."
+
+#: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:19
+#: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:76
+#: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:133
+msgid "Wysłane"
+msgstr "Sent"
+
+#: ../../apps/web/src/modules/schedule/lib/start-tiles.ts:53
+msgid "Wysłane: {sent} bez odpowiedzi"
+msgstr "Sent: {sent} without an answer"
+
+#: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:36
+#: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:113
+msgid "Wysłanie zgłoszenia dotyczącego nieobecności jest obecnie niemożliwe."
+msgstr "You can't send an absence report at the moment."
+
+#: ../../apps/web/src/modules/auth/pages/magic-link-page.tsx:9
+msgid "Wyślemy Ci link. Klikasz i jesteś zalogowany, bez hasła."
+msgstr "We'll send you a link. Click it and you're signed in, no password needed."
+
+#: ../../apps/web/src/modules/messages/components/composer.tsx:95
+msgid "Wyślij"
+msgstr "Send"
+
+#: ../../apps/web/src/modules/auth/components/email-request-form.tsx:42
+msgid "Wyślij link"
+msgstr "Send link"
+
+#: ../../apps/web/src/modules/auth/components/token-verification.tsx:29
+msgid "Wyślij nowy link"
+msgstr "Send a new link"
+
+#: ../../apps/web/src/modules/auth/components/email-link-flow.tsx:53
+msgid "Wyślij ponownie"
+msgstr "Send again"
+
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:300
+msgid "Wyślij zaproszenie"
+msgstr "Send invitation"
+
+#: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:150
+#: ../../apps/web/src/shared/components/report-sheet.tsx:146
+msgid "Wyślij zgłoszenie"
+msgstr "Send report"
+
+#: ../../apps/web/src/modules/onboarding/components/about-step.tsx:41
+msgid "Wystarczy mniej więcej."
+msgstr "Roughly is fine."
+
+#: ../../apps/web/src/modules/onboarding/constants.ts:106
+msgid "Z partnerem gramy taktycznie przez cały mecz."
+msgstr "My partner and I play tactically the whole game."
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:43
+msgid "Za długi zakres dni"
+msgstr "Too many days"
+
+#: ../../apps/web/src/modules/messages/components/composer.tsx:18
+msgid "Za dużo wiadomości naraz. Spróbuj za chwilę."
+msgstr "Too many messages at once. Try again shortly."
+
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:39
+msgid "Za dużo zaproszeń w krótkim czasie. Spróbuj ponownie za godzinę."
+msgstr "Too many invitations in a short time. Try again in an hour."
+
+#. placeholder {0}: player.displayName
+#: ../../apps/web/src/shared/components/block-sheet.tsx:38
+msgid "Zablokować gracza {0}?"
+msgstr "Block {0}?"
+
+#: ../../apps/web/src/modules/profile/pages/profile-page.tsx:89
+msgid "Zablokowane"
+msgstr "Blocked"
+
+#: ../../apps/web/src/shared/components/block-sheet.tsx:71
+#: ../../apps/web/src/shared/components/player-safety-actions.tsx:71
+msgid "Zablokuj"
+msgstr "Block"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:127
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:175
+msgid "Zablokuj spory o nieobecność"
+msgstr "Block absence disputes"
+
+#: ../../apps/web/src/shared/components/report-sheet.tsx:133
+msgid "Zablokuj też tego gracza"
+msgstr "Block this player too"
+
+#: ../../apps/web/src/modules/onboarding/components/intro-screen.tsx:47
+msgid "Zaczynamy"
+msgstr "Let's start"
+
+#: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:27
+msgid "Żadne wysłane zaproszenie nie czeka na odpowiedź."
+msgstr "None of your sent invitations is waiting for an answer."
+
+#: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:30
+msgid "Zajmie to minutę. Wszystko zmienisz później w profilu."
+msgstr "It takes a minute. You can change everything later in your profile."
+
+#: ../../apps/web/src/modules/onboarding/components/intro-screen.tsx:50
+msgid "Zajmie to około minuty."
+msgstr "It takes about a minute."
+
+#: ../../apps/web/src/modules/auth/pages/sign-up-page.tsx:37
+msgid "Zajrzyj do spamu. Link działa 24 godziny."
+msgstr "Check your spam folder. The link works for 24 hours."
+
+#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:62
+msgid "Zakładając konto, akceptujesz regulamin i politykę prywatności."
+msgstr "By creating an account you accept the terms and the privacy policy."
+
+#: ../../apps/web/src/modules/auth/components/sign-in-form.tsx:58
+#: ../../apps/web/src/modules/auth/components/token-verification.tsx:41
+#: ../../apps/web/src/modules/auth/pages/reset-password-page.tsx:24
+#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:15
+msgid "Zaloguj się"
+msgstr "Sign in"
+
+#: ../../apps/web/src/modules/auth/pages/magic-link-page.tsx:8
+msgid "Zaloguj się linkiem"
+msgstr "Sign in with a link"
+
+#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:22
+msgid "Zaloguj się linkiem z e-maila"
+msgstr "Sign in with an email link"
+
+#: ../../apps/web/src/modules/auth/pages/reset-password-page.tsx:21
+msgid "Zaloguj się nowym hasłem."
+msgstr "Sign in with your new password."
+
+#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:65
 #: ../../apps/web/src/modules/auth/components/welcome-screen.tsx:35
+#: ../../apps/web/src/modules/auth/pages/sign-up-page.tsx:48
 msgid "Załóż konto"
 msgstr "Create account"
 
-#: ../../apps/web/src/modules/auth/components/auth-layout.tsx:80
+#: ../../apps/web/src/modules/auth/components/auth-layout.tsx:83
+#: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:160
+#: ../../apps/web/src/shared/components/sheet-dialog.tsx:21
+#: ../../apps/web/src/shared/ui/toast.tsx:25
 msgid "Zamknij"
 msgstr "Close"
 
+#: ../../apps/web/src/modules/onboarding/components/intro-screen.tsx:20
+msgid "Zanim zaczniesz szukać graczy, uzupełnij profil. Inni zobaczą, jak grasz, a my będziemy wiedzieć, w których klubach Cię pokazać."
+msgstr "Before you look for players, complete your profile. Others will see how you play, and we'll know in which clubs to show you."
+
+#: ../../apps/web/src/modules/admin/components/club-dialog.tsx:79
+msgid "Zapisz"
+msgstr "Save"
+
+#: ../../apps/web/src/modules/schedule/components/rating-sheet.tsx:62
+msgid "Zapisz i dalej"
+msgstr "Save and continue"
+
+#: ../../apps/web/src/shared/components/clubs-card.tsx:54
+msgid "Zapisz kluby"
+msgstr "Save clubs"
+
+#: ../../apps/web/src/modules/schedule/components/rating-sheet.tsx:29
+#: ../../apps/web/src/modules/schedule/components/rating-sheet.tsx:62
+msgid "Zapisz ocenę"
+msgstr "Save rating"
+
+#: ../../apps/web/src/modules/availability/components/window-dialog.tsx:46
+msgid "Zapisz termin"
+msgstr "Save hours"
+
+#: ../../apps/web/src/modules/availability/components/window-dialog.tsx:46
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:154
+msgid "Zapisz zmiany"
+msgstr "Save changes"
+
+#: ../../apps/web/src/shared/components/invitation-card.tsx:82
+msgid "Zaprasza Cię"
+msgstr "Invites you"
+
+#: ../../apps/web/src/modules/messages/components/timeline-items.tsx:66
+msgid "Zapraszasz do gry"
+msgstr "You're inviting"
+
+#: ../../apps/web/src/modules/search/components/player-row.tsx:141
+msgid "Zaproś"
+msgstr "Invite"
+
+#: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:47
+#: ../../apps/web/src/modules/search/pages/search-page.tsx:43
+msgid "Zaproś do aplikacji"
+msgstr "Invite to the app"
+
+#: ../../apps/web/src/modules/profile/pages/profile-page.tsx:113
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:230
+msgid "Zaproś do gry"
+msgstr "Invite to a game"
+
+#: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:73
+#: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:75
+#: ../../apps/web/src/modules/schedule/components/start-tiles.tsx:32
 #: ../../apps/web/src/shared/components/app-shell.tsx:93
 #: ../../apps/web/src/shared/components/sidebar.tsx:39
 msgid "Zaproszenia"
 msgstr "Invitations"
 
+#: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:117
 #: ../../apps/web/src/shared/components/account-menu.tsx:131
 #: ../../apps/web/src/shared/components/sidebar.tsx:105
 msgid "Zaproszenia do znajomych"
 msgstr "Friend requests"
 
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:190
+#: ../../apps/web/src/modules/relationships/components/friend-request-actions.tsx:59
+msgid "Zaproszenie cofnięte"
+msgstr "Request taken back"
+
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:23
+#: ../../apps/web/src/shared/lib/notification-text.ts:29
 msgid "Zaproszenie do gry"
 msgstr "Game invitation"
 
+#: ../../apps/web/src/shared/lib/notification-text.ts:59
+msgid "Zaproszenie do znajomych"
+msgstr "Friend request"
+
+#: ../../apps/web/src/shared/lib/notification-text.ts:62
+msgid "Zaproszenie do znajomych przyjęte"
+msgstr "Friend request accepted"
+
+#: ../../apps/web/src/modules/auth/pages/invite-page.tsx:91
+#: ../../apps/web/src/modules/onboarding/components/referral-step.tsx:52
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:153
+msgid "Zaproszenie do znajomych wysłane"
+msgstr "Friend request sent"
+
+#: ../../apps/web/src/modules/search/components/player-row.tsx:90
+msgid "Zaproszenie oczekuje na akceptację"
+msgstr "Invitation waiting for acceptance"
+
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:70
+#: ../../apps/web/src/modules/relationships/components/friend-request-actions.tsx:25
+#: ../../apps/web/src/shared/components/invitation-card.tsx:107
+#: ../../apps/web/src/shared/lib/notification-text.ts:35
+msgid "Zaproszenie odrzucone"
+msgstr "Invitation declined"
+
+#: ../../apps/web/src/shared/components/cancel-sheet.tsx:55
+#: ../../apps/web/src/shared/lib/notification-text.ts:38
+msgid "Zaproszenie odwołane"
+msgstr "Invitation cancelled"
+
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:70
+#: ../../apps/web/src/modules/relationships/components/friend-request-actions.tsx:25
+#: ../../apps/web/src/shared/components/invitation-card.tsx:118
+#: ../../apps/web/src/shared/lib/notification-text.ts:32
+msgid "Zaproszenie przyjęte"
+msgstr "Invitation accepted"
+
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:142
+#: ../../apps/web/src/shared/components/invite-sheet.tsx:216
+msgid "Zaproszenie wysłane"
+msgstr "Request sent"
+
+#: ../../apps/web/src/modules/admin/components/suspend-dialog.tsx:149
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:110
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:297
+msgid "Zawieś konto"
+msgstr "Suspend account"
+
+#: ../../apps/web/src/modules/admin/components/suspend-dialog.tsx:80
+msgid "Zawiesić konto?"
+msgstr "Suspend the account?"
+
+#: ../../apps/web/src/modules/admin/pages/players-page.tsx:37
+msgid "Zawieszeni"
+msgstr "Suspended"
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:276
+msgid "Zawieszenia"
+msgstr "Suspensions"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:67
+msgid "Zawieszenie konta"
+msgstr "Account suspended"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:44
+msgid "Zawieszone"
+msgstr "Suspended"
+
+#: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:46
+msgid "Zaznacz kluby, w których bywasz. Tam poszukamy Ci graczy."
+msgstr "Select the clubs you go to. We'll look for players for you there."
+
+#: ../../apps/web/src/modules/auth/lib/auth-errors.ts:47
+msgid "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie."
+msgstr "Too many attempts. Wait a moment and try again."
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:240
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:51
+msgid "Zgłaszający"
+msgstr "Reporter"
+
+#: ../../apps/web/src/modules/admin/components/decision-fields.tsx:42
+msgid "Zgłaszający dostanie ją w powiadomieniu. Bez wiadomości dostanie standardową informację o decyzji."
+msgstr "The reporter will get it in a notification. Without a message they'll get the standard notice about the decision."
+
+#. placeholder {0}: reporter.displayName
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:130
+msgid "Zgłaszający: {0}"
+msgstr "Reporter: {0}"
+
+#: ../../apps/web/src/shared/components/player-safety-actions.tsx:72
+msgid "Zgłoś"
+msgstr "Report"
+
+#: ../../apps/web/src/shared/components/report-sheet.tsx:81
+msgid "Zgłoś gracza"
+msgstr "Report player"
+
+#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:16
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:143
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:149
+msgid "Zgłoszenia"
+msgstr "Reports"
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:207
+msgid "Zgłoszenie"
+msgstr "Report"
+
+#. placeholder {0}: dayAndMonth(absence.disputeUntil)
+#: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:139
+msgid "Zgłoszenie możesz wysłać do {0}."
+msgstr "You can send a report until {0}."
+
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:36
+msgid "Zgłoszenie odrzucone"
+msgstr "Report rejected"
+
+#: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:25
+msgid "Zgłoszenie potwierdzone"
+msgstr "Report confirmed"
+
+#: ../../apps/web/src/shared/lib/notification-text.ts:53
+msgid "Zgłoszenie rozpatrzone"
+msgstr "Report resolved"
+
+#: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:78
+#: ../../apps/web/src/shared/components/report-sheet.tsx:68
+msgid "Zgłoszenie wysłane"
+msgstr "Report sent"
+
+#: ../../apps/web/src/shared/components/report-sheet.tsx:59
+msgid "Zgłoszenie wysłane, gracz zablokowany"
+msgstr "Report sent, player blocked"
+
+#. placeholder {0}: dayAndMonth(reportedAt)
+#: ../../apps/web/src/shared/lib/notification-text.ts:75
+msgid "Zgłoszenie z {0}"
+msgstr "Report from {0}"
+
+#: ../../apps/web/src/modules/admin/pages/report-page.tsx:326
+msgid "Zgłoszenie z profilu."
+msgstr "Report from the profile."
+
+#: ../../apps/web/src/modules/admin/pages/reports-page.tsx:38
+msgid "Zgłoszony gracz"
+msgstr "Reported player"
+
+#: ../../apps/web/src/modules/schedule/components/start-tiles.tsx:42
 #: ../../apps/web/src/shared/components/app-shell.tsx:89
 #: ../../apps/web/src/shared/components/sidebar.tsx:96
 msgid "Zmiany w grach"
 msgstr "Game updates"
 
+#: ../../apps/web/src/modules/profile/components/clubs-field.tsx:30
+#: ../../apps/web/src/shared/components/clubs-card.tsx:36
+msgid "Zmień"
+msgstr "Change"
+
+#: ../../apps/web/src/modules/availability/components/window-dialog.tsx:281
+msgid "Zmień termin"
+msgstr "Edit hours"
+
+#: ../../apps/web/src/modules/availability/components/windows-list.tsx:34
+msgid "Zmień termin: {title}, {hours}"
+msgstr "Edit hours: {title}, {hours}"
+
+#: ../../apps/web/src/modules/messages/lib/entries.ts:108
+msgid "Zmieniony termin"
+msgstr "Rescheduled"
+
+#: ../../apps/web/src/modules/search/pages/search-page.tsx:32
+msgid "Znajdź brakującego gracza do meczu"
+msgstr "Find the missing player for a game"
+
 #: ../../apps/web/src/modules/auth/constants.ts:13
 msgid "Znajdź brakującego gracza do padla."
 msgstr "Find the missing player for padel."
 
+#: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:110
+#: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:19
+#: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:84
+#: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:86
+#: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:126
+#: ../../apps/web/src/modules/search/components/filter-panel.tsx:129
+#: ../../apps/web/src/modules/search/components/player-row.tsx:19
+#: ../../apps/web/src/modules/search/components/player-row.tsx:32
 #: ../../apps/web/src/shared/components/account-menu.tsx:129
 #: ../../apps/web/src/shared/components/sidebar.tsx:44
 msgid "Znajomi"
 msgstr "Friends"
+
+#: ../../apps/web/src/modules/messages/components/timeline-items.tsx:81
+#: ../../apps/web/src/modules/schedule/components/game-card.tsx:65
+msgid "Zobacz zaproszenia"
+msgstr "See invitations"

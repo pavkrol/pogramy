@@ -1,26 +1,61 @@
+import { t } from "@lingui/core/macro";
 import type { FieldPath, FieldValues, UseFormReturn } from "react-hook-form";
 
 import { GraphQLRequestError } from "./client";
 import { isUnhandledFailure } from "./failures";
 
 export const FAILURE = {
-  save: "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.",
-  saveProfile: "Nie udało się zapisać profilu. Sprawdź połączenie i spróbuj ponownie.",
-  delete: "Nie udało się usunąć. Sprawdź połączenie i spróbuj ponownie.",
-  loadPlayers: "Nie udało się wczytać graczy. Sprawdź połączenie i spróbuj ponownie.",
-  loadPlayer: "Nie udało się wczytać profilu. Sprawdź połączenie i spróbuj ponownie.",
-  sendInvitation: "Nie udało się wysłać zaproszenia. Sprawdź połączenie i spróbuj ponownie.",
-  answerInvitation: "Nie udało się odpowiedzieć na zaproszenie. Spróbuj ponownie.",
-  cancelInvitation: "Nie udało się odwołać. Spróbuj ponownie.",
-  completeTeam: "Nie udało się odwołać pozostałych zaproszeń. Spróbuj ponownie.",
-  sendMessage: "Nie udało się wysłać wiadomości. Spróbuj ponownie.",
-  block: "Nie udało się zablokować gracza. Spróbuj ponownie.",
-  unblock: "Nie udało się odblokować gracza. Spróbuj ponownie.",
-  report: "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.",
-  rate: "Nie udało się zapisać oceny. Spróbuj ponownie.",
-  dispute: "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.",
-  deleteAccount: "Nie udało się usunąć konta. Spróbuj ponownie.",
-  relationship: "Nie udało się zapisać zmiany. Spróbuj ponownie.",
+  get save() {
+    return t`Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.`;
+  },
+  get saveProfile() {
+    return t`Nie udało się zapisać profilu. Sprawdź połączenie i spróbuj ponownie.`;
+  },
+  get delete() {
+    return t`Nie udało się usunąć. Sprawdź połączenie i spróbuj ponownie.`;
+  },
+  get loadPlayers() {
+    return t`Nie udało się wczytać graczy. Sprawdź połączenie i spróbuj ponownie.`;
+  },
+  get loadPlayer() {
+    return t`Nie udało się wczytać profilu. Sprawdź połączenie i spróbuj ponownie.`;
+  },
+  get sendInvitation() {
+    return t`Nie udało się wysłać zaproszenia. Sprawdź połączenie i spróbuj ponownie.`;
+  },
+  get answerInvitation() {
+    return t`Nie udało się odpowiedzieć na zaproszenie. Spróbuj ponownie.`;
+  },
+  get cancelInvitation() {
+    return t`Nie udało się odwołać. Spróbuj ponownie.`;
+  },
+  get completeTeam() {
+    return t`Nie udało się odwołać pozostałych zaproszeń. Spróbuj ponownie.`;
+  },
+  get sendMessage() {
+    return t`Nie udało się wysłać wiadomości. Spróbuj ponownie.`;
+  },
+  get block() {
+    return t`Nie udało się zablokować gracza. Spróbuj ponownie.`;
+  },
+  get unblock() {
+    return t`Nie udało się odblokować gracza. Spróbuj ponownie.`;
+  },
+  get report() {
+    return t`Nie udało się wysłać zgłoszenia. Spróbuj ponownie.`;
+  },
+  get rate() {
+    return t`Nie udało się zapisać oceny. Spróbuj ponownie.`;
+  },
+  get dispute() {
+    return t`Nie udało się wysłać zgłoszenia. Spróbuj ponownie.`;
+  },
+  get deleteAccount() {
+    return t`Nie udało się usunąć konta. Spróbuj ponownie.`;
+  },
+  get relationship() {
+    return t`Nie udało się zapisać zmiany. Spróbuj ponownie.`;
+  },
 };
 
 // A screen names the business errors it explains in its own words; anything else gets the fallback.

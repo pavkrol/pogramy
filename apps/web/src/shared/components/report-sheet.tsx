@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { REPORT_CATEGORIES, reportPlayerSchema } from "@pogramy/validation";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -16,8 +18,12 @@ import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { Textarea } from "@/shared/ui/textarea";
 
 const REPORT_ERRORS = {
-  NOT_FOUND: "Ten profil jest już niedostępny.",
-  RATE_LIMITED: "W ciągu doby można wysłać najwyżej 10 zgłoszeń. Spróbuj później.",
+  get NOT_FOUND() {
+    return t`Ten profil jest już niedostępny.`;
+  },
+  get RATE_LIMITED() {
+    return t`W ciągu doby można wysłać najwyżej 10 zgłoszeń. Spróbuj później.`;
+  },
 };
 
 interface ReportSheetProps {
@@ -50,7 +56,7 @@ export const ReportSheet = ({ player, isFromConversation, onClose }: ReportSheet
   };
 
   const blockAfterReport = () =>
-    block.mutate(player.id, { onSuccess: () => finish("Zgłoszenie wysłane, gracz zablokowany") });
+    block.mutate(player.id, { onSuccess: () => finish(t`Zgłoszenie wysłane, gracz zablokowany`) });
 
   // A report already sent is not sent again when only the block failed.
   const submit = form.handleSubmit((values) => {
@@ -59,7 +65,7 @@ export const ReportSheet = ({ player, isFromConversation, onClose }: ReportSheet
       return;
     }
     report.mutate(values, {
-      onSuccess: () => (shouldBlock ? blockAfterReport() : finish("Zgłoszenie wysłane")),
+      onSuccess: () => (shouldBlock ? blockAfterReport() : finish(t`Zgłoszenie wysłane`)),
       onError: (error) => applyFieldErrors(form, error),
     });
   });
@@ -72,12 +78,14 @@ export const ReportSheet = ({ player, isFromConversation, onClose }: ReportSheet
           onClose();
         }
       }}
-      title="Zgłoś gracza"
+      title={t`Zgłoś gracza`}
       description={player.displayName}
     >
       <form className="flex flex-col gap-5" onSubmit={submit} noValidate>
         <Field>
-          <FieldLabel id="report-category-label">Powód</FieldLabel>
+          <FieldLabel id="report-category-label">
+            <Trans>Powód</Trans>
+          </FieldLabel>
           <Controller
             control={form.control}
             name="category"
@@ -102,7 +110,7 @@ export const ReportSheet = ({ player, isFromConversation, onClose }: ReportSheet
         </Field>
         <Field>
           <FieldLabel htmlFor="report-body">
-            {category === "OTHER" ? "Opis" : "Opis (opcjonalnie)"}
+            {category === "OTHER" ? t`Opis` : t`Opis (opcjonalnie)`}
           </FieldLabel>
           <Textarea
             id="report-body"
@@ -114,7 +122,7 @@ export const ReportSheet = ({ player, isFromConversation, onClose }: ReportSheet
         </Field>
         {isFromConversation && (
           <p className="text-body-sm text-muted-foreground">
-            Do zgłoszenia dołączymy kopię tej rozmowy.
+            <Trans>Do zgłoszenia dołączymy kopię tej rozmowy.</Trans>
           </p>
         )}
         <label className="flex min-h-11 items-center gap-3 text-body font-semibold">
@@ -122,7 +130,7 @@ export const ReportSheet = ({ player, isFromConversation, onClose }: ReportSheet
             checked={shouldBlock}
             onCheckedChange={(isChecked) => setShouldBlock(isChecked)}
           />
-          Zablokuj też tego gracza
+          <Trans>Zablokuj też tego gracza</Trans>
         </label>
         <div className="sticky -bottom-8 -mx-5 -mb-8 flex flex-col gap-1 border-t border-border bg-background px-5 pt-3 pb-8 lg:bottom-0 lg:-mx-7 lg:mb-0 lg:px-7 lg:pb-0">
           {failure && (
@@ -135,10 +143,10 @@ export const ReportSheet = ({ player, isFromConversation, onClose }: ReportSheet
             size="lg"
             disabled={!canSend || report.isPending || block.isPending}
           >
-            Wyślij zgłoszenie
+            <Trans>Wyślij zgłoszenie</Trans>
           </Button>
           <Button type="button" variant="ghost" size="lg" onClick={onClose}>
-            Anuluj
+            <Trans>Anuluj</Trans>
           </Button>
         </div>
       </form>

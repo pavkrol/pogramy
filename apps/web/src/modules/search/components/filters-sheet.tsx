@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { type ReactNode, useState } from "react";
 
 import type { Club } from "@/api/clubs/queries";
@@ -39,12 +41,12 @@ const FiltersSheetFrame = ({
         onClose();
       }
     }}
-    title="Filtry"
+    title={t`Filtry`}
   >
     {children}
     <div className="sticky -bottom-8 -mx-5 -mb-8 mt-6 flex items-center gap-3 border-t border-border bg-background px-5 pt-3 pb-8">
       <Button variant="ghost" onClick={onClear}>
-        Wyczyść
+        <Trans>Wyczyść</Trans>
       </Button>
       <Button
         size="lg"
@@ -55,7 +57,8 @@ const FiltersSheetFrame = ({
           onClose();
         }}
       >
-        Pokaż wyniki{resultCount === undefined ? "" : ` (${resultCount})`}
+        <Trans>Pokaż wyniki</Trans>
+        {resultCount === undefined ? "" : ` (${resultCount})`}
       </Button>
     </div>
   </SheetDialog>

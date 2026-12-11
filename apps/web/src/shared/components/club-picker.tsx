@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { MAX_CLUBS } from "@pogramy/validation";
 import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -22,6 +24,7 @@ export const ClubPicker = ({ clubs, value: selected, onChange, error }: ClubPick
   const limitReached = selected.length >= MAX_CLUBS;
   const groups = groupByCity(clubs.filter((club) => matchesSearch(club, search)));
   const selectedClubs = selected.flatMap((id) => clubs.filter((club) => club.id === id));
+  const count = selectedClubs.length;
 
   const chipsRef = useRef<HTMLUListElement>(null);
 
@@ -46,8 +49,8 @@ export const ClubPicker = ({ clubs, value: selected, onChange, error }: ClubPick
         />
         <Input
           enterKeyHint="search"
-          aria-label="Szukaj klubu"
-          placeholder="Szukaj klubu albo miejscowości"
+          aria-label={t`Szukaj klubu`}
+          placeholder={t`Szukaj klubu albo miejscowości`}
           className="pl-11.5"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
@@ -55,8 +58,9 @@ export const ClubPicker = ({ clubs, value: selected, onChange, error }: ClubPick
       </div>
       <div className="flex flex-col gap-2">
         <span className="text-caption font-bold text-muted-foreground">
-          {selectedClubs.length > 0 ? `Wybrane: ${selectedClubs.length}` : "Wybrane"}
-          {limitReached && ` (najwyżej ${MAX_CLUBS})`}
+          {selectedClubs.length === 0 && t`Wybrane`}
+          {selectedClubs.length > 0 && !limitReached && t`Wybrane: ${count}`}
+          {limitReached && t`Wybrane: ${count} (najwyżej ${MAX_CLUBS})`}
         </span>
         {/* One row of fixed height: picking a club never pushes the list down. */}
         <div className="flex h-11 items-center">
@@ -70,7 +74,9 @@ export const ClubPicker = ({ clubs, value: selected, onChange, error }: ClubPick
             </ul>
           ) : (
             !error && (
-              <span className="text-body-sm text-muted-foreground">Nic jeszcze nie wybrano</span>
+              <span className="text-body-sm text-muted-foreground">
+                <Trans>Nic jeszcze nie wybrano</Trans>
+              </span>
             )
           )}
           {selectedClubs.length === 0 && <FieldError id="clubIds-error" errors={[error]} />}
@@ -79,7 +85,7 @@ export const ClubPicker = ({ clubs, value: selected, onChange, error }: ClubPick
       </div>
       {groups.length === 0 && (
         <p className="py-4 text-center text-body-sm text-muted-foreground">
-          Nie znaleźliśmy takiego klubu.
+          <Trans>Nie znaleźliśmy takiego klubu.</Trans>
         </p>
       )}
       {groups.map((group) => (

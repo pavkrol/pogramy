@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, Clock, Star, Users } from "lucide-react";
 import type { ReactNode } from "react";
@@ -14,11 +16,11 @@ import { InfoPopover } from "@/shared/ui/popover";
 
 export const RelationIcon = ({ kind }: { kind: "friend" | "followed" }) =>
   kind === "friend" ? (
-    <Users role="img" aria-label="Znajomi" className="size-4 shrink-0 text-primary" />
+    <Users role="img" aria-label={t`Znajomi`} className="size-4 shrink-0 text-primary" />
   ) : (
     <Star
       role="img"
-      aria-label="Obserwujesz"
+      aria-label={t`Obserwujesz`}
       className="size-4 shrink-0 fill-primary text-primary"
     />
   );
@@ -27,11 +29,11 @@ export const RelationLegend = () => (
   <span className="flex gap-4 text-caption text-muted-foreground">
     <span className="flex items-center gap-1.5">
       <RelationIcon kind="friend" />
-      Znajomi
+      <Trans>Znajomi</Trans>
     </span>
     <span className="flex items-center gap-1.5">
       <RelationIcon kind="followed" />
-      Obserwujesz
+      <Trans>Obserwujesz</Trans>
     </span>
   </span>
 );
@@ -85,21 +87,21 @@ export const PlayerSummary = ({ player, date, details, isWide = false }: PlayerS
   </div>
 );
 
-const PENDING = "Zaproszenie oczekuje na akceptację";
+const pending = () => t`Zaproszenie oczekuje na akceptację`;
 
 const PendingInvitation = () => (
   <InfoPopover
     trigger={
       <button
         type="button"
-        aria-label={PENDING}
+        aria-label={pending()}
         className="relative flex size-11 items-center justify-center rounded-full bg-warning-subtle text-warning-text ring-1 ring-warning-border outline-none ring-inset focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Clock className="size-5" aria-hidden />
       </button>
     }
   >
-    {PENDING}
+    {pending()}
   </InfoPopover>
 );
 
@@ -125,7 +127,8 @@ export const PlayerRow = ({
     <div className="flex items-end gap-3.5">
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <span className="text-body-sm tabular-nums">
-          Wolne {free.map((interval) => formatRange(interval.start, interval.end)).join(", ")}
+          <Trans>Wolne</Trans>{" "}
+          {free.map((interval) => formatRange(interval.start, interval.end)).join(", ")}
         </span>
         <AvailabilityBar free={free} slot={slot} />
       </div>
@@ -135,7 +138,7 @@ export const PlayerRow = ({
           <PendingInvitation />
         ) : (
           <Button variant="secondary" size="sm" onClick={onInvite}>
-            Zaproś
+            <Trans>Zaproś</Trans>
           </Button>
         )}
       </div>

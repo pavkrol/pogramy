@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useState } from "react";
 
 import { SheetDialog } from "@/shared/components/sheet-dialog";
@@ -13,7 +14,7 @@ const closeOnDismiss = (onClose: () => void) => (isOpen: boolean) => {
 };
 
 const confirmSaved = (count: number) =>
-  showToast({ tone: "success", title: count > 1 ? "Oceny zapisane" : "Ocena zapisana" });
+  showToast({ tone: "success", title: count > 1 ? t`Oceny zapisane` : t`Ocena zapisana` });
 
 interface RatingSheetProps {
   request: RatingRequest;
@@ -22,10 +23,10 @@ interface RatingSheetProps {
 
 // GAME-10, GAME-12: one game, from its card.
 export const RatingSheet = ({ request, onClose }: RatingSheetProps) => (
-  <SheetDialog open onOpenChange={closeOnDismiss(onClose)} title="Oceń grę">
+  <SheetDialog open onOpenChange={closeOnDismiss(onClose)} title={t`Oceń grę`}>
     <RatingForm
       request={request}
-      submitLabel="Zapisz ocenę"
+      submitLabel={t`Zapisz ocenę`}
       onSaved={() => {
         confirmSaved(1);
         onClose();
@@ -50,15 +51,15 @@ export const RatingStepsSheet = ({ requests, onClose }: RatingStepsSheetProps) =
   }
   const isLast = index === queue.length - 1;
   return (
-    <SheetDialog open onOpenChange={closeOnDismiss(onClose)} title="Oceń grę">
+    <SheetDialog open onOpenChange={closeOnDismiss(onClose)} title={t`Oceń grę`}>
       <div className="flex flex-col gap-5">
         {queue.length > 1 && (
-          <StepProgress label="Ocena" current={index + 1} total={queue.length} />
+          <StepProgress label={t`Ocena`} current={index + 1} total={queue.length} />
         )}
         <RatingForm
           key={request.id}
           request={request}
-          submitLabel={isLast ? "Zapisz ocenę" : "Zapisz i dalej"}
+          submitLabel={isLast ? t`Zapisz ocenę` : t`Zapisz i dalej`}
           onSaved={() => {
             if (isLast) {
               confirmSaved(queue.length);

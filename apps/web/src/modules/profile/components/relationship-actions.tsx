@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Clock, Eye, UserRoundCheck, UserRoundPlus } from "lucide-react";
 import { useState } from "react";
@@ -17,7 +19,11 @@ import { ConfirmSheet } from "@/shared/components/confirm-sheet";
 import { showToast } from "@/shared/lib/toasts";
 import { Button } from "@/shared/ui/button";
 
-const RELATIONSHIP_ERRORS = { NOT_FOUND: "Ten profil jest już niedostępny." };
+const RELATIONSHIP_ERRORS = {
+  get NOT_FOUND() {
+    return t`Ten profil jest już niedostępny.`;
+  },
+};
 
 interface RelationshipActionsProps {
   player: Pick<PlayerProfile, "id" | "relationship" | "followedByMe">;
@@ -61,7 +67,7 @@ export const RelationshipActions = ({ player, viewerId }: RelationshipActionsPro
           onSuccess: () =>
             showToast({
               tone: "success",
-              title: accept ? "Zaproszenie przyjęte" : "Zaproszenie odrzucone",
+              title: accept ? t`Zaproszenie przyjęte` : t`Zaproszenie odrzucone`,
             }),
         },
       );
@@ -76,7 +82,7 @@ export const RelationshipActions = ({ player, viewerId }: RelationshipActionsPro
       onClick={() => unfollow.mutate(player.id)}
     >
       <Check aria-hidden />
-      Obserwujesz
+      <Trans>Obserwujesz</Trans>
     </Button>
   ) : (
     <Button
@@ -86,7 +92,7 @@ export const RelationshipActions = ({ player, viewerId }: RelationshipActionsPro
       onClick={() => follow.mutate(player.id)}
     >
       <Eye aria-hidden />
-      Obserwuj
+      <Trans>Obserwuj</Trans>
     </Button>
   );
 
@@ -101,7 +107,7 @@ export const RelationshipActions = ({ player, viewerId }: RelationshipActionsPro
             onClick={() => setConfirming("remove")}
           >
             <UserRoundCheck aria-hidden />
-            Znajomi
+            <Trans>Znajomi</Trans>
           </Button>
         )}
         {relationship === "FRIEND_REQUEST_RECEIVED" && (
@@ -112,7 +118,7 @@ export const RelationshipActions = ({ player, viewerId }: RelationshipActionsPro
               disabled={isPending || !receivedId}
               onClick={() => answer(false)}
             >
-              Odrzuć
+              <Trans>Odrzuć</Trans>
             </Button>
             <Button
               variant="secondary"
@@ -121,7 +127,7 @@ export const RelationshipActions = ({ player, viewerId }: RelationshipActionsPro
               onClick={() => answer(true)}
             >
               <UserRoundPlus aria-hidden />
-              Przyjmij do znajomych
+              <Trans>Przyjmij do znajomych</Trans>
             </Button>
           </>
         )}
@@ -133,7 +139,7 @@ export const RelationshipActions = ({ player, viewerId }: RelationshipActionsPro
             onClick={() => setConfirming("cancel")}
           >
             <Clock aria-hidden />
-            Zaproszenie wysłane
+            <Trans>Zaproszenie wysłane</Trans>
           </Button>
         )}
         {relationship === "NONE" && (
@@ -144,12 +150,12 @@ export const RelationshipActions = ({ player, viewerId }: RelationshipActionsPro
             onClick={() =>
               send.mutate(player.id, {
                 onSuccess: () =>
-                  showToast({ tone: "success", title: "Zaproszenie do znajomych wysłane" }),
+                  showToast({ tone: "success", title: t`Zaproszenie do znajomych wysłane` }),
               })
             }
           >
             <UserRoundPlus aria-hidden />
-            Dodaj do znajomych
+            <Trans>Dodaj do znajomych</Trans>
           </Button>
         )}
         {(relationship === "NONE" || relationship === "FRIEND_REQUEST_SENT") && followButton}
@@ -157,14 +163,14 @@ export const RelationshipActions = ({ player, viewerId }: RelationshipActionsPro
       {failure && <p className="text-body-sm text-error-text">{failure}</p>}
       {confirming === "remove" && (
         <ConfirmSheet
-          title="Usunąć ze znajomych?"
-          confirmLabel="Usuń"
+          title={t`Usunąć ze znajomych?`}
+          confirmLabel={t`Usuń`}
           isPending={remove.isPending}
           failure={failure}
           onConfirm={() =>
             remove.mutate(player.id, {
               onSuccess: () => {
-                showToast({ tone: "success", title: "Usunięto ze znajomych" });
+                showToast({ tone: "success", title: t`Usunięto ze znajomych` });
                 setConfirming(null);
               },
             })
@@ -174,14 +180,14 @@ export const RelationshipActions = ({ player, viewerId }: RelationshipActionsPro
       )}
       {confirming === "cancel" && sentId && (
         <ConfirmSheet
-          title="Cofnąć zaproszenie do znajomych?"
-          confirmLabel="Cofnij zaproszenie"
+          title={t`Cofnąć zaproszenie do znajomych?`}
+          confirmLabel={t`Cofnij zaproszenie`}
           isPending={cancel.isPending}
           failure={failure}
           onConfirm={() =>
             cancel.mutate(sentId, {
               onSuccess: () => {
-                showToast({ tone: "success", title: "Zaproszenie cofnięte" });
+                showToast({ tone: "success", title: t`Zaproszenie cofnięte` });
                 setConfirming(null);
               },
             })

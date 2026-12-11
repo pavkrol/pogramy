@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { Suspense } from "react";
 
@@ -28,7 +30,7 @@ export const MessagesPage = ({ viewerId, playerId }: MessagesPageProps) => {
       {isPending && <ConversationListSkeleton />}
       {hasFailed && (
         <ErrorState
-          message="Nie udało się wczytać rozmów."
+          message={t`Nie udało się wczytać rozmów.`}
           isRetrying={conversationsResult.isFetching}
           onRetry={() => void conversationsResult.refetch()}
           className="rounded-lg bg-card px-6 py-7 shadow-card"
@@ -56,7 +58,9 @@ export const MessagesPage = ({ viewerId, playerId }: MessagesPageProps) => {
     return (
       <AppShell active="messages">
         <main className="flex w-full flex-col gap-5">
-          <h1 className="text-title-1">Wiadomości</h1>
+          <h1 className="text-title-1">
+            <Trans>Wiadomości</Trans>
+          </h1>
           {list}
         </main>
       </AppShell>
@@ -71,7 +75,9 @@ export const MessagesPage = ({ viewerId, playerId }: MessagesPageProps) => {
             conversations?.length === 0 ? "w-full max-w-150" : "w-85",
           )}
         >
-          <h1 className="text-title-1">Wiadomości</h1>
+          <h1 className="text-title-1">
+            <Trans>Wiadomości</Trans>
+          </h1>
           {list}
         </main>
         {isPending && !openPlayerId && <ConversationPaneSkeleton />}

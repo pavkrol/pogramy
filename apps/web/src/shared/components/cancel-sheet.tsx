@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { cancelInvitationSchema } from "@pogramy/validation";
 import { useForm } from "react-hook-form";
 
@@ -17,9 +19,15 @@ import { Textarea } from "@/shared/ui/textarea";
 const messageSchema = cancelInvitationSchema.pick({ message: true });
 
 const CANCEL_ERRORS = {
-  INVALID_STATE: "To zaproszenie jest już nieaktualne.",
-  NOT_FOUND: "To zaproszenie jest już nieaktualne.",
-  SLOT_IN_PAST: "Ten termin już się zaczął.",
+  get INVALID_STATE() {
+    return t`To zaproszenie jest już nieaktualne.`;
+  },
+  get NOT_FOUND() {
+    return t`To zaproszenie jest już nieaktualne.`;
+  },
+  get SLOT_IN_PAST() {
+    return t`Ten termin już się zaczął.`;
+  },
 };
 
 interface CancelSheetProps {
@@ -44,7 +52,7 @@ export const CancelSheet = ({ invitation, viewerId, onClose }: CancelSheetProps)
       { id: invitation.id, message: message ?? undefined },
       {
         onSuccess: () => {
-          showToast({ tone: "success", title: isGame ? "Gra odwołana" : "Zaproszenie odwołane" });
+          showToast({ tone: "success", title: isGame ? t`Gra odwołana` : t`Zaproszenie odwołane` });
           onClose();
         },
         onError: (error) => applyFieldErrors(form, error),
@@ -60,7 +68,7 @@ export const CancelSheet = ({ invitation, viewerId, onClose }: CancelSheetProps)
           onClose();
         }
       }}
-      title={isGame ? "Odwołać grę?" : "Odwołać zaproszenie?"}
+      title={isGame ? t`Odwołać grę?` : t`Odwołać zaproszenie?`}
     >
       <form className="flex flex-col gap-5" onSubmit={submit} noValidate>
         <p className="text-body-sm text-muted-foreground tabular-nums">
@@ -68,7 +76,9 @@ export const CancelSheet = ({ invitation, viewerId, onClose }: CancelSheetProps)
           {formatRange(start.minute, end.minute)} · {invitation.club.name}
         </p>
         <Field>
-          <FieldLabel htmlFor="cancellation-message">Wiadomość (opcjonalnie)</FieldLabel>
+          <FieldLabel htmlFor="cancellation-message">
+            <Trans>Wiadomość (opcjonalnie)</Trans>
+          </FieldLabel>
           <Textarea
             id="cancellation-message"
             aria-invalid={Boolean(messageError)}
@@ -84,10 +94,10 @@ export const CancelSheet = ({ invitation, viewerId, onClose }: CancelSheetProps)
             </Alert>
           )}
           <Button type="submit" variant="destructive" size="lg" disabled={cancel.isPending}>
-            {isGame ? "Odwołaj grę" : "Odwołaj zaproszenie"}
+            {isGame ? t`Odwołaj grę` : t`Odwołaj zaproszenie`}
           </Button>
           <Button type="button" variant="ghost" size="lg" onClick={onClose}>
-            Nie odwołuj
+            <Trans>Nie odwołuj</Trans>
           </Button>
         </div>
       </form>

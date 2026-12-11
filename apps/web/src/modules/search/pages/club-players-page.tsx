@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -39,10 +41,10 @@ export const ClubPlayersPage = ({ playerId, params, onParamsChange }: ClubPlayer
   return (
     <AppShell active="search">
       <main className="flex w-full flex-col gap-6 lg:h-full lg:min-h-0">
-        <SearchHeader title="Do regularnej gry" />
+        <SearchHeader title={t`Do regularnej gry`} />
         <div className="flex flex-col gap-4 lg:flex lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-10">
           <aside
-            aria-label="Filtry"
+            aria-label={t`Filtry`}
             className="hidden lg:block lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:pr-6 lg:pb-6"
           >
             <FilterPanel
@@ -55,7 +57,7 @@ export const ClubPlayersPage = ({ playerId, params, onParamsChange }: ClubPlayer
             />
           </aside>
           <section
-            aria-label="Wyniki"
+            aria-label={t`Wyniki`}
             className="flex flex-col gap-4 lg:max-w-170 lg:min-w-0 lg:flex-1 lg:overflow-y-auto lg:pr-3 lg:pb-6 lg:pl-1"
           >
             <AppliedFilters
@@ -78,18 +80,20 @@ export const ClubPlayersPage = ({ playerId, params, onParamsChange }: ClubPlayer
             )}
             {isEmpty && appliedFilterCount(params) > 0 && (
               <EmptyState illustration="noMatches">
-                Nikt nie pasuje do wybranych filtrów.
+                <Trans>Nikt nie pasuje do wybranych filtrów.</Trans>
               </EmptyState>
             )}
             {isEmpty && appliedFilterCount(params) === 0 && (
               <EmptyState illustration="clubs">
-                W Twoich klubach nie ma jeszcze innych graczy.
+                <Trans>W Twoich klubach nie ma jeszcze innych graczy.</Trans>
               </EmptyState>
             )}
             {!results.isLoading && !results.error && results.players.length > 0 && (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-body-sm font-bold">Wyniki: {results.players.length}</span>
+                  <span className="text-body-sm font-bold">
+                    <Trans>Wyniki: {results.players.length}</Trans>
+                  </span>
                   <RelationLegend />
                 </div>
                 <ul className="flex flex-col gap-2.5">

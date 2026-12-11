@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, MessageSquareText } from "lucide-react";
 import { useState } from "react";
@@ -15,10 +17,18 @@ import { Badge } from "@/shared/ui/badge";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
 const ANSWER_ERRORS = {
-  SLOT_TAKEN: "Masz już umówioną grę w tym czasie.",
-  INVALID_STATE: "To zaproszenie jest już nieaktualne.",
-  NOT_FOUND: "To zaproszenie jest już nieaktualne.",
-  SLOT_IN_PAST: "Ten termin już się zaczął.",
+  get SLOT_TAKEN() {
+    return t`Masz już umówioną grę w tym czasie.`;
+  },
+  get INVALID_STATE() {
+    return t`To zaproszenie jest już nieaktualne.`;
+  },
+  get NOT_FOUND() {
+    return t`To zaproszenie jest już nieaktualne.`;
+  },
+  get SLOT_IN_PAST() {
+    return t`Ten termin już się zaczął.`;
+  },
 };
 
 interface InvitationCardProps {
@@ -62,10 +72,14 @@ export const InvitationCard = ({ invitation, viewerId, hasDate, isNew }: Invitat
             >
               {other.displayName}
             </Link>
-            {isNew && <Badge>Nowe</Badge>}
+            {isNew && (
+              <Badge>
+                <Trans>Nowe</Trans>
+              </Badge>
+            )}
           </span>
           <span className="text-body-sm text-muted-foreground">
-            {isReceived ? "Zaprasza Cię" : "Czeka na odpowiedź"} · {invitation.club.name}
+            {isReceived ? t`Zaprasza Cię` : t`Czeka na odpowiedź`} · {invitation.club.name}
           </span>
         </span>
         <Link
@@ -90,22 +104,22 @@ export const InvitationCard = ({ invitation, viewerId, hasDate, isNew }: Invitat
               disabled={isPending}
               onClick={() =>
                 decline.mutate(invitation.id, {
-                  onSuccess: () => showToast({ tone: "success", title: "Zaproszenie odrzucone" }),
+                  onSuccess: () => showToast({ tone: "success", title: t`Zaproszenie odrzucone` }),
                 })
               }
             >
-              Odrzuć
+              <Trans>Odrzuć</Trans>
             </Button>
             <Button
               className="flex-1"
               disabled={isPending}
               onClick={() =>
                 accept.mutate(invitation.id, {
-                  onSuccess: () => showToast({ tone: "success", title: "Zaproszenie przyjęte" }),
+                  onSuccess: () => showToast({ tone: "success", title: t`Zaproszenie przyjęte` }),
                 })
               }
             >
-              Przyjmij
+              <Trans>Przyjmij</Trans>
             </Button>
           </div>
           {failure && <p className="text-body-sm text-error-text">{failure}</p>}
@@ -113,7 +127,7 @@ export const InvitationCard = ({ invitation, viewerId, hasDate, isNew }: Invitat
       )}
       {!isReceived && (
         <Button variant="ghost" onClick={() => setIsCancelling(true)}>
-          Odwołaj
+          <Trans>Odwołaj</Trans>
         </Button>
       )}
       {isCancelling && (

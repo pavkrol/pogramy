@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { type SignUpInput, signUpSchema } from "@pogramy/validation";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -33,15 +35,15 @@ export const SignUpForm = ({
       )}
       <TextField
         id="displayName"
-        label="Imię lub pseudonim"
+        label={t`Imię lub pseudonim`}
         autoComplete="nickname"
-        description="Tak zobaczą Cię inni gracze."
+        description={t`Tak zobaczą Cię inni gracze.`}
         error={formState.errors.displayName}
         {...register("displayName")}
       />
       <TextField
         id="email"
-        label="E-mail"
+        label={t`E-mail`}
         type="email"
         autoComplete="email"
         placeholder="ty@example.com"
@@ -50,17 +52,17 @@ export const SignUpForm = ({
       />
       <PasswordField
         id="password"
-        label="Hasło"
+        label={t`Hasło`}
         autoComplete="new-password"
-        placeholder="Co najmniej 10 znaków"
+        placeholder={t`Co najmniej 10 znaków`}
         error={formState.errors.password}
         {...register("password")}
       />
       <p className="text-caption text-muted-foreground">
-        Zakładając konto, akceptujesz regulamin i politykę prywatności.
+        <Trans>Zakładając konto, akceptujesz regulamin i politykę prywatności.</Trans>
       </p>
       <Button type="submit" size="lg" disabled={signUp.isPending}>
-        Załóż konto
+        <Trans>Załóż konto</Trans>
       </Button>
     </form>
   );

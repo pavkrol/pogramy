@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { type ResetPasswordInput, resetPasswordSchema } from "@pogramy/validation";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -32,15 +34,15 @@ export const ResetPasswordForm = ({
       )}
       <PasswordField
         id="password"
-        label="Nowe hasło"
+        label={t`Nowe hasło`}
         autoComplete="new-password"
-        placeholder="Co najmniej 10 znaków"
-        description="Co najmniej 10 znaków. Najlepiej kilka słów."
+        placeholder={t`Co najmniej 10 znaków`}
+        description={t`Co najmniej 10 znaków. Najlepiej kilka słów.`}
         error={formState.errors.password}
         {...register("password")}
       />
       <Button type="submit" size="lg" disabled={reset.isPending}>
-        Ustaw hasło
+        <Trans>Ustaw hasło</Trans>
       </Button>
     </form>
   );

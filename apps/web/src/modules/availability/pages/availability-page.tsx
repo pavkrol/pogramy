@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -31,16 +32,20 @@ export const AvailabilityPage = ({ playerId }: { playerId: string }) => {
       <div className="flex gap-12">
         <main className="flex w-full max-w-150 flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <h1 className="text-title-1">Kiedy możesz pograć?</h1>
+            <h1 className="text-title-1">
+              <Trans>Kiedy możesz pograć?</Trans>
+            </h1>
             <p className="font-medium text-muted-foreground">
-              W tych terminach inni zobaczą Cię, gdy będzie im brakowało gracza. Dotyczy wszystkich
-              Twoich klubów.
+              <Trans>
+                W tych terminach inni zobaczą Cię, gdy będzie im brakowało gracza. Dotyczy
+                wszystkich Twoich klubów.
+              </Trans>
             </p>
           </div>
           <div>
             <Button size="lg" className="w-auto" onClick={() => setTarget({ kind: "new" })}>
               <Plus className="size-4.5" aria-hidden strokeWidth={2.4} />
-              Dodaj termin
+              <Trans>Dodaj termin</Trans>
             </Button>
           </div>
           <div className="flex flex-col gap-6 lg:hidden">{quickStart}</div>

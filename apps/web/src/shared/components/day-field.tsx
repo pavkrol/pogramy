@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { ONE_OFF_MAX_DAYS_AHEAD, warsawDate } from "@pogramy/validation";
 
 import { toIsoDate, toLocalDate } from "@/shared/lib/dates";
@@ -17,7 +18,9 @@ export const DayField = ({ date, onDateChange }: DayFieldProps) => {
 
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-body-sm font-bold">Dzień</legend>
+      <legend className="mb-1.5 text-body-sm font-bold">
+        <Trans>Dzień</Trans>
+      </legend>
       <div className="rounded-lg bg-card p-3 shadow-card">
         <Calendar
           mode="single"

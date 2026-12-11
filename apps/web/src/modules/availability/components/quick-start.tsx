@@ -1,3 +1,5 @@
+import { Trans } from "@lingui/react/macro";
+
 import { useSaveRecurringWindows } from "@/api/availability/mutations";
 import { DayPills } from "@/shared/components/day-pills";
 import { formatRange } from "@/shared/lib/time";
@@ -10,9 +12,11 @@ export const QuickStart = ({ playerId }: { playerId: string }) => {
 
   return (
     <section className="flex flex-col gap-3 rounded-lg bg-card p-4 shadow-card lg:shadow-none">
-      <h2 className="text-title-3">Szybki start</h2>
+      <h2 className="text-title-3">
+        <Trans>Szybki start</Trans>
+      </h2>
       <p className="text-body-sm text-muted-foreground">
-        Wybierz jeden z poniższych terminów albo dodaj własny.
+        <Trans>Wybierz jeden z poniższych terminów albo dodaj własny.</Trans>
       </p>
       {QUICK_STARTS.map(({ title, weekdays, start, end, description }) => (
         <div key={title} className="flex flex-col gap-2.5 rounded-md border-2 border-border p-3.5">
@@ -24,7 +28,7 @@ export const QuickStart = ({ playerId }: { playerId: string }) => {
               disabled={saveRecurring.isPending}
               onClick={() => saveRecurring.mutate({ weekdays, start, end })}
             >
-              Dodaj
+              <Trans>Dodaj</Trans>
             </Button>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">

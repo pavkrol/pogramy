@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+
 import type { ConversationEntry } from "@/api/messages/queries";
 import { formatShortDay, toWarsawTime } from "@/shared/lib/dates";
 import { formatTime } from "@/shared/lib/time";
@@ -27,10 +29,10 @@ const shiftDay = (isoDate: string, days: number) => {
 // "Dziś", "Wczoraj", otherwise "Pn 26.10".
 export const dayLabel = (isoDate: string, today: string) => {
   if (isoDate === today) {
-    return "Dziś";
+    return t`Dziś`;
   }
   if (isoDate === shiftDay(today, -1)) {
-    return "Wczoraj";
+    return t`Wczoraj`;
   }
   return formatShortDay(isoDate);
 };
@@ -76,7 +78,7 @@ export const previewOf = (
   if (!message) {
     return "";
   }
-  const text = message.body ?? "Wiadomość usunięta";
+  const text = message.body ?? t`Wiadomość usunięta`;
   return message.author.id === viewerId ? `Ty: ${text}` : text;
 };
 
@@ -89,23 +91,23 @@ export const invitationStatus = (
 ): { label: string; tone: StatusTone } => {
   switch (invitation.status) {
     case "PENDING":
-      return { label: "Czeka na odpowiedź", tone: "warning" };
+      return { label: t`Czeka na odpowiedź`, tone: "warning" };
     case "ACCEPTED":
       return new Date(invitation.slotEnd) <= now
-        ? { label: "Rozegrane", tone: "neutral" }
-        : { label: "Przyjęte", tone: "success" };
+        ? { label: t`Rozegrane`, tone: "neutral" }
+        : { label: t`Przyjęte`, tone: "success" };
     case "DECLINED":
       return invitation.reason === "SLOT_TAKEN"
-        ? { label: "Nieaktualne", tone: "neutral" }
-        : { label: "Odrzucone", tone: "error" };
+        ? { label: t`Nieaktualne`, tone: "neutral" }
+        : { label: t`Odrzucone`, tone: "error" };
     case "CANCELLED":
       if (invitation.reason === "SLOT_FILLED") {
-        return { label: "Skład już pełny", tone: "neutral" };
+        return { label: t`Skład już pełny`, tone: "neutral" };
       }
       return invitation.reason === "RESCHEDULED"
-        ? { label: "Zmieniony termin", tone: "neutral" }
-        : { label: "Odwołane", tone: "neutral" };
+        ? { label: t`Zmieniony termin`, tone: "neutral" }
+        : { label: t`Odwołane`, tone: "neutral" };
     case "EXPIRED":
-      return { label: "Wygasło", tone: "neutral" };
+      return { label: t`Wygasło`, tone: "neutral" };
   }
 };

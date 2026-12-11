@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import type { MagicLinkInput } from "@pogramy/validation";
 import type { UseMutationResult } from "@tanstack/react-query";
 import { useState } from "react";
@@ -32,7 +34,11 @@ export const EmailLinkFlow = ({
   return (
     <div className="flex flex-col gap-7">
       {sentTo ? (
-        <AuthResult illustration="linkSent" title="Sprawdź skrzynkę" description={sentDescription}>
+        <AuthResult
+          illustration="linkSent"
+          title={t`Sprawdź skrzynkę`}
+          description={sentDescription}
+        >
           {authErrorMessage(request.error) && (
             <Alert tone="error">
               <AlertTitle>{authErrorMessage(request.error)}</AlertTitle>
@@ -44,7 +50,7 @@ export const EmailLinkFlow = ({
             disabled={request.isPending}
             onClick={() => send(sentTo)}
           >
-            Wyślij ponownie
+            <Trans>Wyślij ponownie</Trans>
           </Button>
         </AuthResult>
       ) : (

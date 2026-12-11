@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -6,7 +8,6 @@ import { useCompleteTeam } from "@/api/invitations/mutations";
 import type { Invitation } from "@/api/invitations/queries";
 import { Avatar } from "@/shared/components/avatar";
 import { CancelSheet } from "@/shared/components/cancel-sheet";
-import { pluralForm } from "@/shared/lib/plural";
 import { formatRange } from "@/shared/lib/time";
 import { showToast } from "@/shared/lib/toasts";
 import { cn } from "@/shared/lib/utils";
@@ -15,13 +16,16 @@ import { Button, buttonVariants } from "@/shared/ui/button";
 
 import { RatingSheet } from "./rating-sheet";
 
-const INVITATIONS = { one: "zaproszenie", few: "zaproszenia", many: "zaproszeń" };
-const WAIT = { one: "czeka", few: "czekają", many: "czeka" };
-
 const COMPLETE_ERRORS = {
-  NO_ACCEPTED_INVITATION: "Ta gra jest już nieaktualna.",
-  NOT_FOUND: "Ta gra jest już nieaktualna.",
-  SLOT_IN_PAST: "Ten termin już się zaczął.",
+  get NO_ACCEPTED_INVITATION() {
+    return t`Ta gra jest już nieaktualna.`;
+  },
+  get NOT_FOUND() {
+    return t`Ta gra jest już nieaktualna.`;
+  },
+  get SLOT_IN_PAST() {
+    return t`Ten termin już się zaczął.`;
+  },
 };
 
 // GAME-07, D-040
@@ -31,8 +35,13 @@ const TeamComplete = ({ gameId, waiting }: { gameId: string; waiting: number }) 
   return (
     <div className="flex flex-col gap-2 border-t border-border pt-2.5">
       <p className="text-caption text-muted-foreground">
-        {waiting} {pluralForm(waiting, INVITATIONS)} na ten termin {pluralForm(waiting, WAIT)} na
-        odpowiedź. „Mam komplet” odwoła je jako nieaktualne.
+        <Plural
+          value={waiting}
+          one="# zaproszenie na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne."
+          few="# zaproszenia na ten termin czekają na odpowiedź. „Mam komplet” odwoła je jako nieaktualne."
+          many="# zaproszeń na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne."
+          other="# zaproszenia na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne."
+        />
       </p>
       <Button
         variant="secondary"
@@ -41,11 +50,11 @@ const TeamComplete = ({ gameId, waiting }: { gameId: string; waiting: number }) 
         onClick={() =>
           completeTeam.mutate(gameId, {
             onSuccess: () =>
-              showToast({ tone: "success", title: "Pozostałe zaproszenia odwołane" }),
+              showToast({ tone: "success", title: t`Pozostałe zaproszenia odwołane` }),
           })
         }
       >
-        Mam komplet — odwołaj pozostałe
+        <Trans>Mam komplet — odwołaj pozostałe</Trans>
       </Button>
       {failure && <p className="text-body-sm text-error-text">{failure}</p>}
       <Link
@@ -53,7 +62,7 @@ const TeamComplete = ({ gameId, waiting }: { gameId: string; waiting: number }) 
         search={{ tab: "sent" }}
         className={cn(buttonVariants({ variant: "link", size: "sm" }), "self-center")}
       >
-        Zobacz zaproszenia
+        <Trans>Zobacz zaproszenia</Trans>
       </Link>
     </div>
   );
@@ -92,8 +101,12 @@ export const GameCard = ({
       <div className="flex items-center gap-3">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2 text-caption font-bold text-muted-foreground">
-            {hasEnded ? "Gra zakończona" : isToday ? "Dziś · umówiona gra" : "Umówiona gra"}
-            {isNew && <Badge>Nowe</Badge>}
+            {hasEnded ? t`Gra zakończona` : isToday ? t`Dziś · umówiona gra` : t`Umówiona gra`}
+            {isNew && (
+              <Badge>
+                <Trans>Nowe</Trans>
+              </Badge>
+            )}
           </span>
           <span className="text-game-time tabular-nums">{formatRange(start, end)}</span>
           <span className="text-body-sm">
@@ -118,13 +131,13 @@ export const GameCard = ({
           className="self-end"
           onClick={() => setIsCancelling(true)}
         >
-          Odwołaj
+          <Trans>Odwołaj</Trans>
         </Button>
       )}
       {rating && (
         <div className="border-t border-border pt-3 pb-1.5">
           <Button variant="secondary" className="w-full" onClick={() => setIsRating(true)}>
-            Oceń grę
+            <Trans>Oceń grę</Trans>
           </Button>
         </div>
       )}

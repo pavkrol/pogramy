@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import type { ReactNode } from "react";
 
 import { Wordmark } from "@/shared/components/wordmark";
@@ -43,6 +44,8 @@ export const StatusScreen = ({
         </div>
       )}
     </main>
-    <span className="hidden text-caption text-muted-foreground lg:block">pogramy.app</span>
+    <span className="hidden text-caption text-muted-foreground lg:block">
+      <Trans>pogramy.app</Trans>
+    </span>
   </div>
 );

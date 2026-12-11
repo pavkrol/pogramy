@@ -2,6 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { CircleX } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
+import { translateValidation } from "@/shared/lib/validation-messages";
 import { Label } from "@/shared/ui/label";
 import { Separator } from "@/shared/ui/separator";
 
@@ -157,14 +158,18 @@ const errorContent = (
   }
 
   const uniqueErrors = [...new Map(errors.map((error) => [error?.message, error])).values()];
+  const messageOf = (error: { message?: string } | undefined) =>
+    error?.message && translateValidation(error.message);
 
   if (uniqueErrors?.length == 1) {
-    return uniqueErrors[0]?.message;
+    return messageOf(uniqueErrors[0]);
   }
 
   return (
     <ul className="ml-4 flex list-disc flex-col gap-1">
-      {uniqueErrors.map((error) => error?.message && <li key={error.message}>{error.message}</li>)}
+      {uniqueErrors.map(
+        (error) => error?.message && <li key={error.message}>{messageOf(error)}</li>,
+      )}
     </ul>
   );
 };

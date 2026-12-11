@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { REPORT_CATEGORIES, suspendPlayerSchema } from "@pogramy/validation";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
@@ -16,8 +18,12 @@ import { DecisionFields } from "./decision-fields";
 import { SheetFooter } from "./sheet-footer";
 
 const SUSPEND_ERRORS = {
-  INVALID_STATE: "Tego konta nie można zawiesić: jest już zawieszone albo należy do admina.",
-  NOT_FOUND: "To konto nie istnieje albo zostało usunięte.",
+  get INVALID_STATE() {
+    return t`Tego konta nie można zawiesić: jest już zawieszone albo należy do admina.`;
+  },
+  get NOT_FOUND() {
+    return t`To konto nie istnieje albo zostało usunięte.`;
+  },
 };
 
 interface SuspendDialogProps {
@@ -55,7 +61,7 @@ export const SuspendDialog = ({ player, report, onClose }: SuspendDialogProps) =
       { id: player.id, input },
       {
         onSuccess: () => {
-          showToast({ tone: "success", title: "Konto zawieszone" });
+          showToast({ tone: "success", title: t`Konto zawieszone` });
           onClose();
         },
         onError: (error) => applyFieldErrors(form, error),
@@ -71,12 +77,14 @@ export const SuspendDialog = ({ player, report, onClose }: SuspendDialogProps) =
           onClose();
         }
       }}
-      title="Zawiesić konto?"
+      title={t`Zawiesić konto?`}
       description={[player.displayName, player.email].filter(Boolean).join(" · ")}
     >
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
         <Field>
-          <FieldLabel id="suspension-reason-label">Powód</FieldLabel>
+          <FieldLabel id="suspension-reason-label">
+            <Trans>Powód</Trans>
+          </FieldLabel>
           <Controller
             control={form.control}
             name="reason"
@@ -101,7 +109,7 @@ export const SuspendDialog = ({ player, report, onClose }: SuspendDialogProps) =
         </Field>
         <Field>
           <FieldLabel htmlFor="suspension-details">
-            {reason === "OTHER" ? "Opis dla gracza" : "Opis dla gracza (opcjonalnie)"}
+            {reason === "OTHER" ? t`Opis dla gracza` : t`Opis dla gracza (opcjonalnie)`}
           </FieldLabel>
           <Textarea
             id="suspension-details"
@@ -113,8 +121,10 @@ export const SuspendDialog = ({ player, report, onClose }: SuspendDialogProps) =
           <FieldError id="suspension-details-error" errors={[errors.details]} />
         </Field>
         <p className="text-body-sm text-muted-foreground">
-          Gracz zostanie wylogowany, a jego zaproszenia odwołane. Dostanie maila z powodem i
-          informacją, że może się odwołać, odpowiadając na wiadomość.
+          <Trans>
+            Gracz zostanie wylogowany, a jego zaproszenia odwołane. Dostanie maila z powodem i
+            informacją, że może się odwołać, odpowiadając na wiadomość.
+          </Trans>
         </p>
         {report && (
           <>
@@ -128,7 +138,7 @@ export const SuspendDialog = ({ player, report, onClose }: SuspendDialogProps) =
           </>
         )}
         <SheetFooter
-          failure={inlineFailure(suspend.error, "Nie udało się zawiesić konta.", SUSPEND_ERRORS)}
+          failure={inlineFailure(suspend.error, t`Nie udało się zawiesić konta.`, SUSPEND_ERRORS)}
         >
           <Button
             type="submit"
@@ -136,10 +146,10 @@ export const SuspendDialog = ({ player, report, onClose }: SuspendDialogProps) =
             size="lg"
             disabled={!canSubmit || suspend.isPending}
           >
-            Zawieś konto
+            <Trans>Zawieś konto</Trans>
           </Button>
           <Button type="button" variant="ghost" size="lg" onClick={onClose}>
-            Anuluj
+            <Trans>Anuluj</Trans>
           </Button>
         </SheetFooter>
       </form>

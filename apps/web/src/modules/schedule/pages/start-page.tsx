@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -90,6 +91,7 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
     firstChange ? weekOffsetOf(toWarsawTime(firstChange.slotStart).date) + 1 : 0,
   );
   const loadNextWeek = () => setLoadedWeeks((count) => count + 1);
+  const name = session?.user.name ?? "";
 
   return (
     <AppShell active="start">
@@ -98,9 +100,11 @@ export const StartPage = ({ playerId }: { playerId: string }) => {
           <div className="flex items-start justify-between gap-3">
             <header className="flex flex-col gap-1">
               <span className="text-body-sm text-muted-foreground">
-                Cześć, {session?.user.name ?? ""}
+                <Trans>Cześć, {name}</Trans>
               </span>
-              <h1 className="text-title-1">Start</h1>
+              <h1 className="text-title-1">
+                <Trans>Start</Trans>
+              </h1>
             </header>
             <NotificationsBell
               playerId={playerId}

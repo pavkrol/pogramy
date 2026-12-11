@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import {
   ONE_OFF_MAX_DAYS_AHEAD,
   type SaveOneOffWindowInput,
@@ -14,7 +16,7 @@ import { useSaveOneOffWindow, useSaveRecurringWindows } from "@/api/availability
 import { applyFieldErrors, FAILURE, inlineFailure } from "@/api/errors";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
 import { TimeSelect } from "@/shared/components/time-select";
-import { SHORT_WEEKDAYS, toIsoDate, toLocalDate } from "@/shared/lib/dates";
+import { shortWeekdays, toIsoDate, toLocalDate } from "@/shared/lib/dates";
 import { intlLocale } from "@/shared/lib/locale";
 import { cn } from "@/shared/lib/utils";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
@@ -30,7 +32,7 @@ export type WindowTarget =
   | { kind: "recurring"; group: RecurringGroup }
   | { kind: "one-off"; oneOff: OneOffWindowItem };
 
-const GONE = "Tego terminu już nie ma. Odśwież stronę.";
+const gone = () => t`Tego terminu już nie ma. Odśwież stronę.`;
 
 const TimeFields = ({ start, end }: { start: ReactNode; end: ReactNode }) => (
   <div className="grid grid-cols-2 gap-2.5">
@@ -41,7 +43,7 @@ const TimeFields = ({ start, end }: { start: ReactNode; end: ReactNode }) => (
 
 const SaveButton = ({ isPending, isEditing }: { isPending: boolean; isEditing: boolean }) => (
   <Button type="submit" size="lg" disabled={isPending}>
-    {isEditing ? "Zapisz zmiany" : "Zapisz termin"}
+    {isEditing ? t`Zapisz zmiany` : t`Zapisz termin`}
   </Button>
 );
 
@@ -64,7 +66,7 @@ const WeeklyForm = ({ group, playerId, onDone }: FormProps & { group?: Recurring
   });
   const onError = (error: unknown) => {
     if (!applyFieldErrors(form, error)) {
-      setFailure(inlineFailure(error, FAILURE.save, { NOT_FOUND: GONE }));
+      setFailure(inlineFailure(error, FAILURE.save, { NOT_FOUND: gone() }));
     }
   };
 
@@ -82,9 +84,11 @@ const WeeklyForm = ({ group, playerId, onDone }: FormProps & { group?: Recurring
         name="weekdays"
         render={({ field, fieldState }) => (
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-body-sm font-bold">W które dni?</legend>
+            <legend className="mb-2 text-body-sm font-bold">
+              <Trans>W które dni?</Trans>
+            </legend>
             <div className="flex gap-1.5">
-              {SHORT_WEEKDAYS.map((label, index) => {
+              {shortWeekdays().map((label, index) => {
                 const weekday = index + 1;
                 const on = field.value.includes(weekday);
                 return (
@@ -163,7 +167,7 @@ const OnceForm = ({ oneOff, playerId, onDone }: FormProps & { oneOff?: OneOffWin
   });
   const onError = (error: unknown) => {
     if (!applyFieldErrors(form, error)) {
-      setFailure(inlineFailure(error, FAILURE.save, { NOT_FOUND: GONE }));
+      setFailure(inlineFailure(error, FAILURE.save, { NOT_FOUND: gone() }));
     }
   };
   const first = toLocalDate(today);
@@ -184,7 +188,9 @@ const OnceForm = ({ oneOff, playerId, onDone }: FormProps & { oneOff?: OneOffWin
         name="date"
         render={({ field, fieldState }) => (
           <fieldset className="flex flex-col gap-1.5">
-            <legend className="mb-1.5 text-body-sm font-bold">Kiedy?</legend>
+            <legend className="mb-1.5 text-body-sm font-bold">
+              <Trans>Kiedy?</Trans>
+            </legend>
             <div className="rounded-lg bg-card p-3 shadow-card">
               <Calendar
                 mode="single"
@@ -232,15 +238,20 @@ const OnceForm = ({ oneOff, playerId, onDone }: FormProps & { oneOff?: OneOffWin
 
 type Kind = "weekly" | "once";
 
-const KIND_OPTIONS = [
-  ["weekly", "Co tydzień"],
-  ["once", "Jednorazowo"],
-] as const;
+const kindOptions = () =>
+  [
+    ["weekly", t`Co tydzień`],
+    ["once", t`Jednorazowo`],
+  ] as const;
 
 const DESCRIPTIONS: Record<WindowTarget["kind"], string | undefined> = {
   new: undefined,
-  recurring: "Co tydzień",
-  "one-off": "Jednorazowo",
+  get recurring() {
+    return t`Co tydzień`;
+  },
+  get "one-off"() {
+    return t`Jednorazowo`;
+  },
 };
 
 interface WindowDialogProps {
@@ -267,14 +278,14 @@ export const WindowDialog = ({ target, playerId, onClose }: WindowDialogProps) =
           close();
         }
       }}
-      title={isEditing ? "Zmień termin" : "Dodaj termin"}
+      title={isEditing ? t`Zmień termin` : t`Dodaj termin`}
       description={description}
     >
       <div className="flex flex-col gap-5">
         {target?.kind === "new" && (
           <Tabs
-            label="Rodzaj terminu"
-            options={KIND_OPTIONS}
+            label={t`Rodzaj terminu`}
+            options={kindOptions()}
             value={kind}
             onValueChange={setKind}
           />

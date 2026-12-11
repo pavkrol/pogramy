@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { Fragment } from "react";
 
@@ -60,7 +62,7 @@ const ConversationRow = ({ conversation, viewerId, isSelected }: ConversationRow
           >
             {previewOf(lastMessage, viewerId)}
           </span>
-          {hasUnread && <NewDot label="Nieprzeczytane" />}
+          {hasUnread && <NewDot label={t`Nieprzeczytane`} />}
         </span>
       </span>
     </Link>
@@ -80,7 +82,7 @@ export const ConversationList = ({
   selectedPlayerId,
 }: ConversationListProps) => (
   <nav
-    aria-label="Rozmowy"
+    aria-label={t`Rozmowy`}
     className="flex flex-col overflow-hidden rounded-lg bg-card shadow-card"
   >
     {conversations.map((conversation, index) => (
@@ -97,7 +99,7 @@ export const ConversationList = ({
 );
 
 export const EmptyConversations = () => (
-  <EmptyState illustration="noMessages" title="Brak">
-    Nie masz żadnych wiadomości.
+  <EmptyState illustration="noMessages" title={t`Brak`}>
+    <Trans>Nie masz żadnych wiadomości.</Trans>
   </EmptyState>
 );

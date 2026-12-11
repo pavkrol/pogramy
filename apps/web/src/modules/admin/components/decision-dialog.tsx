@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { reportDecisionSchema } from "@pogramy/validation";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -13,20 +15,60 @@ import { SheetFooter } from "./sheet-footer";
 
 const DECISION = {
   confirm: {
-    title: "Potwierdzić zgłoszenie?",
-    submit: "Potwierdź",
-    toast: "Zgłoszenie potwierdzone",
+    get title() {
+      return t`Potwierdzić zgłoszenie?`;
+    },
+    get submit() {
+      return t`Potwierdź`;
+    },
+    get toast() {
+      return t`Zgłoszenie potwierdzone`;
+    },
   },
-  reject: { title: "Odrzucić zgłoszenie?", submit: "Odrzuć", toast: "Zgłoszenie odrzucone" },
+  reject: {
+    get title() {
+      return t`Odrzucić zgłoszenie?`;
+    },
+    get submit() {
+      return t`Odrzuć`;
+    },
+    get toast() {
+      return t`Zgłoszenie odrzucone`;
+    },
+  },
 };
 
 // D-092: confirming a no-show dispute voids the rating.
 const DISPUTE_DECISION = {
-  confirm: { title: "Unieważnić ocenę?", submit: "Unieważnij ocenę", toast: "Ocena unieważniona" },
-  reject: { title: "Odrzucić spór?", submit: "Odrzuć", toast: "Spór odrzucony" },
+  confirm: {
+    get title() {
+      return t`Unieważnić ocenę?`;
+    },
+    get submit() {
+      return t`Unieważnij ocenę`;
+    },
+    get toast() {
+      return t`Ocena unieważniona`;
+    },
+  },
+  reject: {
+    get title() {
+      return t`Odrzucić spór?`;
+    },
+    get submit() {
+      return t`Odrzuć`;
+    },
+    get toast() {
+      return t`Spór odrzucony`;
+    },
+  },
 };
 
-const DECISION_ERRORS = { INVALID_STATE: "To zgłoszenie jest już rozpatrzone." };
+const DECISION_ERRORS = {
+  get INVALID_STATE() {
+    return t`To zgłoszenie jest już rozpatrzone.`;
+  },
+};
 
 interface DecisionDialogProps {
   reportId: string;
@@ -86,13 +128,13 @@ export const DecisionDialog = ({
           messageError={errors.reporterMessage}
         />
         <SheetFooter
-          failure={inlineFailure(decide.error, "Nie udało się zapisać decyzji.", DECISION_ERRORS)}
+          failure={inlineFailure(decide.error, t`Nie udało się zapisać decyzji.`, DECISION_ERRORS)}
         >
           <Button type="submit" size="lg" disabled={!note.trim() || decide.isPending}>
             {copy.submit}
           </Button>
           <Button type="button" variant="ghost" size="lg" onClick={onClose}>
-            Anuluj
+            <Trans>Anuluj</Trans>
           </Button>
         </SheetFooter>
       </form>

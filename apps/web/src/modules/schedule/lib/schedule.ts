@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+
 import { toWarsawTime, warsawToday } from "@/shared/lib/dates";
 import { intlLocale } from "@/shared/lib/locale";
 
@@ -68,10 +70,10 @@ export const weekRange = (days: ScheduleDay[]) => {
 export const weekHeading = (offset: number, days: ScheduleDay[]) => {
   const range = weekRange(days);
   if (offset === 0) {
-    return { title: "Ten tydzień", range };
+    return { title: t`Ten tydzień`, range };
   }
   if (offset === 1) {
-    return { title: "Przyszły tydzień", range };
+    return { title: t`Przyszły tydzień`, range };
   }
   return { title: range, range: null };
 };

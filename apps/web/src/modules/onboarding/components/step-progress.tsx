@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Check } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
@@ -8,11 +10,13 @@ import type { Step } from "../lib/onboarding-form";
 export const StepProgress = ({ step }: { step: Step }) => (
   <div className="flex flex-1 flex-col gap-2">
     <span className="text-caption font-bold text-muted-foreground">
-      Krok {step} z {STEPS.length} · {STEPS[step - 1]?.title}
+      <Trans>
+        Krok {step} z {STEPS.length} · {STEPS[step - 1]?.title}
+      </Trans>
     </span>
     <div
       role="progressbar"
-      aria-label="Postęp"
+      aria-label={t`Postęp`}
       aria-valuemin={1}
       aria-valuemax={STEPS.length}
       aria-valuenow={step}
@@ -32,7 +36,7 @@ export const StepProgress = ({ step }: { step: Step }) => (
 );
 
 export const StepList = ({ step }: { step: Step }) => (
-  <ol aria-label="Kroki" className="flex flex-col gap-5">
+  <ol aria-label={t`Kroki`} className="flex flex-col gap-5">
     {STEPS.map((item, index) => {
       const number = index + 1;
       return (

@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { useDeferredValue, useState } from "react";
@@ -19,10 +21,18 @@ const MIN_SEARCH = 3;
 const MAX_RESULTS = 5;
 
 const GRANT_ERRORS = {
-  ALREADY_ADMIN: "Ten gracz jest już adminem.",
-  INVALID_STATE: "Konto tego gracza jest zawieszone.",
-  ONBOARDING_REQUIRED: "Ten gracz nie ukończył jeszcze rejestracji.",
-  NOT_FOUND: "Nie ma już tego konta.",
+  get ALREADY_ADMIN() {
+    return t`Ten gracz jest już adminem.`;
+  },
+  get INVALID_STATE() {
+    return t`Konto tego gracza jest zawieszone.`;
+  },
+  get ONBOARDING_REQUIRED() {
+    return t`Ten gracz nie ukończył jeszcze rejestracji.`;
+  },
+  get NOT_FOUND() {
+    return t`Nie ma już tego konta.`;
+  },
 };
 
 // ADM-06, D-087: an active player found by email or name; others are listed but cannot be chosen.
@@ -47,11 +57,13 @@ export const AddAdminDialog = ({ onClose }: { onClose: () => void }) => {
           onClose();
         }
       }}
-      title="Dodaj admina"
+      title={t`Dodaj admina`}
     >
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="admin-search">Gracz</Label>
+          <Label htmlFor="admin-search">
+            <Trans>Gracz</Trans>
+          </Label>
           <div className="relative">
             <Search
               aria-hidden
@@ -60,7 +72,7 @@ export const AddAdminDialog = ({ onClose }: { onClose: () => void }) => {
             <Input
               id="admin-search"
               type="search"
-              placeholder="E-mail lub imię"
+              placeholder={t`E-mail lub imię`}
               value={search}
               onChange={(event) => {
                 setSearch(event.target.value);
@@ -71,7 +83,7 @@ export const AddAdminDialog = ({ onClose }: { onClose: () => void }) => {
           </div>
         </div>
         {players.length > 0 && (
-          <ul role="listbox" aria-label="Gracze" className="flex flex-col gap-2">
+          <ul role="listbox" aria-label={t`Gracze`} className="flex flex-col gap-2">
             {players.map((player) => {
               const isAvailable = player.status === "ACTIVE";
               return (
@@ -104,10 +116,12 @@ export const AddAdminDialog = ({ onClose }: { onClose: () => void }) => {
           </ul>
         )}
         <p className="text-body-sm text-muted-foreground">
-          Admin widzi zgłoszenia z kopiami rozmów, może zawieszać konta i nadawać rolę admina.
+          <Trans>
+            Admin widzi zgłoszenia z kopiami rozmów, może zawieszać konta i nadawać rolę admina.
+          </Trans>
         </p>
         <SheetFooter
-          failure={inlineFailure(grant.error, "Nie udało się nadać roli.", GRANT_ERRORS)}
+          failure={inlineFailure(grant.error, t`Nie udało się nadać roli.`, GRANT_ERRORS)}
         >
           <Button
             size="lg"
@@ -118,16 +132,16 @@ export const AddAdminDialog = ({ onClose }: { onClose: () => void }) => {
               }
               grant.mutate(selectedId, {
                 onSuccess: () => {
-                  showToast({ tone: "success", title: "Rola admina nadana" });
+                  showToast({ tone: "success", title: t`Rola admina nadana` });
                   onClose();
                 },
               });
             }}
           >
-            Nadaj rolę admina
+            <Trans>Nadaj rolę admina</Trans>
           </Button>
           <Button variant="ghost" size="lg" onClick={onClose}>
-            Anuluj
+            <Trans>Anuluj</Trans>
           </Button>
         </SheetFooter>
       </div>

@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { type SignInInput, signInSchema } from "@pogramy/validation";
 import { useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
@@ -33,7 +35,7 @@ export const SignInForm = () => {
       )}
       <TextField
         id="email"
-        label="E-mail"
+        label={t`E-mail`}
         type="email"
         autoComplete="email"
         placeholder="ty@example.com"
@@ -43,17 +45,17 @@ export const SignInForm = () => {
       <div className="flex flex-col gap-2">
         <PasswordField
           id="password"
-          label="Hasło"
+          label={t`Hasło`}
           autoComplete="current-password"
           error={formState.errors.password}
           {...register("password")}
         />
         <TextLink to="/forgot-password" className="self-end text-caption font-bold">
-          Nie pamiętasz hasła?
+          <Trans>Nie pamiętasz hasła?</Trans>
         </TextLink>
       </div>
       <Button type="submit" size="lg" disabled={signIn.isPending}>
-        Zaloguj się
+        <Trans>Zaloguj się</Trans>
       </Button>
     </form>
   );

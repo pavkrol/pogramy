@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { MessageSquareText } from "lucide-react";
 
 import type { Invitation } from "@/api/invitations/queries";
@@ -22,10 +24,14 @@ export const ClosedCard = ({ invitation, viewerId, start, end, isNew }: ClosedCa
           <span className="line-through tabular-nums">{formatRange(start, end)}</span> ·{" "}
           {other.displayName}
         </span>
-        {isNew && <Badge>Nowe</Badge>}
+        {isNew && (
+          <Badge>
+            <Trans>Nowe</Trans>
+          </Badge>
+        )}
       </span>
       <span className="text-caption text-muted-foreground">
-        {invitation.reason === "SLOT_FILLED" ? "Skład już pełny" : "Odwołane"} ·{" "}
+        {invitation.reason === "SLOT_FILLED" ? t`Skład już pełny` : t`Odwołane`} ·{" "}
         {invitation.club.name}
       </span>
       {invitation.cancellationMessage && (

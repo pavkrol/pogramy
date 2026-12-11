@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { disputeNoShowSchema, MAX_NO_SHOW_DISPUTES } from "@pogramy/validation";
 import { useForm, useWatch } from "react-hook-form";
 
@@ -16,10 +18,23 @@ import { Textarea } from "@/shared/ui/textarea";
 
 import { GamePlayer } from "./rating-form";
 
+const limitMessage = () => {
+  const limit = MAX_NO_SHOW_DISPUTES;
+  return t`W ciągu 30 dni można wysłać najwyżej ${limit} sporów o nieobecność.`;
+};
+
+const nextDispute = (day: string) => t`Kolejne zgłoszenie wyślesz od ${day}.`;
+
 const DISPUTE_ERRORS = {
-  INVALID_STATE: "Tego zgłoszenia nie można już wysłać.",
-  RATE_LIMITED: `W ciągu 30 dni można wysłać najwyżej ${MAX_NO_SHOW_DISPUTES} sporów o nieobecność.`,
-  FORBIDDEN: "Wysłanie zgłoszenia dotyczącego nieobecności jest obecnie niemożliwe.",
+  get INVALID_STATE() {
+    return t`Tego zgłoszenia nie można już wysłać.`;
+  },
+  get RATE_LIMITED() {
+    return limitMessage();
+  },
+  get FORBIDDEN() {
+    return t`Wysłanie zgłoszenia dotyczącego nieobecności jest obecnie niemożliwe.`;
+  },
 };
 
 // "11.11", in Warsaw time.
@@ -60,7 +75,7 @@ export const AbsenceSheet = ({ absence, onClose }: AbsenceSheetProps) => {
       },
       {
         onSuccess: () => {
-          showToast({ tone: "success", title: "Zgłoszenie wysłane" });
+          showToast({ tone: "success", title: t`Zgłoszenie wysłane` });
           onClose();
         },
         onError: (error) => applyFieldErrors(form, error),
@@ -77,33 +92,35 @@ export const AbsenceSheet = ({ absence, onClose }: AbsenceSheetProps) => {
           onClose();
         }
       }}
-      title="Nieobecność na meczu"
+      title={t`Nieobecność na meczu`}
     >
       <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
         <GamePlayer invitation={absence.invitation} player={absence.invitation.inviter} />
         <p className="text-body">
-          Według oceny zapraszającego nie było Cię na tym meczu. Ta nieobecność obniża frekwencję na
-          Twoim profilu.
+          <Trans>
+            Według oceny zapraszającego nie było Cię na tym meczu. Ta nieobecność obniża frekwencję
+            na Twoim profilu.
+          </Trans>
         </p>
         {absence.dispute === "LIMIT_REACHED" && (
           <Notice>
-            {`W ciągu 30 dni można wysłać najwyżej ${MAX_NO_SHOW_DISPUTES} sporów o nieobecność.${
-              absence.nextDisputeAt
-                ? ` Kolejne zgłoszenie wyślesz od ${dayAndMonth(absence.nextDisputeAt)}.`
-                : ""
-            }`}
+            {absence.nextDisputeAt
+              ? `${limitMessage()} ${nextDispute(dayAndMonth(absence.nextDisputeAt))}`
+              : limitMessage()}
           </Notice>
         )}
         {absence.dispute === "BLOCKED" && (
-          <Notice>Wysłanie zgłoszenia dotyczącego nieobecności jest obecnie niemożliwe.</Notice>
+          <Notice>{t`Wysłanie zgłoszenia dotyczącego nieobecności jest obecnie niemożliwe.`}</Notice>
         )}
         {isAvailable && (
           <>
             <p className="mt-1 text-body font-bold">
-              Jeśli nie zgadzasz się, możesz wysłać zgłoszenie:
+              <Trans>Jeśli nie zgadzasz się, możesz wysłać zgłoszenie:</Trans>
             </p>
             <Field>
-              <FieldLabel htmlFor="absence-body">Opis</FieldLabel>
+              <FieldLabel htmlFor="absence-body">
+                <Trans>Opis</Trans>
+              </FieldLabel>
               <Textarea
                 id="absence-body"
                 aria-invalid={Boolean(bodyError)}
@@ -117,9 +134,9 @@ export const AbsenceSheet = ({ absence, onClose }: AbsenceSheetProps) => {
                 checked={includeConversation}
                 onCheckedChange={(isChecked) => form.setValue("includeConversation", isChecked)}
               />
-              Dołącz kopię Waszej rozmowy
+              <Trans>Dołącz kopię Waszej rozmowy</Trans>
             </label>
-            <Notice>{`Zgłoszenie możesz wysłać do ${dayAndMonth(absence.disputeUntil)}.`}</Notice>
+            <Notice>{t`Zgłoszenie możesz wysłać do ${dayAndMonth(absence.disputeUntil)}.`}</Notice>
           </>
         )}
         <div className="sticky -bottom-8 -mx-5 -mb-8 flex flex-col gap-1 border-t border-border bg-background px-5 pt-3 pb-8 lg:bottom-0 lg:-mx-7 lg:mb-0 lg:px-7 lg:pb-0">
@@ -130,7 +147,7 @@ export const AbsenceSheet = ({ absence, onClose }: AbsenceSheetProps) => {
           )}
           {isAvailable && (
             <Button type="submit" size="lg" disabled={!body.trim() || dispute.isPending}>
-              Wyślij zgłoszenie
+              <Trans>Wyślij zgłoszenie</Trans>
             </Button>
           )}
           <Button
@@ -140,7 +157,7 @@ export const AbsenceSheet = ({ absence, onClose }: AbsenceSheetProps) => {
             disabled={close.isPending}
             onClick={closeAbsence}
           >
-            Zamknij
+            <Trans>Zamknij</Trans>
           </Button>
         </div>
       </form>

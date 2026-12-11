@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { Check } from "lucide-react";
 import type { UseFormRegisterReturn } from "react-hook-form";
 
@@ -22,8 +23,10 @@ export const ActivityChoices = ({ error, registration }: ActivityChoicesProps) =
     aria-invalid={Boolean(error)}
   >
     <legend className="mb-2 text-body-sm font-bold">
-      Jakiego rodzaju aktywności Cię interesują?{" "}
-      <span className="text-muted-foreground">(opcjonalnie)</span>
+      <Trans>
+        Jakiego rodzaju aktywności Cię interesują?{" "}
+        <span className="text-muted-foreground">(opcjonalnie)</span>
+      </Trans>
     </legend>
     {ACTIVITIES.map((activity) => (
       <label

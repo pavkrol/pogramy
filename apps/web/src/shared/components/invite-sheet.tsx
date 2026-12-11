@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { sendInvitationSchema } from "@pogramy/validation";
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
@@ -21,14 +23,27 @@ import { Input } from "@/shared/ui/input";
 import { Select } from "@/shared/ui/select";
 
 const SEND_ERRORS = {
-  SLOT_IN_PAST: "Ten termin już się zaczął. Wybierz późniejszą godzinę.",
-  DUPLICATE_INVITATION: "Masz już zaproszenie do tej osoby na ten czas.",
-  REINVITE_NOT_ALLOWED:
-    "Twoje zaproszenie na ten czas zostało już odrzucone. Wybierz inne godziny.",
-  TOO_MANY_PENDING_INVITATIONS: "Masz już 3 zaproszenia czekające na odpowiedź tej osoby.",
-  RATE_LIMITED: "Za dużo zaproszeń w krótkim czasie. Spróbuj ponownie za godzinę.",
-  NOT_FOUND: "Nie można zaprosić tej osoby.",
-  BLOCKED: "Ta osoba jest przez Ciebie zablokowana.",
+  get SLOT_IN_PAST() {
+    return t`Ten termin już się zaczął. Wybierz późniejszą godzinę.`;
+  },
+  get DUPLICATE_INVITATION() {
+    return t`Masz już zaproszenie do tej osoby na ten czas.`;
+  },
+  get REINVITE_NOT_ALLOWED() {
+    return t`Twoje zaproszenie na ten czas zostało już odrzucone. Wybierz inne godziny.`;
+  },
+  get TOO_MANY_PENDING_INVITATIONS() {
+    return t`Masz już 3 zaproszenia czekające na odpowiedź tej osoby.`;
+  },
+  get RATE_LIMITED() {
+    return t`Za dużo zaproszeń w krótkim czasie. Spróbuj ponownie za godzinę.`;
+  },
+  get NOT_FOUND() {
+    return t`Nie można zaprosić tej osoby.`;
+  },
+  get BLOCKED() {
+    return t`Ta osoba jest przez Ciebie zablokowana.`;
+  },
 };
 
 export interface InvitedPlayer {
@@ -81,8 +96,8 @@ const OtherClubs = ({ onPick }: { onPick: (club: Club) => void }) => {
         />
         <Input
           enterKeyHint="search"
-          aria-label="Szukaj klubu"
-          placeholder="Szukaj klubu albo miejscowości"
+          aria-label={t`Szukaj klubu`}
+          placeholder={t`Szukaj klubu albo miejscowości`}
           className="pl-11.5"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
@@ -90,7 +105,7 @@ const OtherClubs = ({ onPick }: { onPick: (club: Club) => void }) => {
       </div>
       {groups.length === 0 && (
         <p className="py-4 text-center text-body-sm text-muted-foreground">
-          Nie znaleźliśmy takiego klubu.
+          <Trans>Nie znaleźliśmy takiego klubu.</Trans>
         </p>
       )}
       {groups.map((group) => (
@@ -134,7 +149,7 @@ const ClubSelect = ({ clubs, value, onChange, onPickOther, error }: ClubSelectPr
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-body-sm font-bold">
-        Klub
+        <Trans>Klub</Trans>
       </label>
       <Select
         id={id}
@@ -150,14 +165,16 @@ const ClubSelect = ({ clubs, value, onChange, onPickOther, error }: ClubSelectPr
         }}
       >
         <option value="" disabled>
-          Wybierz
+          <Trans>Wybierz</Trans>
         </option>
         {clubs.map((club) => (
           <option key={club.id} value={club.id}>
             {club.name}
           </option>
         ))}
-        <option value={OTHER_CLUB}>Inny klub…</option>
+        <option value={OTHER_CLUB}>
+          <Trans>Inny klub…</Trans>
+        </option>
       </Select>
       <FieldError id={`${id}-error`} errors={fieldError(error)} />
     </div>
@@ -196,7 +213,7 @@ export const InviteSheet = ({ player, clubs, date, free, onClose }: InviteSheetP
     }
     send.mutate(check.input, {
       onSuccess: () => {
-        showToast({ tone: "success", title: "Zaproszenie wysłane" });
+        showToast({ tone: "success", title: t`Zaproszenie wysłane` });
         onClose();
       },
     });
@@ -210,7 +227,7 @@ export const InviteSheet = ({ player, clubs, date, free, onClose }: InviteSheetP
           onClose();
         }
       }}
-      title={isPickingClub ? "Inny klub" : "Zaproś do gry"}
+      title={isPickingClub ? t`Inny klub` : t`Zaproś do gry`}
       onBack={isPickingClub ? () => setIsPickingClub(false) : undefined}
     >
       {isPickingClub ? (
@@ -232,8 +249,10 @@ export const InviteSheet = ({ player, clubs, date, free, onClose }: InviteSheetP
               <span className="text-body-sm text-muted-foreground">{playerMeta(player)}</span>
             </span>
           </div>
-          <section className="flex flex-col gap-3" aria-label="Termin">
-            <h3 className="text-eyebrow text-muted-foreground uppercase">Termin</h3>
+          <section className="flex flex-col gap-3" aria-label={t`Termin`}>
+            <h3 className="text-eyebrow text-muted-foreground uppercase">
+              <Trans>Termin</Trans>
+            </h3>
             <DayField date={draft.date} onDateChange={(next) => change({ date: next })} />
             <FieldError errors={fieldError(errors.date)} />
             <div className="grid grid-cols-2 gap-2.5">
@@ -252,11 +271,13 @@ export const InviteSheet = ({ player, clubs, date, free, onClose }: InviteSheetP
             </div>
             {free && free.date === draft.date && free.intervals.length > 0 && (
               <p className="text-body-sm text-muted-foreground tabular-nums">
-                {player.displayName} ma wolne{" "}
-                {free.intervals
-                  .map((interval) => formatRange(interval.start, interval.end))
-                  .join(", ")}
-                .
+                <Trans>
+                  {player.displayName} ma wolne{" "}
+                  {free.intervals
+                    .map((interval) => formatRange(interval.start, interval.end))
+                    .join(", ")}
+                  .
+                </Trans>
               </p>
             )}
           </section>
@@ -276,7 +297,7 @@ export const InviteSheet = ({ player, clubs, date, free, onClose }: InviteSheetP
               </Alert>
             )}
             <Button size="lg" disabled={send.isPending} onClick={submit}>
-              Wyślij zaproszenie
+              <Trans>Wyślij zaproszenie</Trans>
             </Button>
           </div>
         </div>

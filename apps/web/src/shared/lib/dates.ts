@@ -1,9 +1,18 @@
+import { t } from "@lingui/core/macro";
 import { warsawDate } from "@pogramy/validation";
 
 import { intlLocale } from "@/shared/lib/locale";
 
 // Monday first, as in every calendar and day row of the app.
-export const SHORT_WEEKDAYS = ["pn", "wt", "śr", "cz", "pt", "sb", "nd"];
+export const shortWeekdays = () => [
+  t({ message: "pn", comment: "Monday, two letters" }),
+  t({ message: "wt", comment: "Tuesday, two letters" }),
+  t({ message: "śr", comment: "Wednesday, two letters" }),
+  t({ message: "cz", comment: "Thursday, two letters" }),
+  t({ message: "pt", comment: "Friday, two letters" }),
+  t({ message: "sb", comment: "Saturday, two letters" }),
+  t({ message: "nd", comment: "Sunday, two letters" }),
+];
 
 // Midnight UTC of today's date in Warsaw: a calendar day, independent of the device time zone.
 export const warsawToday = (now = new Date()) => new Date(`${warsawDate(now)}T00:00:00Z`);
@@ -50,6 +59,6 @@ export const toWarsawTime = (instant: string) => {
 // "Wt 27.10", from "YYYY-MM-DD".
 export const formatShortDay = (isoDate: string) => {
   const date = new Date(`${isoDate}T00:00:00Z`);
-  const weekday = SHORT_WEEKDAYS[(date.getUTCDay() + 6) % 7] ?? "";
+  const weekday = shortWeekdays()[(date.getUTCDay() + 6) % 7] ?? "";
   return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${date.getUTCDate()}.${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 };

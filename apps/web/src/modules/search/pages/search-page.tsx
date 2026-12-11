@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { CalendarDays, LinkIcon, Repeat } from "lucide-react";
 import { useState } from "react";
@@ -18,26 +20,28 @@ export const SearchPage = ({ playerId }: { playerId: string }) => {
   return (
     <AppShell active="search">
       <main className="flex w-full flex-col gap-6 lg:max-w-225">
-        <h1 className="text-title-1">Szukam gracza</h1>
+        <h1 className="text-title-1">
+          <Trans>Szukam gracza</Trans>
+        </h1>
         <div className="flex flex-col gap-3 lg:gap-4">
           <div className="flex flex-col gap-3 md:flex-row lg:gap-4">
             <NavCard
               to="/search/slot"
               icon={CalendarDays}
-              title="Na konkretny termin"
-              description="Znajdź brakującego gracza do meczu"
+              title={t`Na konkretny termin`}
+              description={t`Znajdź brakującego gracza do meczu`}
             />
             <NavCard
               to="/search/club-players"
               icon={Repeat}
-              title="Do regularnej gry"
-              description="Na wspólne mecze, treningi, turnieje"
+              title={t`Do regularnej gry`}
+              description={t`Na wspólne mecze, treningi, turnieje`}
             />
           </div>
           <NavRow
             icon={LinkIcon}
-            title="Zaproś do aplikacji"
-            description="Jednorazowy link dla osoby, z którą grasz"
+            title={t`Zaproś do aplikacji`}
+            description={t`Jednorazowy link dla osoby, z którą grasz`}
             onClick={() => setIsInviteOpen(true)}
           />
           <ClubsCard declared={availability.clubs} clubs={clubs} playerId={playerId} />

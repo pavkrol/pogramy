@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { Check } from "lucide-react";
 import { type UseFormReturn, useFormState } from "react-hook-form";
 
@@ -12,9 +13,11 @@ export const LevelStep = ({ form }: { form: UseFormReturn<OnboardingValues> }) =
   return (
     <div className="flex flex-col gap-4">
       <p className="rounded-lg bg-selected px-4 py-3.5 text-body-sm">
-        <b>Pasuje tylko część zdań?</b> Wybierz kartę, na której zgadza się najwięcej. Nie grasz w
-        wydarzeniach? Patrz tylko na grę. Wahasz się? Wybierz niższy, po pierwszej grze partner
-        powie, czy pasuje.
+        <Trans>
+          <b>Pasuje tylko część zdań?</b> Wybierz kartę, na której zgadza się najwięcej. Nie grasz w
+          wydarzeniach? Patrz tylko na grę. Wahasz się? Wybierz niższy, po pierwszej grze partner
+          powie, czy pasuje.
+        </Trans>
       </p>
       <FieldError id="level-error" errors={[error]} />
       <fieldset
@@ -22,7 +25,9 @@ export const LevelStep = ({ form }: { form: UseFormReturn<OnboardingValues> }) =
         aria-describedby={error ? "level-error" : undefined}
         aria-invalid={Boolean(error)}
       >
-        <legend className="sr-only">Poziom</legend>
+        <legend className="sr-only">
+          <Trans>Poziom</Trans>
+        </legend>
         {LEVELS.map((level) => (
           <label
             key={level.value}

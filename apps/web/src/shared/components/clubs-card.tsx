@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useState } from "react";
 
 import { useSetMyClubs } from "@/api/availability/mutations";
@@ -27,9 +29,11 @@ export const ClubsCard = ({ declared, clubs, playerId }: ClubsCardProps) => {
   return (
     <section className="flex flex-col gap-3 rounded-lg bg-card p-4 shadow-card lg:shadow-none">
       <div className="flex items-center justify-between">
-        <h2 className="text-title-3">Twoje kluby</h2>
+        <h2 className="text-title-3">
+          <Trans>Twoje kluby</Trans>
+        </h2>
         <Button variant="link" className="-mr-3" onClick={openSheet}>
-          Zmień
+          <Trans>Zmień</Trans>
         </Button>
       </div>
       <ul className="flex flex-wrap gap-2">
@@ -47,7 +51,7 @@ export const ClubsCard = ({ declared, clubs, playerId }: ClubsCardProps) => {
         onOpenChange={setIsEditing}
         clubs={clubs}
         selected={declared.map((club) => club.id)}
-        confirmLabel="Zapisz kluby"
+        confirmLabel={t`Zapisz kluby`}
         isPending={setClubs.isPending}
         onConfirm={(clubIds) => setClubs.mutate(clubIds, { onSuccess: () => setIsEditing(false) })}
       >

@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Check, ChevronLeft } from "lucide-react";
@@ -24,7 +26,7 @@ export const NotificationsPage = ({ playerId }: { playerId: string }) => {
           <div className="flex min-w-0 items-center gap-2">
             <Link
               to="/"
-              aria-label="Wróć"
+              aria-label={t`Wróć`}
               className={buttonVariants({
                 variant: "ghost",
                 size: "icon",
@@ -33,12 +35,14 @@ export const NotificationsPage = ({ playerId }: { playerId: string }) => {
             >
               <ChevronLeft className="size-6" aria-hidden />
             </Link>
-            <h1 className="text-title-1">Powiadomienia</h1>
+            <h1 className="text-title-1">
+              <Trans>Powiadomienia</Trans>
+            </h1>
           </div>
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Oznacz jako przeczytane"
+            aria-label={t`Oznacz jako przeczytane`}
             className="-mr-2.5 md:hidden"
             disabled={!hasUnread || markRead.isPending}
             onClick={markAllRead}
@@ -52,14 +56,16 @@ export const NotificationsPage = ({ playerId }: { playerId: string }) => {
             onClick={markAllRead}
           >
             <Check aria-hidden />
-            Oznacz jako przeczytane
+            <Trans>Oznacz jako przeczytane</Trans>
           </Button>
         </div>
         {notifications.length === 0 ? (
-          <EmptyState illustration="noNotifications">Nie masz powiadomień.</EmptyState>
+          <EmptyState illustration="noNotifications">
+            <Trans>Nie masz powiadomień.</Trans>
+          </EmptyState>
         ) : (
           <nav
-            aria-label="Powiadomienia"
+            aria-label={t`Powiadomienia`}
             className="flex flex-col overflow-hidden rounded-lg bg-card shadow-card"
           >
             {notifications.map((notification, index) => (

@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { type UpdateProfileInput, updateProfileSchema } from "@pogramy/validation";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -16,7 +18,7 @@ import { BioField } from "@/shared/components/bio-field";
 import { ChoiceGroup } from "@/shared/components/choice-group";
 import { PlayingSinceField } from "@/shared/components/playing-since-field";
 import { TextField } from "@/shared/components/text-field";
-import { LEVEL_CODES, type PlayerLevel, SIDE_CHOICES } from "@/shared/lib/player";
+import { LEVEL_CODES, type PlayerLevel, sideChoices } from "@/shared/lib/player";
 import { showToast } from "@/shared/lib/toasts";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button, buttonVariants } from "@/shared/ui/button";
@@ -66,7 +68,7 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
       onSuccess: () => {
         setSavedLevel(input.level);
         form.reset(input);
-        showToast({ tone: "success", title: "Profil zapisany" });
+        showToast({ tone: "success", title: t`Profil zapisany` });
       },
       onError: (error) => applyFieldErrors(form, error),
     }),
@@ -76,30 +78,32 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
     <AppShell active="profile">
       <main className="flex w-full flex-col gap-6 lg:max-w-150">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-title-1">Profil</h1>
+          <h1 className="text-title-1">
+            <Trans>Profil</Trans>
+          </h1>
           <Link
             to="/players/$playerId"
             params={{ playerId }}
             className={buttonVariants({ variant: "ghost", className: "-mr-3.5 px-3.5" })}
           >
             <Eye className="size-4.5" aria-hidden />
-            Podgląd profilu
+            <Trans>Podgląd profilu</Trans>
           </Link>
         </div>
         <div className="flex flex-col gap-6 lg:rounded-xl lg:bg-card lg:p-8 lg:shadow-card">
           <form className="flex flex-col gap-6" noValidate onSubmit={save}>
             <TextField
               id="displayName"
-              label="Jak się nazywasz?"
+              label={t`Jak się nazywasz?`}
               autoComplete="nickname"
-              description="Imię albo jak na Ciebie wołają znajomi."
+              description={t`Imię albo jak na Ciebie wołają znajomi.`}
               error={errors.displayName}
               {...form.register("displayName")}
             />
             <ChoiceGroup
               id="preferredSide"
-              legend="Po której stronie zazwyczaj grasz?"
-              choices={SIDE_CHOICES}
+              legend={t`Po której stronie zazwyczaj grasz?`}
+              choices={sideChoices()}
               error={errors.preferredSide}
               registration={form.register("preferredSide")}
             />
@@ -110,7 +114,9 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
               error={fieldState.error}
             />
             <Field>
-              <FieldLabel htmlFor="level">Twój poziom</FieldLabel>
+              <FieldLabel htmlFor="level">
+                <Trans>Twój poziom</Trans>
+              </FieldLabel>
               <Select
                 id="level"
                 aria-invalid={Boolean(errors.level)}
@@ -125,7 +131,7 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
               </Select>
               {level !== savedLevel && (
                 <FieldDescription id="level-description">
-                  Po zmianie poziomu oceny innych graczy liczą się od nowa.
+                  <Trans>Po zmianie poziomu oceny innych graczy liczą się od nowa.</Trans>
                 </FieldDescription>
               )}
               <FieldError errors={[errors.level]} />
@@ -145,7 +151,7 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
             )}
             <div className="flex lg:justify-end">
               <Button type="submit" size="lg" className="lg:w-auto" disabled={update.isPending}>
-                Zapisz zmiany
+                <Trans>Zapisz zmiany</Trans>
               </Button>
             </div>
           </form>

@@ -1,12 +1,7 @@
-import { formatShortDay, toWarsawTime } from "@/shared/lib/dates";
-import { pluralForm } from "@/shared/lib/plural";
-import { formatTime } from "@/shared/lib/time";
+import { plural, t } from "@lingui/core/macro";
 
-const WAITING = { one: "czeka", few: "czekają", many: "czeka" };
-const CHANGES = { one: "zmiana", few: "zmiany", many: "zmian" };
-const UNREAD = { one: "nieprzeczytana", few: "nieprzeczytane", many: "nieprzeczytanych" };
-const GAMES = { one: "gra", few: "gry", many: "gier" };
-const ABSENCES = { one: "nieobecność", few: "nieobecności", many: "nieobecności" };
+import { formatShortDay, toWarsawTime } from "@/shared/lib/dates";
+import { formatTime } from "@/shared/lib/time";
 
 export interface GameChange {
   status: string;
@@ -37,9 +32,9 @@ export type StartTile =
 
 const changeLabel = (change: GameChange) => {
   if (change.status === "ACCEPTED") {
-    return "Przyjęte zaproszenie";
+    return t`Przyjęte zaproszenie`;
   }
-  return change.reason === "SLOT_FILLED" ? "Skład już pełny" : "Odwołane";
+  return change.reason === "SLOT_FILLED" ? t`Skład już pełny` : t`Odwołane`;
 };
 
 // "Odwołane: cz 5.11, 19:00"
@@ -49,10 +44,15 @@ export const describeChange = (change: GameChange) => {
 };
 
 const invitationLines = (received: number, sent: number) => {
-  const waiting = `${received} ${pluralForm(received, WAITING)} na Twoją odpowiedź`;
-  const unanswered = `Wysłane: ${sent} bez odpowiedzi`;
+  const waiting = plural(received, {
+    one: "# czeka na Twoją odpowiedź",
+    few: "# czekają na Twoją odpowiedź",
+    many: "# czeka na Twoją odpowiedź",
+    other: "# czeka na Twoją odpowiedź",
+  });
+  const unanswered = t`Wysłane: ${sent} bez odpowiedzi`;
   if (received > 0 && sent > 0) {
-    return [`Otrzymane: ${waiting}`, unanswered];
+    return [t`Otrzymane: ${waiting}`, unanswered];
   }
   return received > 0 ? [waiting] : [unanswered];
 };
@@ -79,7 +79,12 @@ export const startTiles = ({
       lines: [
         absences.length === 1
           ? `${firstAbsence.name} · ${formatShortDay(start.date).toLowerCase()}, ${formatTime(start.minute)}`
-          : `${absences.length} ${pluralForm(absences.length, ABSENCES)} do sprawdzenia`,
+          : plural(absences.length, {
+              one: "# nieobecność do sprawdzenia",
+              few: "# nieobecności do sprawdzenia",
+              many: "# nieobecności do sprawdzenia",
+              other: "# nieobecności do sprawdzenia",
+            }),
       ],
     });
   }
@@ -95,7 +100,12 @@ export const startTiles = ({
       lines: [
         changes.length === 1
           ? describeChange(firstChange)
-          : `${changes.length} ${pluralForm(changes.length, CHANGES)} w Twoich grach`,
+          : plural(changes.length, {
+              one: "# zmiana w Twoich grach",
+              few: "# zmiany w Twoich grach",
+              many: "# zmian w Twoich grach",
+              other: "# zmiany w Twoich grach",
+            }),
       ],
       day: toWarsawTime(firstChange.slotStart).date,
     });
@@ -106,19 +116,35 @@ export const startTiles = ({
       kind: "ratings",
       tone: "warning",
       lines: [
-        `${pendingRatings} ${pluralForm(pendingRatings, GAMES)} ${pluralForm(pendingRatings, WAITING)} na ocenę`,
+        plural(pendingRatings, {
+          one: "# gra czeka na ocenę",
+          few: "# gry czekają na ocenę",
+          many: "# gier czeka na ocenę",
+          other: "# gry czeka na ocenę",
+        }),
       ],
     });
   }
   // D-098: an empty week shows its own illustration with the link to „Dostępność”.
   if (!hasAvailability && !isWeekEmpty) {
-    tiles.push({ kind: "availability", tone: "warning", lines: ["Nie masz ustawionych terminów"] });
+    tiles.push({
+      kind: "availability",
+      tone: "warning",
+      lines: [t`Nie masz ustawionych terminów`],
+    });
   }
   if (unreadConversations > 0) {
     tiles.push({
       kind: "messages",
       tone: "brand",
-      lines: [`${unreadConversations} ${pluralForm(unreadConversations, UNREAD)}`],
+      lines: [
+        plural(unreadConversations, {
+          one: "# nieprzeczytana",
+          few: "# nieprzeczytane",
+          many: "# nieprzeczytanych",
+          other: "# nieprzeczytanej",
+        }),
+      ],
     });
   }
   if (received === 0 && sent > 0) {

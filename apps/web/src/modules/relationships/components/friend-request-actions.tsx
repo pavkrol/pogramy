@@ -1,9 +1,16 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
+
 import { FAILURE, inlineFailure } from "@/api/errors";
 import { useCancelFriendRequest, useRespondToFriendRequest } from "@/api/relationships/mutations";
 import { showToast } from "@/shared/lib/toasts";
 import { Button } from "@/shared/ui/button";
 
-const REQUEST_ERRORS = { NOT_FOUND: "To zaproszenie jest już nieaktualne." };
+const REQUEST_ERRORS = {
+  get NOT_FOUND() {
+    return t`To zaproszenie jest już nieaktualne.`;
+  },
+};
 
 export const AnswerFriendRequest = ({ requestId }: { requestId: string }) => {
   const respond = useRespondToFriendRequest();
@@ -15,7 +22,7 @@ export const AnswerFriendRequest = ({ requestId }: { requestId: string }) => {
         onSuccess: () =>
           showToast({
             tone: "success",
-            title: accept ? "Zaproszenie przyjęte" : "Zaproszenie odrzucone",
+            title: accept ? t`Zaproszenie przyjęte` : t`Zaproszenie odrzucone`,
           }),
       },
     );
@@ -29,10 +36,10 @@ export const AnswerFriendRequest = ({ requestId }: { requestId: string }) => {
           disabled={respond.isPending}
           onClick={() => answer(false)}
         >
-          Odrzuć
+          <Trans>Odrzuć</Trans>
         </Button>
         <Button className="flex-1" disabled={respond.isPending} onClick={() => answer(true)}>
-          Przyjmij
+          <Trans>Przyjmij</Trans>
         </Button>
       </div>
       {failure && <p className="text-body-sm text-error-text">{failure}</p>}
@@ -49,11 +56,11 @@ export const CancelFriendRequest = ({ requestId }: { requestId: string }) => {
       disabled={cancel.isPending}
       onClick={() =>
         cancel.mutate(requestId, {
-          onSuccess: () => showToast({ tone: "success", title: "Zaproszenie cofnięte" }),
+          onSuccess: () => showToast({ tone: "success", title: t`Zaproszenie cofnięte` }),
         })
       }
     >
-      Cofnij
+      <Trans>Cofnij</Trans>
     </Button>
   );
 };

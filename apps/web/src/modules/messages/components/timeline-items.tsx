@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { CalendarDays } from "lucide-react";
 
@@ -25,7 +27,9 @@ export const MessageBubble = ({ message, isMine, isLastInSeries, time }: Message
     )}
   >
     {message.body === null ? (
-      <p className="px-1 py-1 text-body text-muted-foreground italic">Wiadomość usunięta</p>
+      <p className="px-1 py-1 text-body text-muted-foreground italic">
+        <Trans>Wiadomość usunięta</Trans>
+      </p>
     ) : (
       <p
         className={cn(
@@ -59,7 +63,7 @@ export const InvitationEntry = ({
     <div className="flex w-70 max-w-full flex-col gap-1 self-center rounded-md bg-card px-3.5 py-3 text-center shadow-card">
       <span className="flex items-center justify-center gap-1.5 text-body-sm font-bold">
         <CalendarDays aria-hidden className="size-4 text-muted-foreground" />
-        {isSent ? "Zapraszasz do gry" : `${invitation.inviter.displayName} zaprasza do gry`}
+        {isSent ? t`Zapraszasz do gry` : `${invitation.inviter.displayName} zaprasza do gry`}
       </span>
       <span className="text-caption text-muted-foreground tabular-nums">
         {formatShortDay(start.date)}, {formatRange(start.minute, end.minute)} ·{" "}
@@ -74,7 +78,7 @@ export const InvitationEntry = ({
           search={{ tab: isSent ? "sent" : undefined }}
           className="self-center text-caption font-bold underline underline-offset-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          Zobacz zaproszenia
+          <Trans>Zobacz zaproszenia</Trans>
         </Link>
       )}
     </div>

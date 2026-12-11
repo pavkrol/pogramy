@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZES } from "@pogramy/validation";
 import { usePrefetchQuery, useQuery } from "@tanstack/react-query";
 import { Eye, EyeOff, Pencil, Plus } from "lucide-react";
@@ -22,12 +24,46 @@ import { ClubDialog } from "../components/club-dialog";
 import { type AdminSearchParams, nextSort } from "../lib/search-params";
 
 const COLUMNS = [
-  { label: "Nazwa", className: "w-1/4", sortKey: "NAME" as const },
-  { label: "Miasto", className: "w-1/7", sortKey: "CITY" as const },
-  { label: "Adres", className: "w-1/4" },
-  { label: "Gracze", className: "w-1/10", sortKey: "PLAYERS" as const },
-  { label: "Status", className: "w-1/8", sortKey: "STATUS" as const },
-  { label: "Akcje", className: "w-1/8" },
+  {
+    get label() {
+      return t`Nazwa`;
+    },
+    className: "w-1/4",
+    sortKey: "NAME" as const,
+  },
+  {
+    get label() {
+      return t`Miasto`;
+    },
+    className: "w-1/7",
+    sortKey: "CITY" as const,
+  },
+  {
+    get label() {
+      return t`Adres`;
+    },
+    className: "w-1/4",
+  },
+  {
+    get label() {
+      return t`Gracze`;
+    },
+    className: "w-1/10",
+    sortKey: "PLAYERS" as const,
+  },
+  {
+    get label() {
+      return t`Status`;
+    },
+    className: "w-1/8",
+    sortKey: "STATUS" as const,
+  },
+  {
+    get label() {
+      return t`Akcje`;
+    },
+    className: "w-1/8",
+  },
 ];
 
 const DEFAULT_SORT = { key: "NAME", direction: "ASC" } as const;
@@ -71,14 +107,14 @@ export const ClubsPage = ({ viewerId, params, onParamsChange }: ClubsPageProps) 
         action={
           <Button onClick={() => setEdited("new")}>
             <Plus aria-hidden />
-            Dodaj klub
+            <Trans>Dodaj klub</Trans>
           </Button>
         }
       />
       <AdminToolbar
         search={
           <SearchField
-            label="Szukaj klubu"
+            label={t`Szukaj klubu`}
             value={params.q ?? ""}
             onSearch={(q) => onParamsChange({ ...params, q: q || undefined, page: undefined })}
           />
@@ -89,20 +125,20 @@ export const ClubsPage = ({ viewerId, params, onParamsChange }: ClubsPageProps) 
         failure={
           list.isError && data === undefined
             ? {
-                message: "Nie udało się wczytać klubów.",
+                message: t`Nie udało się wczytać klubów.`,
                 isRetrying: list.isFetching,
                 onRetry: () => void list.refetch(),
               }
             : undefined
         }
         isUpdating={isPlaceholderData}
-        label="Kluby"
+        label={t`Kluby`}
         columns={COLUMNS}
         sort={sort}
         onSortChange={(key) => onParamsChange({ ...params, ...nextSort(sort, key, DEFAULT_SORT) })}
         footer={
           <Pagination
-            label="Kluby"
+            label={t`Kluby`}
             page={page}
             pageSize={pageSize}
             total={data?.total ?? 0}
@@ -121,7 +157,9 @@ export const ClubsPage = ({ viewerId, params, onParamsChange }: ClubsPageProps) 
         }
       >
         {data?.items.length === 0 && (
-          <DataTableEmpty columns={COLUMNS.length}>Brak klubów.</DataTableEmpty>
+          <DataTableEmpty columns={COLUMNS.length}>
+            <Trans>Brak klubów.</Trans>
+          </DataTableEmpty>
         )}
         {data?.items.map((club) => (
           <DataTableRow key={club.id}>
@@ -131,14 +169,14 @@ export const ClubsPage = ({ viewerId, params, onParamsChange }: ClubsPageProps) 
             <DataTableCell className="text-muted-foreground">{club.playerCount}</DataTableCell>
             <DataTableCell>
               <Badge tone={club.active ? "success" : "neutral"}>
-                {club.active ? "Aktywny" : "Ukryty"}
+                {club.active ? t`Aktywny` : t`Ukryty`}
               </Badge>
             </DataTableCell>
             <DataTableCell className="overflow-visible">
               <span className="flex">
-                <TableAction label="Edytuj" icon={Pencil} onClick={() => setEdited(club)} />
+                <TableAction label={t`Edytuj`} icon={Pencil} onClick={() => setEdited(club)} />
                 <TableAction
-                  label={club.active ? "Ukryj" : "Pokaż"}
+                  label={club.active ? t`Ukryj` : t`Pokaż`}
                   icon={club.active ? EyeOff : Eye}
                   disabled={setActive.isPending && setActive.variables.id === club.id}
                   onClick={() => setActive.mutate({ id: club.id, active: !club.active })}

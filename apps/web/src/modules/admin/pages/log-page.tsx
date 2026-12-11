@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZES } from "@pogramy/validation";
 import { usePrefetchQuery, useQuery } from "@tanstack/react-query";
 
@@ -19,11 +21,37 @@ import { ACTION_LABELS, changedFieldsLabel } from "../lib/labels";
 import { type AdminSearchParams, nextSort } from "../lib/search-params";
 
 const COLUMNS = [
-  { label: "Data", className: "w-1/7", sortKey: "CREATED_AT" as const },
-  { label: "Admin", className: "w-1/5" },
-  { label: "Czynność", className: "w-1/4" },
-  { label: "Dotyczy", className: "w-1/5" },
-  { label: "Szczegóły", className: "w-1/5" },
+  {
+    get label() {
+      return t`Data`;
+    },
+    className: "w-1/7",
+    sortKey: "CREATED_AT" as const,
+  },
+  {
+    get label() {
+      return t`Admin`;
+    },
+    className: "w-1/5",
+  },
+  {
+    get label() {
+      return t`Czynność`;
+    },
+    className: "w-1/4",
+  },
+  {
+    get label() {
+      return t`Dotyczy`;
+    },
+    className: "w-1/5",
+  },
+  {
+    get label() {
+      return t`Szczegóły`;
+    },
+    className: "w-1/5",
+  },
 ];
 
 const subjectOf = (entry: AdminActionRow) =>
@@ -67,7 +95,7 @@ export const LogPage = ({ viewerId, params, onParamsChange }: LogPageProps) => {
       <AdminToolbar
         search={
           <SearchField
-            label="Szukaj: admin, gracz lub klub"
+            label={t`Szukaj: admin, gracz lub klub`}
             value={params.q ?? ""}
             onSearch={(q) => onParamsChange({ ...params, q: q || undefined, page: undefined })}
           />
@@ -78,20 +106,20 @@ export const LogPage = ({ viewerId, params, onParamsChange }: LogPageProps) => {
         failure={
           list.isError && data === undefined
             ? {
-                message: "Nie udało się wczytać dziennika.",
+                message: t`Nie udało się wczytać dziennika.`,
                 isRetrying: list.isFetching,
                 onRetry: () => void list.refetch(),
               }
             : undefined
         }
         isUpdating={isPlaceholderData}
-        label="Dziennik"
+        label={t`Dziennik`}
         columns={COLUMNS}
         sort={sort}
         onSortChange={(key) => onParamsChange({ ...params, ...nextSort(sort, key, DEFAULT_SORT) })}
         footer={
           <Pagination
-            label="Wpisy"
+            label={t`Wpisy`}
             page={page}
             pageSize={pageSize}
             total={data?.total ?? 0}
@@ -110,7 +138,9 @@ export const LogPage = ({ viewerId, params, onParamsChange }: LogPageProps) => {
         }
       >
         {data?.items.length === 0 && (
-          <DataTableEmpty columns={COLUMNS.length}>Brak wpisów.</DataTableEmpty>
+          <DataTableEmpty columns={COLUMNS.length}>
+            <Trans>Brak wpisów.</Trans>
+          </DataTableEmpty>
         )}
         {data?.items.map((entry) => (
           <DataTableRow key={entry.id}>

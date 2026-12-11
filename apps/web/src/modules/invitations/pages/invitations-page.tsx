@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 
 import { invitationsQuery } from "@/api/invitations/queries";
@@ -11,18 +13,23 @@ import { Tabs } from "@/shared/ui/tabs";
 
 export type InvitationsTab = "received" | "sent";
 
-const TABS = [
-  ["received", "Otrzymane"],
-  ["sent", "Wysłane"],
-] as const;
+const tabs = () =>
+  [
+    ["received", t`Otrzymane`],
+    ["sent", t`Wysłane`],
+  ] as const;
 
 const EMPTY: Record<InvitationsTab, string> = {
-  received: "Nie masz zaproszeń czekających na odpowiedź.",
-  sent: "Żadne wysłane zaproszenie nie czeka na odpowiedź.",
+  get received() {
+    return t`Nie masz zaproszeń czekających na odpowiedź.`;
+  },
+  get sent() {
+    return t`Żadne wysłane zaproszenie nie czeka na odpowiedź.`;
+  },
 };
 
 const EmptyInvitations = ({ tab }: { tab: InvitationsTab }) => (
-  <EmptyState illustration="noInvitations" title="Brak">
+  <EmptyState illustration="noInvitations" title={t`Brak`}>
     {EMPTY[tab]}
   </EmptyState>
 );
@@ -62,11 +69,13 @@ export const InvitationsPage = ({ viewerId, tab, onTabChange }: InvitationsPageP
   return (
     <AppShell active="invitations">
       <main className="flex w-full flex-col gap-5 lg:max-w-150">
-        <h1 className="text-title-1">Zaproszenia</h1>
-        <Tabs label="Zaproszenia" options={TABS} value={tab} onValueChange={onTabChange} />
-        <section role="tabpanel" aria-label={tab === "received" ? "Otrzymane" : "Wysłane"}>
+        <h1 className="text-title-1">
+          <Trans>Zaproszenia</Trans>
+        </h1>
+        <Tabs label={t`Zaproszenia`} options={tabs()} value={tab} onValueChange={onTabChange} />
+        <section role="tabpanel" aria-label={tab === "received" ? t`Otrzymane` : t`Wysłane`}>
           {shown.isPending && (
-            <div role="status" aria-label="Wczytywanie" className="flex flex-col gap-2.5">
+            <div role="status" aria-label={t`Wczytywanie`} className="flex flex-col gap-2.5">
               {Array.from({ length: SKELETON_CARDS }, (_, index) => (
                 <CardSkeleton key={index} />
               ))}
@@ -74,7 +83,7 @@ export const InvitationsPage = ({ viewerId, tab, onTabChange }: InvitationsPageP
           )}
           {shown.isError && shown.data === undefined && (
             <ErrorState
-              message="Nie udało się wczytać zaproszeń."
+              message={t`Nie udało się wczytać zaproszeń.`}
               isRetrying={shown.isFetching}
               onRetry={() => void shown.refetch()}
               className="rounded-lg bg-card px-6 py-7 shadow-card"

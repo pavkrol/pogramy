@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { ChevronRight } from "lucide-react";
 
 import type { ClubPlayer } from "@/api/search/queries";
@@ -22,7 +23,9 @@ export const ClubPlayerRow = ({ entry }: { entry: ClubPlayer }) => (
       {entry.recurringWindows.length > 0 ? (
         <RecurringWindows windows={entry.recurringWindows} />
       ) : (
-        <span className="text-body-sm text-muted-foreground">Bez stałych terminów</span>
+        <span className="text-body-sm text-muted-foreground">
+          <Trans>Bez stałych terminów</Trans>
+        </span>
       )}
     </div>
     <div className="hidden w-50 shrink-0 flex-col justify-center border-l border-border pl-5 lg:flex">

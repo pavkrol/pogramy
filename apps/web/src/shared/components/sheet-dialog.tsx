@@ -1,5 +1,6 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { Drawer } from "@base-ui/react/drawer";
+import { t } from "@lingui/core/macro";
 import { ChevronLeft, X } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -17,7 +18,7 @@ interface SheetDialogProps {
 }
 
 const closeButton = (
-  <Button variant="ghost" size="icon" aria-label="Zamknij" className="-mt-1 -mr-2.5" />
+  <Button variant="ghost" size="icon" aria-label={t`Zamknij`} className="-mt-1 -mr-2.5" />
 );
 
 // D-063: a bottom sheet on phones and tablets, a centred dialog on desktop.
@@ -40,7 +41,7 @@ export const SheetDialog = ({
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Wróć"
+                  aria-label={t`Wróć`}
                   className="-mt-1 -ml-2.5"
                   onClick={onBack}
                 >
@@ -79,7 +80,7 @@ export const SheetDialog = ({
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Wróć"
+                    aria-label={t`Wróć`}
                     className="-mt-1 -ml-2.5"
                     onClick={onBack}
                   >

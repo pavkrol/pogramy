@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+
 import { Skeleton } from "@/shared/ui/skeleton";
 
 const DAYS = [
@@ -10,7 +12,7 @@ const DAYS = [
 ];
 
 export const WeekSkeleton = () => (
-  <ol role="status" aria-label="Wczytywanie" className="flex flex-col gap-4.5">
+  <ol role="status" aria-label={t`Wczytywanie`} className="flex flex-col gap-4.5">
     {DAYS.map(({ key, hasCard }) => (
       <li key={key} className="flex items-start gap-2">
         <span className="flex w-11 shrink-0 flex-col items-end gap-1.5">

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Pencil, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -30,7 +31,7 @@ const WindowRow = ({ title, hours, children, onEdit, onDelete }: WindowRowProps)
     <Button
       variant="ghost"
       size="icon"
-      aria-label={`Zmień termin: ${title}, ${hours}`}
+      aria-label={t`Zmień termin: ${title}, ${hours}`}
       onClick={onEdit}
     >
       <Pencil className="size-4.5" aria-hidden />
@@ -38,7 +39,7 @@ const WindowRow = ({ title, hours, children, onEdit, onDelete }: WindowRowProps)
     <Button
       variant="ghost"
       size="icon"
-      aria-label={`Usuń termin: ${title}, ${hours}`}
+      aria-label={t`Usuń termin: ${title}, ${hours}`}
       className="text-error-text"
       onClick={onDelete}
     >
@@ -82,8 +83,8 @@ interface WindowsListProps {
 export const WindowsList = ({ groups, oneOffs, onEdit, onDelete }: WindowsListProps) => (
   <>
     <Section
-      title="Co tydzień"
-      empty="Nie masz jeszcze stałych terminów. Dodaj je albo skorzystaj z szybkiego startu."
+      title={t`Co tydzień`}
+      empty={t`Nie masz jeszcze stałych terminów. Dodaj je albo skorzystaj z szybkiego startu.`}
     >
       {groups.map((group) => (
         <WindowRow
@@ -98,8 +99,8 @@ export const WindowsList = ({ groups, oneOffs, onEdit, onDelete }: WindowsListPr
       ))}
     </Section>
     <Section
-      title="Jednorazowo"
-      empty="Tu pojawią się terminy na konkretny dzień, np. gdy wyjątkowo masz wolne."
+      title={t`Jednorazowo`}
+      empty={t`Tu pojawią się terminy na konkretny dzień, np. gdy wyjątkowo masz wolne.`}
     >
       {oneOffs.map((oneOff) => (
         <WindowRow

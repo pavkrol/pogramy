@@ -1,4 +1,5 @@
 import { Menu } from "@base-ui/react/menu";
+import { t } from "@lingui/core/macro";
 import { createLink } from "@tanstack/react-router";
 import { Ellipsis, type LucideIcon } from "lucide-react";
 import { type ComponentProps, Fragment } from "react";
@@ -53,7 +54,7 @@ interface MenuAction extends ActionContent {
 // D-093: the actions past the third, in a „⋯” menu that takes the place of one icon.
 export const TableActionMenu = ({ actions }: { actions: MenuAction[] }) => (
   <Menu.Root>
-    <Menu.Trigger aria-label="Więcej" className={ACTION}>
+    <Menu.Trigger aria-label={t`Więcej`} className={ACTION}>
       <Ellipsis className="size-4.5" aria-hidden />
     </Menu.Trigger>
     <Menu.Portal>

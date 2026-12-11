@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+
 import { formatShortDay, toWarsawTime } from "@/shared/lib/dates";
 import { formatRange } from "@/shared/lib/time";
 
@@ -23,18 +25,42 @@ interface NotificationSubject {
 
 // D-096: the event as a fact; names are never inflected and no form depends on gender.
 export const NOTIFICATION_TITLES: Record<NotificationEvent, string> = {
-  INVITATION_RECEIVED: "Zaproszenie do gry",
-  INVITATION_ACCEPTED: "Zaproszenie przyjęte",
-  INVITATION_DECLINED: "Zaproszenie odrzucone",
-  INVITATION_WITHDRAWN: "Zaproszenie odwołane",
-  GAME_CANCELLED: "Gra odwołana",
-  GAME_REMINDER: "Gra za 2 godziny",
-  RATING_REQUEST: "Oceń grę",
-  MARKED_ABSENT: "Nieobecność na meczu",
-  REPORT_RESOLVED: "Zgłoszenie rozpatrzone",
-  NEW_MESSAGE: "Nowa wiadomość",
-  FRIEND_REQUEST_RECEIVED: "Zaproszenie do znajomych",
-  FRIEND_REQUEST_ACCEPTED: "Zaproszenie do znajomych przyjęte",
+  get INVITATION_RECEIVED() {
+    return t`Zaproszenie do gry`;
+  },
+  get INVITATION_ACCEPTED() {
+    return t`Zaproszenie przyjęte`;
+  },
+  get INVITATION_DECLINED() {
+    return t`Zaproszenie odrzucone`;
+  },
+  get INVITATION_WITHDRAWN() {
+    return t`Zaproszenie odwołane`;
+  },
+  get GAME_CANCELLED() {
+    return t`Gra odwołana`;
+  },
+  get GAME_REMINDER() {
+    return t`Gra za 2 godziny`;
+  },
+  get RATING_REQUEST() {
+    return t`Oceń grę`;
+  },
+  get MARKED_ABSENT() {
+    return t`Nieobecność na meczu`;
+  },
+  get REPORT_RESOLVED() {
+    return t`Zgłoszenie rozpatrzone`;
+  },
+  get NEW_MESSAGE() {
+    return t`Nowa wiadomość`;
+  },
+  get FRIEND_REQUEST_RECEIVED() {
+    return t`Zaproszenie do znajomych`;
+  },
+  get FRIEND_REQUEST_ACCEPTED() {
+    return t`Zaproszenie do znajomych przyjęte`;
+  },
 };
 
 // "17.11", in Warsaw time.
@@ -46,7 +72,7 @@ const dayAndMonth = (instant: string) => {
 // "Kuba · wt 17.11, 19:00–20:30 · Kortownia", or the report's day.
 export const notificationDetails = ({ player, invitation, reportedAt }: NotificationSubject) => {
   if (reportedAt) {
-    return `Zgłoszenie z ${dayAndMonth(reportedAt)}`;
+    return t`Zgłoszenie z ${dayAndMonth(reportedAt)}`;
   }
   if (!invitation) {
     return player?.displayName ?? "";

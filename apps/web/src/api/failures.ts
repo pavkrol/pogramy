@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 export type RequestFailure =
   { kind: "offline" } | { kind: "unreachable" } | { kind: "server"; status?: number };
 
@@ -40,15 +41,27 @@ export const FAILURE_TOASTS: Record<
   { title: string; description: string }
 > = {
   offline: {
-    title: "Brak internetu",
-    description: "Sprawdź Wi-Fi albo dane komórkowe i spróbuj ponownie.",
+    get title() {
+      return t`Brak internetu`;
+    },
+    get description() {
+      return t`Sprawdź Wi-Fi albo dane komórkowe i spróbuj ponownie.`;
+    },
   },
   unreachable: {
-    title: "Nie możemy połączyć się z serwerem",
-    description: "Sprawdź połączenie i spróbuj ponownie.",
+    get title() {
+      return t`Nie możemy połączyć się z serwerem`;
+    },
+    get description() {
+      return t`Sprawdź połączenie i spróbuj ponownie.`;
+    },
   },
   server: {
-    title: "Coś poszło nie tak po naszej stronie",
-    description: "Spróbuj ponownie za chwilę.",
+    get title() {
+      return t`Coś poszło nie tak po naszej stronie`;
+    },
+    get description() {
+      return t`Spróbuj ponownie za chwilę.`;
+    },
   },
 };

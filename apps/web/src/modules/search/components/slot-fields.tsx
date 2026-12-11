@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { useId } from "react";
 
 import { ChoiceGroup } from "@/shared/components/choice-group";
@@ -14,8 +15,18 @@ export interface SlotDraft {
 type HoursMode = "day" | "hours";
 
 const HOURS_CHOICES: { value: HoursMode; label: string }[] = [
-  { value: "day", label: "Cały dzień" },
-  { value: "hours", label: "Wybrane godziny" },
+  {
+    value: "day",
+    get label() {
+      return t`Cały dzień`;
+    },
+  },
+  {
+    value: "hours",
+    get label() {
+      return t`Wybrane godziny`;
+    },
+  },
 ];
 
 interface SlotFieldsProps {
@@ -43,7 +54,7 @@ export const SlotFields = ({
       <div className="flex flex-col gap-2.5">
         <ChoiceGroup
           id={hoursId}
-          legend="Godziny"
+          legend={t`Godziny`}
           isFittedOnDesktop
           choices={HOURS_CHOICES}
           value={isHoursMode ? "hours" : "day"}

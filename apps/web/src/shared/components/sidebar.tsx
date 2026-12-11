@@ -120,7 +120,7 @@ export const Sidebar = ({
               )}
             >
               <Shield className="size-4.5" aria-hidden />
-              Admin
+              <Trans>Admin</Trans>
               {hasAdminAlerts && <NewDot label={t`Nowe zgłoszenia`} className="ml-auto" />}
             </Link>
           </>

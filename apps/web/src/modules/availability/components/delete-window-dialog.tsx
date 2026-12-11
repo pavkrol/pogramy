@@ -1,3 +1,6 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
+
 import { useDeleteOneOffWindow, useDeleteRecurringWindows } from "@/api/availability/mutations";
 import { FAILURE, inlineFailure } from "@/api/errors";
 import { SheetDialog } from "@/shared/components/sheet-dialog";
@@ -44,7 +47,7 @@ export const DeleteWindowDialog = ({ saved, playerId, onClose }: DeleteWindowDia
           onClose();
         }
       }}
-      title="Usunąć termin?"
+      title={t`Usunąć termin?`}
       description={saved ? describe(saved) : undefined}
     >
       <div className="flex flex-col gap-5">
@@ -55,10 +58,10 @@ export const DeleteWindowDialog = ({ saved, playerId, onClose }: DeleteWindowDia
         )}
         <div className="flex flex-col gap-1">
           <Button variant="destructive" size="lg" disabled={isPending} onClick={remove}>
-            Usuń termin
+            <Trans>Usuń termin</Trans>
           </Button>
           <Button variant="ghost" size="lg" disabled={isPending} onClick={onClose}>
-            Anuluj
+            <Trans>Anuluj</Trans>
           </Button>
         </div>
       </div>

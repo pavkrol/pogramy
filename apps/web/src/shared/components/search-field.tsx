@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -44,7 +45,7 @@ export const SearchField = ({ label, value, onSearch, className }: SearchFieldPr
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Wyczyść"
+          aria-label={t`Wyczyść`}
           className="absolute top-1/2 right-1 size-10 -translate-y-1/2"
           onClick={() => setText("")}
         >

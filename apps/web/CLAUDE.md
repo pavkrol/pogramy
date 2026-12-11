@@ -67,7 +67,8 @@ The mobile app will reuse these screens and flows with RN Reusables, so:
 
 The UI is Polish-first with an English version, through Lingui (D-104):
 
-- Every text a player sees goes through a macro: `<Trans>` in JSX, `t` from `useLingui()` (`@lingui/react/macro`) for attributes and strings, `msg` (`@lingui/core/macro`) for texts defined outside components, shown with `i18n._(…)`. The Polish text is the message.
+- Every text a player sees goes through a macro: `<Trans>` (or `<Plural>`) in JSX, `t` from `@lingui/core/macro` in code. A text defined outside a function is never a plain string: make it a getter (`get label() { return t`…`; }`) or a function, so it is read in the active language. A language change remounts the screens (`src/app.tsx`). The Polish text is the message.
+- Validation messages come from `@pogramy/validation` in Polish; `FieldError` translates them through `src/shared/lib/validation-messages.ts`, so a new zod message gets an entry there.
 - Never build a sentence from pieces or inflect a name; put the whole sentence in one message with placeholders (`t\`${name} zaprasza Cię…\``), and plurals with `plural`.
 - After changing texts run `yarn workspace @pogramy/i18n extract` and fill the English in `packages/i18n/locales/en.po`; a test fails while any English text is missing.
 - Dates and numbers use `intlLocale()` from `src/shared/lib/locale.ts`, never a fixed `pl-PL`.

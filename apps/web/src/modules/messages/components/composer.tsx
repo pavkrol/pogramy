@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { t } from "@lingui/core/macro";
 import { sendMessageSchema } from "@pogramy/validation";
 import { Send } from "lucide-react";
 import { useForm } from "react-hook-form";
@@ -13,10 +14,18 @@ import { Textarea } from "@/shared/ui/textarea";
 const bodySchema = sendMessageSchema.pick({ body: true });
 
 const SEND_ERRORS = {
-  RATE_LIMITED: "Za dużo wiadomości naraz. Spróbuj za chwilę.",
-  WAITING_FOR_REPLY: "Limit wysłanych wiadomości przekroczony. Zaczekaj na odpowiedź.",
-  NOT_FOUND: "Nie możesz już pisać w tej rozmowie.",
-  BLOCKED: "Nie możesz już pisać w tej rozmowie.",
+  get RATE_LIMITED() {
+    return t`Za dużo wiadomości naraz. Spróbuj za chwilę.`;
+  },
+  get WAITING_FOR_REPLY() {
+    return t`Limit wysłanych wiadomości przekroczony. Zaczekaj na odpowiedź.`;
+  },
+  get NOT_FOUND() {
+    return t`Nie możesz już pisać w tej rozmowie.`;
+  },
+  get BLOCKED() {
+    return t`Nie możesz już pisać w tej rozmowie.`;
+  },
 };
 
 interface ComposerProps {
@@ -63,7 +72,7 @@ export const Composer = ({ playerId, waitingNote }: ComposerProps) => {
       )}
       <div className="flex items-end gap-2.5">
         <Textarea
-          aria-label="Wiadomość"
+          aria-label={t`Wiadomość`}
           aria-invalid={Boolean(bodyError)}
           aria-describedby={bodyError || failure ? "message-error" : undefined}
           rows={1}
@@ -83,7 +92,7 @@ export const Composer = ({ playerId, waitingNote }: ComposerProps) => {
         <Button
           type="submit"
           size="icon"
-          aria-label="Wyślij"
+          aria-label={t`Wyślij`}
           disabled={isDisabled || send.isPending}
           className="size-control-lg shrink-0 shadow-card disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100"
         >

@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useNavigate } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -8,7 +10,9 @@ import { DeleteAccountSheet } from "@/shared/components/delete-account-sheet";
 import { Button } from "@/shared/ui/button";
 
 const DELETE_ERRORS = {
-  INVALID_STATE: "Jesteś jedynym adminem. Zanim usuniesz konto, nadaj rolę admina innej osobie.",
+  get INVALID_STATE() {
+    return t`Jesteś jedynym adminem. Zanim usuniesz konto, nadaj rolę admina innej osobie.`;
+  },
 };
 
 // ACC-06, D-093
@@ -26,18 +30,18 @@ export const DeleteAccountSection = ({ displayName }: { displayName: string }) =
         onClick={() => setIsOpen(true)}
       >
         <Trash2 aria-hidden />
-        Usuń konto
+        <Trans>Usuń konto</Trans>
       </Button>
       {isOpen && (
         <DeleteAccountSheet
-          title="Usunąć konto?"
+          title={t`Usunąć konto?`}
           consequences={[
-            "Twój profil, kluby i dostępność znikną.",
-            "Umówione gry i zaproszenia zostaną odwołane.",
-            "Twoje wiadomości zostaną usunięte.",
-            "Historia gier i oceny zostaną u innych graczy, bez Twoich danych.",
+            t`Twój profil, kluby i dostępność znikną.`,
+            t`Umówione gry i zaproszenia zostaną odwołane.`,
+            t`Twoje wiadomości zostaną usunięte.`,
+            t`Historia gier i oceny zostaną u innych graczy, bez Twoich danych.`,
           ]}
-          note="Tego nie da się cofnąć."
+          note={t`Tego nie da się cofnąć.`}
           displayName={displayName}
           isPending={deleteAccount.isPending}
           failure={inlineFailure(deleteAccount.error, FAILURE.deleteAccount, DELETE_ERRORS)}

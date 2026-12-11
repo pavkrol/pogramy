@@ -1,3 +1,5 @@
+import { Trans } from "@lingui/react/macro";
+
 import { cn } from "@/shared/lib/utils";
 
 interface StepProgressProps {
@@ -17,7 +19,9 @@ export const StepProgress = ({ label, current, total }: StepProgressProps) => (
     className="flex flex-col gap-1.5"
   >
     <span className="text-caption font-bold text-muted-foreground">
-      {label} {current} z {total}
+      <Trans>
+        {label} {current} z {total}
+      </Trans>
     </span>
     <span className="flex gap-1">
       {Array.from({ length: total }, (_, index) => (

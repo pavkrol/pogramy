@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 
 import { buttonVariants } from "@/shared/ui/button";
@@ -15,11 +17,11 @@ export const ResetPasswordPage = ({ token }: { token: string }) => {
     return (
       <AuthResult
         illustration="confirmed"
-        title="Hasło zmienione"
-        description="Zaloguj się nowym hasłem."
+        title={t`Hasło zmienione`}
+        description={t`Zaloguj się nowym hasłem.`}
       >
         <Link to="/sign-in" className={buttonVariants({ size: "lg" })}>
-          Zaloguj się
+          <Trans>Zaloguj się</Trans>
         </Link>
       </AuthResult>
     );
@@ -28,8 +30,8 @@ export const ResetPasswordPage = ({ token }: { token: string }) => {
   return (
     <div className="flex flex-col gap-7">
       <AuthHeader
-        title="Ustaw nowe hasło"
-        description="Wybierz hasło, którego nie używasz nigdzie indziej."
+        title={t`Ustaw nowe hasło`}
+        description={t`Wybierz hasło, którego nie używasz nigdzie indziej.`}
       />
       <ResetPasswordForm reset={reset} />
       <BackToSignIn />

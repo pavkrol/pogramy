@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { UserRoundPlus } from "lucide-react";
 import { useEffect } from "react";
@@ -34,7 +36,9 @@ export const ReferralStep = ({ token, onDone }: ReferralStepProps) => {
   return (
     <div className="flex flex-1 flex-col justify-between gap-6 md:justify-center md:gap-10 lg:gap-7">
       <div className="flex flex-col gap-5">
-        <h1 className="text-title-1">Dodać do znajomych?</h1>
+        <h1 className="text-title-1">
+          <Trans>Dodać do znajomych?</Trans>
+        </h1>
         <ReferralCreatorCard creator={creator} />
       </div>
       <div className="flex flex-col gap-2">
@@ -45,7 +49,7 @@ export const ReferralStep = ({ token, onDone }: ReferralStepProps) => {
             accept.mutate(token, {
               onSuccess: (isSent) => {
                 if (isSent) {
-                  showToast({ tone: "success", title: "Zaproszenie do znajomych wysłane" });
+                  showToast({ tone: "success", title: t`Zaproszenie do znajomych wysłane` });
                 }
                 onDone();
               },
@@ -53,10 +57,10 @@ export const ReferralStep = ({ token, onDone }: ReferralStepProps) => {
           }
         >
           <UserRoundPlus className="size-4.5" aria-hidden />
-          Dodaj do znajomych
+          <Trans>Dodaj do znajomych</Trans>
         </Button>
         <Button variant="ghost" size="lg" onClick={onDone}>
-          Pomiń
+          <Trans>Pomiń</Trans>
         </Button>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import { Link } from "@tanstack/react-router";
 import {
   CircleCheck,
@@ -66,13 +67,13 @@ export const NotificationRow = ({ notification, onOpen }: NotificationRowProps) 
           <span className={cn("hidden text-caption md:inline", tone)}>
             <EventTime instant={createdAt} />
           </span>
-          {!isRead && <NewDot label="Nieprzeczytane" className="self-center md:hidden" />}
+          {!isRead && <NewDot label={t`Nieprzeczytane`} className="self-center md:hidden" />}
         </span>
         <span className="flex items-center gap-2">
           <span className={cn("flex-1 truncate text-body-sm", tone)}>
             {notificationDetails(notification)}
           </span>
-          {!isRead && <NewDot label="Nieprzeczytane" className="hidden md:block" />}
+          {!isRead && <NewDot label={t`Nieprzeczytane`} className="hidden md:block" />}
         </span>
         <span className={cn("text-caption md:hidden", tone)}>
           <EventTime instant={createdAt} />

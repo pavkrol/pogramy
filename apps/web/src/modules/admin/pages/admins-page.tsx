@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { Plus, Undo2 } from "lucide-react";
 import { useState } from "react";
@@ -16,11 +18,36 @@ import { AddAdminDialog } from "../components/add-admin-dialog";
 import { AdminHeader, AdminShell, AdminToolbar } from "../components/admin-shell";
 
 const COLUMNS = [
-  { label: "Admin", className: "w-1/4" },
-  { label: "E-mail", className: "w-1/4" },
-  { label: "Admin od", className: "w-1/6" },
-  { label: "Nadał", className: "w-1/6" },
-  { label: "Akcje", className: "w-1/8" },
+  {
+    get label() {
+      return t`Admin`;
+    },
+    className: "w-1/4",
+  },
+  {
+    get label() {
+      return t`E-mail`;
+    },
+    className: "w-1/4",
+  },
+  {
+    get label() {
+      return t`Admin od`;
+    },
+    className: "w-1/6",
+  },
+  {
+    get label() {
+      return t`Nadał`;
+    },
+    className: "w-1/6",
+  },
+  {
+    get label() {
+      return t`Akcje`;
+    },
+    className: "w-1/8",
+  },
 ];
 
 // ADM-06, D-087: never the own role; the first admin was set in the database.
@@ -32,10 +59,13 @@ export const AdminsPage = ({ viewerId }: { viewerId: string }) => {
 
   const revokeRole = (playerId: string) =>
     revoke.mutate(playerId, {
-      onSuccess: () => showToast({ tone: "success", title: "Rola admina odebrana" }),
+      onSuccess: () => showToast({ tone: "success", title: t`Rola admina odebrana` }),
       onError: (error) => {
         if (!isUnhandledFailure(error)) {
-          showToast({ tone: "error", title: failureMessage(error, "Nie udało się odebrać roli.") });
+          showToast({
+            tone: "error",
+            title: failureMessage(error, t`Nie udało się odebrać roli.`),
+          });
         }
       },
     });
@@ -48,7 +78,7 @@ export const AdminsPage = ({ viewerId }: { viewerId: string }) => {
         action={
           <Button onClick={() => setIsAdding(true)}>
             <Plus aria-hidden />
-            Dodaj admina
+            <Trans>Dodaj admina</Trans>
           </Button>
         }
       />
@@ -58,17 +88,17 @@ export const AdminsPage = ({ viewerId }: { viewerId: string }) => {
         failure={
           list.isError && list.data === undefined
             ? {
-                message: "Nie udało się wczytać adminów.",
+                message: t`Nie udało się wczytać adminów.`,
                 isRetrying: list.isFetching,
                 onRetry: () => void list.refetch(),
               }
             : undefined
         }
-        label="Admini"
+        label={t`Admini`}
         columns={COLUMNS}
         footer={
           <Pagination
-            label="Admini"
+            label={t`Admini`}
             page={1}
             pageSize={Math.max(admins.length, 1)}
             total={admins.length}
@@ -88,7 +118,7 @@ export const AdminsPage = ({ viewerId }: { viewerId: string }) => {
             </DataTableCell>
             <DataTableCell className="overflow-visible">
               <TableAction
-                label="Odbierz rolę"
+                label={t`Odbierz rolę`}
                 icon={Undo2}
                 disabled={
                   player.id === viewerId || (revoke.isPending && revoke.variables === player.id)

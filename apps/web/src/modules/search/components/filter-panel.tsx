@@ -1,3 +1,4 @@
+import { t } from "@lingui/core/macro";
 import type { ReactNode } from "react";
 
 import type { Club } from "@/api/clubs/queries";
@@ -66,8 +67,8 @@ export const FilterPanel = ({
   counts,
 }: FilterPanelProps) => (
   <div className="flex flex-col gap-4">
-    {slotFields !== undefined && <Section title="Termin">{slotFields}</Section>}
-    <Section title="Kluby">
+    {slotFields !== undefined && <Section title={t`Termin`}>{slotFields}</Section>}
+    <Section title={t`Kluby`}>
       {clubs.map((club) => (
         <Option
           key={club.id}
@@ -77,7 +78,7 @@ export const FilterPanel = ({
         />
       ))}
     </Section>
-    <Section title="Poziom">
+    <Section title={t`Poziom`}>
       <div className="grid grid-cols-2 gap-x-3 lg:grid-cols-1">
         {LEVELS.map((value) => (
           <Option
@@ -92,7 +93,7 @@ export const FilterPanel = ({
         ))}
       </div>
     </Section>
-    <Section title="Strona">
+    <Section title={t`Strona`}>
       <div className="grid grid-cols-2 gap-x-3 lg:grid-cols-1">
         {SIDES.map((value) => (
           <Option
@@ -107,7 +108,7 @@ export const FilterPanel = ({
         ))}
       </div>
     </Section>
-    <Section title="Aktywności">
+    <Section title={t`Aktywności`}>
       <div className="grid grid-cols-2 gap-x-3 lg:grid-cols-1">
         {ACTIVITIES.map((value) => (
           <Option
@@ -125,9 +126,9 @@ export const FilterPanel = ({
         ))}
       </div>
     </Section>
-    <Section title="Znajomi">
+    <Section title={t`Znajomi`}>
       <Option
-        label="Tylko znajomi i obserwowani"
+        label={t`Tylko znajomi i obserwowani`}
         count={counts?.friends}
         isChecked={filters.isFriendsOnly}
         onCheckedChange={(isFriendsOnly) => onFiltersChange({ ...filters, isFriendsOnly })}

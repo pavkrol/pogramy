@@ -1,3 +1,5 @@
+import { t } from "@lingui/core/macro";
+import { Trans } from "@lingui/react/macro";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -20,7 +22,7 @@ import { useSlotResults } from "../hooks";
 import { filtersOf, withClubIds, withFilters } from "../lib/player-filters";
 import { checkSlot, hasHours, type SlotSearchParams } from "../lib/slot-search";
 
-const SLOT_IN_PAST = "Ten termin już się zaczął. Wybierz późniejszą godzinę.";
+const slotInPast = () => t`Ten termin już się zaczął. Wybierz późniejszą godzinę.`;
 
 // Phones and tablets without a slot yet: the slot is the first thing to choose.
 const SlotForm = ({ onSubmit }: { onSubmit: (slot: SlotDraft) => void }) => {
@@ -39,7 +41,7 @@ const SlotForm = ({ onSubmit }: { onSubmit: (slot: SlotDraft) => void }) => {
         if (check.slot && !isHourMissing) {
           onSubmit(slot);
         } else {
-          setError(check.error ?? "Wybierz godzinę");
+          setError(check.error ?? t`Wybierz godzinę`);
         }
       }}
     >
@@ -57,7 +59,7 @@ const SlotForm = ({ onSubmit }: { onSubmit: (slot: SlotDraft) => void }) => {
         error={error}
       />
       <Button type="submit" size="lg">
-        Pokaż graczy
+        <Trans>Pokaż graczy</Trans>
       </Button>
     </form>
   );
@@ -66,13 +68,17 @@ const SlotForm = ({ onSubmit }: { onSubmit: (slot: SlotDraft) => void }) => {
 const BarLegend = ({ hasSlot }: { hasSlot: boolean }) => (
   <ul className="flex flex-wrap gap-x-4 gap-y-2 text-caption font-semibold text-muted-foreground">
     <li className="flex items-center gap-1.5">
-      <span aria-hidden className="h-2.5 w-4.5 rounded-sm bg-availability-free" />
-      Ma wolne
+      <Trans>
+        <span aria-hidden className="h-2.5 w-4.5 rounded-sm bg-availability-free" />
+        Ma wolne
+      </Trans>
     </li>
     {hasSlot && (
       <li className="flex items-center gap-1.5">
-        <span aria-hidden className="h-2.5 w-4.5 rounded-sm bg-availability-slot" />
-        Twój termin
+        <Trans>
+          <span aria-hidden className="h-2.5 w-4.5 rounded-sm bg-availability-slot" />
+          Twój termin
+        </Trans>
       </li>
     )}
   </ul>
@@ -105,10 +111,10 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
   return (
     <AppShell active="search">
       <main className="flex w-full flex-col gap-6 lg:h-full lg:min-h-0">
-        <SearchHeader title="Na konkretny termin" />
+        <SearchHeader title={t`Na konkretny termin`} />
         <div className="flex flex-col gap-4 lg:flex lg:min-h-0 lg:flex-1 lg:flex-row lg:gap-10">
           <aside
-            aria-label="Filtry"
+            aria-label={t`Filtry`}
             className="hidden lg:block lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:pr-6 lg:pb-6"
           >
             <FilterPanel
@@ -136,13 +142,13 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
                 illustration="pickDay"
                 className="hidden lg:flex lg:max-w-170 lg:flex-1 lg:self-start"
               >
-                Wybierz dzień.
+                <Trans>Wybierz dzień.</Trans>
               </EmptyState>
             </>
           )}
           {search && (
             <section
-              aria-label="Wyniki"
+              aria-label={t`Wyniki`}
               className="flex flex-col gap-4 lg:max-w-170 lg:min-w-0 lg:flex-1 lg:overflow-y-auto lg:pr-3 lg:pb-6 lg:pl-1"
             >
               <AppliedFilters
@@ -162,19 +168,23 @@ export const SlotSearchPage = ({ playerId, params, onParamsChange }: SlotSearchP
               {results.error && (
                 <Alert tone="error">
                   <AlertTitle>
-                    {failureMessage(results.error, FAILURE.loadPlayers, { SLOT_IN_PAST })}
+                    {failureMessage(results.error, FAILURE.loadPlayers, {
+                      SLOT_IN_PAST: slotInPast(),
+                    })}
                   </AlertTitle>
                 </Alert>
               )}
               {!results.isLoading && !results.error && results.players.length === 0 && (
                 <EmptyState illustration="noMatches">
-                  Nikt nie pasuje do wybranych filtrów.
+                  <Trans>Nikt nie pasuje do wybranych filtrów.</Trans>
                 </EmptyState>
               )}
               {!results.isLoading && !results.error && results.players.length > 0 && (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-body-sm font-bold">Wyniki: {results.players.length}</span>
+                    <span className="text-body-sm font-bold">
+                      <Trans>Wyniki: {results.players.length}</Trans>
+                    </span>
                     <RelationLegend />
                   </div>
                   <BarLegend hasSlot={slot !== undefined} />
