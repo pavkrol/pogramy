@@ -8,6 +8,9 @@ import type { Loaders } from "./loaders.js";
 export interface GraphQLContext {
   db: Db;
   viewerId: string | null;
+  // D-106: the shared demo account; its rate limits count per visitor (SR-API-04).
+  isDemo: boolean;
+  ip: string;
   loaders: Loaders;
   email: EmailSender;
   // Links shown to players point to the web app (REF-01).

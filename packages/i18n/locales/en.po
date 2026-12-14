@@ -200,7 +200,7 @@ msgstr "no data"
 msgid "Brak graczy."
 msgstr "No players."
 
-#: ../../apps/web/src/api/failures.ts:45
+#: ../../apps/web/src/api/failures.ts:57
 #: ../../apps/web/src/modules/system/pages/error-page.tsx:121
 msgid "Brak internetu"
 msgstr "No internet"
@@ -272,7 +272,7 @@ msgstr "Take back"
 msgid "Cofnij zaproszenie"
 msgstr "Take back request"
 
-#: ../../apps/web/src/api/failures.ts:61
+#: ../../apps/web/src/api/failures.ts:81
 #: ../../apps/web/src/modules/system/pages/error-page.tsx:133
 msgid "Coś poszło nie tak po naszej stronie"
 msgstr "Something went wrong on our side"
@@ -1068,7 +1068,7 @@ msgstr "You have no messages."
 msgid "Nie masz zaproszeń czekających na odpowiedź."
 msgstr "You have no invitations waiting for an answer."
 
-#: ../../apps/web/src/api/failures.ts:53
+#: ../../apps/web/src/api/failures.ts:65
 #: ../../apps/web/src/modules/system/pages/error-page.tsx:19
 msgid "Nie możemy połączyć się z serwerem"
 msgstr "We can't reach the server"
@@ -1925,7 +1925,7 @@ msgstr "Disputes unblocked"
 msgid "Spory zablokowane"
 msgstr "Disputes blocked"
 
-#: ../../apps/web/src/api/failures.ts:56
+#: ../../apps/web/src/api/failures.ts:68
 msgid "Sprawdź połączenie i spróbuj ponownie."
 msgstr "Check your connection and try again."
 
@@ -1934,7 +1934,7 @@ msgstr "Check your connection and try again."
 msgid "Sprawdź skrzynkę"
 msgstr "Check your inbox"
 
-#: ../../apps/web/src/api/failures.ts:48
+#: ../../apps/web/src/api/failures.ts:60
 msgid "Sprawdź Wi-Fi albo dane komórkowe i spróbuj ponownie."
 msgstr "Check your Wi-Fi or mobile data and try again."
 
@@ -1947,7 +1947,8 @@ msgstr "Checking the link…"
 msgid "Spróbuj ponownie"
 msgstr "Try again"
 
-#: ../../apps/web/src/api/failures.ts:64
+#: ../../apps/web/src/api/failures.ts:76
+#: ../../apps/web/src/api/failures.ts:84
 msgid "Spróbuj ponownie za chwilę."
 msgstr "Try again shortly."
 
@@ -2738,6 +2739,10 @@ msgstr "My partner and I play tactically the whole game."
 #: ../../apps/web/src/shared/lib/validation-messages.ts:43
 msgid "Za długi zakres dni"
 msgstr "Too many days"
+
+#: ../../apps/web/src/api/failures.ts:73
+msgid "Za dużo działań naraz"
+msgstr "Too many actions at once"
 
 #: ../../apps/web/src/modules/messages/components/composer.tsx:18
 msgid "Za dużo wiadomości naraz. Spróbuj za chwilę."

@@ -54,6 +54,8 @@ export const createAuth = (env: Env, db: Db, email: EmailSender) => {
         // Read by the GraphQL context (SR-AUTH-11).
         suspendedAt: { type: "date", required: false, input: false },
         deletedAt: { type: "date", required: false, input: false },
+        // Read by the GraphQL context for rate limits (D-106).
+        isDemo: { type: "boolean", required: false, input: false, defaultValue: false },
       },
     },
     account: {

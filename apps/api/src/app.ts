@@ -12,7 +12,9 @@ import { createEmailSender, type EmailSender } from "./email/email.js";
 import type { Env } from "./env.js";
 import type { GraphQLContext } from "./graphql/context.js";
 import { createFormatError } from "./graphql/errors.js";
+import { MAX_TOKENS, operationLimits } from "./graphql/limits.js";
 import { createLoaders } from "./graphql/loaders.js";
+import { mutationRateLimit } from "./graphql/rate-limit.js";
 import { requireSession } from "./graphql/require-session.js";
 import { resolvers } from "./graphql/resolvers.js";
 import { typeDefs } from "./graphql/type-defs.js";
@@ -65,7 +67,10 @@ export const buildApp = async (
   const apollo = new ApolloServer<GraphQLContext>({
     typeDefs,
     resolvers,
-    plugins: [fastifyApolloDrainPlugin(app), requireSession],
+    plugins: [fastifyApolloDrainPlugin(app), requireSession, mutationRateLimit()],
+    // SR-API-03
+    parseOptions: { maxTokens: MAX_TOKENS },
+    validationRules: [operationLimits],
     formatError: createFormatError(env.NODE_ENV === "production", app.log),
   });
   await apollo.start();
@@ -80,6 +85,8 @@ export const buildApp = async (
       return {
         db,
         viewerId,
+        isDemo: active ? player.isDemo === true : false,
+        ip: request.ip,
         loaders: createLoaders(db, viewerId),
         email,
         webUrl: env.WEB_URL,

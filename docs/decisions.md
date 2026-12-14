@@ -8,6 +8,19 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-107 · Query limits and a general limit on mutations
+
+- **Date:** 2026-12-14
+- **Status:** accepted
+- **Decision:**
+  - SR-API-03: Apollo stops parsing a document after 2000 tokens; a validation rule of our own rejects an operation deeper than 8 levels or with more than 300 fields after fragments, aliases included. Our deepest operation has 5 levels and the largest 52 fields. Introspection, off in production (SR-API-01), is exempt,
+  - SR-API-04: an Apollo plugin counts every mutation, root field by root field, so aliases count too: 60 a minute and 600 an hour per player, 120 a minute per IP; friend requests at most 20 an hour and follows 60 an hour, as they reach other players and have no limit of their own. The limits by business rule (invitations, messages, blocks, reports, disputes) stay where they are,
+  - the shared demo account (D-106) counts per player and IP, so one visitor cannot use up the limit of the others,
+  - over the limit the API answers `TOO_MANY_REQUESTS` with HTTP 429; the web app shows the shared toast „Za dużo działań naraz” („Too many actions at once”). `RATE_LIMITED` stays for the limits a screen explains next to its form,
+  - the counters live in the API process in fixed windows and start again after a deploy. Enough while the API runs as one instance; a second instance moves them to Postgres.
+- **Reason:** the limits by business rule cover the actions that bother other players, but nothing stopped a script from calling everything else without end, or from asking for a huge or deeply nested query. The public demo account made that easy to try. The plugin already knows the player and the kind of operation, which an HTTP-level limiter does not, and both limits are a few dozen lines without a new dependency.
+- **Rejected options:** `@fastify/rate-limit` (HTTP level: it would parse the body and read the session a second time to tell mutations and players apart); `graphql-depth-limit` (unmaintained since 2019, depth only); GraphQL Armor (several packages for what two small functions do); counters in Postgres now (a write on every mutation for one instance); a cost analysis per field (more to keep up than the field count, for a schema without expensive fields).
+
 ## D-106 · Demo account
 
 - **Date:** 2026-12-14

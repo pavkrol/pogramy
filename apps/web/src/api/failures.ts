@@ -1,6 +1,12 @@
 import { t } from "@lingui/core/macro";
 export type RequestFailure =
-  { kind: "offline" } | { kind: "unreachable" } | { kind: "server"; status?: number };
+  | { kind: "offline" }
+  | { kind: "unreachable" }
+  | { kind: "busy" }
+  | { kind: "server"; status?: number };
+
+// SR-API-04: the general limit on any action, unlike RATE_LIMITED, which screens explain.
+const TOO_MANY_REQUESTS = "TOO_MANY_REQUESTS";
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -15,6 +21,9 @@ const statusOf = (error: unknown) =>
 
 // Request errors carry `code` and `status`; fetch() rejects with a TypeError when nothing arrives.
 export const classifyFailure = (error: unknown, online = navigator.onLine): RequestFailure => {
+  if (codeOf(error) === TOO_MANY_REQUESTS) {
+    return { kind: "busy" };
+  }
   const status = statusOf(error);
   if (status) {
     return { kind: "server", status };
@@ -29,6 +38,9 @@ export const classifyFailure = (error: unknown, online = navigator.onLine): Requ
 
 // D-077: a defined code or too many attempts is shown by the form; everything else by the toast.
 export const isUnhandledFailure = (error: unknown) => {
+  if (codeOf(error) === TOO_MANY_REQUESTS) {
+    return true;
+  }
   if (statusOf(error) === 429) {
     return false;
   }
@@ -54,6 +66,14 @@ export const FAILURE_TOASTS: Record<
     },
     get description() {
       return t`Sprawdź połączenie i spróbuj ponownie.`;
+    },
+  },
+  busy: {
+    get title() {
+      return t`Za dużo działań naraz`;
+    },
+    get description() {
+      return t`Spróbuj ponownie za chwilę.`;
     },
   },
   server: {

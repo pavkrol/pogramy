@@ -376,6 +376,8 @@ export type ErrorCode =
   | 'SLOT_TAKEN'
   /** The inviter already has 3 pending invitations to this player (D-076). */
   | 'TOO_MANY_PENDING_INVITATIONS'
+  /** Too many requests from one player or address in a short time, whatever they are (SR-API-03, SR-API-04). */
+  | 'TOO_MANY_REQUESTS'
   | 'UNAUTHENTICATED'
   | 'VALIDATION_FAILED'
   /** Ten messages wait for the first reply (D-081). */

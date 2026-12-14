@@ -132,7 +132,7 @@ export const ErrorPage = ({ error }: { error: unknown }) => {
             visual: <StatusIcon icon={TriangleAlert} tone="error" />,
             title: t`Coś poszło nie tak po naszej stronie`,
             description: t`Serwer zwrócił błąd. To nie Twoja wina. Spróbuj ponownie za chwilę.`,
-            children: failure.status !== undefined && (
+            children: failure.kind === "server" && failure.status !== undefined && (
               <p className="text-caption text-muted-foreground">
                 <Trans>Kod błędu: {failure.status}</Trans>
               </p>

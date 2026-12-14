@@ -282,6 +282,8 @@ enum ErrorCode {
   TOO_MANY_PENDING_INVITATIONS
   "Too many actions in a short time, e.g. more than 30 invitations in an hour (SR-API-04)."
   RATE_LIMITED
+  "Too many requests from one player or address in a short time, whatever they are (SR-API-03, SR-API-04)."
+  TOO_MANY_REQUESTS
   "The invitation is no longer in a state that allows this action."
   INVALID_STATE
   "The player already has the admin role (ADM-06)."

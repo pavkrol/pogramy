@@ -188,6 +188,7 @@ Domain: `pogramy.app` (Cloudflare Registrar and DNS). These need no code but tak
 - [x] **Client IP behind Railway** (2026-09-27): the chain is "client, CDN edge" with client-sent headers stripped; `TRUST_PROXY_HOPS=2`; request logs keep a truncated `clientIp` to watch it.
 - [x] **After the first deployment** (2026-09-28): an error screen when the API is unreachable; Railway watch paths, so web-only changes do not redeploy the API; the web deploys from CI after it passes (D-061).
 - [ ] **Before the public launch:** consider proxying `api.pogramy.app` through Cloudflare (DDoS protection, WAF); needs a new `TRUST_PROXY_HOPS` value and a rate-limit check.
+- The general mutation limit (D-107) keeps its counters in the API process: running a second API instance needs them moved to Postgres first.
 - [x] **Cloudflare Email Routing:** `kontakt@pogramy.app` forwarded to the owner's mailbox (contact address for replies, `SECURITY.md` and the privacy policy).
 - [ ] **Replies from `kontakt@pogramy.app`:** before the public launch, set up Gmail "Send mail as" through Resend SMTP (verify `pogramy.app` in Resend, a separate API key for Gmail), so replies to players do not reveal the owner's private address.
 - [x] **DMARC** on `pogramy.app` with `p=none`; reports collected by Cloudflare DMARC Management.
