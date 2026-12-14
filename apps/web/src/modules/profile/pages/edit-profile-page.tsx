@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { type UpdateProfileInput, updateProfileSchema } from "@pogramy/validation";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Eye } from "lucide-react";
 import { useState } from "react";
@@ -10,6 +10,7 @@ import { useController, useForm, useWatch } from "react-hook-form";
 
 import { clubsQuery } from "@/api/clubs/queries";
 import { applyFieldErrors, FAILURE, inlineFailure } from "@/api/errors";
+import { meQuery } from "@/api/me/queries";
 import { useUpdateProfile } from "@/api/profile/mutations";
 import { myProfileQuery } from "@/api/profile/queries";
 import { ActivityChoices } from "@/shared/components/activity-choices";
@@ -36,6 +37,7 @@ const LEVELS = Object.keys(LEVEL_CODES).filter(
 export const EditProfilePage = ({ playerId }: { playerId: string }) => {
   const { data: profile } = useSuspenseQuery(myProfileQuery(playerId));
   const { data: clubs } = useSuspenseQuery(clubsQuery);
+  const { data: me } = useQuery(meQuery(playerId));
   const update = useUpdateProfile();
   const [savedLevel, setSavedLevel] = useState(profile.level);
   const form = useForm<UpdateProfileInput>({
@@ -156,7 +158,7 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
             </div>
           </form>
           {/* Outside the form: the sheet's own form would submit this one through the portal. */}
-          <DeleteAccountSection displayName={profile.displayName} />
+          {me && !me.isDemo && <DeleteAccountSection displayName={profile.displayName} />}
         </div>
       </main>
     </AppShell>

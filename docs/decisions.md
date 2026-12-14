@@ -8,6 +8,20 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-106 · Demo account
+
+- **Date:** 2026-12-14
+- **Status:** accepted
+- **Decision:**
+  - one shared demo account („Konto demonstracyjne”, „Demo account”) shows what already works, while the app is in development. Before signing in, a strip says that the app is in development and its data is test data, and „Wypróbuj konto demo” („Try the demo account”) signs in straight away. A welcome dialog after that says what the account is for and links to the README on GitHub; a strip in the app, which the visitor can close, says the data goes back to the start every midnight,
+  - the demo account and seven demo players form the demo world (`Player.isDemo`). The two worlds never meet: a player of the other world is not found anywhere (SR-PRIV-18), and the admin's lists and report emails leave the demo world out,
+  - every midnight (Warsaw) a pg-boss job removes everything the demo world did and builds it again from `apps/api/src/demo/world.ts`. Days count from the reset, so every visitor sees the same situations: an invitation for tomorrow, a game in three days, a game from yesterday to rate, and so on. It also runs at start-up when the demo account is missing, and by hand with `demo:reset`,
+  - the demo players use the real clubs Interpadel, Loba Padel and Toro Padel; their addresses are on `demo.pogramy.invalid`, which the email sender skips,
+  - the demo account signs in only through `POST /api/demo/session`, with a password that lives only in the API's environment (`DEMO_PASSWORD`); without it the demo is off. The account cannot be deleted, and its password and email cannot be changed, as nobody knows the password,
+  - a new feature updates the demo world in the same change (CLAUDE.md).
+- **Reason:** a working app is the best way to show the project before release, and a sign-up with email verification is too much to ask of someone who wants a quick look. A shared account is simplest to keep up; the nightly reset undoes whatever visitors change. Isolation keeps demo players out of real players' searches and real players out of the demo, and keeps visitors from writing to real people.
+- **Rejected options:** a fresh demo account for each visitor (more data, clean-up, and more to keep in sync); demo players mixed with real players (they would show up in real searches and receive real invitations); a public demo password (anyone could sign in from outside, change the password and lock everyone out); a demo admin panel (shows other visitors' reports; not needed to show the product).
+
 ## D-105 · Automatic check of profile descriptions
 
 - **Date:** 2026-12-11

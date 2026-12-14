@@ -36,6 +36,7 @@ Inviter and Invitee are roles of the same account, not separate users.
 | ACC-07 | Enable notifications         | Player                   | System permission and device registration. Without it, email is the fallback channel.                                                                                                                                 |
 | ACC-08 | Manage notification settings | Player                   | „Ustawienia” › „Powiadomienia”: a switch for each email a player can turn off (later also push); the report email, sign-in emails, rating requests and "marked as absent" cannot be turned off (D-052, D-053, D-096). |
 | ACC-09 | View notifications           | Player                   | „Powiadomienia”: what happened in the last 30 days, unread ones marked; opening an entry marks it as read and goes to the invitation or the game (D-096).                                                             |
+| ACC-10 | Try the demo account         | Guest                    | „Wypróbuj konto demo” signs into the shared demo account; a welcome dialog explains it. No account deletion; the data goes back to the start every midnight (SYS-06, D-106).                                          |
 
 ### Profile (PRO)
 
@@ -137,6 +138,7 @@ D-018, D-087. Desktop only, under `/admin`; every action goes to the audit log.
 | SYS-03 | Request a post-game rating       | Scheduler | To both parties, right after the slot ends, at any time of day (D-033); in the app: the Start tile and the game card. One push reminder later; expires after 7 days (D-091). Triggers GAME-10 and GAME-12.                                                                                              |
 | SYS-04 | Remind about a forgotten partner | Scheduler | Every 7 days after the last game of a pair, if both have overlapping windows in the next 7 days and no later accepted invitation between them. Push to both, with an invite action (GAME-03). Skips blocks, paused and closed accounts. Can be turned off (D-051, D-052).                               |
 | SYS-05 | Check profile content            | Scheduler | Later, not built yet. A pg-boss job after a description changes: contact data is refused earlier by validation; Claude Haiku 5.5 returns `allow`, `reject` or `review`; on an error the content stays `pending` and is retried, after 3 failures it goes to ADM-09; never approved on an error (D-105). |
+| SYS-06 | Reset the demo world             | Scheduler | Every midnight (Warsaw), at start-up when the demo account is missing, and by hand: removes what the demo world did and builds it again, days counted from the reset (D-106).                                                                                                                           |
 
 ## Diagrams
 

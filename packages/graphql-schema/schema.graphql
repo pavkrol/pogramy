@@ -415,6 +415,8 @@ type Me {
   email: String!
   emailVerified: Boolean!
   role: Role!
+  "The shared demo account (D-106): no account deletion, data back to the start every midnight."
+  isDemo: Boolean!
   "Profile basics and at least one club are set (D-024)."
   onboardingCompleted: Boolean!
   profile: Player!

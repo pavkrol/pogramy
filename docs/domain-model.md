@@ -62,6 +62,7 @@ erDiagram
         date playingSince "first day of the month, D-065"
         enum[] activities "match | training | tournament, optional, D-093"
         string bio "„Opis”, optional, at most 200 characters, D-102"
+        boolean isDemo "the demo world, D-106"
         date availabilityPausedUntil "optional, D-026"
         enum[] disabledNotificationTypes "D-052"
         datetime onboardedAt "optional, D-024"

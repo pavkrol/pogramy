@@ -7,6 +7,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { createAuth } from "./auth/auth.js";
 import { authRoutes } from "./auth/routes.js";
 import type { Db } from "./db.js";
+import { demoRoutes } from "./demo/routes.js";
 import { createEmailSender, type EmailSender } from "./email/email.js";
 import type { Env } from "./env.js";
 import type { GraphQLContext } from "./graphql/context.js";
@@ -48,6 +49,7 @@ export const buildApp = async (
   });
 
   await app.register(authRoutes, { auth, env });
+  await app.register(demoRoutes, { auth, env });
 
   app.get("/health", async (_request, reply) => {
     try {

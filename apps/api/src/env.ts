@@ -34,6 +34,9 @@ const EnvSchema = z
     APPLE_CLIENT_ID: optional,
     APPLE_CLIENT_SECRET: optional,
     APPLE_APP_BUNDLE_IDENTIFIER: optional,
+
+    // D-106: set to turn the demo account on; it is the demo account's password, used only by the API.
+    DEMO_PASSWORD: optional.pipe(z.string().min(32).optional()),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === "production") {

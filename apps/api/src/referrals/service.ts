@@ -42,10 +42,10 @@ export const regenerateReferralLink = (db: Db, playerId: string) =>
     return createLink(tx, playerId);
   });
 
-// SR-PRIV-04: the creator of a link in use, if still active; nothing tells why a link is not valid.
+// SR-PRIV-04, D-106: the creator of a link in use, if still active and not of the demo world.
 export const referralCreator = async (db: Db, token: string) => {
   const referral = await db.referral.findFirst({
-    where: { token, revokedAt: null, creator: ACTIVE },
+    where: { token, revokedAt: null, creator: { ...ACTIVE, isDemo: false } },
     include: { creator: true },
   });
   return referral?.creator ?? null;

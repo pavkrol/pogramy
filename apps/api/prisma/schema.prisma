@@ -195,6 +195,8 @@ model Player {
   playingSince              DateTime?          @map("playing_since") @db.Date
   /// Optional; empty when none was chosen (D-093).
   activities                Activity[]         @default([])
+  /// D-106: the demo world (the demo account and its players) never meets real players.
+  isDemo                    Boolean            @default(false) @map("is_demo")
   /// Interface and email language; null until the app sets it after the first sign-in (D-104).
   locale                    Locale?
   /// Optional free text on the profile, at most 200 characters (D-102; CHECK in SQL).

@@ -2,6 +2,8 @@ import type { Db } from "../db.js";
 import type { Relationship } from "../graphql/generated/resolvers-types.js";
 
 export interface ViewerRelations {
+  // D-106: the viewer's world; players of the other one are never shown.
+  isDemo: boolean;
   friendIds: Set<string>;
   followedIds: Set<string>;
   blockedIds: string[];
@@ -11,12 +13,14 @@ export interface ViewerRelations {
 
 // Read once per request and shared by the searches and the Player field loaders.
 export const viewerRelations = async (db: Db, viewerId: string): Promise<ViewerRelations> => {
-  const [friendships, follows, blocks] = await Promise.all([
+  const [viewer, friendships, follows, blocks] = await Promise.all([
+    db.player.findUnique({ where: { id: viewerId }, select: { isDemo: true } }),
     db.friendship.findMany({ where: { OR: [{ playerAId: viewerId }, { playerBId: viewerId }] } }),
     db.follow.findMany({ where: { followerId: viewerId } }),
     db.block.findMany({ where: { OR: [{ blockerId: viewerId }, { blockedId: viewerId }] } }),
   ]);
   return {
+    isDemo: viewer?.isDemo ?? false,
     friendIds: new Set(
       friendships.map((f) => (f.playerAId === viewerId ? f.playerBId : f.playerAId)),
     ),

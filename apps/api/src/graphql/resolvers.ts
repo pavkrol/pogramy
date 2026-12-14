@@ -464,7 +464,9 @@ export const resolvers: Resolvers = {
     adminAlerts: async (me, _args, { db }) =>
       me.role === "ADMIN"
         ? {
-            openReports: await db.report.count({ where: { status: "OPEN" } }),
+            openReports: await db.report.count({
+              where: { status: "OPEN", reporter: { isDemo: false } },
+            }),
             pendingClubSuggestions: await db.clubSuggestion.count({ where: { status: "PENDING" } }),
           }
         : null,

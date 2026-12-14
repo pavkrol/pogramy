@@ -91,6 +91,13 @@ Implementation: Better Auth (core + `magicLink` and `expo` plugins), mounted in 
 - App installed → universal link (iOS) / App Link (Android) opens the app.
 - App not installed → a web page with the invitation and store buttons. After installation the token has to be passed to the app (deferred deep linking) — method to be chosen, see "Open".
 
+## Demo account (D-106)
+
+- `DEMO_PASSWORD` (at least 32 characters, `openssl rand -base64 32`) turns it on; it is the demo account's password and lives only in the API's environment.
+- On the web, `VITE_DEMO_ENABLED=true` shows the development banner and „Wypróbuj konto demo”; the `deploy-web` job sets it.
+- `POST /api/demo/session` signs in through Better Auth's email sign-in, so the session is an ordinary one.
+- The pg-boss job `reset-demo-world` runs at midnight (Warsaw) and at start-up when the demo account is missing; `yarn workspace @pogramy/api demo:reset` runs it by hand. The data is in `apps/api/src/demo/world.ts` and needs the clubs Interpadel, Loba Padel and Toro Padel.
+
 ## Real-time data
 
 **MVP without WebSockets.** New message → push → the app invalidates the query. On an open conversation, polling every ~5 s (D-074). Refetch when returning to the app.
@@ -162,12 +169,12 @@ The API runs in a Docker container, so moving to a VPS (e.g. Hetzner + Dokploy) 
 - Config as code: `apps/api/railway.json` (Dockerfile build, `prisma migrate deploy` as the pre-deploy command, health check on `/health`). In the service settings the Railway config file path is `/apps/api/railway.json` (it does not follow a root directory setting).
 - Watch paths, so web-only changes do not redeploy the API: `/apps/api/**`, `/packages/graphql-schema/**`, `/packages/validation/**`, `/package.json`, `/yarn.lock`, `/.yarnrc.yml`, `/.dockerignore`.
 - Region EU; deploy from `main` only after CI passes; custom domain `api.pogramy.app` (CNAME in Cloudflare, DNS only).
-- Variables: `DATABASE_URL` (reference to the Postgres service, private network), `NODE_ENV=production`, `TRUST_PROXY_HOPS=2` (Railway routes traffic through a CDN edge and an internal proxy and strips client-sent `X-Forwarded-For`; checked on 2026-09-27; the logged `clientIp` must stay the real client, not `152.233.…` or `100.64.…`), `API_URL=https://api.pogramy.app`, `WEB_URL=https://pogramy.app`, `COOKIE_DOMAIN=pogramy.app`, `BETTER_AUTH_SECRET` (new, `openssl rand -base64 32`), `RESEND_API_KEY`, `EMAIL_FROM=Pogramy <no-reply@mail.pogramy.app>`, `EMAIL_REPLY_TO=kontakt@pogramy.app`. `PORT` is set by Railway.
+- Variables: `DATABASE_URL` (reference to the Postgres service, private network), `NODE_ENV=production`, `TRUST_PROXY_HOPS=2` (Railway routes traffic through a CDN edge and an internal proxy and strips client-sent `X-Forwarded-For`; checked on 2026-09-27; the logged `clientIp` must stay the real client, not `152.233.…` or `100.64.…`), `API_URL=https://api.pogramy.app`, `WEB_URL=https://pogramy.app`, `COOKIE_DOMAIN=pogramy.app`, `BETTER_AUTH_SECRET` (new, `openssl rand -base64 32`), `RESEND_API_KEY`, `EMAIL_FROM=Pogramy <no-reply@mail.pogramy.app>`, `EMAIL_REPLY_TO=kontakt@pogramy.app`, `DEMO_PASSWORD` (D-106). `PORT` is set by Railway.
 - The image runs as the unprivileged `node` user with read-only application files; the API refuses to start with missing or invalid variables.
 
 **Web on Cloudflare Workers** (static assets, no Worker script) — `apps/web/wrangler.jsonc`:
 
-- Deployed by the `deploy-web` job in `.github/workflows/ci.yml` on pushes to `main` after CI passes (D-061): `yarn workspace @pogramy/web build` with `VITE_API_URL=https://api.pogramy.app`, then `yarn workspace @pogramy/web deploy` with the commit subject as the version message and the short SHA as its tag. GitHub secrets: `CLOUDFLARE_API_TOKEN` (Workers edit only) and `CLOUDFLARE_ACCOUNT_ID`. Automatic Workers Builds are off.
+- Deployed by the `deploy-web` job in `.github/workflows/ci.yml` on pushes to `main` after CI passes (D-061): `yarn workspace @pogramy/web build` with `VITE_API_URL=https://api.pogramy.app` and `VITE_DEMO_ENABLED=true` (D-106), then `yarn workspace @pogramy/web deploy` with the commit subject as the version message and the short SHA as its tag. GitHub secrets: `CLOUDFLARE_API_TOKEN` (Workers edit only) and `CLOUDFLARE_ACCOUNT_ID`. Automatic Workers Builds are off.
 - Custom domain `pogramy.app`; `www.pogramy.app` redirects to it.
 - Security headers (CSP, HSTS, `X-Frame-Options`, …) come from `apps/web/public/_headers`; `connect-src` in the CSP must match the API URL.
 

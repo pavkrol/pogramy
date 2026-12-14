@@ -98,6 +98,10 @@ export const anonymisePlayer = async (tx: Prisma.TransactionClient, playerId: st
 export const deleteAccount = (db: Db, playerId: string, typedName: string) =>
   db.$transaction(async (tx) => {
     const player = await tx.player.findUniqueOrThrow({ where: { id: playerId } });
+    // D-106: the shared demo account stays for the next visitor.
+    if (player.isDemo) {
+      throw new DomainError("FORBIDDEN");
+    }
     ensureNameMatches(player.displayName, typedName);
     // D-087: the app never stays without an admin.
     if (

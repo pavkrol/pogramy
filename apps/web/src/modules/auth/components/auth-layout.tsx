@@ -10,9 +10,11 @@ import { LanguageToggle } from "@/shared/components/language-toggle";
 import { ThemeToggle } from "@/shared/components/theme-toggle";
 import { Wordmark } from "@/shared/components/wordmark";
 import { useIsDesktop } from "@/shared/hooks/use-media-query";
+import { env } from "@/shared/lib/env";
 import { Button } from "@/shared/ui/button";
 
 import { AUTH_TITLE_ID, HEADLINE, type Invite, PITCH } from "../constants";
+import { DevelopmentBanner } from "./development-banner";
 import { WelcomeScreen } from "./welcome-screen";
 
 interface LayoutProps {
@@ -23,30 +25,33 @@ interface LayoutProps {
 const DesktopLayout = ({ children, invite }: LayoutProps) => {
   const { i18n } = useLingui();
   return (
-    <div className="flex min-h-dvh flex-col px-10 pt-7.5 pb-12 xl:px-22">
-      <header className="flex items-center justify-between">
-        <Wordmark />
-        <div className="-mr-3 flex items-center">
-          <LanguageToggle />
-          <ThemeToggle />
-        </div>
-      </header>
-      <div className="flex flex-1 items-center justify-between gap-12 py-10">
-        <div className="flex max-w-130 min-w-0 flex-1 flex-col gap-9">
-          <div className="flex flex-col gap-3.5">
-            <p className="text-display">{invite?.headline ?? i18n._(HEADLINE)}</p>
-            <p className="max-w-115 text-body-lg font-medium text-muted-foreground">
-              {i18n._(PITCH)}
-            </p>
+    <div className="flex min-h-dvh flex-col">
+      {env.VITE_DEMO_ENABLED && <DevelopmentBanner />}
+      <div className="flex flex-1 flex-col px-10 pt-7.5 pb-12 xl:px-22">
+        <header className="flex items-center justify-between">
+          <Wordmark />
+          <div className="-mr-3 flex items-center">
+            <LanguageToggle />
+            <ThemeToggle />
           </div>
-          {invite && <div className="max-w-110">{invite.card}</div>}
-          <Image name="welcome" className="w-full max-w-110" />
+        </header>
+        <div className="flex flex-1 items-center justify-between gap-12 py-10">
+          <div className="flex max-w-130 min-w-0 flex-1 flex-col gap-9">
+            <div className="flex flex-col gap-3.5">
+              <p className="text-display">{invite?.headline ?? i18n._(HEADLINE)}</p>
+              <p className="max-w-115 text-body-lg font-medium text-muted-foreground">
+                {i18n._(PITCH)}
+              </p>
+            </div>
+            {invite && <div className="max-w-110">{invite.card}</div>}
+            <Image name="welcome" className="w-full max-w-110" />
+          </div>
+          <main className="w-115 shrink-0 rounded-xl bg-card p-10 shadow-float">{children}</main>
         </div>
-        <main className="w-115 shrink-0 rounded-xl bg-card p-10 shadow-float">{children}</main>
+        <footer className="text-caption text-muted-foreground">
+          <Trans>pogramy.app</Trans>
+        </footer>
       </div>
-      <footer className="text-caption text-muted-foreground">
-        <Trans>pogramy.app</Trans>
-      </footer>
     </div>
   );
 };

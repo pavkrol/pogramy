@@ -1,5 +1,6 @@
 import type { FastifyBaseLogger } from "fastify";
 
+import { isDemoAddress } from "../demo/constants.js";
 import type { Env } from "../env.js";
 
 export interface Email {
@@ -66,7 +67,15 @@ export class ResendEmailSender implements EmailSender {
   }
 }
 
-export const createEmailSender = (env: Env, log: FastifyBaseLogger): EmailSender => {
+// D-106: nothing goes to the demo world, whose addresses do not exist.
+export const skippingDemo = (sender: EmailSender): EmailSender => ({
+  send: (email) => (isDemoAddress(email.to) ? Promise.resolve() : sender.send(email)),
+});
+
+export const createEmailSender = (env: Env, log: FastifyBaseLogger): EmailSender =>
+  skippingDemo(senderFor(env, log));
+
+const senderFor = (env: Env, log: FastifyBaseLogger): EmailSender => {
   switch (env.NODE_ENV) {
     case "development":
       return new ConsoleEmailSender(log);

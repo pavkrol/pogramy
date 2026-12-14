@@ -4,6 +4,7 @@ import { findConversation } from "../conversations/service.js";
 import type { Db } from "../db.js";
 import { DomainError } from "../graphql/errors.js";
 import { notifyCancelled } from "../notifications/service.js";
+import { isDemoPlayer } from "../players/world.js";
 
 // D-086, SR-API-04: protection against abuse of blocks and reports.
 export const MAX_BLOCKS_PER_HOUR = 20;
@@ -14,7 +15,13 @@ const DAY_MS = 24 * HOUR_MS;
 
 const otherPlayer = async (db: Db, viewerId: string, playerId: string) => {
   const player = await db.player.findFirst({
-    where: { id: playerId, onboardedAt: { not: null }, suspendedAt: null, deletedAt: null },
+    where: {
+      id: playerId,
+      isDemo: await isDemoPlayer(db, viewerId),
+      onboardedAt: { not: null },
+      suspendedAt: null,
+      deletedAt: null,
+    },
   });
   if (!player || player.id === viewerId) {
     throw new DomainError("NOT_FOUND");

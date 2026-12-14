@@ -126,7 +126,7 @@ export const conversationWith = async (
     db.player.findUnique({ where: { id: otherId } }),
     findConversation(db, viewerId, otherId),
   ]);
-  if (!other || other.id === viewerId) {
+  if (!other || other.id === viewerId || other.isDemo !== relations.isDemo) {
     throw new DomainError("NOT_FOUND");
   }
   if (!row && !(await canWriteTo(db, viewerId, relations, other, null))) {
@@ -232,7 +232,7 @@ export const sendMessage = async (
     db.player.findUnique({ where: { id: input.playerId } }),
     findConversation(db, viewerId, input.playerId),
   ]);
-  if (!other || other.id === viewerId || !isActive(other)) {
+  if (!other || other.id === viewerId || !isActive(other) || other.isDemo !== relations.isDemo) {
     throw new DomainError("NOT_FOUND");
   }
   const block = await blockBetween(db, viewerId, other.id);

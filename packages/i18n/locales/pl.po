@@ -171,6 +171,10 @@ msgstr "Aktywny"
 msgid "Anuluj"
 msgstr "Anuluj"
 
+#: ../../apps/web/src/modules/auth/components/development-banner.tsx:16
+msgid "Aplikacja jest w trakcie rozwoju, a wszystkie dane w niej są testowe. Możesz ją wypróbować na koncie demonstracyjnym."
+msgstr "Aplikacja jest w trakcie rozwoju, a wszystkie dane w niej są testowe. Możesz ją wypróbować na koncie demonstracyjnym."
+
 #: ../../apps/web/src/modules/onboarding/constants.ts:92
 msgid "Bandeją i viborą utrzymuję się przy siatce, wolejem kończę punkt."
 msgstr "Bandeją i viborą utrzymuję się przy siatce, wolejem kończę punkt."
@@ -320,6 +324,10 @@ msgstr "Czynność"
 #: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:56
 msgid "Dalej"
 msgstr "Dalej"
+
+#: ../../apps/web/src/shared/components/demo-welcome-sheet.tsx:32
+msgid "Dane są przykładowe. Codziennie o północy konto wraca do stanu początkowego."
+msgstr "Dane są przykładowe. Codziennie o północy konto wraca do stanu początkowego."
 
 #: ../../apps/web/src/modules/admin/pages/log-page.tsx:26
 #: ../../apps/web/src/modules/admin/pages/report-page.tsx:243
@@ -487,7 +495,7 @@ msgstr "Gdzie zwykle grasz"
 msgid "Gdzie zwykle grasz?"
 msgstr "Gdzie zwykle grasz?"
 
-#: ../../apps/web/src/shared/components/app-shell.tsx:81
+#: ../../apps/web/src/shared/components/app-shell.tsx:83
 #: ../../apps/web/src/shared/components/sidebar.tsx:79
 msgid "Główna nawigacja"
 msgstr "Główna nawigacja"
@@ -515,7 +523,7 @@ msgstr "gra od {0} · {1}<0/>{clubNames}"
 msgid "Gra odwołana"
 msgstr "Gra odwołana"
 
-#: ../../apps/web/src/shared/lib/player.ts:73
+#: ../../apps/web/src/shared/lib/player.ts:71
 msgid "Gra towarzyska"
 msgstr "Gra towarzyska"
 
@@ -622,7 +630,7 @@ msgid "Historia gracza"
 msgstr "Historia gracza"
 
 #: ../../apps/web/src/modules/onboarding/components/about-step.tsx:25
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:99
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:101
 msgid "Imię albo jak na Ciebie wołają znajomi."
 msgstr "Imię albo jak na Ciebie wołają znajomi."
 
@@ -647,7 +655,7 @@ msgid "Inny klub…"
 msgstr "Inny klub…"
 
 #: ../../apps/web/src/modules/onboarding/components/about-step.tsx:23
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:97
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:99
 msgid "Jak się nazywasz?"
 msgstr "Jak się nazywasz?"
 
@@ -738,6 +746,14 @@ msgstr "Kolejne zgłoszenie wyślesz od {day}."
 msgid "Konta admina nie można usunąć."
 msgstr "Konta admina nie można usunąć."
 
+#: ../../apps/web/src/shared/components/demo-welcome-sheet.tsx:23
+msgid "Konto demonstracyjne"
+msgstr "Konto demonstracyjne"
+
+#: ../../apps/web/src/shared/components/demo-strip.tsx:24
+msgid "Konto demonstracyjne · dane wracają do stanu początkowego o północy"
+msgstr "Konto demonstracyjne · dane wracają do stanu początkowego o północy"
+
 #: ../../apps/web/src/modules/auth/components/token-verification.tsx:82
 msgid "Konto jest gotowe. Zacznij od ustawienia, kiedy możesz grać."
 msgstr "Konto jest gotowe. Zacznij od ustawienia, kiedy możesz grać."
@@ -811,11 +827,11 @@ msgid "Lewa"
 msgstr "Lewa"
 
 #: ../../apps/web/src/modules/onboarding/components/done-screen.tsx:15
-#: ../../apps/web/src/shared/lib/player.ts:36
+#: ../../apps/web/src/shared/lib/player.ts:34
 msgid "lewa strona"
 msgstr "lewa strona"
 
-#: ../../apps/web/src/shared/lib/player.ts:79
+#: ../../apps/web/src/shared/lib/player.ts:77
 msgid "Ligi i turnieje, punktowane do PZP"
 msgstr "Ligi i turnieje, punktowane do PZP"
 
@@ -857,7 +873,7 @@ msgstr "Lobem odsuwam rywali od siatki; bandeję już gram, choć nie zawsze tam
 msgid "Logowanie"
 msgstr "Logowanie"
 
-#: ../../apps/web/src/modules/auth/components/welcome-screen.tsx:38
+#: ../../apps/web/src/modules/auth/components/welcome-screen.tsx:42
 msgid "Mam już konto"
 msgstr "Mam już konto"
 
@@ -889,7 +905,7 @@ msgstr "Masz już zaproszenie do tej osoby na ten czas."
 msgid "Mecz"
 msgstr "Mecz"
 
-#: ../../apps/web/src/shared/lib/player.ts:61
+#: ../../apps/web/src/shared/lib/player.ts:59
 msgid "Mecze"
 msgstr "Mecze"
 
@@ -1028,7 +1044,7 @@ msgstr "Nie masz jeszcze stałych terminów. Dodaj je albo skorzystaj z szybkieg
 msgid "Nie masz jeszcze znajomych."
 msgstr "Nie masz jeszcze znajomych."
 
-#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:28
+#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:36
 msgid "Nie masz konta? <0>Załóż je</0>"
 msgstr "Nie masz konta? <0>Załóż je</0>"
 
@@ -1245,7 +1261,7 @@ msgstr "Nieprawidłowy e-mail lub hasło."
 msgid "Nieprzeczytane"
 msgstr "Nieprzeczytane"
 
-#: ../../apps/web/src/shared/components/app-shell.tsx:113
+#: ../../apps/web/src/shared/components/app-shell.tsx:115
 #: ../../apps/web/src/shared/components/sidebar.tsx:99
 msgid "Nieprzeczytane wiadomości"
 msgstr "Nieprzeczytane wiadomości"
@@ -1299,7 +1315,7 @@ msgstr "Nowe hasło"
 msgid "Nowe powiadomienia"
 msgstr "Nowe powiadomienia"
 
-#: ../../apps/web/src/shared/components/app-shell.tsx:96
+#: ../../apps/web/src/shared/components/app-shell.tsx:98
 #: ../../apps/web/src/shared/components/sidebar.tsx:93
 msgid "Nowe zaproszenia"
 msgstr "Nowe zaproszenia"
@@ -1315,6 +1331,10 @@ msgstr "Nowy link utworzony"
 #: ../../apps/web/src/modules/profile/pages/profile-page.tsx:140
 msgid "O graczu"
 msgstr "O graczu"
+
+#: ../../apps/web/src/shared/components/demo-welcome-sheet.tsx:43
+msgid "O projekcie na GitHubie"
+msgstr "O projekcie na GitHubie"
 
 #: ../../apps/web/src/modules/onboarding/constants.ts:8
 msgid "O Tobie"
@@ -1333,7 +1353,7 @@ msgid "Obie"
 msgstr "Obie"
 
 #: ../../apps/web/src/modules/onboarding/components/done-screen.tsx:21
-#: ../../apps/web/src/shared/lib/player.ts:42
+#: ../../apps/web/src/shared/lib/player.ts:40
 msgid "obie strony"
 msgstr "obie strony"
 
@@ -1560,11 +1580,11 @@ msgid "pn"
 msgstr "pn"
 
 #: ../../apps/web/src/modules/onboarding/components/about-step.tsx:31
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:105
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:107
 msgid "Po której stronie zazwyczaj grasz?"
 msgstr "Po której stronie zazwyczaj grasz?"
 
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:134
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:136
 msgid "Po zmianie poziomu oceny innych graczy liczą się od nowa."
 msgstr "Po zmianie poziomu oceny innych graczy liczą się od nowa."
 
@@ -1586,7 +1606,7 @@ msgstr "Podaj poprawny adres e-mail"
 
 #: ../../apps/web/src/modules/admin/pages/players-page.tsx:102
 #: ../../apps/web/src/modules/admin/pages/players-page.tsx:106
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:90
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:92
 msgid "Podgląd profilu"
 msgstr "Podgląd profilu"
 
@@ -1595,7 +1615,7 @@ msgstr "Podgląd profilu"
 msgid "Pogramy"
 msgstr "Pogramy"
 
-#: ../../apps/web/src/modules/auth/components/auth-layout.tsx:48
+#: ../../apps/web/src/modules/auth/components/auth-layout.tsx:52
 #: ../../apps/web/src/shared/components/status-screen.tsx:48
 msgid "pogramy.app"
 msgstr "pogramy.app"
@@ -1718,7 +1738,7 @@ msgid "Prawa"
 msgstr "Prawa"
 
 #: ../../apps/web/src/modules/onboarding/components/done-screen.tsx:18
-#: ../../apps/web/src/shared/lib/player.ts:39
+#: ../../apps/web/src/shared/lib/player.ts:37
 msgid "prawa strona"
 msgstr "prawa strona"
 
@@ -1727,7 +1747,7 @@ msgid "Prawidłowy"
 msgstr "Prawidłowy"
 
 #: ../../apps/web/src/modules/admin/pages/report-page.tsx:233
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:82
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:84
 #: ../../apps/web/src/shared/components/account-menu.tsx:119
 #: ../../apps/web/src/shared/components/sidebar.tsx:143
 msgid "Profil"
@@ -1737,7 +1757,7 @@ msgstr "Profil"
 msgid "Profil gotowy. Został jeden krok, najważniejszy: powiedz, kiedy zwykle masz czas. Bez tego nikt Cię nie znajdzie, gdy będzie szukać czwartego do gry."
 msgstr "Profil gotowy. Został jeden krok, najważniejszy: powiedz, kiedy zwykle masz czas. Bez tego nikt Cię nie znajdzie, gdy będzie szukać czwartego do gry."
 
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:71
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:73
 msgid "Profil zapisany"
 msgstr "Profil zapisany"
 
@@ -1945,7 +1965,7 @@ msgid "Stałe terminy"
 msgstr "Stałe terminy"
 
 #: ../../apps/web/src/modules/schedule/pages/start-page.tsx:106
-#: ../../apps/web/src/shared/components/app-shell.tsx:86
+#: ../../apps/web/src/shared/components/app-shell.tsx:88
 #: ../../apps/web/src/shared/components/sidebar.tsx:38
 msgid "Start"
 msgstr "Start"
@@ -1990,7 +2010,7 @@ msgid "Szukaj: admin, gracz lub klub"
 msgstr "Szukaj: admin, gracz lub klub"
 
 #: ../../apps/web/src/modules/search/pages/search-page.tsx:24
-#: ../../apps/web/src/shared/components/app-shell.tsx:100
+#: ../../apps/web/src/shared/components/app-shell.tsx:102
 #: ../../apps/web/src/shared/components/sidebar.tsx:43
 msgid "Szukam gracza"
 msgstr "Szukam gracza"
@@ -2103,6 +2123,10 @@ msgstr "To konto jest już usunięte."
 msgid "To konto nie istnieje albo zostało usunięte."
 msgstr "To konto nie istnieje albo zostało usunięte."
 
+#: ../../apps/web/src/shared/components/demo-welcome-sheet.tsx:26
+msgid "To konto pokazuje, co już działa w Pogramy: wyszukiwanie graczy, zaproszenia do gry, rozmowy, znajomych i dostępność. Wszystko możesz klikać i zmieniać."
+msgstr "To konto pokazuje, co już działa w Pogramy: wyszukiwanie graczy, zaproszenia do gry, rozmowy, znajomych i dostępność. Wszystko możesz klikać i zmieniać."
+
 #: ../../apps/web/src/modules/relationships/components/friend-request-actions.tsx:11
 #: ../../apps/web/src/shared/components/cancel-sheet.tsx:23
 #: ../../apps/web/src/shared/components/cancel-sheet.tsx:26
@@ -2115,7 +2139,7 @@ msgstr "To zaproszenie jest już nieaktualne."
 msgid "To zgłoszenie jest już rozpatrzone."
 msgstr "To zgłoszenie jest już rozpatrzone."
 
-#: ../../apps/web/src/shared/lib/player.ts:64
+#: ../../apps/web/src/shared/lib/player.ts:62
 msgid "Treningi"
 msgstr "Treningi"
 
@@ -2127,12 +2151,12 @@ msgstr "Trzy krótkie kroki i jesteś w grze. Wszystko zmienisz później w prof
 msgid "Tu pojawią się terminy na konkretny dzień, np. gdy wyjątkowo masz wolne."
 msgstr "Tu pojawią się terminy na konkretny dzień, np. gdy wyjątkowo masz wolne."
 
-#: ../../apps/web/src/shared/lib/player.ts:67
+#: ../../apps/web/src/shared/lib/player.ts:65
 msgid "Turnieje"
 msgstr "Turnieje"
 
 #: ../../apps/web/src/modules/onboarding/constants.ts:16
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:118
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:120
 msgid "Twój poziom"
 msgstr "Twój poziom"
 
@@ -2423,7 +2447,7 @@ msgstr "Wiadomość usunięta"
 #: ../../apps/web/src/modules/messages/pages/messages-page.tsx:62
 #: ../../apps/web/src/modules/messages/pages/messages-page.tsx:79
 #: ../../apps/web/src/modules/schedule/components/start-tiles.tsx:59
-#: ../../apps/web/src/shared/components/app-shell.tsx:110
+#: ../../apps/web/src/shared/components/app-shell.tsx:112
 #: ../../apps/web/src/shared/components/sidebar.tsx:40
 msgid "Wiadomości"
 msgstr "Wiadomości"
@@ -2498,7 +2522,7 @@ msgstr "Wróć do wyszukiwania"
 msgid "Wróć do zgłoszeń"
 msgstr "Wróć do zgłoszeń"
 
-#: ../../apps/web/src/shared/lib/player.ts:76
+#: ../../apps/web/src/shared/lib/player.ts:74
 msgid "Wspólne treningi"
 msgstr "Wspólne treningi"
 
@@ -2650,6 +2674,10 @@ msgstr "Wyniki"
 msgid "Wyniki: {0}"
 msgstr "Wyniki: {0}"
 
+#: ../../apps/web/src/modules/auth/components/demo-sign-in-button.tsx:17
+msgid "Wypróbuj konto demo"
+msgstr "Wypróbuj konto demo"
+
 #. placeholder {0}: signUp.variables.email
 #: ../../apps/web/src/modules/auth/pages/sign-up-page.tsx:24
 msgid "Wysłaliśmy link na <0>{0}</0>. Kliknij go, żeby potwierdzić adres i zacząć."
@@ -2742,6 +2770,10 @@ msgstr "Zablokuj spory o nieobecność"
 msgid "Zablokuj też tego gracza"
 msgstr "Zablokuj też tego gracza"
 
+#: ../../apps/web/src/shared/components/demo-welcome-sheet.tsx:46
+msgid "Zaczynam"
+msgstr "Zaczynam"
+
 #: ../../apps/web/src/modules/onboarding/components/intro-screen.tsx:47
 msgid "Zaczynamy"
 msgstr "Zaczynamy"
@@ -2769,7 +2801,7 @@ msgstr "Zakładając konto, akceptujesz regulamin i politykę prywatności."
 #: ../../apps/web/src/modules/auth/components/sign-in-form.tsx:58
 #: ../../apps/web/src/modules/auth/components/token-verification.tsx:41
 #: ../../apps/web/src/modules/auth/pages/reset-password-page.tsx:24
-#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:15
+#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:17
 msgid "Zaloguj się"
 msgstr "Zaloguj się"
 
@@ -2777,7 +2809,7 @@ msgstr "Zaloguj się"
 msgid "Zaloguj się linkiem"
 msgstr "Zaloguj się linkiem"
 
-#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:22
+#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:30
 msgid "Zaloguj się linkiem z e-maila"
 msgstr "Zaloguj się linkiem z e-maila"
 
@@ -2786,13 +2818,14 @@ msgid "Zaloguj się nowym hasłem."
 msgstr "Zaloguj się nowym hasłem."
 
 #: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:65
-#: ../../apps/web/src/modules/auth/components/welcome-screen.tsx:35
+#: ../../apps/web/src/modules/auth/components/welcome-screen.tsx:39
 #: ../../apps/web/src/modules/auth/pages/sign-up-page.tsx:48
 msgid "Załóż konto"
 msgstr "Załóż konto"
 
-#: ../../apps/web/src/modules/auth/components/auth-layout.tsx:83
+#: ../../apps/web/src/modules/auth/components/auth-layout.tsx:88
 #: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:160
+#: ../../apps/web/src/shared/components/demo-strip.tsx:29
 #: ../../apps/web/src/shared/components/sheet-dialog.tsx:21
 #: ../../apps/web/src/shared/ui/toast.tsx:25
 msgid "Zamknij"
@@ -2824,7 +2857,7 @@ msgid "Zapisz termin"
 msgstr "Zapisz termin"
 
 #: ../../apps/web/src/modules/availability/components/window-dialog.tsx:46
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:154
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:156
 msgid "Zapisz zmiany"
 msgstr "Zapisz zmiany"
 
@@ -2853,7 +2886,7 @@ msgstr "Zaproś do gry"
 #: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:73
 #: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:75
 #: ../../apps/web/src/modules/schedule/components/start-tiles.tsx:32
-#: ../../apps/web/src/shared/components/app-shell.tsx:93
+#: ../../apps/web/src/shared/components/app-shell.tsx:95
 #: ../../apps/web/src/shared/components/sidebar.tsx:39
 msgid "Zaproszenia"
 msgstr "Zaproszenia"
@@ -3022,7 +3055,7 @@ msgid "Zgłoszony gracz"
 msgstr "Zgłoszony gracz"
 
 #: ../../apps/web/src/modules/schedule/components/start-tiles.tsx:42
-#: ../../apps/web/src/shared/components/app-shell.tsx:89
+#: ../../apps/web/src/shared/components/app-shell.tsx:91
 #: ../../apps/web/src/shared/components/sidebar.tsx:96
 msgid "Zmiany w grach"
 msgstr "Zmiany w grach"

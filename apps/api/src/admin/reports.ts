@@ -59,6 +59,8 @@ export const listReports = async (
 ) => {
   const direction = sortDirection === "ASC" ? "asc" : "desc";
   const where: Prisma.ReportWhereInput = {
+    // D-106: the demo world stays out of the admin panel.
+    reporter: { isDemo: false },
     ...(status && { status }),
     ...(search && {
       OR: [{ reporter: matchesPlayer(search) }, { reported: matchesPlayer(search) }],
@@ -77,7 +79,7 @@ export const listReports = async (
 };
 
 export const getReport = async (db: Db, id: string) => {
-  const report = await db.report.findUnique({ where: { id } });
+  const report = await db.report.findFirst({ where: { id, reporter: { isDemo: false } } });
   if (!report) {
     throw new DomainError("NOT_FOUND");
   }

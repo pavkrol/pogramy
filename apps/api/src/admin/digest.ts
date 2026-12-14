@@ -5,7 +5,7 @@ import { newReportsEmail } from "./emails.js";
 // D-087: at most one email an hour to every admin, only when new reports came in.
 export const notifyAdminsOfReports = async (db: Db, email: EmailSender, webUrl: string) => {
   const reports = await db.report.findMany({
-    where: { adminsNotifiedAt: null },
+    where: { adminsNotifiedAt: null, reporter: { isDemo: false } },
     select: { id: true },
   });
   if (reports.length === 0) {

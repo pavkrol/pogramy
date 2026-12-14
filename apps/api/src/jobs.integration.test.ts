@@ -45,6 +45,7 @@ describe("background jobs (D-080)", () => {
       t.app.log,
       new MemoryEmailSender(),
       "https://pogramy.app",
+      undefined,
     );
     try {
       const schedules = await t.db.$queryRaw<{ name: string; cron: string; timezone: string }[]>`

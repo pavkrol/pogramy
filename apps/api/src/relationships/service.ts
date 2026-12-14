@@ -2,6 +2,7 @@ import type { Db } from "../db.js";
 import type { FriendRequest, Prisma } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
 import { notify } from "../notifications/service.js";
+import { isDemoPlayer } from "../players/world.js";
 
 type Tx = Prisma.TransactionClient;
 
@@ -29,7 +30,9 @@ const lockPair = async (tx: Tx, viewerId: string, playerId: string) => {
 // SR-AUTHZ-04: an active player other than the viewer, with no block either way.
 const reachablePlayer = async (tx: Tx, viewerId: string, playerId: string) => {
   const [player, block] = await Promise.all([
-    tx.player.findFirst({ where: { id: playerId, ...ACTIVE } }),
+    tx.player.findFirst({
+      where: { id: playerId, isDemo: await isDemoPlayer(tx, viewerId), ...ACTIVE },
+    }),
     tx.block.findFirst({
       where: {
         OR: [

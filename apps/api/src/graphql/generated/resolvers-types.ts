@@ -533,6 +533,8 @@ export type Me = {
   /** A notification the viewer has not read (the dot at „Powiadomienia”, D-096). */
   hasUnreadNotifications: Scalars['Boolean']['output'];
   id: Scalars['ID']['output'];
+  /** The shared demo account (D-106): no account deletion, data back to the start every midnight. */
+  isDemo: Scalars['Boolean']['output'];
   /** Null until the app saves the language chosen before signing in (D-104). */
   locale?: Maybe<Locale>;
   /** Every notification type that can be turned off, with its state; all on by default (D-052, D-053). */
@@ -1932,6 +1934,7 @@ export type MeResolvers<ContextType = GraphQLContext, ParentType extends Resolve
   hasUnreadMessages?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   hasUnreadNotifications?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  isDemo?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   locale?: Resolver<Maybe<ResolversTypes['Locale']>, ParentType, ContextType>;
   notificationSettings?: Resolver<Array<ResolversTypes['NotificationSetting']>, ParentType, ContextType>;
   onboardingCompleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;

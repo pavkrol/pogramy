@@ -7,6 +7,7 @@ import type {
 import type { Db, Tx } from "../db.js";
 import { DomainError } from "../graphql/errors.js";
 import { notifyCancelled, notifyOtherParty } from "../notifications/service.js";
+import { isDemoPlayer } from "../players/world.js";
 import { warsawInstant, warsawNow } from "../time.js";
 import { notifiedPartyId } from "./notified-party.js";
 
@@ -18,7 +19,13 @@ const HOUR_MS = 60 * 60 * 1000;
 const ensureInviteeVisible = async (db: Db, viewerId: string, inviteeId: string) => {
   const [invitee, block] = await Promise.all([
     db.player.findFirst({
-      where: { id: inviteeId, onboardedAt: { not: null }, suspendedAt: null, deletedAt: null },
+      where: {
+        id: inviteeId,
+        isDemo: await isDemoPlayer(db, viewerId),
+        onboardedAt: { not: null },
+        suspendedAt: null,
+        deletedAt: null,
+      },
       select: { id: true },
     }),
     db.block.findFirst({

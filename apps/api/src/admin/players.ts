@@ -63,6 +63,7 @@ export const listPlayers = async (
 ) => {
   const direction = sortDirection === "ASC" ? "asc" : "desc";
   const where: Prisma.PlayerWhereInput = {
+    isDemo: false, // D-106
     ...(status && STATUS_FILTERS[status]),
     ...(search && matchesPlayer(search)),
   };

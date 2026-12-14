@@ -6,6 +6,8 @@ import { notifyAdminsOfReports } from "./admin/digest.js";
 import { deleteOldActions } from "./admin/log.js";
 import { deleteInactiveConversations } from "./conversations/service.js";
 import type { Db } from "./db.js";
+import { DEMO_ACCOUNT_EMAIL } from "./demo/constants.js";
+import { resetDemoWorld } from "./demo/world.js";
 import type { EmailSender } from "./email/email.js";
 import { expireInvitations } from "./invitations/service.js";
 import { deliverNotifications } from "./notifications/delivery.js";
@@ -20,11 +22,14 @@ export const REQUEST_RATINGS = "request-ratings";
 export const REMIND_OF_GAMES = "remind-of-games";
 export const DELIVER_NOTIFICATIONS = "deliver-notifications";
 export const DELETE_OLD_NOTIFICATIONS = "delete-old-notifications";
+export const RESET_DEMO_WORLD = "reset-demo-world";
 // D-087: at most one email an hour about new reports.
 export const HOURLY_CRON = "0 * * * *";
 export const EVERY_MINUTE_CRON = "* * * * *";
 // D-081: daily, at night (Warsaw).
 export const RETENTION_CRON = "0 4 * * *";
+// D-106: the demo world starts every day afresh at midnight (Warsaw).
+export const MIDNIGHT_CRON = "0 0 * * *";
 
 const stepMinutes = Array.from(
   { length: 60 / WINDOW_STEP_MINUTES },
@@ -44,6 +49,7 @@ export const startJobs = async (
   log: FastifyBaseLogger,
   email: EmailSender,
   webUrl: string,
+  demoPassword: string | undefined,
 ) => {
   const boss = new PgBoss({ connectionString: databaseUrl, max: 2 });
   boss.on("error", (error) => log.error(error, "background jobs failed"));
@@ -127,6 +133,22 @@ export const startJobs = async (
     const count = await deleteOldNotifications(db);
     log.info({ count }, "old notifications deleted");
   });
+
+  if (demoPassword) {
+    await boss.createQueue(RESET_DEMO_WORLD);
+    await boss.schedule(RESET_DEMO_WORLD, MIDNIGHT_CRON, null, {
+      tz: "Europe/Warsaw",
+      missed: "once",
+    });
+    await boss.work(RESET_DEMO_WORLD, { pollingIntervalSeconds: 30 }, async () => {
+      await resetDemoWorld(db, demoPassword);
+      log.info("demo world reset");
+    });
+    const demoAccount = await db.player.findUnique({ where: { email: DEMO_ACCOUNT_EMAIL } });
+    if (!demoAccount) {
+      await boss.send(RESET_DEMO_WORLD, null);
+    }
+  }
 
   return () => boss.stop({ graceful: true });
 };

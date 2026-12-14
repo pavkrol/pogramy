@@ -13,7 +13,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
-    "prisma:validate": "prisma validate"
+    "prisma:validate": "prisma validate",
+    "demo:reset": "tsx src/demo/reset-cli.ts"
   },
   "dependencies": {
     "@apollo/server": "^5.5.1",

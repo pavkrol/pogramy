@@ -17,6 +17,7 @@ const stopJobs = await startJobs(
   app.log,
   createEmailSender(env, app.log),
   env.WEB_URL,
+  env.DEMO_PASSWORD,
 );
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

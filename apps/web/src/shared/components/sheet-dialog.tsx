@@ -17,7 +17,7 @@ interface SheetDialogProps {
   children: ReactNode;
 }
 
-const closeButton = (
+const closeButton = () => (
   <Button variant="ghost" size="icon" aria-label={t`Zamknij`} className="-mt-1 -mr-2.5" />
 );
 
@@ -56,7 +56,7 @@ export const SheetDialog = ({
                   </Dialog.Description>
                 )}
               </div>
-              <Dialog.Close render={closeButton}>
+              <Dialog.Close render={closeButton()}>
                 <X className="size-5.5" aria-hidden />
               </Dialog.Close>
             </div>
@@ -95,7 +95,7 @@ export const SheetDialog = ({
                     </Drawer.Description>
                   )}
                 </div>
-                <Drawer.Close render={closeButton}>
+                <Drawer.Close render={closeButton()}>
                   <X className="size-5.5" aria-hidden />
                 </Drawer.Close>
               </div>

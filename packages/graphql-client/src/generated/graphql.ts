@@ -553,7 +553,7 @@ export type CompleteTeamMutation = { completeTeam: Array<{ id: string, status: I
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, hasUnreadNotifications: boolean, hasFriendRequests: boolean, locale: Locale | null, role: Role, adminAlerts: { openReports: number, pendingClubSuggestions: number } | null, profile: { id: string, displayName: string } } };
+export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, hasUnreadNotifications: boolean, hasFriendRequests: boolean, locale: Locale | null, role: Role, isDemo: boolean, adminAlerts: { openReports: number, pendingClubSuggestions: number } | null, profile: { id: string, displayName: string } } };
 
 export type SetLocaleMutationVariables = Exact<{
   locale: Locale;
@@ -1544,6 +1544,7 @@ export const MeDocument = new TypedDocumentString(`
     hasFriendRequests
     locale
     role
+    isDemo
     adminAlerts {
       openReports
       pendingClubSuggestions

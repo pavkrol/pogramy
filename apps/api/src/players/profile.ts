@@ -12,7 +12,13 @@ export const playerProfile = async (
   const [viewer, player] = await Promise.all([
     db.player.findUniqueOrThrow({ where: { id: viewerId }, select: { onboardedAt: true } }),
     db.player.findFirst({
-      where: { id: playerId, onboardedAt: { not: null }, suspendedAt: null, deletedAt: null },
+      where: {
+        id: playerId,
+        isDemo: relations.isDemo,
+        onboardedAt: { not: null },
+        suspendedAt: null,
+        deletedAt: null,
+      },
     }),
   ]);
   if (!viewer.onboardedAt) {

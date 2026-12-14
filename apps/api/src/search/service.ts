@@ -200,6 +200,7 @@ export const availablePlayers = async (
   const found = await db.player.findMany({
     where: {
       id: { notIn: [viewerId, ...viewer.blockedIds] },
+      isDemo: viewer.isDemo,
       onboardedAt: { not: null },
       suspendedAt: null,
       deletedAt: null,
@@ -262,6 +263,7 @@ export const clubPlayers = async (
   const found = await db.player.findMany({
     where: {
       id: { notIn: [viewerId, ...viewer.blockedIds] },
+      isDemo: viewer.isDemo,
       onboardedAt: { not: null },
       suspendedAt: null,
       deletedAt: null,
@@ -332,6 +334,7 @@ export const freeTogether = async (
     db.player.findMany({
       where: {
         id: { notIn: [viewerId, ...viewer.blockedIds] },
+        isDemo: viewer.isDemo,
         onboardedAt: { not: null },
         suspendedAt: null,
         deletedAt: null,

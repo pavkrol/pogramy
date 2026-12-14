@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 
 import { meQuery } from "@/api/me/queries";
 import { NavAccountMenu } from "@/shared/components/account-menu";
+import { DemoStrip } from "@/shared/components/demo-strip";
+import { DemoWelcomeSheet } from "@/shared/components/demo-welcome-sheet";
 import { NewDot } from "@/shared/components/new-dot";
 import { type AppSection, Sidebar } from "@/shared/components/sidebar";
 import { useAccountLocaleSync } from "@/shared/hooks/use-locale";
@@ -145,7 +147,7 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
   const hasUnreadMessages = me?.hasUnreadMessages ?? false;
   const hasUnreadNotifications = me?.hasUnreadNotifications ?? false;
   const hasFriendRequests = me?.hasFriendRequests ?? false;
-  useAccountLocaleSync(me?.locale);
+  useAccountLocaleSync(me?.id, me?.locale);
   const adminAlerts = me?.adminAlerts;
   const hasAdminAlerts =
     adminAlerts !== null &&
@@ -178,8 +180,10 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
             : "mx-auto max-w-140 px-5 pt-6 pb-36 md:px-0 lg:mx-0 lg:max-w-none lg:overflow-y-auto lg:pt-10 lg:pr-8 lg:pb-10",
         )}
       >
+        {me?.isDemo && !isFullScreen && <DemoStrip />}
         {children}
       </div>
+      {me?.isDemo && <DemoWelcomeSheet />}
       {!isFullScreen && (
         <BottomNav
           active={active}
