@@ -212,6 +212,18 @@ export default defineConfig(
     rules: { "no-restricted-imports": ["error", { paths: [CN_IMPORT] }] },
   },
   {
+    // SQL only through tagged templates, which send every value as a parameter (SR-API-07).
+    files: ["apps/api/src/**/*.ts", "apps/api/prisma/**/*.ts"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        { property: "$queryRawUnsafe", message: "Use $queryRaw with a template." },
+        { property: "$executeRawUnsafe", message: "Use $executeRaw with a template." },
+        { object: "Prisma", property: "raw", message: "Never build SQL from strings." },
+      ],
+    },
+  },
+  {
     files: ["**/*.test.{ts,tsx}"],
     extends: [vitest.configs.recommended],
   },
