@@ -4,6 +4,7 @@ import { PgBoss } from "pg-boss";
 
 import { notifyAdminsOfReports } from "./admin/digest.js";
 import { deleteOldActions } from "./admin/log.js";
+import { deleteOldRateLimits } from "./auth/retention.js";
 import { deleteInactiveConversations } from "./conversations/service.js";
 import type { Db } from "./db.js";
 import { DEMO_ACCOUNT_EMAIL } from "./demo/constants.js";
@@ -13,6 +14,7 @@ import { expireInvitations } from "./invitations/service.js";
 import { deliverNotifications } from "./notifications/delivery.js";
 import { deleteOldNotifications, remindOfGames } from "./notifications/service.js";
 import { expireRatings, requestRatings } from "./ratings/service.js";
+import type { Storage } from "./storage/storage.js";
 
 export const EXPIRE_INVITATIONS = "expire-invitations";
 export const DELETE_INACTIVE_CONVERSATIONS = "delete-inactive-conversations";
@@ -22,6 +24,7 @@ export const REQUEST_RATINGS = "request-ratings";
 export const REMIND_OF_GAMES = "remind-of-games";
 export const DELIVER_NOTIFICATIONS = "deliver-notifications";
 export const DELETE_OLD_NOTIFICATIONS = "delete-old-notifications";
+export const DELETE_OLD_RATE_LIMITS = "delete-old-rate-limits";
 export const RESET_DEMO_WORLD = "reset-demo-world";
 // D-087: at most one email an hour about new reports.
 export const HOURLY_CRON = "0 * * * *";
@@ -50,6 +53,7 @@ export const startJobs = async (
   email: EmailSender,
   webUrl: string,
   demoPassword: string | undefined,
+  storage: Storage,
 ) => {
   const boss = new PgBoss({ connectionString: databaseUrl, max: 2 });
   boss.on("error", (error) => log.error(error, "background jobs failed"));
@@ -134,6 +138,16 @@ export const startJobs = async (
     log.info({ count }, "old notifications deleted");
   });
 
+  await boss.createQueue(DELETE_OLD_RATE_LIMITS);
+  await boss.schedule(DELETE_OLD_RATE_LIMITS, RETENTION_CRON, null, {
+    tz: "Europe/Warsaw",
+    missed: "once",
+  });
+  await boss.work(DELETE_OLD_RATE_LIMITS, { pollingIntervalSeconds: 30 }, async () => {
+    const count = await deleteOldRateLimits(db);
+    log.info({ count }, "old rate limit counters deleted");
+  });
+
   if (demoPassword) {
     await boss.createQueue(RESET_DEMO_WORLD);
     await boss.schedule(RESET_DEMO_WORLD, MIDNIGHT_CRON, null, {
@@ -141,7 +155,7 @@ export const startJobs = async (
       missed: "once",
     });
     await boss.work(RESET_DEMO_WORLD, { pollingIntervalSeconds: 30 }, async () => {
-      await resetDemoWorld(db, demoPassword);
+      await resetDemoWorld(db, storage, demoPassword);
       log.info("demo world reset");
     });
     const demoAccount = await db.player.findUnique({ where: { email: DEMO_ACCOUNT_EMAIL } });

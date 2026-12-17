@@ -47,7 +47,7 @@ beforeEach(async () => {
   await t.db.club.createMany({
     data: ["Interpadel", "Loba Padel", "Toro Padel"].map((name) => ({ name, city: "Warszawa" })),
   });
-  await resetDemoWorld(t.db, DEMO_PASSWORD);
+  await resetDemoWorld(t.db, t.storage, DEMO_PASSWORD);
   demoCookie = sessionCookie(await signInToDemo());
 
   olaCookie = await signInCookie(t, "ola@example.com");
@@ -101,7 +101,7 @@ describe("demo account (D-106)", () => {
     const before = await call<{ me: { friends: unknown[] } }>(FRIENDS, {}, demoCookie);
     expect(before.data?.me.friends).toHaveLength(1);
 
-    await resetDemoWorld(t.db, DEMO_PASSWORD);
+    await resetDemoWorld(t.db, t.storage, DEMO_PASSWORD);
 
     const after = await call<{ me: { friends: { displayName: string }[] } }>(
       FRIENDS,
@@ -114,7 +114,7 @@ describe("demo account (D-106)", () => {
 
   it("puts the games on days counted from the reset", async () => {
     const now = new Date("2026-12-14T10:00:00Z");
-    await resetDemoWorld(t.db, DEMO_PASSWORD, now);
+    await resetDemoWorld(t.db, t.storage, DEMO_PASSWORD, now);
     const received = await t.db.invitation.findFirstOrThrow({
       where: { status: "PENDING", invitee: { email: DEMO_ACCOUNT_EMAIL } },
     });

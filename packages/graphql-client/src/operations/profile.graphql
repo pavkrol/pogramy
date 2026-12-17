@@ -26,3 +26,29 @@ mutation UpdateProfile($input: UpdateProfileInput!) {
 mutation DeleteAccount($displayName: String!) {
   deleteAccount(displayName: $displayName)
 }
+
+query MyPhoto {
+  me {
+    id
+    profile {
+      id
+      photo {
+        url
+        thumbnailUrl
+      }
+    }
+    photoReview {
+      status
+      photo {
+        url
+        thumbnailUrl
+      }
+    }
+  }
+}
+
+mutation RemoveProfilePhoto {
+  removeProfilePhoto {
+    id
+  }
+}

@@ -19,9 +19,12 @@ import { requireSession } from "./graphql/require-session.js";
 import { resolvers } from "./graphql/resolvers.js";
 import { typeDefs } from "./graphql/type-defs.js";
 import { serializeRequest } from "./logging.js";
+import { photoRoutes } from "./photos/routes.js";
+import { createStorage, type Storage } from "./storage/storage.js";
 
 interface AppOptions {
   email?: EmailSender;
+  storage?: Storage;
 }
 
 export const buildApp = async (
@@ -43,6 +46,7 @@ export const buildApp = async (
 
   const email = options.email ?? createEmailSender(env, app.log);
   const auth = createAuth(env, db, email);
+  const storage = options.storage ?? createStorage(env);
 
   await app.register(cors, {
     origin: [env.WEB_URL], // SR-API-05
@@ -52,6 +56,7 @@ export const buildApp = async (
 
   await app.register(authRoutes, { auth, env });
   await app.register(demoRoutes, { auth, env });
+  await app.register(photoRoutes, { auth, db, env, storage });
 
   app.get("/health", async (_request, reply) => {
     try {
@@ -89,6 +94,7 @@ export const buildApp = async (
         ip: request.ip,
         loaders: createLoaders(db, viewerId),
         email,
+        storage,
         webUrl: env.WEB_URL,
         log: request.log,
       };

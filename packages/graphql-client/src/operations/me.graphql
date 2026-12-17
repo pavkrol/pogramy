@@ -13,10 +13,14 @@ query Me {
     adminAlerts {
       openReports
       pendingClubSuggestions
+      pendingPhotos
     }
     profile {
       id
       displayName
+      photo {
+        thumbnailUrl
+      }
     }
   }
 }

@@ -1,11 +1,15 @@
 import {
   DeleteAccountDocument,
+  RemoveProfilePhotoDocument,
   UpdateProfileDocument,
   type UpdateProfileInput,
 } from "@pogramy/graphql-client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { graphqlRequest } from "../client";
+import { env } from "@/shared/lib/env";
+
+import { graphqlRequest, GraphQLRequestError } from "../client";
+import { myPhotoQuery } from "./queries";
 
 // The name, level and side show in many lists, so everything cached refetches.
 export const useUpdateProfile = () => {
@@ -22,5 +26,39 @@ export const useDeleteAccount = () => {
   return useMutation({
     mutationFn: (displayName: string) => graphqlRequest(DeleteAccountDocument, { displayName }),
     onSuccess: () => queryClient.clear(),
+  });
+};
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+// PRO-05, D-108: the photo goes to its own route as a file, not through GraphQL.
+export const useUploadPhoto = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (photo: Blob) => {
+      const body = new FormData();
+      body.append("photo", photo, "photo.jpg");
+      const response = await fetch(`${env.VITE_API_URL}/api/profile/photo`, {
+        method: "POST",
+        credentials: "include",
+        body,
+      });
+      if (!response.ok) {
+        const answer: unknown = await response.json().catch(() => undefined);
+        const code = isObject(answer) && typeof answer.code === "string" ? answer.code : undefined;
+        throw new GraphQLRequestError(code, response.status);
+      }
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: myPhotoQuery.queryKey }),
+  });
+};
+
+// The photo shows in many lists, so everything cached refetches.
+export const useRemovePhoto = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => graphqlRequest(RemoveProfilePhotoDocument),
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 };

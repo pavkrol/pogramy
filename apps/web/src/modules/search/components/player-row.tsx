@@ -49,6 +49,7 @@ interface PlayerSummaryProps {
     | "followedByMe"
     | "attendance"
     | "levelAssessment"
+    | "photo"
   >;
   // The day of the slot search, so the profile's invitation starts on it (D-075).
   date?: string;
@@ -60,7 +61,7 @@ interface PlayerSummaryProps {
 // Shared top of the player cards; the name's link covers the whole card (its <li> is `relative`).
 export const PlayerSummary = ({ player, date, details, isWide = false }: PlayerSummaryProps) => (
   <div className="flex items-start gap-3">
-    <Avatar className="size-11" />
+    <Avatar src={player.photo?.thumbnailUrl} className="size-11" />
     <span className="flex min-w-0 flex-1 flex-col">
       <span className="flex items-center gap-1.5 text-body-lg">
         <Link

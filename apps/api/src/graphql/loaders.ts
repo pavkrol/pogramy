@@ -2,6 +2,7 @@ import DataLoader from "dataloader";
 
 import { clubsOfPlayers } from "../clubs/service.js";
 import type { Db } from "../db.js";
+import { approvedPhotoKeys } from "../photos/service.js";
 import { visibleRecurringWindows } from "../players/profile.js";
 import {
   relationshipsOf,
@@ -57,6 +58,7 @@ export const createLoaders = (db: Db, viewerId: string | null) => {
     myRating: new DataLoader((invitationIds: readonly string[]) =>
       myRatingsFor(db, requireViewer(viewerId), invitationIds),
     ),
+    photo: new DataLoader((playerIds: readonly string[]) => approvedPhotoKeys(db, playerIds)),
     followedByMe: new DataLoader(async (playerIds: readonly string[]) => {
       const { followedIds } = await relationsOfViewer();
       return playerIds.map((playerId) => followedIds.has(playerId));

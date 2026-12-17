@@ -2,6 +2,7 @@ import type { FastifyBaseLogger } from "fastify";
 
 import type { Db } from "../db.js";
 import type { EmailSender } from "../email/email.js";
+import type { Storage } from "../storage/storage.js";
 import { DomainError } from "./errors.js";
 import type { Loaders } from "./loaders.js";
 
@@ -13,6 +14,7 @@ export interface GraphQLContext {
   ip: string;
   loaders: Loaders;
   email: EmailSender;
+  storage: Storage;
   // Links shown to players point to the web app (REF-01).
   webUrl: string;
   log: FastifyBaseLogger;

@@ -121,7 +121,7 @@ export const GameCard = ({
           </span>
         </span>
         <Link to="/players/$playerId" params={{ playerId: other.id }} tabIndex={-1} aria-hidden>
-          <Avatar className="size-11" />
+          <Avatar src={other.photo?.thumbnailUrl} className="size-11" />
         </Link>
       </div>
       {!hasEnded && (

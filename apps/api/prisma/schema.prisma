@@ -44,6 +44,13 @@ enum DevicePlatform {
   ANDROID
 }
 
+/// D-108: a new photo waits for the admin; others see only an approved one.
+enum PhotoStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum ClubSuggestionStatus {
   PENDING
   ACCEPTED
@@ -131,6 +138,8 @@ enum AdminActionType {
   NO_SHOW_DISPUTES_BLOCKED
   NO_SHOW_DISPUTES_UNBLOCKED
   PLAYER_DELETED
+  PHOTO_APPROVED
+  PHOTO_REJECTED
 }
 
 /// Fixed list, provisional until the cancel screen is designed (D-050).
@@ -224,6 +233,8 @@ model Player {
   recurringWindows    RecurringWindow[]
   oneOffWindows       OneOffWindow[]
   clubSuggestions     ClubSuggestion[]
+  photos              ProfilePhoto[]      @relation("ProfilePhotoPlayer")
+  reviewedPhotos      ProfilePhoto[]      @relation("ProfilePhotoReviewer")
 
   sentFriendRequests     FriendRequest[] @relation("FriendRequestSender")
   receivedFriendRequests FriendRequest[] @relation("FriendRequestReceiver")
@@ -400,6 +411,26 @@ model OneOffWindow {
   @@index([playerId])
   @@index([date])
   @@map("one_off_windows")
+}
+
+/// D-108: one row per uploaded photo; the files live in storage under `key`, removed with the row.
+/// At most one pending and one approved photo per player (partial unique indexes, hand-written).
+model ProfilePhoto {
+  id           String      @id @default(uuid(7)) @db.Uuid
+  playerId     String      @map("player_id") @db.Uuid
+  /// Storage prefix of the resized files; null once a rejected photo's files are deleted.
+  key          String?
+  status       PhotoStatus @default(PENDING)
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  reviewedAt   DateTime?   @map("reviewed_at") @db.Timestamptz(3)
+  reviewedById String?     @map("reviewed_by_id") @db.Uuid
+
+  player     Player  @relation("ProfilePhotoPlayer", fields: [playerId], references: [id])
+  reviewedBy Player? @relation("ProfilePhotoReviewer", fields: [reviewedById], references: [id])
+
+  @@index([playerId])
+  @@index([status, createdAt])
+  @@map("profile_photos")
 }
 
 model ClubSuggestion {

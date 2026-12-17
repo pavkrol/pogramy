@@ -14,6 +14,9 @@ query ReferralPreview($token: String!, $isSignedIn: Boolean!) {
     creator {
       id
       displayName
+      photo {
+        thumbnailUrl
+      }
       level
       preferredSide
       relationship @include(if: $isSignedIn)

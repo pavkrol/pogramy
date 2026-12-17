@@ -6,6 +6,7 @@ import {
   DELETE_INACTIVE_CONVERSATIONS,
   DELETE_OLD_ADMIN_ACTIONS,
   DELETE_OLD_NOTIFICATIONS,
+  DELETE_OLD_RATE_LIMITS,
   DELIVER_NOTIFICATIONS,
   EVERY_MINUTE_CRON,
   EXPIRE_INVITATIONS,
@@ -46,6 +47,7 @@ describe("background jobs (D-080)", () => {
       new MemoryEmailSender(),
       "https://pogramy.app",
       undefined,
+      t.storage,
     );
     try {
       const schedules = await t.db.$queryRaw<{ name: string; cron: string; timezone: string }[]>`
@@ -54,6 +56,7 @@ describe("background jobs (D-080)", () => {
         { name: DELETE_INACTIVE_CONVERSATIONS, cron: RETENTION_CRON, timezone: "Europe/Warsaw" },
         { name: DELETE_OLD_ADMIN_ACTIONS, cron: RETENTION_CRON, timezone: "Europe/Warsaw" },
         { name: DELETE_OLD_NOTIFICATIONS, cron: RETENTION_CRON, timezone: "Europe/Warsaw" },
+        { name: DELETE_OLD_RATE_LIMITS, cron: RETENTION_CRON, timezone: "Europe/Warsaw" },
         { name: DELIVER_NOTIFICATIONS, cron: EVERY_MINUTE_CRON, timezone: "Europe/Warsaw" },
         { name: EXPIRE_INVITATIONS, cron: SLOT_STARTS_CRON, timezone: "Europe/Warsaw" },
         { name: NOTIFY_ADMINS_OF_REPORTS, cron: HOURLY_CRON, timezone: "Europe/Warsaw" },

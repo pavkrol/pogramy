@@ -1,6 +1,9 @@
 fragment RelatedPlayer on Player {
   id
   displayName
+  photo {
+    thumbnailUrl
+  }
   level
   preferredSide
 }

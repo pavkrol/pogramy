@@ -35,6 +35,8 @@ const config: CodegenConfig = {
           AdminClub: "../../generated/prisma/client.js#Club",
           AdminAction: "../../generated/prisma/client.js#AdminAction",
           Admin: "../../admin/players.js#AdminView",
+          PhotoReview: "../../generated/prisma/client.js#ProfilePhoto",
+          AdminPhoto: "../../photos/service.js#AdminPhotoView",
         },
         // Implemented in apps/api/src/graphql/scalars.ts.
         scalars: {

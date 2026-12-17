@@ -22,6 +22,9 @@ query PendingRatings {
     ratedPlayer {
       id
       displayName
+      photo {
+        thumbnailUrl
+      }
       level
     }
   }

@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
 import { warsawDate } from "@pogramy/validation";
 import { hashPassword } from "better-auth/crypto";
 
@@ -11,6 +14,8 @@ import type {
   PreferredSide,
   Prisma,
 } from "../generated/prisma/client.js";
+import { putDemoPhoto, removePhotoFiles } from "../photos/service.js";
+import type { Storage } from "../storage/storage.js";
 import { warsawInstant } from "../time.js";
 import { DEMO_EMAIL_DOMAIN } from "./constants.js";
 
@@ -359,6 +364,17 @@ const NOTIFICATIONS: [NotificationEvent, string, string | null, number, boolean]
   ["INVITATION_ACCEPTED", "kuba", "game", 26 * 60, true],
 ];
 
+// Animal illustrations from packages/assets, one per player (D-108).
+const ASSETS = join(import.meta.dirname, "../../../../packages/assets/images");
+const photoKeyOf = (player: DemoPlayer) => `demo/${player.displayName.toLowerCase()}`;
+
+const putDemoPhotos = async (storage: Storage) => {
+  for (const player of PLAYERS) {
+    const svg = await readFile(join(ASSETS, `avatar-${player.displayName.toLowerCase()}.svg`));
+    await putDemoPhoto(storage, photoKeyOf(player), svg);
+  }
+};
+
 const minuteOf = (time: string) => {
   const [hours = 0, minutes = 0] = time.split(":").map(Number);
   return hours * 60 + minutes;
@@ -372,6 +388,7 @@ const shiftedDate = (today: string, days: number) => {
   return date.toISOString().slice(0, 10);
 };
 
+// Returns the storage keys of photos visitors uploaded, to remove after the transaction.
 const clearWorld = async (tx: Tx, ids: string[]) => {
   const involving = { OR: [{ inviterId: { in: ids } }, { inviteeId: { in: ids } }] };
   const conversations = { OR: [{ playerLowId: { in: ids } }, { playerHighId: { in: ids } }] };
@@ -401,6 +418,9 @@ const clearWorld = async (tx: Tx, ids: string[]) => {
   await tx.oneOffWindow.deleteMany({ where: { playerId: { in: ids } } });
   await tx.recurringWindow.deleteMany({ where: { playerId: { in: ids } } });
   await tx.playerClub.deleteMany({ where: { playerId: { in: ids } } });
+  const photos = await tx.profilePhoto.findMany({ where: { playerId: { in: ids } } });
+  await tx.profilePhoto.deleteMany({ where: { playerId: { in: ids } } });
+  return photos.map((photo) => photo.key).filter((key) => !key?.startsWith("demo/"));
 };
 
 const upsertPlayers = async (tx: Tx, password: string, now: Date) => {
@@ -436,8 +456,14 @@ const upsertPlayers = async (tx: Tx, password: string, now: Date) => {
 };
 
 // D-106: removes everything the demo world did and builds it again for today.
-export const resetDemoWorld = async (db: Db, demoPassword: string, now = new Date()) => {
+export const resetDemoWorld = async (
+  db: Db,
+  storage: Storage,
+  demoPassword: string,
+  now = new Date(),
+) => {
   const password = await hashPassword(demoPassword);
+  await putDemoPhotos(storage);
   const today = warsawDate(now);
   const clubs = await db.club.findMany({ where: { name: { in: [...DEMO_CLUBS] }, active: true } });
   const clubId = (name: DemoClub) => {
@@ -448,10 +474,10 @@ export const resetDemoWorld = async (db: Db, demoPassword: string, now = new Dat
     return club.id;
   };
 
-  await db.$transaction(
+  const uploadedKeys = await db.$transaction(
     async (tx) => {
       const existing = await tx.player.findMany({ where: { isDemo: true }, select: { id: true } });
-      await clearWorld(
+      const visitorPhotoKeys = await clearWorld(
         tx,
         existing.map((player) => player.id),
       );
@@ -459,6 +485,14 @@ export const resetDemoWorld = async (db: Db, demoPassword: string, now = new Dat
       const id = (key: string) => ids.get(key) ?? "";
       const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000);
 
+      await tx.profilePhoto.createMany({
+        data: PLAYERS.map((player) => ({
+          playerId: id(player.key),
+          key: photoKeyOf(player),
+          status: "APPROVED" as const,
+          reviewedAt: now,
+        })),
+      });
       for (const player of PLAYERS) {
         await tx.playerClub.createMany({
           data: player.clubs.map((club) => ({ playerId: id(player.key), clubId: clubId(club) })),
@@ -597,7 +631,9 @@ export const resetDemoWorld = async (db: Db, demoPassword: string, now = new Dat
           createdAt: minutesAgo(ago),
         })),
       });
+      return visitorPhotoKeys;
     },
     { timeout: 60_000 },
   );
+  await removePhotoFiles(storage, uploadedKeys);
 };

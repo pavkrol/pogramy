@@ -17,6 +17,7 @@ import { ActivityChoices } from "@/shared/components/activity-choices";
 import { AppShell } from "@/shared/components/app-shell";
 import { BioField } from "@/shared/components/bio-field";
 import { ChoiceGroup } from "@/shared/components/choice-group";
+import { PhotoField } from "@/shared/components/photo-field";
 import { PlayingSinceField } from "@/shared/components/playing-since-field";
 import { TextField } from "@/shared/components/text-field";
 import { LEVEL_CODES, type PlayerLevel, sideChoices } from "@/shared/lib/player";
@@ -94,6 +95,7 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
         </div>
         <div className="flex flex-col gap-6 lg:rounded-xl lg:bg-card lg:p-8 lg:shadow-card">
           <form className="flex flex-col gap-6" noValidate onSubmit={save}>
+            <PhotoField />
             <TextField
               id="displayName"
               label={t`Jak się nazywasz?`}

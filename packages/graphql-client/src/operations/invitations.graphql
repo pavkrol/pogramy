@@ -20,11 +20,17 @@ fragment InvitationCard on Invitation {
   inviter {
     id
     displayName
+    photo {
+      thumbnailUrl
+    }
     level
   }
   invitee {
     id
     displayName
+    photo {
+      thumbnailUrl
+    }
     level
   }
   myRating {

@@ -149,9 +149,9 @@ export const deletePlayer = (db: Db, adminId: string, playerId: string, typedNam
       throw new DomainError("INVALID_STATE");
     }
     ensureNameMatches(player.displayName, typedName);
-    await anonymisePlayer(tx, playerId);
+    const { photoKeys } = await anonymisePlayer(tx, playerId);
     await logAction(tx, { adminId, action: "PLAYER_DELETED", targetPlayerId: playerId });
-    return player.email;
+    return { email: player.email, photoKeys };
   });
 
 // ADM-04: cancelled invitations stay cancelled.

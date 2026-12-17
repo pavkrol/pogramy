@@ -60,6 +60,7 @@ interface BottomNavProps {
   hasUnreadMessages: boolean;
   hasUnreadNotifications: boolean;
   hasFriendRequests: boolean;
+  photoUrl?: string;
   onSignOut: () => void;
 }
 
@@ -73,6 +74,7 @@ const BottomNav = ({
   hasUnreadMessages,
   hasUnreadNotifications,
   hasFriendRequests,
+  photoUrl,
   onSignOut,
 }: BottomNavProps) => {
   const { t } = useLingui();
@@ -120,6 +122,7 @@ const BottomNav = ({
             isActive={ACCOUNT_SECTIONS.includes(active)}
             hasUnreadNotifications={hasUnreadNotifications}
             hasFriendRequests={hasFriendRequests}
+            photoUrl={photoUrl}
             onSignOut={onSignOut}
             className={NAV_ITEM}
           />
@@ -147,12 +150,13 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
   const hasUnreadMessages = me?.hasUnreadMessages ?? false;
   const hasUnreadNotifications = me?.hasUnreadNotifications ?? false;
   const hasFriendRequests = me?.hasFriendRequests ?? false;
+  const photoUrl = me?.profile.photo?.thumbnailUrl;
   useAccountLocaleSync(me?.id, me?.locale);
   const adminAlerts = me?.adminAlerts;
   const hasAdminAlerts =
     adminAlerts !== null &&
     adminAlerts !== undefined &&
-    adminAlerts.openReports + adminAlerts.pendingClubSuggestions > 0;
+    adminAlerts.openReports + adminAlerts.pendingClubSuggestions + adminAlerts.pendingPhotos > 0;
   const onSignOut = useSignOutToStart();
 
   return (
@@ -162,6 +166,7 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
           active={active}
           name={session?.user.name ?? ""}
           email={session?.user.email ?? ""}
+          photoUrl={photoUrl}
           hasNewInvitations={hasNewInvitations}
           hasScheduleUpdates={hasScheduleUpdates}
           hasUnreadMessages={hasUnreadMessages}
@@ -189,6 +194,7 @@ export const AppShell = ({ active, children, isFullScreen = false }: AppShellPro
           active={active}
           name={session?.user.name ?? ""}
           email={session?.user.email ?? ""}
+          photoUrl={photoUrl}
           hasNewInvitations={hasNewInvitations}
           hasScheduleUpdates={hasScheduleUpdates}
           hasUnreadMessages={hasUnreadMessages}

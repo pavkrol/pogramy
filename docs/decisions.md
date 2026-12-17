@@ -8,6 +8,31 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-109 · No stored IP addresses in sessions and sign-in counters
+
+- **Date:** 2026-12-15
+- **Status:** accepted
+- **Decision:**
+  - Better Auth no longer stores the IP address and user agent of a session: the session hook clears both, and a hand-written migration cleared them in the existing rows. The columns stay, as Better Auth's session model has them,
+  - Better Auth's sign-in rate limit still reads the IP from the request (SR-AUTH-06). Its counters in the database have the IP in their key, so the daily retention job deletes them a day after their last request (SR-DATA-14).
+- **Reason:** nothing in the app reads these fields, and they were a full IP address and browser string for every session, the shared demo account included, kept as long as the session. Data minimisation: what is not stored needs no mention in the privacy policy and cannot leak.
+- **Rejected options:** `advanced.ipAddress.disableIpTracking` (it also turns off Better Auth's rate limit, SR-AUTH-06); keeping the fields for a future list of the player's devices (not planned for v1).
+
+## D-108 · Profile photos
+
+- **Date:** 2026-12-15
+- **Status:** accepted; the first step of D-105 for photos (a person checks, the model comes later)
+- **Decision:**
+  - a player can add one profile photo, optional, in „Profil” and in step 1 of onboarding. JPEG, PNG or WebP; the web app crops it to a square under a round frame (drag, pinch, the wheel or a slider) and sends the square,
+  - the API decodes the image with `sharp`, refuses anything else, and stores two WebP sizes (512 and 128 px) drawn again from the pixels, so EXIF and GPS data are left behind. At most 5 MB and 5 new photos a day per player,
+  - every new photo waits for the admin („W weryfikacji”, „Being checked”) in a new admin tab, „Zdjęcia” (ADM-09). Until then other players see the previous approved photo, or the neutral figure. A rejected photo's files are deleted at once; its owner sees „Zdjęcie nie zostało zaakceptowane. Wybierz inne.” until the next photo. Both decisions go to the audit log,
+  - the files live in a private Cloudflare R2 bucket. The API gives each viewer signed links, only through `Player.photo`, so the visibility rules of the profile apply. A link stays the same for a UTC day, so the browser caches it, and works until the next day ends. In development the files are in `apps/api/.storage`, served by the API,
+  - removing the photo, a new approved photo and account deletion remove the files; anonymisation also clears „Opis”, which it missed before,
+  - the demo players have animal illustrations as approved photos, rebuilt with the demo world (D-106),
+  - the upload goes to its own route, `POST /api/profile/photo`, which checks the web app's `Origin` and the session.
+- **Reason:** a face or a picture makes a player easy to recognise in lists and conversations, and the photo is the most likely place for unwanted content, so a person sees it before anyone else does while there are few players. Drawing the image again removes hidden data and anything that is not an image. R2 is already used for backups, has a free tier and no transfer fees; signed links keep the bucket private, which a public bucket under `pogramy.app` would not (SR-AUTH-19).
+- **Rejected options:** photos in Postgres (a heavier database and backups); a Railway volume (no CDN, ties the API to one instance); Cloudinary, Uploadcare or Cloudflare Images (another processor or a monthly fee); uploads straight to R2 with presigned URLs (a second step to check and resize the file); upload through GraphQL (Apollo advises against it because of CSRF); a public bucket on a subdomain (the session cookie would go with every image request); automatic centre crop (a face can end up outside it); the photo visible at once (D-105).
+
 ## D-107 · Query limits and a general limit on mutations
 
 - **Date:** 2026-12-14
@@ -40,7 +65,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 - **Date:** 2026-12-11
 - **Status:** accepted, not built yet; replaces „there is no separate review” in D-102
 - **Decision:**
-  - only descriptions for now. Profile photos come later, with their own decision (upload, storage, resizing), and then go through the same check,
+  - only descriptions for now. Profile photos come later, with their own decision (upload, storage, resizing), and then go through the same check; until then the admin checks every photo (D-108),
   - a new or changed „Opis”, also from onboarding, is saved at once as `pending`. Its owner sees it with a „W weryfikacji” („Being checked”) status; other players keep seeing the last approved version, or none. The final copy comes with the mockups,
   - the check runs as a pg-boss job (D-080) only when the content changes, never when it is shown,
   - links, email addresses and phone numbers in a description are refused by the shared zod schema while typing, without the model; the model also flags disguised ones (category `contact`),

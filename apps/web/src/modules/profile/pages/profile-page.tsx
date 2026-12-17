@@ -82,7 +82,7 @@ export const ProfilePage = ({ viewerId, playerId, date }: ProfilePageProps) => {
             className="flex flex-col gap-5 lg:w-112 lg:shrink-0 lg:rounded-xl lg:bg-card lg:p-6 lg:shadow-card"
           >
             <div className="flex flex-col items-center gap-1.5 text-center">
-              <Avatar className="size-22" />
+              <Avatar src={player.photo?.url} className="size-22" />
               <h1 className="mt-2 text-title-1">{player.displayName}</h1>
               {player.isBlockedByMe ? (
                 <Badge tone="neutral" className="mt-1">

@@ -171,6 +171,20 @@ describe("sessions", () => {
     expect(await isSignedIn(t.app, `${name}=${encodeURIComponent(`${token}.forged`)}`)).toBe(false);
   });
 
+  it("stores no IP address or user agent (SR-DATA-13)", async () => {
+    await signUpVerified(t, "gracz@example.com");
+    await post(
+      t.app,
+      "/api/auth/sign-in/email",
+      { email: "gracz@example.com", password: PASSWORD },
+      { "user-agent": "Test browser", "x-forwarded-for": "203.0.113.7" },
+    );
+
+    const sessions = await t.db.session.findMany({ select: { ipAddress: true, userAgent: true } });
+    expect(sessions.length).toBeGreaterThan(0);
+    expect(sessions).toEqual(sessions.map(() => ({ ipAddress: null, userAgent: null })));
+  });
+
   it("blocks sign-in of a suspended player and ignores their surviving session (SR-AUTH-11)", async () => {
     await signUpVerified(t, "gracz@example.com");
     const cookie = sessionCookie(await signIn("gracz@example.com"));

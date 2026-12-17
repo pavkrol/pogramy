@@ -61,7 +61,7 @@ export const InvitationCard = ({ invitation, viewerId, hasDate, isNew }: Invitat
     <article className="flex flex-col gap-2 rounded-md border-2 border-dashed border-pending-border bg-card p-3">
       <div className="flex items-center gap-2.5">
         <Link to="/players/$playerId" params={{ playerId: other.id }} tabIndex={-1} aria-hidden>
-          <Avatar className="size-11" />
+          <Avatar src={other.photo?.thumbnailUrl} className="size-11" />
         </Link>
         <span className="flex min-w-0 flex-col">
           <span className="flex items-center gap-2">

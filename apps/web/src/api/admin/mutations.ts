@@ -1,10 +1,12 @@
 import {
+  ApprovePhotoDocument,
   BlockNoShowDisputesDocument,
   type ClubInput,
   ConfirmReportDocument,
   CreateClubDocument,
   DeletePlayerDocument,
   GrantAdminDocument,
+  RejectPhotoDocument,
   RejectReportDocument,
   type ReportDecisionInput,
   RestorePlayerDocument,
@@ -94,4 +96,12 @@ export const useDeletePlayer = () =>
   useAdminMutation(
     async ({ id, displayName }: { id: string; displayName: string }) =>
       (await graphqlRequest(DeletePlayerDocument, { id, displayName })).deletePlayer,
+  );
+
+// ADM-09, D-108
+export const useReviewPhoto = () =>
+  useAdminMutation(async ({ id, decision }: { id: string; decision: "approve" | "reject" }) =>
+    decision === "approve"
+      ? (await graphqlRequest(ApprovePhotoDocument, { id })).approvePhoto
+      : (await graphqlRequest(RejectPhotoDocument, { id })).rejectPhoto,
   );

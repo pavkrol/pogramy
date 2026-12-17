@@ -37,6 +37,12 @@ const EnvSchema = z
 
     // D-106: set to turn the demo account on; it is the demo account's password, used only by the API.
     DEMO_PASSWORD: optional.pipe(z.string().min(32).optional()),
+
+    // D-108: profile photos in Cloudflare R2; required in production, a local folder in development.
+    R2_ACCOUNT_ID: optional,
+    R2_ACCESS_KEY_ID: optional,
+    R2_SECRET_ACCESS_KEY: optional,
+    R2_BUCKET: optional,
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === "production") {
@@ -45,7 +51,14 @@ const EnvSchema = z
           ctx.addIssue({ code: "custom", path: [key], message: "Must be https in production" });
         }
       }
-      for (const key of ["RESEND_API_KEY", "EMAIL_FROM"] as const) {
+      for (const key of [
+        "RESEND_API_KEY",
+        "EMAIL_FROM",
+        "R2_ACCOUNT_ID",
+        "R2_ACCESS_KEY_ID",
+        "R2_SECRET_ACCESS_KEY",
+        "R2_BUCKET",
+      ] as const) {
         if (!env[key]) {
           ctx.addIssue({ code: "custom", path: [key], message: "Required in production" });
         }

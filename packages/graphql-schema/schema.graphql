@@ -194,6 +194,15 @@ enum AdminActionType {
   NO_SHOW_DISPUTES_BLOCKED
   NO_SHOW_DISPUTES_UNBLOCKED
   PLAYER_DELETED
+  PHOTO_APPROVED
+  PHOTO_REJECTED
+}
+
+"A new photo waits for the admin; other players see only an approved one (D-108)."
+enum PhotoStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 "Whether the viewer can dispute a no-show now (D-092)."
@@ -303,6 +312,8 @@ type Player {
   id: ID!
   displayName: String!
   avatarUrl: String
+  "The approved profile photo; null without one (PRO-05, D-108)."
+  photo: Photo
   preferredSide: PreferredSide
   level: PlayerLevel
   "First day of the month the player started playing (D-065)."
@@ -411,6 +422,22 @@ type NotificationSetting {
   enabled: Boolean!
 }
 
+"""
+A profile photo, square WebP: `url` is 512 px, `thumbnailUrl` 128 px. The links are signed, stay the
+same for a UTC day and work until the next day ends (D-108).
+"""
+type Photo {
+  url: String!
+  thumbnailUrl: String!
+}
+
+"The viewer's newest photo that is not approved yet (D-108)."
+type PhotoReview {
+  status: PhotoStatus!
+  "Null once rejected: its files are deleted."
+  photo: Photo
+}
+
 "The signed-in player, including private fields."
 type Me {
   id: ID!
@@ -446,6 +473,8 @@ type Me {
   hasUnreadNotifications: Boolean!
   "Every notification type that can be turned off, with its state; all on by default (D-052, D-053)."
   notificationSettings: [NotificationSetting!]!
+  "A photo waiting for the admin or rejected; null when there is none (PRO-05, D-108)."
+  photoReview: PhotoReview
   "Admins only, null for players: what waits in the panel (the dot at „Admin”, D-087)."
   adminAlerts: AdminAlerts
 }
@@ -738,6 +767,21 @@ type AdminAction {
 type AdminAlerts {
   openReports: Int!
   pendingClubSuggestions: Int!
+  "Photos waiting for the admin (ADM-09, D-108)."
+  pendingPhotos: Int!
+}
+
+"A photo waiting for the admin (ADM-09)."
+type AdminPhoto {
+  id: ID!
+  player: AdminPlayer!
+  photo: Photo!
+  createdAt: DateTime!
+}
+
+type AdminPhotoPage {
+  items: [AdminPhoto!]!
+  total: Int!
 }
 
 "Admin lists are paged by 25, 50 or 100 (`pageSize`); `total` counts every match (D-087, D-088)."
@@ -853,6 +897,8 @@ type Query {
   ): AdminClubPage!
   "Admin only (ADM-06)."
   admins: [Admin!]!
+  "Admin only (ADM-09): photos waiting for the admin, oldest first; demo players are left out (D-106)."
+  adminPhotos(page: Int = 1, pageSize: Int = 25): AdminPhotoPage!
   "Admin only (ADM-07), newest first. `search` matches the name or email of the admin or the player, or the name or city of the club."
   adminActions(
     search: String
@@ -1007,6 +1053,12 @@ type Mutation {
   the no-show and brings back the invitee's submitted level rating (D-031, D-092).
   """
   confirmReport(id: ID!, input: ReportDecisionInput!): Report!
+  "Admin only (ADM-09, D-108): the photo replaces the player's approved one."
+  approvePhoto(id: ID!): Boolean!
+  "Admin only (ADM-09, D-108): the files are deleted; the player sees the rejection until a new photo."
+  rejectPhoto(id: ID!): Boolean!
+  "PRO-05: removes the viewer's photos, approved and waiting (D-108)."
+  removeProfilePhoto: Me!
   "ADM-03. On a NO_SHOW_DISPUTE `rejectReport` keeps the rating."
   rejectReport(id: ID!, input: ReportDecisionInput!): Report!
   "ADM-04. Cancels the player's invitations, signs them out and emails the reason; from a report it confirms the report too (D-034, D-087)."

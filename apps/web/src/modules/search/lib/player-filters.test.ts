@@ -23,6 +23,7 @@ const entry = (
     activities: ["MATCH"],
     relationship: "NONE",
     followedByMe: false,
+    photo: null,
     attendance: { attended: 0, rated: 0 },
     levelAssessment: { correct: 0, shouldBeHigher: 0, shouldBeLower: 0, rated: 0 },
     ...player,

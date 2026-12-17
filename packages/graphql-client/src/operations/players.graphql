@@ -2,6 +2,10 @@ query Player($id: ID!) {
   player(id: $id) {
     id
     displayName
+    photo {
+      url
+      thumbnailUrl
+    }
     level
     preferredSide
     playingSince

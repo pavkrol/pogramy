@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { post, resetDatabase, startApp, type TestApp } from "../../test/harness.js";
+import { deleteOldRateLimits } from "./retention.js";
 
 let t: TestApp;
 
@@ -12,6 +13,10 @@ beforeAll(async () => {
     TRUST_PROXY_HOPS: "2",
     RESEND_API_KEY: "re_unused_in_this_test",
     EMAIL_FROM: "Pogramy <no-reply@mail.pogramy.app>",
+    R2_ACCOUNT_ID: "unused-in-this-test",
+    R2_ACCESS_KEY_ID: "unused-in-this-test",
+    R2_SECRET_ACCESS_KEY: "unused-in-this-test",
+    R2_BUCKET: "unused-in-this-test",
   });
   await resetDatabase(t.db);
 });
@@ -54,5 +59,17 @@ describe("rate limiting (SR-AUTH-06)", () => {
   it("ignores extra addresses in front of the client", async () => {
     const response = await attempt("198.51.100.99, 203.0.113.7, 152.233.43.33");
     expect(response.statusCode).toBe(429);
+  });
+});
+
+describe("rate limit retention (SR-DATA-14)", () => {
+  it("deletes counters a day after their last request", async () => {
+    await attempt("203.0.113.9, 152.233.43.33");
+    const count = await t.db.rateLimit.count();
+
+    expect(await deleteOldRateLimits(t.db)).toBe(0);
+    const dayLater = new Date(Date.now() + 24 * 60 * 60 * 1000 + 1000);
+    expect(await deleteOldRateLimits(t.db, dayLater)).toBe(count);
+    expect(await t.db.rateLimit.count()).toBe(0);
   });
 });

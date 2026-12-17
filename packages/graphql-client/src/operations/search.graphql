@@ -3,6 +3,9 @@ query AvailablePlayers($input: AvailablePlayersInput!) {
     player {
       id
       displayName
+      photo {
+        thumbnailUrl
+      }
       level
       preferredSide
       activities
@@ -23,6 +26,9 @@ query ClubPlayers($input: ClubPlayersInput!) {
     player {
       id
       displayName
+      photo {
+        thumbnailUrl
+      }
       level
       preferredSide
       activities

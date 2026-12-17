@@ -124,7 +124,8 @@ export const createAuth = (env: Env, db: Db, email: EmailSender) => {
                 message: "The account is suspended",
               });
             }
-            return { data: session };
+            // SR-DATA-13: rate limiting still reads the IP from the request.
+            return { data: { ...session, ipAddress: null, userAgent: null } };
           },
         },
       },

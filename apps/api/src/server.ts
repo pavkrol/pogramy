@@ -5,12 +5,14 @@ import { createDb } from "./db.js";
 import { createEmailSender } from "./email/email.js";
 import { parseEnv } from "./env.js";
 import { startJobs } from "./jobs.js";
+import { createStorage } from "./storage/storage.js";
 
 config({ quiet: true });
 
 const env = parseEnv();
 const db = createDb(env.DATABASE_URL);
-const app = await buildApp(env, db);
+const storage = createStorage(env);
+const app = await buildApp(env, db, { storage });
 const stopJobs = await startJobs(
   env.DATABASE_URL,
   db,
@@ -18,6 +20,7 @@ const stopJobs = await startJobs(
   createEmailSender(env, app.log),
   env.WEB_URL,
   env.DEMO_PASSWORD,
+  storage,
 );
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

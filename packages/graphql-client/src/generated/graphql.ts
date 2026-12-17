@@ -28,6 +28,8 @@ export type AdminActionType =
   | 'CLUB_UPDATED'
   | 'NO_SHOW_DISPUTES_BLOCKED'
   | 'NO_SHOW_DISPUTES_UNBLOCKED'
+  | 'PHOTO_APPROVED'
+  | 'PHOTO_REJECTED'
   | 'PLAYER_DELETED'
   | 'PLAYER_RESTORED'
   | 'PLAYER_SUSPENDED'
@@ -168,6 +170,12 @@ export type NotificationType =
   /** Marked as absent, with the „To pomyłka" action (D-032). */
   | 'MARKED_ABSENT'
   | 'RATING_REQUEST';
+
+/** A new photo waits for the admin; other players see only an approved one (D-108). */
+export type PhotoStatus =
+  | 'APPROVED'
+  | 'PENDING'
+  | 'REJECTED';
 
 /** Declared by the player, lowest to highest (D-065). */
 export type PlayerLevel =
@@ -448,6 +456,28 @@ export type DeletePlayerMutationVariables = Exact<{
 
 export type DeletePlayerMutation = { deletePlayer: boolean };
 
+export type AdminPhotosQueryVariables = Exact<{
+  page?: number | null | undefined;
+  pageSize?: number | null | undefined;
+}>;
+
+
+export type AdminPhotosQuery = { adminPhotos: { total: number, items: Array<{ id: string, createdAt: string, player: { id: string, displayName: string }, photo: { thumbnailUrl: string } }> } };
+
+export type ApprovePhotoMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type ApprovePhotoMutation = { approvePhoto: boolean };
+
+export type RejectPhotoMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type RejectPhotoMutation = { rejectPhoto: boolean };
+
 export type AvailabilityFieldsFragment = { clubs: Array<{ id: string, name: string, city: string, address: string | null }>, recurringWindows: Array<{ id: string, weekday: number, start: string, end: string }>, oneOffWindows: Array<{ id: string, date: string, start: string, end: string }> };
 
 export type MyAvailabilityQueryVariables = Exact<{ [key: string]: never; }>;
@@ -502,7 +532,7 @@ export type SendInvitationMutationVariables = Exact<{
 
 export type SendInvitationMutation = { sendInvitation: { id: string, status: InvitationStatus } };
 
-export type InvitationCardFragment = { id: string, status: InvitationStatus, reason: InvitationReason | null, cancellationMessage: string | null, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string, level: PlayerLevel | null }, invitee: { id: string, displayName: string, level: PlayerLevel | null }, myRating: { id: string, kind: AttendanceCheckKind, status: AttendanceCheckStatus } | null };
+export type InvitationCardFragment = { id: string, status: InvitationStatus, reason: InvitationReason | null, cancellationMessage: string | null, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string, level: PlayerLevel | null, photo: { thumbnailUrl: string } | null }, invitee: { id: string, displayName: string, level: PlayerLevel | null, photo: { thumbnailUrl: string } | null }, myRating: { id: string, kind: AttendanceCheckKind, status: AttendanceCheckStatus } | null };
 
 export type InvitationsQueryVariables = Exact<{
   box?: InvitationBox | null | undefined;
@@ -512,7 +542,7 @@ export type InvitationsQueryVariables = Exact<{
 }>;
 
 
-export type InvitationsQuery = { invitations: Array<{ id: string, status: InvitationStatus, reason: InvitationReason | null, cancellationMessage: string | null, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string, level: PlayerLevel | null }, invitee: { id: string, displayName: string, level: PlayerLevel | null }, myRating: { id: string, kind: AttendanceCheckKind, status: AttendanceCheckStatus } | null }> };
+export type InvitationsQuery = { invitations: Array<{ id: string, status: InvitationStatus, reason: InvitationReason | null, cancellationMessage: string | null, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string, level: PlayerLevel | null, photo: { thumbnailUrl: string } | null }, invitee: { id: string, displayName: string, level: PlayerLevel | null, photo: { thumbnailUrl: string } | null }, myRating: { id: string, kind: AttendanceCheckKind, status: AttendanceCheckStatus } | null }> };
 
 export type AcceptInvitationMutationVariables = Exact<{
   id: string | number;
@@ -553,7 +583,7 @@ export type CompleteTeamMutation = { completeTeam: Array<{ id: string, status: I
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, hasUnreadNotifications: boolean, hasFriendRequests: boolean, locale: Locale | null, role: Role, isDemo: boolean, adminAlerts: { openReports: number, pendingClubSuggestions: number } | null, profile: { id: string, displayName: string } } };
+export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, hasUnreadNotifications: boolean, hasFriendRequests: boolean, locale: Locale | null, role: Role, isDemo: boolean, adminAlerts: { openReports: number, pendingClubSuggestions: number, pendingPhotos: number } | null, profile: { id: string, displayName: string, photo: { thumbnailUrl: string } | null } } };
 
 export type SetLocaleMutationVariables = Exact<{
   locale: Locale;
@@ -569,7 +599,7 @@ export type ConversationInvitationFragment = { id: string, status: InvitationSta
 export type ConversationsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ConversationsQuery = { conversations: Array<{ id: string | null, lastActivityAt: string | null, hasUnread: boolean, otherPlayer: { id: string, displayName: string, isDeleted: boolean, isUnavailable: boolean }, lastMessage: { id: string, body: string | null, createdAt: string, author: { id: string } } | null }> };
+export type ConversationsQuery = { conversations: Array<{ id: string | null, lastActivityAt: string | null, hasUnread: boolean, otherPlayer: { id: string, displayName: string, isDeleted: boolean, isUnavailable: boolean, photo: { thumbnailUrl: string } | null }, lastMessage: { id: string, body: string | null, createdAt: string, author: { id: string } } | null }> };
 
 export type ConversationQueryVariables = Exact<{
   playerId: string | number;
@@ -577,7 +607,7 @@ export type ConversationQueryVariables = Exact<{
 }>;
 
 
-export type ConversationQuery = { conversation: { id: string | null, canWrite: boolean, isWaitingForReply: boolean, otherPlayer: { id: string, displayName: string, isDeleted: boolean, isUnavailable: boolean, isBlockedByMe: boolean }, entries: { olderCursor: string | null, newestCursor: string | null, entries: Array<
+export type ConversationQuery = { conversation: { id: string | null, canWrite: boolean, isWaitingForReply: boolean, otherPlayer: { id: string, displayName: string, isDeleted: boolean, isUnavailable: boolean, isBlockedByMe: boolean, photo: { thumbnailUrl: string } | null }, entries: { olderCursor: string | null, newestCursor: string | null, entries: Array<
         | { __typename: 'Invitation', id: string, status: InvitationStatus, reason: InvitationReason | null, createdAt: string, slotStart: string, slotEnd: string, inviter: { id: string, displayName: string }, club: { id: string, name: string } }
         | { __typename: 'Message', id: string, body: string | null, createdAt: string, author: { id: string } }
       > } } };
@@ -645,7 +675,7 @@ export type PlayerQueryVariables = Exact<{
 }>;
 
 
-export type PlayerQuery = { player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, playingSince: string | null, activities: Array<Activity>, bio: string | null, relationship: Relationship | null, followedByMe: boolean, canMessage: boolean, isBlockedByMe: boolean, clubs: Array<{ id: string, name: string }>, recurringWindows: Array<{ weekday: number, start: string, end: string }>, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } } | null };
+export type PlayerQuery = { player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, playingSince: string | null, activities: Array<Activity>, bio: string | null, relationship: Relationship | null, followedByMe: boolean, canMessage: boolean, isBlockedByMe: boolean, photo: { url: string, thumbnailUrl: string } | null, clubs: Array<{ id: string, name: string }>, recurringWindows: Array<{ weekday: number, start: string, end: string }>, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } } | null };
 
 export type MyProfileQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -666,12 +696,22 @@ export type DeleteAccountMutationVariables = Exact<{
 
 export type DeleteAccountMutation = { deleteAccount: boolean };
 
+export type MyPhotoQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MyPhotoQuery = { me: { id: string, profile: { id: string, photo: { url: string, thumbnailUrl: string } | null }, photoReview: { status: PhotoStatus, photo: { url: string, thumbnailUrl: string } | null } | null } };
+
+export type RemoveProfilePhotoMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type RemoveProfilePhotoMutation = { removeProfilePhoto: { id: string } };
+
 export type PlayerStatsFragment = { level: PlayerLevel | null, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } };
 
 export type PendingRatingsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type PendingRatingsQuery = { pendingRatings: Array<{ id: string, kind: AttendanceCheckKind, invitation: { id: string, status: InvitationStatus, reason: InvitationReason | null, cancellationMessage: string | null, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string, level: PlayerLevel | null }, invitee: { id: string, displayName: string, level: PlayerLevel | null }, myRating: { id: string, kind: AttendanceCheckKind, status: AttendanceCheckStatus } | null }, ratedPlayer: { id: string, displayName: string, level: PlayerLevel | null } }> };
+export type PendingRatingsQuery = { pendingRatings: Array<{ id: string, kind: AttendanceCheckKind, invitation: { id: string, status: InvitationStatus, reason: InvitationReason | null, cancellationMessage: string | null, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string, level: PlayerLevel | null, photo: { thumbnailUrl: string } | null }, invitee: { id: string, displayName: string, level: PlayerLevel | null, photo: { thumbnailUrl: string } | null }, myRating: { id: string, kind: AttendanceCheckKind, status: AttendanceCheckStatus } | null }, ratedPlayer: { id: string, displayName: string, level: PlayerLevel | null, photo: { thumbnailUrl: string } | null } }> };
 
 export type RateInviteeMutationVariables = Exact<{
   id: string | number;
@@ -693,7 +733,7 @@ export type RateInviterMutation = { rateInviter: { id: string, status: Attendanc
 export type AbsencesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AbsencesQuery = { absences: Array<{ id: string, disputeUntil: string, dispute: NoShowDisputeAvailability, nextDisputeAt: string | null, invitation: { id: string, status: InvitationStatus, reason: InvitationReason | null, cancellationMessage: string | null, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string, level: PlayerLevel | null }, invitee: { id: string, displayName: string, level: PlayerLevel | null }, myRating: { id: string, kind: AttendanceCheckKind, status: AttendanceCheckStatus } | null } }> };
+export type AbsencesQuery = { absences: Array<{ id: string, disputeUntil: string, dispute: NoShowDisputeAvailability, nextDisputeAt: string | null, invitation: { id: string, status: InvitationStatus, reason: InvitationReason | null, cancellationMessage: string | null, slotStart: string, slotEnd: string, isNew: boolean, club: { id: string, name: string }, inviter: { id: string, displayName: string, level: PlayerLevel | null, photo: { thumbnailUrl: string } | null }, invitee: { id: string, displayName: string, level: PlayerLevel | null, photo: { thumbnailUrl: string } | null }, myRating: { id: string, kind: AttendanceCheckKind, status: AttendanceCheckStatus } | null } }> };
 
 export type DisputeNoShowMutationVariables = Exact<{
   id: string | number;
@@ -722,7 +762,7 @@ export type ReferralPreviewQueryVariables = Exact<{
 }>;
 
 
-export type ReferralPreviewQuery = { referral: { valid: boolean, creator: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship?: Relationship | null } | null } };
+export type ReferralPreviewQuery = { referral: { valid: boolean, creator: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, relationship?: Relationship | null, photo: { thumbnailUrl: string } | null } | null } };
 
 export type RegenerateReferralLinkMutationVariables = Exact<{ [key: string]: never; }>;
 
@@ -736,12 +776,12 @@ export type AcceptReferralAsFriendMutationVariables = Exact<{
 
 export type AcceptReferralAsFriendMutation = { acceptReferralAsFriend: boolean };
 
-export type RelatedPlayerFragment = { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null };
+export type RelatedPlayerFragment = { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, photo: { thumbnailUrl: string } | null };
 
 export type RelationshipsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type RelationshipsQuery = { me: { id: string, friendRequests: { incoming: Array<{ id: string, sender: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null } }>, outgoing: Array<{ id: string, receiver: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null } }> }, friends: Array<{ id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null }>, following: Array<{ id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null }>, followers: Array<{ id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null }> } };
+export type RelationshipsQuery = { me: { id: string, friendRequests: { incoming: Array<{ id: string, sender: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, photo: { thumbnailUrl: string } | null } }>, outgoing: Array<{ id: string, receiver: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, photo: { thumbnailUrl: string } | null } }> }, friends: Array<{ id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, photo: { thumbnailUrl: string } | null }>, following: Array<{ id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, photo: { thumbnailUrl: string } | null }>, followers: Array<{ id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, photo: { thumbnailUrl: string } | null }> } };
 
 export type SendFriendRequestMutationVariables = Exact<{
   playerId: string | number;
@@ -812,14 +852,14 @@ export type AvailablePlayersQueryVariables = Exact<{
 }>;
 
 
-export type AvailablePlayersQuery = { availablePlayers: Array<{ hasPendingInvitation: boolean, player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, activities: Array<Activity>, relationship: Relationship | null, followedByMe: boolean, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } }, free: Array<{ start: string, end: string }> }> };
+export type AvailablePlayersQuery = { availablePlayers: Array<{ hasPendingInvitation: boolean, player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, activities: Array<Activity>, relationship: Relationship | null, followedByMe: boolean, photo: { thumbnailUrl: string } | null, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } }, free: Array<{ start: string, end: string }> }> };
 
 export type ClubPlayersQueryVariables = Exact<{
   input: ClubPlayersInput;
 }>;
 
 
-export type ClubPlayersQuery = { clubPlayers: Array<{ player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, activities: Array<Activity>, relationship: Relationship | null, followedByMe: boolean, clubs: Array<{ id: string, name: string }>, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } }, recurringWindows: Array<{ weekday: number, start: string, end: string }> }> };
+export type ClubPlayersQuery = { clubPlayers: Array<{ player: { id: string, displayName: string, level: PlayerLevel | null, preferredSide: PreferredSide | null, activities: Array<Activity>, relationship: Relationship | null, followedByMe: boolean, photo: { thumbnailUrl: string } | null, clubs: Array<{ id: string, name: string }>, attendance: { attended: number, rated: number }, levelAssessment: { correct: number, shouldBeHigher: number, shouldBeLower: number, rated: number } }, recurringWindows: Array<{ weekday: number, start: string, end: string }> }> };
 
 export type FreeTogetherQueryVariables = Exact<{
   from: string;
@@ -915,11 +955,17 @@ export const InvitationCardFragmentDoc = new TypedDocumentString(`
   inviter {
     id
     displayName
+    photo {
+      thumbnailUrl
+    }
     level
   }
   invitee {
     id
     displayName
+    photo {
+      thumbnailUrl
+    }
     level
   }
   myRating {
@@ -976,6 +1022,9 @@ export const RelatedPlayerFragmentDoc = new TypedDocumentString(`
     fragment RelatedPlayer on Player {
   id
   displayName
+  photo {
+    thumbnailUrl
+  }
   level
   preferredSide
 }
@@ -1284,6 +1333,34 @@ export const DeletePlayerDocument = new TypedDocumentString(`
   deletePlayer(id: $id, displayName: $displayName)
 }
     `) as unknown as TypedDocumentString<DeletePlayerMutation, DeletePlayerMutationVariables>;
+export const AdminPhotosDocument = new TypedDocumentString(`
+    query AdminPhotos($page: Int, $pageSize: Int) {
+  adminPhotos(page: $page, pageSize: $pageSize) {
+    total
+    items {
+      id
+      createdAt
+      player {
+        id
+        displayName
+      }
+      photo {
+        thumbnailUrl
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<AdminPhotosQuery, AdminPhotosQueryVariables>;
+export const ApprovePhotoDocument = new TypedDocumentString(`
+    mutation ApprovePhoto($id: ID!) {
+  approvePhoto(id: $id)
+}
+    `) as unknown as TypedDocumentString<ApprovePhotoMutation, ApprovePhotoMutationVariables>;
+export const RejectPhotoDocument = new TypedDocumentString(`
+    mutation RejectPhoto($id: ID!) {
+  rejectPhoto(id: $id)
+}
+    `) as unknown as TypedDocumentString<RejectPhotoMutation, RejectPhotoMutationVariables>;
 export const MyAvailabilityDocument = new TypedDocumentString(`
     query MyAvailability {
   me {
@@ -1482,11 +1559,17 @@ export const InvitationsDocument = new TypedDocumentString(`
   inviter {
     id
     displayName
+    photo {
+      thumbnailUrl
+    }
     level
   }
   invitee {
     id
     displayName
+    photo {
+      thumbnailUrl
+    }
     level
   }
   myRating {
@@ -1548,10 +1631,14 @@ export const MeDocument = new TypedDocumentString(`
     adminAlerts {
       openReports
       pendingClubSuggestions
+      pendingPhotos
     }
     profile {
       id
       displayName
+      photo {
+        thumbnailUrl
+      }
     }
   }
 }
@@ -1573,6 +1660,9 @@ export const ConversationsDocument = new TypedDocumentString(`
     otherPlayer {
       id
       displayName
+      photo {
+        thumbnailUrl
+      }
       isDeleted
       isUnavailable
     }
@@ -1598,6 +1688,9 @@ export const ConversationDocument = new TypedDocumentString(`
     otherPlayer {
       id
       displayName
+      photo {
+        thumbnailUrl
+      }
       isDeleted
       isUnavailable
       isBlockedByMe
@@ -1744,6 +1837,10 @@ export const PlayerDocument = new TypedDocumentString(`
   player(id: $id) {
     id
     displayName
+    photo {
+      url
+      thumbnailUrl
+    }
     level
     preferredSide
     playingSince
@@ -1810,6 +1907,34 @@ export const DeleteAccountDocument = new TypedDocumentString(`
   deleteAccount(displayName: $displayName)
 }
     `) as unknown as TypedDocumentString<DeleteAccountMutation, DeleteAccountMutationVariables>;
+export const MyPhotoDocument = new TypedDocumentString(`
+    query MyPhoto {
+  me {
+    id
+    profile {
+      id
+      photo {
+        url
+        thumbnailUrl
+      }
+    }
+    photoReview {
+      status
+      photo {
+        url
+        thumbnailUrl
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<MyPhotoQuery, MyPhotoQueryVariables>;
+export const RemoveProfilePhotoDocument = new TypedDocumentString(`
+    mutation RemoveProfilePhoto {
+  removeProfilePhoto {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<RemoveProfilePhotoMutation, RemoveProfilePhotoMutationVariables>;
 export const PendingRatingsDocument = new TypedDocumentString(`
     query PendingRatings {
   pendingRatings {
@@ -1821,6 +1946,9 @@ export const PendingRatingsDocument = new TypedDocumentString(`
     ratedPlayer {
       id
       displayName
+      photo {
+        thumbnailUrl
+      }
       level
     }
   }
@@ -1840,11 +1968,17 @@ export const PendingRatingsDocument = new TypedDocumentString(`
   inviter {
     id
     displayName
+    photo {
+      thumbnailUrl
+    }
     level
   }
   invitee {
     id
     displayName
+    photo {
+      thumbnailUrl
+    }
     level
   }
   myRating {
@@ -1900,11 +2034,17 @@ export const AbsencesDocument = new TypedDocumentString(`
   inviter {
     id
     displayName
+    photo {
+      thumbnailUrl
+    }
     level
   }
   invitee {
     id
     displayName
+    photo {
+      thumbnailUrl
+    }
     level
   }
   myRating {
@@ -1945,6 +2085,9 @@ export const ReferralPreviewDocument = new TypedDocumentString(`
     creator {
       id
       displayName
+      photo {
+        thumbnailUrl
+      }
       level
       preferredSide
       relationship @include(if: $isSignedIn)
@@ -1997,6 +2140,9 @@ export const RelationshipsDocument = new TypedDocumentString(`
     fragment RelatedPlayer on Player {
   id
   displayName
+  photo {
+    thumbnailUrl
+  }
   level
   preferredSide
 }`) as unknown as TypedDocumentString<RelationshipsQuery, RelationshipsQueryVariables>;
@@ -2072,6 +2218,9 @@ export const AvailablePlayersDocument = new TypedDocumentString(`
     player {
       id
       displayName
+      photo {
+        thumbnailUrl
+      }
       level
       preferredSide
       activities
@@ -2105,6 +2254,9 @@ export const ClubPlayersDocument = new TypedDocumentString(`
     player {
       id
       displayName
+      photo {
+        thumbnailUrl
+      }
       level
       preferredSide
       activities

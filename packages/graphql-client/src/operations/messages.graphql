@@ -32,6 +32,9 @@ query Conversations {
     otherPlayer {
       id
       displayName
+      photo {
+        thumbnailUrl
+      }
       isDeleted
       isUnavailable
     }
@@ -49,6 +52,9 @@ query Conversation($playerId: ID!, $before: String) {
     otherPlayer {
       id
       displayName
+      photo {
+        thumbnailUrl
+      }
       isDeleted
       isUnavailable
       isBlockedByMe

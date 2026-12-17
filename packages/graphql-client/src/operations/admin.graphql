@@ -285,3 +285,28 @@ mutation UnblockNoShowDisputes($playerId: ID!) {
 mutation DeletePlayer($id: ID!, $displayName: String!) {
   deletePlayer(id: $id, displayName: $displayName)
 }
+
+query AdminPhotos($page: Int, $pageSize: Int) {
+  adminPhotos(page: $page, pageSize: $pageSize) {
+    total
+    items {
+      id
+      createdAt
+      player {
+        id
+        displayName
+      }
+      photo {
+        thumbnailUrl
+      }
+    }
+  }
+}
+
+mutation ApprovePhoto($id: ID!) {
+  approvePhoto(id: $id)
+}
+
+mutation RejectPhoto($id: ID!) {
+  rejectPhoto(id: $id)
+}

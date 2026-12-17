@@ -19,6 +19,7 @@ erDiagram
     Player ||--o{ RecurringWindow : "has recurring windows"
     Player ||--o{ OneOffWindow : "has one-off windows"
     Player ||--o{ ClubSuggestion : "suggests"
+    Player ||--o{ ProfilePhoto : "uploads"
     ClubSuggestion }o--o| Club : "results in"
 
     Player ||--o{ FriendRequest : "sends"
@@ -106,6 +107,13 @@ erDiagram
         date date
         time startTime
         time endTime
+    }
+    ProfilePhoto {
+        uuid id PK
+        string key "storage prefix, null once rejected, D-108"
+        enum status "pending | approved | rejected"
+        datetime createdAt
+        datetime reviewedAt "optional"
     }
     ClubSuggestion {
         uuid id PK

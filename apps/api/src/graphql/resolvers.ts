@@ -92,6 +92,16 @@ import {
   notificationSettings,
   setNotificationEnabled,
 } from "../notifications/service.js";
+import {
+  approvePhoto,
+  listPendingPhotos,
+  pendingPhotoCount,
+  photoOf,
+  photoReviewOf,
+  rejectPhoto,
+  removePhotoFiles,
+  removeProfilePhoto,
+} from "../photos/service.js";
 import { deleteAccount, updateProfile } from "../players/account.js";
 import { accountDeletedEmail } from "../players/emails.js";
 import { completeOnboarding } from "../players/onboarding.js";
@@ -225,6 +235,9 @@ export const resolvers: Resolvers = {
       }),
     ),
     admins: adminOnly((_adminId, _args, { db }) => listAdmins(db)),
+    adminPhotos: adminOnly((_adminId, args, { db }) =>
+      listPendingPhotos(db, parseInput(adminListSchema, args)),
+    ),
     adminActions: adminOnly((_adminId, args, { db }) =>
       listActions(db, {
         ...parseInput(adminListSchema, args),
@@ -254,7 +267,12 @@ export const resolvers: Resolvers = {
       updateProfile(context.db, viewerIdOf(context), parseInput(updateProfileSchema, input)),
     deleteAccount: async (_parent, args, context) => {
       const { displayName } = parseInput(deleteAccountSchema, args);
-      const address = await deleteAccount(context.db, viewerIdOf(context), displayName);
+      const { email: address, photoKeys } = await deleteAccount(
+        context.db,
+        viewerIdOf(context),
+        displayName,
+      );
+      await removePhotoFiles(context.storage, photoKeys);
       // The account is gone either way; a failed email only loses the confirmation.
       await context.email
         .send(accountDeletedEmail(address, false))
@@ -344,6 +362,17 @@ export const resolvers: Resolvers = {
       ),
     reportPlayer: (_parent, { input }, context) =>
       reportPlayer(context.db, viewerIdOf(context), parseInput(reportPlayerSchema, input)),
+    approvePhoto: adminOnly((adminId, args, { db, storage }) =>
+      approvePhoto(db, storage, adminId, parseInput(idArgs, args).id),
+    ),
+    rejectPhoto: adminOnly((adminId, args, { db, storage }) =>
+      rejectPhoto(db, storage, adminId, parseInput(idArgs, args).id),
+    ),
+    removeProfilePhoto: async (_parent, _args, context) => {
+      const viewerId = viewerIdOf(context);
+      await removeProfilePhoto(context.db, context.storage, viewerId);
+      return context.db.player.findUniqueOrThrow({ where: { id: viewerId } });
+    },
     confirmReport: adminOnly((adminId, args, { db }) =>
       decideReport(
         db,
@@ -371,9 +400,15 @@ export const resolvers: Resolvers = {
         .catch((error: unknown) => log.error(error, "suspension email failed"));
       return player;
     }),
-    deletePlayer: adminOnly(async (adminId, args, { db, email, log }) => {
+    deletePlayer: adminOnly(async (adminId, args, { db, email, log, storage }) => {
       const { displayName } = parseInput(deleteAccountSchema, args);
-      const address = await deletePlayer(db, adminId, parseInput(idArgs, args).id, displayName);
+      const { email: address, photoKeys } = await deletePlayer(
+        db,
+        adminId,
+        parseInput(idArgs, args).id,
+        displayName,
+      );
+      await removePhotoFiles(storage, photoKeys);
       await email
         .send(accountDeletedEmail(address, true))
         .catch((error: unknown) => log.error(error, "account deletion email failed"));
@@ -447,6 +482,7 @@ export const resolvers: Resolvers = {
   },
 
   Me: {
+    photoReview: (me, _args, { db }) => photoReviewOf(db, me.id),
     onboardingCompleted: (me) => me.onboardedAt !== null,
     profile: (me) => me,
     availability: (me, _args, { db }) => loadAvailability(db, me.id),
@@ -468,6 +504,7 @@ export const resolvers: Resolvers = {
               where: { status: "OPEN", reporter: { isDemo: false } },
             }),
             pendingClubSuggestions: await db.clubSuggestion.count({ where: { status: "PENDING" } }),
+            pendingPhotos: await pendingPhotoCount(db),
           }
         : null,
   },
@@ -546,6 +583,14 @@ export const resolvers: Resolvers = {
 
   AdminClub: {
     playerCount: (club, _args, { db }) => db.playerClub.count({ where: { clubId: club.id } }),
+  },
+
+  PhotoReview: {
+    photo: (review, _args, { storage }) => (review.key ? photoOf(storage, review.key) : null),
+  },
+
+  AdminPhoto: {
+    photo: (photo, _args, { storage }) => photoOf(storage, photo.key ?? ""),
   },
 
   AdminAction: {
@@ -656,6 +701,10 @@ export const resolvers: Resolvers = {
   },
 
   Player: {
+    photo: async (player, _args, { loaders, storage }) => {
+      const key = await loaders.photo.load(player.id);
+      return key ? photoOf(storage, key) : null;
+    },
     playingSince: (player) => player.playingSince?.toISOString().slice(0, 10) ?? null,
     clubs: (player, _args, { loaders }) => loaders.clubs.load(player.id),
     attendance: (player, _args, { loaders }) => loaders.attendance.load(player.id),

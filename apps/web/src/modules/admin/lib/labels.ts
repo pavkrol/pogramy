@@ -96,6 +96,12 @@ export const ACTION_LABELS: Record<AdminActionType, string> = {
   get PLAYER_DELETED() {
     return t`Usunięcie konta`;
   },
+  get PHOTO_APPROVED() {
+    return t`Zatwierdzenie zdjęcia`;
+  },
+  get PHOTO_REJECTED() {
+    return t`Odrzucenie zdjęcia`;
+  },
 };
 
 // D-092: a no-show dispute has no category of its own.

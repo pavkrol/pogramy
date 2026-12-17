@@ -40,6 +40,7 @@ export const ConversationHeader = ({ otherPlayer, hasBackButton }: ConversationH
       {hasBackButton && <BackButton />}
       <div className="flex h-11 items-center gap-2.5 rounded-full bg-card pr-4 pl-1 shadow-card">
         <Avatar
+          src={otherPlayer.photo?.thumbnailUrl}
           className={cn(
             "size-9",
             otherPlayer.isUnavailable && "bg-neutral-subtle text-neutral-border",

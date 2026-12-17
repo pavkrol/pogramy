@@ -5,6 +5,7 @@ import type { Db } from "../db.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
 import { notifyCancelled } from "../notifications/service.js";
+import { deletePhotosOf } from "../photos/service.js";
 
 export const DELETED_DISPLAY_NAME = "Usunięte konto";
 
@@ -35,6 +36,7 @@ export const ensureNameMatches = (displayName: string, typed: string) => {
 };
 
 // ACC-06, ADM-05, D-019, D-037, D-048: the row stays for game history; everything personal goes.
+// Returns the photo keys to remove from storage once the transaction commits (D-108).
 export const anonymisePlayer = async (tx: Prisma.TransactionClient, playerId: string) => {
   const now = new Date();
   const player = await tx.player.findUniqueOrThrow({ where: { id: playerId } });
@@ -70,6 +72,7 @@ export const anonymisePlayer = async (tx: Prisma.TransactionClient, playerId: st
   await tx.session.deleteMany({ where: { playerId } });
   await tx.authIdentity.deleteMany({ where: { playerId } });
   await tx.pushDevice.deleteMany({ where: { playerId } });
+  const photoKeys = await deletePhotosOf(tx, playerId);
   // Better Auth keys sign-in tokens by the email or, for a password reset, by the player id.
   await tx.verification.deleteMany({
     where: { OR: [{ value: { contains: player.email } }, { value: playerId }] },
@@ -85,13 +88,14 @@ export const anonymisePlayer = async (tx: Prisma.TransactionClient, playerId: st
       level: null,
       playingSince: null,
       activities: [],
+      bio: null,
       availabilityPausedUntil: null,
       disabledNotificationTypes: [],
       role: "PLAYER",
       deletedAt: now,
     },
   });
-  return player;
+  return { email: player.email, photoKeys };
 };
 
 // ACC-06: returns the address the confirmation goes to, read before it is anonymised.
@@ -110,5 +114,5 @@ export const deleteAccount = (db: Db, playerId: string, typedName: string) =>
     ) {
       throw new DomainError("INVALID_STATE");
     }
-    return (await anonymisePlayer(tx, playerId)).email;
+    return anonymisePlayer(tx, playerId);
   });

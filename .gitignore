@@ -18,6 +18,9 @@ build/
 # Generated code
 apps/api/src/generated/
 
+# Profile photos in development (D-108)
+apps/api/.storage/
+
 # Expo
 .expo/
 web-build/

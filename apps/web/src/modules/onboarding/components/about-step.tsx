@@ -4,6 +4,7 @@ import { useController, type UseFormReturn, useFormState, useWatch } from "react
 import { ActivityChoices } from "@/shared/components/activity-choices";
 import { BioField } from "@/shared/components/bio-field";
 import { ChoiceGroup } from "@/shared/components/choice-group";
+import { PhotoField } from "@/shared/components/photo-field";
 import { PlayingSinceField } from "@/shared/components/playing-since-field";
 import { TextField } from "@/shared/components/text-field";
 import { sideChoices } from "@/shared/lib/player";
@@ -18,6 +19,7 @@ export const AboutStep = ({ form }: { form: UseFormReturn<OnboardingValues> }) =
 
   return (
     <div className="flex flex-col gap-6">
+      <PhotoField />
       <TextField
         id="displayName"
         label={t`Jak się nazywasz?`}

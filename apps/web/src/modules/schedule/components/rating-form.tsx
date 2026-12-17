@@ -37,13 +37,13 @@ export const GamePlayer = ({
   player,
 }: {
   invitation: Invitation;
-  player: { displayName: string };
+  player: { displayName: string; photo?: { thumbnailUrl: string } | null };
 }) => {
   const start = toWarsawTime(invitation.slotStart);
   const end = toWarsawTime(invitation.slotEnd);
   return (
     <div className="flex items-center gap-3.5 rounded-lg bg-card px-4 py-3.5 shadow-card">
-      <Avatar className="size-13" />
+      <Avatar src={player.photo?.thumbnailUrl} className="size-13" />
       <span className="flex min-w-0 flex-col">
         <span className="text-title-3">{player.displayName}</span>
         <span className="text-body-sm font-semibold tabular-nums">

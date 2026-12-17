@@ -4,6 +4,8 @@ import {
   type AdminActionsQuery,
   AdminClubsDocument,
   type AdminClubsQuery,
+  AdminPhotosDocument,
+  type AdminPhotosQuery,
   AdminPlayersDocument,
   type AdminPlayersQuery,
   AdminReportDocument,
@@ -39,6 +41,7 @@ export type AdminPlayerRow = AdminPlayersQuery["adminPlayers"]["items"][number];
 export type AdminClub = AdminClubsQuery["adminClubs"]["items"][number];
 export type AdminEntry = AdminsQuery["admins"][number];
 export type AdminActionRow = AdminActionsQuery["adminActions"]["items"][number];
+export type AdminPhotoRow = AdminPhotosQuery["adminPhotos"]["items"][number];
 
 interface AdminList<TSort extends string = never> {
   search?: string;
@@ -97,5 +100,13 @@ export const adminActionsQuery = (filter: AdminList) =>
   queryOptions({
     queryKey: ["admin", "actions", filter],
     queryFn: async () => (await graphqlRequest(AdminActionsDocument, filter)).adminActions,
+    placeholderData: keepPreviousData,
+  });
+
+// ADM-09, D-108: photos waiting for the admin, oldest first.
+export const adminPhotosQuery = (filter: { page: number; pageSize?: number }) =>
+  queryOptions({
+    queryKey: ["admin", "photos", filter],
+    queryFn: async () => (await graphqlRequest(AdminPhotosDocument, filter)).adminPhotos,
     placeholderData: keepPreviousData,
   });

@@ -29,6 +29,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAdminsRouteImport } from './routes/admin/admins'
 import { Route as AdminClubsRouteImport } from './routes/admin/clubs'
 import { Route as AdminLogRouteImport } from './routes/admin/log'
+import { Route as AdminPhotosRouteImport } from './routes/admin/photos'
 import { Route as AdminPlayersRouteImport } from './routes/admin/players'
 import { Route as ITokenRouteImport } from './routes/i/$token'
 import { Route as MessagesIndexRouteImport } from './routes/messages/index'
@@ -142,6 +143,11 @@ const AdminLogRoute = AdminLogRouteImport.update({
   path: '/log',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const AdminPhotosRoute = AdminPhotosRouteImport.update({
+  id: '/photos',
+  path: '/photos',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
 const AdminPlayersRoute = AdminPlayersRouteImport.update({
   id: '/players',
   path: '/players',
@@ -227,6 +233,7 @@ export interface FileRoutesByFullPath {
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/clubs': typeof AdminClubsRoute
   '/admin/log': typeof AdminLogRoute
+  '/admin/photos': typeof AdminPhotosRoute
   '/admin/players': typeof AdminPlayersRoute
   '/i/$token': typeof ITokenRoute
   '/messages/$playerId': typeof MessagesPlayerIdRoute
@@ -259,6 +266,7 @@ export interface FileRoutesByTo {
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/clubs': typeof AdminClubsRoute
   '/admin/log': typeof AdminLogRoute
+  '/admin/photos': typeof AdminPhotosRoute
   '/admin/players': typeof AdminPlayersRoute
   '/i/$token': typeof ITokenRoute
   '/messages/$playerId': typeof MessagesPlayerIdRoute
@@ -295,6 +303,7 @@ export interface FileRoutesById {
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/clubs': typeof AdminClubsRoute
   '/admin/log': typeof AdminLogRoute
+  '/admin/photos': typeof AdminPhotosRoute
   '/admin/players': typeof AdminPlayersRoute
   '/i/$token': typeof ITokenRoute
   '/messages/$playerId': typeof MessagesPlayerIdRoute
@@ -331,6 +340,7 @@ export interface FileRouteTypes {
     | '/admin/admins'
     | '/admin/clubs'
     | '/admin/log'
+    | '/admin/photos'
     | '/admin/players'
     | '/i/$token'
     | '/messages/$playerId'
@@ -363,6 +373,7 @@ export interface FileRouteTypes {
     | '/admin/admins'
     | '/admin/clubs'
     | '/admin/log'
+    | '/admin/photos'
     | '/admin/players'
     | '/i/$token'
     | '/messages/$playerId'
@@ -398,6 +409,7 @@ export interface FileRouteTypes {
     | '/admin/admins'
     | '/admin/clubs'
     | '/admin/log'
+    | '/admin/photos'
     | '/admin/players'
     | '/i/$token'
     | '/messages/$playerId'
@@ -575,6 +587,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLogRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/photos': {
+      id: '/admin/photos'
+      path: '/photos'
+      fullPath: '/admin/photos'
+      preLoaderRoute: typeof AdminPhotosRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/players': {
       id: '/admin/players'
       path: '/players'
@@ -673,6 +692,7 @@ interface AdminRouteRouteChildren {
   AdminAdminsRoute: typeof AdminAdminsRoute
   AdminClubsRoute: typeof AdminClubsRoute
   AdminLogRoute: typeof AdminLogRoute
+  AdminPhotosRoute: typeof AdminPhotosRoute
   AdminPlayersRoute: typeof AdminPlayersRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminReportsReportIdRoute: typeof AdminReportsReportIdRoute
@@ -683,6 +703,7 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminAdminsRoute: AdminAdminsRoute,
   AdminClubsRoute: AdminClubsRoute,
   AdminLogRoute: AdminLogRoute,
+  AdminPhotosRoute: AdminPhotosRoute,
   AdminPlayersRoute: AdminPlayersRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminReportsReportIdRoute: AdminReportsReportIdRoute,

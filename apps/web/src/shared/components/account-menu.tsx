@@ -75,6 +75,7 @@ interface NavAccountMenuProps {
   isActive: boolean;
   hasUnreadNotifications: boolean;
   hasFriendRequests: boolean;
+  photoUrl?: string;
   onSignOut: () => void;
   className: string;
 }
@@ -86,6 +87,7 @@ export const NavAccountMenu = ({
   isActive,
   hasUnreadNotifications,
   hasFriendRequests,
+  photoUrl,
   onSignOut,
   className,
 }: NavAccountMenuProps) => {
@@ -98,14 +100,14 @@ export const NavAccountMenu = ({
         aria-current={isActive ? "page" : undefined}
         className={cn(className, isActive ? "bg-secondary font-bold" : "text-muted-foreground")}
       >
-        <Avatar className="size-6" />
+        <Avatar src={photoUrl} className="size-6" />
         <Trans>Ty</Trans>
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner side="top" align="end" sideOffset={24} className="z-40">
           <Menu.Popup className="flex w-65 flex-col gap-1.5 rounded-lg bg-popover p-3.5 text-popover-foreground shadow-float outline-none">
             <div className="flex items-center gap-3 border-b border-border px-1 pt-0.5 pb-2.5">
-              <Avatar className="size-12" />
+              <Avatar src={photoUrl} className="size-12" />
               <span className="flex min-w-0 flex-col">
                 <span className="truncate text-body-lg font-extrabold">{name}</span>
                 <span className="truncate text-body-sm text-muted-foreground">{email}</span>

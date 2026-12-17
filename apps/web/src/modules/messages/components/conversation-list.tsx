@@ -32,6 +32,7 @@ const ConversationRow = ({ conversation, viewerId, isSelected }: ConversationRow
       )}
     >
       <Avatar
+        src={otherPlayer.photo?.thumbnailUrl}
         className={cn(
           "size-11",
           otherPlayer.isUnavailable && "bg-neutral-subtle text-neutral-border",

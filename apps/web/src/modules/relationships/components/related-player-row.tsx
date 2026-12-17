@@ -15,7 +15,7 @@ interface RelatedPlayerRowProps {
 export const RelatedPlayerRow = ({ player, action, children }: RelatedPlayerRowProps) => (
   <li className="relative flex flex-col gap-3 rounded-lg bg-card p-4 shadow-card">
     <div className="flex items-center gap-3">
-      <Avatar className="size-11" />
+      <Avatar src={player.photo?.thumbnailUrl} className="size-11" />
       <span className="flex min-w-0 flex-1 flex-col">
         <Link
           to="/players/$playerId"

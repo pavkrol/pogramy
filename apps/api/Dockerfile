@@ -25,6 +25,8 @@ RUN yarn workspaces focus @pogramy/api
 
 COPY packages/graphql-schema packages/graphql-schema
 COPY packages/validation packages/validation
+# D-106, D-108: the demo players' illustrations.
+COPY packages/assets/images packages/assets/images
 COPY apps/api apps/api
 # Readable, not writable, by the runtime user.
 RUN chmod -R a+rX /app

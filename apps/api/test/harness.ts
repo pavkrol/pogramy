@@ -5,6 +5,7 @@ import { buildApp } from "../src/app.js";
 import { createDb, type Db } from "../src/db.js";
 import { MemoryEmailSender } from "../src/email/email.js";
 import { type Env, parseEnv } from "../src/env.js";
+import { MemoryStorage } from "../src/storage/storage.js";
 
 export const WEB_URL = "http://localhost:5173";
 export const PASSWORD = "correct horse battery";
@@ -13,6 +14,7 @@ export interface TestApp {
   app: FastifyInstance;
   db: Db;
   email: MemoryEmailSender;
+  storage: MemoryStorage;
 }
 
 export const startApp = async (
@@ -29,8 +31,9 @@ export const startApp = async (
   });
   const db = createDb(env.DATABASE_URL);
   const email = new MemoryEmailSender();
-  const app = await buildApp(env, db, { email });
-  return { app, db, email };
+  const storage = new MemoryStorage();
+  const app = await buildApp(env, db, { email, storage });
+  return { app, db, email, storage };
 };
 
 export const resetDatabase = async (db: Db): Promise<void> => {

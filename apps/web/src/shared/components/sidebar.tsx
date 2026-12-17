@@ -48,6 +48,7 @@ interface SidebarProps {
   active: AppSection;
   name: string;
   email: string;
+  photoUrl?: string;
   hasNewInvitations: boolean;
   hasScheduleUpdates: boolean;
   hasUnreadMessages: boolean;
@@ -63,6 +64,7 @@ export const Sidebar = ({
   active,
   name,
   email,
+  photoUrl,
   hasNewInvitations,
   hasScheduleUpdates,
   hasUnreadMessages,
@@ -128,7 +130,7 @@ export const Sidebar = ({
       </nav>
       <div className="mt-auto flex flex-col gap-2 border-t border-border pt-4">
         <div className="flex items-center gap-2.5 px-2">
-          <Avatar className="size-10" />
+          <Avatar src={photoUrl} className="size-10" />
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-button">{name}</span>
             <span className="truncate text-caption text-muted-foreground">{email}</span>

@@ -51,6 +51,7 @@ export interface InvitedPlayer {
   displayName: string;
   level: PlayerLevel | null;
   preferredSide: PreferredSide | null;
+  photo?: { thumbnailUrl: string } | null;
 }
 
 interface Draft {
@@ -243,7 +244,7 @@ export const InviteSheet = ({ player, clubs, date, free, onClose }: InviteSheetP
       ) : (
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
-            <Avatar className="size-11" />
+            <Avatar src={player.photo?.thumbnailUrl} className="size-11" />
             <span className="flex min-w-0 flex-col">
               <span className="text-body-lg">{player.displayName}</span>
               <span className="text-body-sm text-muted-foreground">{playerMeta(player)}</span>
