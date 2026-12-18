@@ -8,6 +8,14 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-111 · Project skills for repeated procedures
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Decision:** CLAUDE.md keeps the rules; procedures with several steps that repeat in every change live as Claude Code skills in `.claude/skills/`, and CLAUDE.md names the skill to use. The first are `handover` (checks, docs, demo world, screenshots and the handover message), `prisma-migration` (a schema change with its migration, generation and follow-ups), `feature-slice` (a query or mutation from the contract to the screen) and `review-changes` (a review with numbered fixes, applied only as the user picks).
+- **Reason:** CLAUDE.md is loaded into every session, so a long procedure there costs context and is followed less reliably; a skill is loaded only when its step comes, and one place holds the procedure.
+- **Rejected options:** keeping the procedures in CLAUDE.md; checklists in `docs/` (the agent does not load them on its own).
+
 ## D-110 · Claude Code project settings, hooks and a commit-msg check
 
 - **Date:** 2026-12-18

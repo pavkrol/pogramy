@@ -12,7 +12,7 @@ TypeScript across the project: mobile app (Expo), web (Vite SPA), API (Fastify +
 - Local database: Postgres in `compose.yaml` (host port 5433).
 - A pre-commit hook (simple-git-hooks + lint-staged) + CI keep formatting, lint and the generated types in sync; a commit-msg hook (`scripts/check-commit-msg.js`) allows one-line messages only.
 - `scripts/check-names.js` (CI) checks what ESLint cannot: kebab-case file names and no barrel files in `apps/web/src`, no inflected „Pogramy” in the catalogs. `yarn verify` (`scripts/verify.sh`) runs the whole CI check locally without the `.env` files.
-- Claude Code project settings (`.claude/settings.json`): permissions for the routine checks, `git push` denied, and hooks that block edits of generated files and run Prettier after each edit (D-110).
+- Claude Code project settings (`.claude/settings.json`): permissions for the routine checks, `git push` denied, and hooks that block edits of generated files and run Prettier after each edit (D-110); project skills in `.claude/skills/` for the repeated procedures: `handover`, `prisma-migration`, `feature-slice`, `review-changes` (D-111).
 
 ```
 apps/

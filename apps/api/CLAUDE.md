@@ -11,7 +11,7 @@ Fastify 5 + Apollo Server 5 (`@as-integrations/fastify`), Prisma 7 on PostgreSQL
 
 - Resolvers stay thin: parse input, check who is asking, call a domain service, map the result.
 - Business rules live in domain services (e.g. `src/invitations/`). They follow `docs/state-diagrams.md` and `docs/use-cases.md`; cite the use-case ID or decision in a comment only where the rule is not obvious.
-- State changes that touch several rows (accept, reschedule, team complete, block, account closure) run in one `prisma.$transaction`.
+- State changes that touch several rows (accept, reschedule, team complete, block, account closure) run in one `db.$transaction`.
 
 ## GraphQL
 
@@ -24,8 +24,8 @@ Fastify 5 + Apollo Server 5 (`@as-integrations/fastify`), Prisma 7 on PostgreSQL
 
 ## Database
 
-- After changing `schema.prisma`: `yarn workspace @pogramy/api prisma:migrate --name <change>` and `prisma:generate`.
-- Constraints Prisma cannot express (CHECK, partial unique, exclusion) go into the migration SQL by hand, in a new migration marked "Hand-written". Never edit an applied migration: Prisma checks its checksum.
+- Change `schema.prisma` with the `prisma-migration` skill: migration, hand-written constraints, generation and follow-ups.
+- Never edit an applied migration: Prisma checks its checksum.
 - Never hard-delete players: account deletion anonymises the row (D-019).
 
 ## Environment and logging

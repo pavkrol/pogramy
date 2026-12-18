@@ -45,10 +45,11 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 - No exception to any rule in these files without asking first, including rules phrased as „prefer”. Not for "a small thing", not because neighbouring code does it.
 - A change that touches more than three files, adds a pattern, a dependency or a screen: first write a short plan (files, approach, any rule it bends) and wait for approval.
 - UI: no control that does not work (e.g. a drag handle without swipe), no pre-filled values the player should choose, no explanatory copy or notes the design did not ask for.
-- A screen with a mockup is built as drawn. Before handover, screenshot it at phone, tablet and desktop next to the mockup boards and end the handover with `Differences from the mockup:` and a list, or `none`.
+- A screen with a mockup is built as drawn.
 - New dependency: its one-sentence justification goes into `docs/tech-stack.md` in the same change.
-- Before handing over, run `yarn verify` (what CI runs, without local `.env` files). After a `schema.prisma` change also CI's migrations check: `yarn workspace @pogramy/api prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code`.
-- The handover message ends with `Deviations from CLAUDE.md:` and a list, or `none`. Never omit it.
+- A new or changed query, mutation or the screen that uses it → the `feature-slice` skill.
+- A review the user asks for → the `review-changes` skill.
+- Finish every change with the `handover` skill: checks, docs, demo world, screenshots and the handover message, which always ends with `Deviations from CLAUDE.md:`.
 - Never `git push` and never offer to; commit messages are one line, no body, no trailers.
 
 ## Language
@@ -68,9 +69,8 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 
 ## Before you finish a change
 
-- Run `yarn typecheck` and `yarn lint` (or `yarn workspace @pogramy/<name> typecheck` for one workspace). Fix what they report; never leave the repo in a broken compile state.
 - Changed `packages/graphql-schema/schema.graphql` or any `.graphql` operation → run codegen and commit the generated files.
-- Changed `apps/api/prisma/schema.prisma` → create a migration and run `prisma:generate` (Prisma 7 no longer generates on `migrate dev`).
+- Changing `apps/api/prisma/schema.prisma` → use the `prisma-migration` skill.
 
 ## Generated files — never edit by hand
 
@@ -108,14 +108,6 @@ A Claude Code hook (`.claude/hooks/protect-generated.js`) blocks edits of these 
 - Client-side validation is for UX; the API is authoritative. Shared zod schemas live in `packages/validation`.
 - New environment variable → add it to the env schema and to `.env.example`.
 - External links opened in a new tab: `rel="noopener noreferrer"`.
-
-## Code review
-
-When asked to review:
-
-1. A short summary.
-2. Proposed fixes as a numbered list, each with a before/after snippet.
-3. Ask which numbers to apply (e.g. `1,3,7`); apply only those.
 
 ## Tests
 
