@@ -297,6 +297,7 @@ query AdminPhotos($page: Int, $pageSize: Int) {
         displayName
       }
       photo {
+        url
         thumbnailUrl
       }
     }

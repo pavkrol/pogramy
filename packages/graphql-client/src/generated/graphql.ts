@@ -462,7 +462,7 @@ export type AdminPhotosQueryVariables = Exact<{
 }>;
 
 
-export type AdminPhotosQuery = { adminPhotos: { total: number, items: Array<{ id: string, createdAt: string, player: { id: string, displayName: string }, photo: { thumbnailUrl: string } }> } };
+export type AdminPhotosQuery = { adminPhotos: { total: number, items: Array<{ id: string, createdAt: string, player: { id: string, displayName: string }, photo: { url: string, thumbnailUrl: string } }> } };
 
 export type ApprovePhotoMutationVariables = Exact<{
   id: string | number;
@@ -1345,6 +1345,7 @@ export const AdminPhotosDocument = new TypedDocumentString(`
         displayName
       }
       photo {
+        url
         thumbnailUrl
       }
     }

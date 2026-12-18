@@ -3,13 +3,17 @@ import { Trans } from "@lingui/react/macro";
 import { ADMIN_PAGE_SIZE, ADMIN_PAGE_SIZES } from "@pogramy/validation";
 import { usePrefetchQuery, useQuery } from "@tanstack/react-query";
 import { Check, Eye, X } from "lucide-react";
+import { useState } from "react";
 
 import { useReviewPhoto } from "@/api/admin/mutations";
-import { adminPhotosQuery } from "@/api/admin/queries";
+import { type AdminPhotoRow, adminPhotosQuery } from "@/api/admin/queries";
 import { Avatar } from "@/shared/components/avatar";
 import { EventTime } from "@/shared/components/event-time";
+import { SheetDialog } from "@/shared/components/sheet-dialog";
 import { TableAction, TableActionLink } from "@/shared/components/table-action";
+import { formatEventTime } from "@/shared/lib/event-time";
 import { showToast } from "@/shared/lib/toasts";
+import { Button } from "@/shared/ui/button";
 import {
   DataTable,
   DataTableCell,
@@ -66,16 +70,19 @@ export const PhotosPage = ({ viewerId, params, onParamsChange }: PhotosPageProps
   const hasNextPage = data !== undefined && page * pageSize < data.total;
   usePrefetchQuery(adminPhotosQuery({ ...filter, page: hasNextPage ? page + 1 : page }));
   const review = useReviewPhoto();
+  const [previewed, setPreviewed] = useState<AdminPhotoRow>();
 
   const decide = (id: string, decision: "approve" | "reject") =>
     review.mutate(
       { id, decision },
       {
-        onSuccess: () =>
+        onSuccess: () => {
+          setPreviewed(undefined);
           showToast({
             tone: "success",
             title: decision === "approve" ? t`Zdjęcie zatwierdzone` : t`Zdjęcie odrzucone`,
-          }),
+          });
+        },
       },
     );
 
@@ -125,7 +132,14 @@ export const PhotosPage = ({ viewerId, params, onParamsChange }: PhotosPageProps
         {data?.items.map((photo) => (
           <DataTableRow key={photo.id}>
             <DataTableCell className="h-16">
-              <Avatar src={photo.photo.thumbnailUrl} className="size-12" />
+              <button
+                type="button"
+                aria-label={t`Powiększ zdjęcie: ${photo.player.displayName}`}
+                className="flex rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => setPreviewed(photo)}
+              >
+                <Avatar src={photo.photo.thumbnailUrl} className="size-12" />
+              </button>
             </DataTableCell>
             <DataTableCell className="font-bold">{photo.player.displayName}</DataTableCell>
             <DataTableCell className="text-muted-foreground">
@@ -158,6 +172,46 @@ export const PhotosPage = ({ viewerId, params, onParamsChange }: PhotosPageProps
           </DataTableRow>
         ))}
       </DataTable>
+      {previewed && (
+        <SheetDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) {
+              setPreviewed(undefined);
+            }
+          }}
+          title={previewed.player.displayName}
+          description={formatEventTime(previewed.createdAt).label}
+        >
+          {/* Square, not round: the corners the avatar hides are checked too. */}
+          <div className="flex flex-col gap-6">
+            <img
+              src={previewed.photo.url}
+              alt={t`Zdjęcie: ${previewed.player.displayName}`}
+              className="aspect-square w-full rounded-lg object-cover"
+            />
+            <div className="grid grid-cols-2 gap-2.5">
+              <Button
+                variant="outline"
+                size="lg"
+                disabled={review.isPending}
+                onClick={() => decide(previewed.id, "reject")}
+              >
+                <X className="size-4.5" aria-hidden />
+                <Trans>Odrzuć</Trans>
+              </Button>
+              <Button
+                size="lg"
+                disabled={review.isPending}
+                onClick={() => decide(previewed.id, "approve")}
+              >
+                <Check className="size-4.5" aria-hidden />
+                <Trans>Zatwierdź</Trans>
+              </Button>
+            </div>
+          </div>
+        </SheetDialog>
+      )}
     </AdminShell>
   );
 };
