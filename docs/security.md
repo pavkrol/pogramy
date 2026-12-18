@@ -1,6 +1,6 @@
 # Pogramy — security and privacy requirements
 
-Last updated: 2026-12-15
+Last updated: 2026-12-18
 
 Verifiable requirements for the security of the system and the privacy of players, in one place. Before a release every requirement is `verified`, or listed under "Accepted risks" with a reason.
 
@@ -173,11 +173,12 @@ GitHub settings live outside the code, so they are checked by hand: Settings →
 
 ## Process (PROC)
 
-| ID         | Requirement                                                                                                                                                             | Source | Verified by                                                                           | Status      |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------- | ----------- |
-| SR-PROC-01 | Before release, this list is reviewed against OWASP ASVS Level 1 (see below); gaps become new requirements or accepted risks.                                           | —      | Manual pre-release check                                                              | planned     |
-| SR-PROC-02 | Attack scenarios for authentication (SR-AUTH-03, -04, -05, -10) run as integration tests in CI, so a library update cannot silently reopen them.                        | D-045  | CI (`yarn test` runs the integration tests); SR-AUTH-04 needs a mocked OAuth provider | implemented |
-| SR-PROC-03 | A written procedure to sign everyone out in an incident (delete all rows in `sessions`; rotate `BETTER_AUTH_SECRET` if it may have leaked), tested once before release. | D-045  | Manual pre-release check                                                              | planned     |
+| ID         | Requirement                                                                                                                                                                                                                                                                                                                                                                                     | Source       | Verified by                                                                           | Status      |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------- | ----------- |
+| SR-PROC-01 | Before release, this list is reviewed against OWASP ASVS Level 1 (see below); gaps become new requirements or accepted risks.                                                                                                                                                                                                                                                                   | —            | Manual pre-release check                                                              | planned     |
+| SR-PROC-02 | Attack scenarios for authentication (SR-AUTH-03, -04, -05, -10) run as integration tests in CI, so a library update cannot silently reopen them.                                                                                                                                                                                                                                                | D-045        | CI (`yarn test` runs the integration tests); SR-AUTH-04 needs a mocked OAuth provider | implemented |
+| SR-PROC-03 | A written procedure to sign everyone out in an incident (delete all rows in `sessions`; rotate `BETTER_AUTH_SECRET` if it may have leaked), tested once before release.                                                                                                                                                                                                                         | D-045        | Manual pre-release check                                                              | planned     |
+| SR-PROC-04 | Before release, every Cloudflare API token (account and user, R2 included) is reviewed: each has only the permissions and buckets or zones it needs (e.g. object read and write on `pogramy-photos` for the API), unused ones are deleted, and expiry dates are noted. On 2026-12-18 two tokens (`github-actions-deploy-web`, `pogramy-web-builds`) had admin read and write on all R2 buckets. | D-057, D-108 | Manual pre-release check                                                              | planned     |
 
 ## Review against OWASP ASVS
 

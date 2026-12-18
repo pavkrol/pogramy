@@ -43,6 +43,8 @@ const EnvSchema = z
     R2_ACCESS_KEY_ID: optional,
     R2_SECRET_ACCESS_KEY: optional,
     R2_BUCKET: optional,
+    // A bucket created with a jurisdiction (EU) has its own endpoint: <account>.eu.r2.cloudflarestorage.com.
+    R2_JURISDICTION: optional.pipe(z.enum(["eu", "fedramp"]).optional()),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === "production") {

@@ -17,15 +17,18 @@ const DAY_S = 24 * 60 * 60;
 // The same link for the whole UTC day lets the browser cache it; it stays valid until the next day ends.
 const dayStart = (now: Date) => `${now.toISOString().slice(0, 10).replaceAll("-", "")}T000000Z`;
 
+export const r2Endpoint = (accountId: string, jurisdiction?: string) =>
+  `https://${accountId}.${jurisdiction ? `${jurisdiction}.` : ""}r2.cloudflarestorage.com`;
+
 export const createR2Storage = (
-  accountId: string,
+  endpoint: string,
   accessKeyId: string,
   secretAccessKey: string,
   bucket: string,
 ): Storage => {
   const client = new AwsClient({ accessKeyId, secretAccessKey, service: "s3", region: "auto" });
   const objectUrl = (key: string) =>
-    `https://${accountId}.r2.cloudflarestorage.com/${bucket}/${key.split("/").map(encodeURIComponent).join("/")}`;
+    `${endpoint}/${bucket}/${key.split("/").map(encodeURIComponent).join("/")}`;
   const check = (response: Response, action: string) => {
     if (!response.ok) {
       throw new Error(`R2 ${action} failed: HTTP ${response.status}`);
@@ -117,7 +120,12 @@ export const DEV_STORAGE_ROOT = join(import.meta.dirname, "../../.storage");
 export const createStorage = (env: Env): Storage => {
   const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET } = env;
   if (R2_ACCOUNT_ID && R2_ACCESS_KEY_ID && R2_SECRET_ACCESS_KEY && R2_BUCKET) {
-    return createR2Storage(R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET);
+    return createR2Storage(
+      r2Endpoint(R2_ACCOUNT_ID, env.R2_JURISDICTION),
+      R2_ACCESS_KEY_ID,
+      R2_SECRET_ACCESS_KEY,
+      R2_BUCKET,
+    );
   }
   return env.NODE_ENV === "test"
     ? new MemoryStorage()
