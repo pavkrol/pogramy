@@ -84,6 +84,7 @@ One concept = one name in the UI, in the docs and in the code. The UI is Polish-
 | Audit log           | Dziennik             | `AdminAction`                      | Every admin action and every opened conversation copy: who, what, on what, when. Append-only, kept 2 years (D-087).                                                                                                                                 |
 | Account deletion    | Usunięcie konta      | `Player.deletedAt` + anonymisation | Personal data deleted; game history and ratings on other players' side stay, without identifying data (D-019).                                                                                                                                      |
 | Demo account        | Konto demonstracyjne | `Player.isDemo`                    | The shared account for trying the app; with the demo players it forms the demo world, which never meets real players and goes back to its start every midnight (D-106).                                                                             |
+| Demo visit          | Wizyta               | `DemoEvent.visitId`                | One sign-in into the demo account and the actions made in that session, shown to the admin in „Demo”; kept 30 days (D-112).                                                                                                                         |
 
 ## Words we avoid
 

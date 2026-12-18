@@ -1,7 +1,10 @@
 import type { ApolloServerPlugin } from "@apollo/server";
 import {
+  type DocumentNode,
+  type FieldNode,
   type FragmentDefinitionNode,
   Kind,
+  type OperationDefinitionNode,
   OperationTypeNode,
   type SelectionSetNode,
 } from "graphql";
@@ -75,10 +78,10 @@ const rootFields = (
   selectionSet: SelectionSetNode,
   fragments: ReadonlyMap<string, FragmentDefinitionNode>,
   seen: ReadonlySet<string> = new Set(),
-): string[] =>
+): FieldNode[] =>
   selectionSet.selections.flatMap((selection) => {
     if (selection.kind === Kind.FIELD) {
-      return [selection.name.value];
+      return [selection];
     }
     if (selection.kind === Kind.INLINE_FRAGMENT) {
       return rootFields(selection.selectionSet, fragments, seen);
@@ -90,6 +93,17 @@ const rootFields = (
       : [];
   });
 
+export const mutationFields = (operation: OperationDefinitionNode, document: DocumentNode) => {
+  const fragments = new Map(
+    document.definitions
+      .filter((definition) => definition.kind === Kind.FRAGMENT_DEFINITION)
+      .map((fragment) => [fragment.name.value, fragment]),
+  );
+  return rootFields(operation.selectionSet, fragments).filter(
+    (field) => field.name.value !== "__typename",
+  );
+};
+
 export const mutationRateLimit = (
   limiter = new RateLimiter(),
 ): ApolloServerPlugin<GraphQLContext> => ({
@@ -99,14 +113,7 @@ export const mutationRateLimit = (
         if (operation?.operation !== OperationTypeNode.MUTATION) {
           return Promise.resolve();
         }
-        const fragments = new Map(
-          document.definitions
-            .filter((definition) => definition.kind === Kind.FRAGMENT_DEFINITION)
-            .map((fragment) => [fragment.name.value, fragment]),
-        );
-        const fields = rootFields(operation.selectionSet, fragments).filter(
-          (name) => name !== "__typename",
-        );
+        const fields = mutationFields(operation, document).map((field) => field.name.value);
         const { viewerId, isDemo, ip } = contextValue;
         // D-106: visitors share the demo account, so one of them cannot use up the others' limit.
         const player = viewerId && (isDemo ? `player:${viewerId}:${ip}` : `player:${viewerId}`);

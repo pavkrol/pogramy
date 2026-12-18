@@ -311,3 +311,26 @@ mutation ApprovePhoto($id: ID!) {
 mutation RejectPhoto($id: ID!) {
   rejectPhoto(id: $id)
 }
+
+query AdminDemoVisits($page: Int, $pageSize: Int) {
+  adminDemoVisits(page: $page, pageSize: $pageSize) {
+    total
+    items {
+      id
+      startedAt
+      lastEventAt
+      actionCount
+      rejectedCount
+    }
+  }
+}
+
+query AdminDemoVisit($id: ID!) {
+  adminDemoVisit(id: $id) {
+    id
+    kind
+    operation
+    errorCode
+    createdAt
+  }
+}

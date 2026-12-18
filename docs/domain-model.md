@@ -212,6 +212,14 @@ erDiagram
         json details "optional, e.g. the suspension reason"
         datetime createdAt
     }
+    DemoEvent {
+        uuid id PK
+        uuid visitId "the demo session's id, no FK"
+        enum kind "signIn, mutation"
+        string operation "mutation only, its root field"
+        string errorCode "optional, when it failed"
+        datetime createdAt
+    }
 ```
 
 ## Entities
@@ -269,10 +277,11 @@ A player matches a search for a slot and a club when they declared that club (or
 
 ### Safety
 
-| Entity        | What it is                                           | Cardinality and rules                                                                                                                                                                                                                                                                |
-| ------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Report`      | A player report or a no-show dispute (D-020, D-032). | Submitted by 1 player, about 1 player. Optionally points to a conversation (report from a conversation, `conversationId`) or a rating (`noShowDispute`). A report from a conversation stores a copy of it at the time of the report; deleted 12 months after it is resolved (D-048). |
-| `AdminAction` | An entry of the audit log (D-087).                   | Written by 1 admin in the same transaction as the action; points to the player, report or club it concerns. Append-only; deleted after 2 years.                                                                                                                                      |
+| Entity        | What it is                                                          | Cardinality and rules                                                                                                                                                                                                                                                                |
+| ------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Report`      | A player report or a no-show dispute (D-020, D-032).                | Submitted by 1 player, about 1 player. Optionally points to a conversation (report from a conversation, `conversationId`) or a rating (`noShowDispute`). A report from a conversation stores a copy of it at the time of the report; deleted 12 months after it is resolved (D-048). |
+| `AdminAction` | An entry of the audit log (D-087).                                  | Written by 1 admin in the same transaction as the action; points to the player, report or club it concerns. Append-only; deleted after 2 years.                                                                                                                                      |
+| `DemoEvent`   | A sign-in into the demo account or a mutation made from it (D-112). | Grouped into visits by `visitId`, the demo session's id. No foreign keys, so the demo reset leaves it; no IP address, browser or content; deleted after 30 days.                                                                                                                     |
 
 ## Derived values (not stored)
 

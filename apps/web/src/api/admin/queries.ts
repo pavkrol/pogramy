@@ -4,6 +4,10 @@ import {
   type AdminActionsQuery,
   AdminClubsDocument,
   type AdminClubsQuery,
+  AdminDemoVisitDocument,
+  type AdminDemoVisitQuery,
+  AdminDemoVisitsDocument,
+  type AdminDemoVisitsQuery,
   AdminPhotosDocument,
   type AdminPhotosQuery,
   AdminPlayersDocument,
@@ -42,6 +46,8 @@ export type AdminClub = AdminClubsQuery["adminClubs"]["items"][number];
 export type AdminEntry = AdminsQuery["admins"][number];
 export type AdminActionRow = AdminActionsQuery["adminActions"]["items"][number];
 export type AdminPhotoRow = AdminPhotosQuery["adminPhotos"]["items"][number];
+export type DemoVisitRow = AdminDemoVisitsQuery["adminDemoVisits"]["items"][number];
+export type DemoEvent = AdminDemoVisitQuery["adminDemoVisit"][number];
 
 interface AdminList<TSort extends string = never> {
   search?: string;
@@ -109,4 +115,18 @@ export const adminPhotosQuery = (filter: { page: number; pageSize?: number }) =>
     queryKey: ["admin", "photos", filter],
     queryFn: async () => (await graphqlRequest(AdminPhotosDocument, filter)).adminPhotos,
     placeholderData: keepPreviousData,
+  });
+
+// ADM-10, D-112: visits to the demo account, the latest first.
+export const adminDemoVisitsQuery = (filter: { page: number; pageSize?: number }) =>
+  queryOptions({
+    queryKey: ["admin", "demoVisits", filter],
+    queryFn: async () => (await graphqlRequest(AdminDemoVisitsDocument, filter)).adminDemoVisits,
+    placeholderData: keepPreviousData,
+  });
+
+export const adminDemoVisitQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["admin", "demoVisit", id],
+    queryFn: async () => (await graphqlRequest(AdminDemoVisitDocument, { id })).adminDemoVisit,
   });

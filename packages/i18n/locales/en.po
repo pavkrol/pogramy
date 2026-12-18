@@ -43,6 +43,10 @@ msgstr "{0} won't find you in search, invite you to a game or message you. Your 
 msgid "{0} z {MAX_NO_SHOW_DISPUTES}"
 msgstr "{0} of {MAX_NO_SHOW_DISPUTES}"
 
+#: ../../apps/web/src/shared/lib/event-time.ts:37
+msgid "{hours} godz. temu"
+msgstr "{hours} h ago"
+
 #: ../../apps/web/src/shared/ui/step-progress.tsx:22
 msgid "{label} {current} z {total}"
 msgstr "{label} {current} of {total}"
@@ -54,6 +58,14 @@ msgstr "{label}: {from}–{to} of {total}"
 #: ../../apps/web/src/shared/lib/recurring.ts:64
 msgid "{list} i {last}"
 msgstr "{list} and {last}"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:214
+msgid "{minutes} min"
+msgstr "{minutes} min"
+
+#: ../../apps/web/src/shared/lib/event-time.ts:31
+msgid "{minutes} min temu"
+msgstr "{minutes} min ago"
 
 #: ../../apps/web/src/modules/auth/pages/invite-page.tsx:46
 msgid "{name} zaprasza Cię do wspólnej gry."
@@ -95,7 +107,7 @@ msgstr "<0>Only some sentences fit?</0> Choose the card that matches most. You d
 msgid "2 godziny przed terminem"
 msgstr "2 hours before the game"
 
-#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:97
+#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:103
 #: ../../apps/web/src/modules/admin/pages/admins-page.tsx:23
 #: ../../apps/web/src/modules/admin/pages/log-page.tsx:33
 #: ../../apps/web/src/shared/components/sidebar.tsx:125
@@ -116,11 +128,19 @@ msgstr "An admin sees reports with copies of conversations, can suspend accounts
 msgid "Admini"
 msgstr "Admins"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:66
+msgid "Administratorem danych jest Paweł Król. W każdej sprawie dotyczącej danych napisz na <0/>."
+msgstr "The data controller is Paweł Król. For anything about your data, write to <0/>."
+
 #: ../../apps/web/src/modules/admin/components/club-dialog.tsx:71
 #: ../../apps/web/src/modules/admin/lib/labels.ts:126
 #: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:43
 msgid "Adres"
 msgstr "Address"
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:120
+msgid "adres e-mail i hasło (zapisane tak, że nie da się go odczytać),"
+msgstr "your email address and password (stored so that it cannot be read),"
 
 #: ../../apps/web/src/modules/system/pages/not-found-page.tsx:39
 msgid "Adres jest błędny albo strona została usunięta. Wróć na stronę główną."
@@ -129,6 +149,10 @@ msgstr "The address is wrong or the page was removed. Go back to the home page."
 #: ../../apps/web/src/shared/lib/validation-messages.ts:25
 msgid "Adres może mieć najwyżej 200 znaków"
 msgstr "The address can have at most 200 characters"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:61
+msgid "Akceptacja zaproszenia"
+msgstr "Invitation accepted"
 
 #: ../../apps/web/src/modules/admin/pages/admins-page.tsx:47
 #: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:63
@@ -171,7 +195,7 @@ msgstr "Active"
 msgid "Anuluj"
 msgstr "Cancel"
 
-#: ../../apps/web/src/modules/auth/components/development-banner.tsx:16
+#: ../../apps/web/src/modules/auth/components/development-banner.tsx:17
 msgid "Aplikacja jest w trakcie rozwoju, a wszystkie dane w niej są testowe. Możesz ją wypróbować na koncie demonstracyjnym."
 msgstr "The app is in development and all its data is test data. You can try it with the demo account."
 
@@ -182,6 +206,10 @@ msgstr "With bandeja and víbora I stay at the net, and I finish the point with 
 #: ../../apps/web/src/modules/search/components/club-player-row.tsx:27
 msgid "Bez stałych terminów"
 msgstr "No weekly hours"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:148
+msgid "błędne dane"
+msgstr "invalid data"
 
 #: ../../apps/web/src/modules/admin/lib/labels.ts:91
 msgid "Blokada sporów o nieobecność"
@@ -195,6 +223,10 @@ msgstr "None"
 #: ../../apps/web/src/shared/components/player-stats.tsx:48
 msgid "brak danych"
 msgstr "no data"
+
+#: ../../apps/web/src/modules/admin/pages/demo-page.tsx:92
+msgid "Brak działań."
+msgstr "No actions."
 
 #: ../../apps/web/src/modules/admin/pages/players-page.tsx:246
 msgid "Brak graczy."
@@ -212,6 +244,26 @@ msgstr "No clubs."
 #: ../../apps/web/src/modules/schedule/components/notifications-bell.tsx:47
 msgid "Brak nowych powiadomień."
 msgstr "No new notifications."
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:151
+msgid "brak onboardingu"
+msgstr "onboarding not finished"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:139
+msgid "brak sesji"
+msgstr "no session"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:190
+msgid "brak umówionej gry"
+msgstr "no agreed game"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:142
+msgid "brak uprawnień"
+msgstr "not allowed"
+
+#: ../../apps/web/src/modules/admin/pages/demo-page.tsx:181
+msgid "Brak wizyt w ostatnich 30 dniach."
+msgstr "No visits in the last 30 days."
 
 #: ../../apps/web/src/modules/admin/pages/log-page.tsx:142
 msgid "Brak wpisów."
@@ -237,8 +289,16 @@ msgstr "All day"
 msgid "Chwilę, sprawdzamy link z e-maila."
 msgstr "One moment, we're checking the link from the email."
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:159
+msgid "Ciasteczko sesji utrzymuje zalogowanie. Bez niego aplikacja nie działa, dlatego nie pytamy o zgodę. Nie używamy ciasteczek analitycznych ani reklamowych."
+msgstr "A session cookie keeps you signed in. The app does not work without it, so we do not ask for consent. We use no analytics or advertising cookies."
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:196
+msgid "Cloudflare – strona, zdjęcia profilowe, kopie zapasowe bazy i przekazywanie poczty z {CONTACT_EMAIL},"
+msgstr "Cloudflare – the website, profile photos, database backups and forwarding mail from {CONTACT_EMAIL},"
+
 #: ../../apps/web/src/modules/auth/components/reset-password-form.tsx:39
-#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:57
+#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:58
 msgid "Co najmniej 10 znaków"
 msgstr "At least 10 characters"
 
@@ -291,6 +351,14 @@ msgstr "Something went wrong. Check your connection and try again."
 msgid "cz"
 msgstr "Th"
 
+#: ../../apps/web/src/modules/admin/pages/demo-page.tsx:41
+msgid "Czas"
+msgstr "Length"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:169
+msgid "czeka na odpowiedź"
+msgstr "waiting for a reply"
+
 #: ../../apps/web/src/modules/messages/lib/entries.ts:94
 #: ../../apps/web/src/shared/components/invitation-card.tsx:82
 msgid "Czeka na odpowiedź"
@@ -329,9 +397,17 @@ msgstr "Action"
 msgid "Dalej"
 msgstr "Next"
 
-#: ../../apps/web/src/shared/components/demo-welcome-sheet.tsx:32
-msgid "Dane są przykładowe. Codziennie o północy konto wraca do stanu początkowego."
-msgstr "The data is sample data. Every midnight the account goes back to its starting state."
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:189
+msgid "Dane przetwarzają w naszym imieniu:"
+msgstr "These companies process data on our behalf:"
+
+#: ../../apps/web/src/shared/components/demo-welcome-sheet.tsx:35
+msgid "Dane są przykładowe. Codziennie o północy konto wraca do stanu początkowego. Zapisujemy, co się dzieje na tym koncie, ale nie to, kim jesteś."
+msgstr "The data is made up. Every day at midnight the account goes back to its starting state. We record what happens on this account, but not who you are."
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:156
+msgid "Dane techniczne"
+msgstr "Technical data"
 
 #: ../../apps/web/src/modules/admin/pages/log-page.tsx:26
 #: ../../apps/web/src/modules/admin/pages/report-page.tsx:243
@@ -342,6 +418,10 @@ msgstr "Date"
 #: ../../apps/web/src/modules/admin/pages/report-page.tsx:304
 msgid "Decyzja"
 msgstr "Decision"
+
+#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:52
+msgid "Demo"
+msgstr "Demo"
 
 #: ../../apps/web/src/modules/search/pages/club-players-page.tsx:44
 #: ../../apps/web/src/modules/search/pages/search-page.tsx:37
@@ -382,7 +462,7 @@ msgstr "Add club"
 msgid "Dodaj termin"
 msgstr "Add hours"
 
-#: ../../apps/web/src/shared/components/photo-field.tsx:83
+#: ../../apps/web/src/shared/components/photo-field.tsx:93
 msgid "Dodaj zdjęcie"
 msgstr "Add photo"
 
@@ -416,6 +496,10 @@ msgstr "Availability"
 msgid "Dotyczy"
 msgstr "About"
 
+#: ../../apps/web/src/modules/admin/pages/demo-page.tsx:46
+msgid "Działania"
+msgstr "Actions"
+
 #: ../../apps/web/src/shared/components/day-field.tsx:22
 msgid "Dzień"
 msgstr "Day"
@@ -445,7 +529,7 @@ msgstr "Today · arranged game"
 #: ../../apps/web/src/modules/admin/pages/players-page.tsx:51
 #: ../../apps/web/src/modules/auth/components/email-request-form.tsx:34
 #: ../../apps/web/src/modules/auth/components/sign-in-form.tsx:38
-#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:46
+#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:47
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:107
 msgid "E-mail"
 msgstr "Email"
@@ -493,6 +577,10 @@ msgstr "When it has been unread for 10 minutes"
 #: ../../apps/web/src/modules/system/pages/error-page.tsx:125
 msgid "Gdy połączenie wróci, spróbujemy sami."
 msgstr "When the connection is back, we'll try again ourselves."
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:113
+msgid "Gdy zakładasz konto, przetwarzamy dane, które podajesz, i te, które powstają, gdy korzystasz z aplikacji:"
+msgstr "When you create an account, we process the data you give us and the data that comes from using the app:"
 
 #: ../../apps/web/src/modules/onboarding/constants.ts:27
 msgid "Gdzie zwykle grasz"
@@ -565,6 +653,10 @@ msgstr "The player has played too few games to show attendance."
 msgid "Gracz rozegrał zbyt mało meczów, żeby wyświetlić dane o ocenie poziomu."
 msgstr "The player has played too few games to show level ratings."
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:154
+msgid "gracz zablokowany"
+msgstr "player blocked"
+
 #: ../../apps/web/src/shared/components/block-sheet.tsx:65
 msgid "Gracz zablokowany"
 msgstr "Player blocked"
@@ -602,7 +694,7 @@ msgid "Gram turniejowo"
 msgstr "Playing tournaments"
 
 #: ../../apps/web/src/modules/auth/components/sign-in-form.tsx:48
-#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:55
+#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:56
 msgid "Hasło"
 msgstr "Password"
 
@@ -643,7 +735,7 @@ msgstr "Player history"
 msgid "Imię albo jak na Ciebie wołają znajomi."
 msgstr "Your name or what your friends call you."
 
-#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:38
+#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:39
 msgid "Imię lub pseudonim"
 msgstr "Name or nickname"
 
@@ -663,10 +755,18 @@ msgstr "Another club"
 msgid "Inny klub…"
 msgstr "Another club…"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:214
+msgid "Jak długo przechowujemy dane"
+msgstr "How long we keep data"
+
 #: ../../apps/web/src/modules/onboarding/components/about-step.tsx:25
 #: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:101
 msgid "Jak się nazywasz?"
 msgstr "What's your name?"
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:85
+msgid "jakie działania wykonujesz, np. wysłanie zaproszenia albo zmianę profilu, i czy się udały,"
+msgstr "what you do, e.g. sending an invitation or changing the profile, and whether it worked,"
 
 #: ../../apps/web/src/shared/components/activity-choices.tsx:26
 msgid "Jakiego rodzaju aktywności Cię interesują? <0>(opcjonalnie)</0>"
@@ -706,6 +806,10 @@ msgstr "You're in the game!"
 msgid "Język"
 msgstr "Language"
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:184
+msgid "już jest adminem"
+msgstr "already an admin"
+
 #: ../../apps/web/src/shared/components/photo-crop-sheet.tsx:72
 msgid "Kadruj zdjęcie"
 msgstr "Crop photo"
@@ -729,6 +833,10 @@ msgstr "Club"
 #: ../../apps/web/src/modules/admin/components/club-dialog.tsx:43
 msgid "Klub dodany"
 msgstr "Club added"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:187
+msgid "klub już istnieje"
+msgstr "club already exists"
 
 #: ../../apps/web/src/shared/lib/validation-messages.ts:53
 msgid "Klub powtarza się na liście"
@@ -755,17 +863,34 @@ msgstr "Error code: {0}"
 msgid "Kolejne zgłoszenie wyślesz od {day}."
 msgstr "You can send another one from {day}."
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:187
+msgid "Komu powierzamy dane"
+msgstr "Who processes data for us"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:115
+msgid "Koniec obserwowania gracza"
+msgstr "Player unfollowed"
+
 #: ../../apps/web/src/modules/admin/components/delete-player-dialog.tsx:11
 msgid "Konta admina nie można usunąć."
 msgstr "An admin account can't be deleted."
 
-#: ../../apps/web/src/shared/components/demo-welcome-sheet.tsx:23
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:217
+msgid "konto – do jego usunięcia; usunięcie kasuje dane osobowe, a w historii innych graczy zostaje konto bez nich,"
+msgstr "your account – until you delete it; deletion erases the personal data, and other players' history keeps the account without it,"
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:73
+#: ../../apps/web/src/shared/components/demo-welcome-sheet.tsx:26
 msgid "Konto demonstracyjne"
 msgstr "Demo account"
 
 #: ../../apps/web/src/shared/components/demo-strip.tsx:24
 msgid "Konto demonstracyjne · dane wracają do stanu początkowego o północy"
 msgstr "Demo account · data goes back to its starting state at midnight"
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:75
+msgid "Konto demonstracyjne jest wspólne dla wszystkich odwiedzających i nie wymaga podania żadnych danych. Gdy z niego korzystasz, zapisujemy:"
+msgstr "The demo account is shared by all visitors and needs no data from you. While you use it, we record:"
 
 #: ../../apps/web/src/modules/auth/components/token-verification.tsx:82
 msgid "Konto jest gotowe. Zacznij od ustawienia, kiedy możesz grać."
@@ -809,6 +934,10 @@ msgstr "Continue with Google"
 msgid "Kopia rozmowy"
 msgstr "Copy of the conversation"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:232
+msgid "kopie zapasowe bazy – 30 dni; usunięte dane znikają z nich w tym czasie."
+msgstr "database backups – 30 days; deleted data leaves them within that time."
+
 #: ../../apps/web/src/modules/search/components/invite-link-sheet.tsx:108
 msgid "Kopiuj link"
 msgstr "Copy link"
@@ -826,6 +955,10 @@ msgstr "Step {step} of 3"
 #: ../../apps/web/src/modules/onboarding/components/step-progress.tsx:39
 msgid "Kroki"
 msgstr "Steps"
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:64
+msgid "Kto odpowiada za Twoje dane"
+msgstr "Who is responsible for your data"
 
 #: ../../apps/web/src/modules/system/pages/error-page.tsx:105
 msgid "Łączymy…"
@@ -847,6 +980,10 @@ msgstr "left side"
 #: ../../apps/web/src/shared/lib/player.ts:77
 msgid "Ligi i turnieje, punktowane do PZP"
 msgstr "Leagues and PZP-ranked tournaments"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:175
+msgid "limit działań"
+msgstr "action limit"
 
 #: ../../apps/web/src/modules/messages/components/composer.tsx:21
 #: ../../apps/web/src/modules/messages/components/conversation-view.tsx:93
@@ -882,9 +1019,17 @@ msgstr "The link has expired. Ask for a new one."
 msgid "Lobem odsuwam rywali od siatki; bandeję już gram, choć nie zawsze tam, gdzie chcę."
 msgstr "I push opponents back from the net with a lob; I play the bandeja, though not always where I want."
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:172
+msgid "Logi serwera zapisują otwierany adres i skrócony adres IP, bez jego końcówki. Służą do szukania błędów; Railway przechowuje je przez 7 dni."
+msgstr "Server logs record the address opened and a shortened IP address, without its last part. They are used to find errors; Railway keeps them for 7 days."
+
 #: ../../apps/web/src/modules/auth/components/token-verification.tsx:60
 msgid "Logowanie"
 msgstr "Signing in"
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:91
+msgid "losowy identyfikator wizyty, który łączy te działania."
+msgstr "a random visit ID that links these actions."
 
 #: ../../apps/web/src/modules/auth/components/welcome-screen.tsx:42
 msgid "Mam już konto"
@@ -913,6 +1058,10 @@ msgstr "You already have a game arranged at this time."
 #: ../../apps/web/src/shared/components/invite-sheet.tsx:30
 msgid "Masz już zaproszenie do tej osoby na ten czas."
 msgstr "You've already invited this player for this time."
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:239
+msgid "Masz prawo dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania i przeniesienia, a także sprzeciwu wobec przetwarzania opartego na naszym prawnie uzasadnionym interesie. Profil zmienisz i konto usuniesz w „Profilu”. W innych sprawach napisz na <0/>."
+msgstr "You have the right to access your data, to correct it, to have it deleted, to restrict its processing and to take it with you, and to object to processing based on our legitimate interest. You can change your profile and delete your account in Profile. For anything else, write to <0/>."
 
 #: ../../apps/web/src/modules/admin/pages/report-page.tsx:239
 msgid "Mecz"
@@ -944,14 +1093,26 @@ msgstr "month"
 msgid "Miesiąc"
 msgstr "Month"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:82
+msgid "moment wejścia na konto,"
+msgstr "when you entered the account,"
+
 #. placeholder {0}: formatRange(toMinutes(entry.start), toMinutes(entry.end))
 #: ../../apps/web/src/modules/schedule/components/free-time.tsx:13
 msgid "Możesz grać {0}"
 msgstr "You can play {0}"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:247
+msgid "Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, uodo.gov.pl)."
+msgstr "You can also complain to the President of the Personal Data Protection Office (Prezes Urzędu Ochrony Danych Osobowych, ul. Stawki 2, 00-193 Warszawa, uodo.gov.pl)."
+
 #: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:35
 msgid "Na jakim poziomie grasz?"
 msgstr "What level do you play at?"
+
+#: ../../apps/web/src/shared/components/photo-field.tsx:119
+msgid "Na koncie demonstracyjnym nie można zmieniać zdjęcia."
+msgstr "The photo cannot be changed on the demo account."
 
 #: ../../apps/web/src/modules/search/pages/search-page.tsx:31
 #: ../../apps/web/src/modules/search/pages/slot-search-page.tsx:114
@@ -1104,6 +1265,10 @@ msgstr "Keep it"
 msgid "Nie pamiętasz hasła?"
 msgstr "Forgot your password?"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:253
+msgid "Nie podejmujemy wobec Ciebie decyzji w sposób zautomatyzowany."
+msgstr "We make no automated decisions about you."
+
 #: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:124
 msgid "Nie udało się nadać roli."
 msgstr "Couldn't grant the role."
@@ -1143,6 +1308,10 @@ msgstr "Couldn't delete. Check your connection and try again."
 #: ../../apps/web/src/modules/admin/pages/admins-page.tsx:91
 msgid "Nie udało się wczytać adminów."
 msgstr "Couldn't load the admins."
+
+#: ../../apps/web/src/modules/admin/pages/demo-page.tsx:84
+msgid "Nie udało się wczytać działań."
+msgstr "Could not load the actions."
 
 #: ../../apps/web/src/modules/admin/pages/log-page.tsx:109
 msgid "Nie udało się wczytać dziennika."
@@ -1187,6 +1356,10 @@ msgstr "Couldn't load the conversation."
 #: ../../apps/web/src/modules/schedule/components/week-section.tsx:94
 msgid "Nie udało się wczytać tego tygodnia."
 msgstr "Couldn't load this week."
+
+#: ../../apps/web/src/modules/admin/pages/demo-page.tsx:150
+msgid "Nie udało się wczytać wizyt."
+msgstr "Could not load the visits."
 
 #: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:86
 msgid "Nie udało się wczytać zaproszeń."
@@ -1249,6 +1422,14 @@ msgstr "Couldn't suspend the account."
 msgid "Nie widzisz wiadomości?"
 msgstr "Can't see the email?"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:95
+msgid "Nie zapisujemy adresu IP, przeglądarki ani treści, które wpisujesz. Robimy to, żeby wiedzieć, czy ktoś korzysta z konta demonstracyjnego i czy nikt go nie nadużywa. Podstawą jest nasz prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO). Zapisy usuwamy po 30 dniach. Nie wiemy, kim jesteś, więc nie możemy ich przypisać do Ciebie (art. 11 RODO)."
+msgstr "We do not record your IP address, your browser or anything you type. We do this to know whether anyone uses the demo account and that nobody abuses it. The legal basis is our legitimate interest (Art. 6(1)(f) GDPR). We delete these records after 30 days. We do not know who you are, so we cannot link them to you (Art. 11 GDPR)."
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:145
+msgid "nie znaleziono"
+msgstr "not found"
+
 #: ../../apps/web/src/shared/components/club-picker.tsx:88
 #: ../../apps/web/src/shared/components/invite-sheet.tsx:109
 msgid "Nie znaleźliśmy takiego klubu."
@@ -1257,6 +1438,10 @@ msgstr "We couldn't find that club."
 #: ../../apps/web/src/modules/messages/lib/entries.ts:101
 msgid "Nieaktualne"
 msgstr "No longer valid"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:181
+msgid "nieaktualny stan"
+msgstr "out of date"
 
 #: ../../apps/web/src/shared/lib/recurring.ts:25
 msgid "niedziele"
@@ -1282,6 +1467,10 @@ msgstr "Unread"
 #: ../../apps/web/src/shared/components/sidebar.tsx:101
 msgid "Nieprzeczytane wiadomości"
 msgstr "Unread messages"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:193
+msgid "nieważny link"
+msgstr "invalid link"
 
 #: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:29
 msgid "Nikogo jeszcze nie obserwujesz."
@@ -1345,6 +1534,10 @@ msgstr "New reports"
 msgid "Nowy link utworzony"
 msgstr "New link created"
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:118
+msgid "Nowy link z zaproszeniem"
+msgstr "New invite link"
+
 #: ../../apps/web/src/modules/profile/pages/profile-page.tsx:140
 msgid "O graczu"
 msgstr "About the player"
@@ -1374,9 +1567,17 @@ msgstr "Both"
 msgid "obie strony"
 msgstr "both sides"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:54
+msgid "Obowiązuje od 18 grudnia 2026 r."
+msgstr "In effect from 18 December 2026."
+
 #: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:20
 msgid "Obserwowani"
 msgstr "Following"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:112
+msgid "Obserwowanie gracza"
+msgstr "Player followed"
 
 #: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:95
 msgid "Obserwuj"
@@ -1412,6 +1613,11 @@ msgstr "Other players' rating compared with the declared {declared}."
 msgid "Ocena innych graczy w porównaniu z deklaracją."
 msgstr "Other players' rating compared with the declared level."
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:85
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:88
+msgid "Ocena po grze"
+msgstr "Rating after the game"
+
 #: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:51
 msgid "Ocena unieważniona"
 msgstr "Rating voided"
@@ -1440,6 +1646,10 @@ msgstr "Balls off the wall still surprise me, rallies are short."
 msgid "Odbierz rolę"
 msgstr "Remove role"
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:127
+msgid "Odblokowanie gracza"
+msgstr "Player unblocked"
+
 #: ../../apps/web/src/modules/admin/lib/labels.ts:94
 msgid "Odblokowanie sporów o nieobecność"
 msgstr "Absence disputes unblocked"
@@ -1454,9 +1664,21 @@ msgstr "Unblock"
 msgid "Odblokuj spory o nieobecność"
 msgstr "Unblock absence disputes"
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:31
+msgid "Odczytanie powiadomień"
+msgstr "Notifications read"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:82
+msgid "Odczytanie rozmowy"
+msgstr "Conversation read"
+
 #: ../../apps/web/src/modules/admin/lib/labels.ts:88
 msgid "Odebranie roli admina"
 msgstr "Admin role removed"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:100
+msgid "Odpowiedź na zaproszenie do znajomych"
+msgstr "Friend request answered"
 
 #: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:33
 #: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:59
@@ -1468,6 +1690,10 @@ msgstr "Admin role removed"
 #: ../../apps/web/src/shared/components/invitation-card.tsx:111
 msgid "Odrzuć"
 msgstr "Decline"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:64
+msgid "Odrzucenie zaproszenia"
+msgstr "Invitation declined"
 
 #: ../../apps/web/src/modules/admin/lib/labels.ts:103
 msgid "Odrzucenie zdjęcia"
@@ -1486,11 +1712,17 @@ msgid "Odrzucić zgłoszenie?"
 msgstr "Reject the report?"
 
 #: ../../apps/web/src/modules/admin/lib/labels.ts:23
+#: ../../apps/web/src/modules/admin/pages/demo-page.tsx:51
 #: ../../apps/web/src/modules/admin/pages/report-page.tsx:288
 #: ../../apps/web/src/modules/admin/pages/reports-page.tsx:31
 #: ../../apps/web/src/modules/messages/lib/entries.ts:102
 msgid "Odrzucone"
 msgstr "Rejected"
+
+#. placeholder {0}: describeRejection(event.errorCode)
+#: ../../apps/web/src/modules/admin/pages/demo-page.tsx:111
+msgid "Odrzucone: {0}"
+msgstr "Rejected: {0}"
 
 #: ../../apps/web/src/shared/components/cancel-sheet.tsx:71
 msgid "Odwołać grę?"
@@ -1522,6 +1754,10 @@ msgstr "Cancelled"
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:25
 msgid "Odwołanie gry"
 msgstr "Game cancelled"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:70
+msgid "Odwołanie zaproszenia"
+msgstr "Invitation cancelled"
 
 #: ../../apps/web/src/modules/admin/pages/report-page.tsx:249
 #: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:122
@@ -1585,7 +1821,7 @@ msgstr "Open"
 msgid "Oznacz jako przeczytane"
 msgstr "Mark as read"
 
-#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:73
+#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:79
 msgid "Panel admina nie jest dostępny na urządzeniach mobilnych."
 msgstr "The admin panel isn't available on mobile devices."
 
@@ -1611,6 +1847,10 @@ msgstr "Which side do you usually play?"
 msgid "Po zmianie poziomu oceny innych graczy liczą się od nowa."
 msgstr "After a level change, other players' ratings count anew."
 
+#: ../../apps/web/src/modules/admin/pages/demo-page.tsx:35
+msgid "Początek wizyty"
+msgstr "Visit started"
+
 #: ../../apps/web/src/modules/auth/pages/forgot-password-page.tsx:9
 msgid "Podaj e-mail konta. Wyślemy link do ustawienia nowego hasła."
 msgstr "Enter your account email. We'll send a link to set a new password."
@@ -1634,10 +1874,15 @@ msgstr "Enter a valid email address"
 msgid "Podgląd profilu"
 msgstr "Profile preview"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:38
 #: ../../apps/web/src/shared/components/wordmark.tsx:9
 #: ../../apps/web/src/shared/components/wordmark.tsx:10
 msgid "Pogramy"
 msgstr "Pogramy"
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:57
+msgid "Pogramy jest w trakcie rozwoju. Ta polityka opisuje to, co aplikacja zbiera teraz. Gdy zacznie zbierać coś nowego, zmienimy ją i datę powyżej."
+msgstr "Pogramy is in development. This policy describes what the app collects now. When it starts collecting anything new, we will change the policy and the date above."
 
 #: ../../apps/web/src/modules/auth/components/auth-layout.tsx:52
 #: ../../apps/web/src/shared/components/status-screen.tsx:48
@@ -1648,6 +1893,10 @@ msgstr "pogramy.app"
 #: ../../apps/web/src/modules/schedule/components/free-time.tsx:29
 msgid "Pokaż"
 msgstr "Show"
+
+#: ../../apps/web/src/modules/admin/pages/demo-page.tsx:199
+msgid "Pokaż działania"
+msgstr "Show actions"
 
 #: ../../apps/web/src/modules/search/pages/slot-search-page.tsx:62
 msgid "Pokaż graczy"
@@ -1669,6 +1918,12 @@ msgstr "Show results"
 msgid "Pokazanie klubu"
 msgstr "Club shown"
 
+#: ../../apps/web/src/modules/auth/components/development-banner.tsx:22
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:51
+#: ../../apps/web/src/shared/components/demo-welcome-sheet.tsx:47
+msgid "Polityka prywatności"
+msgstr "Privacy policy"
+
 #: ../../apps/web/src/modules/auth/pages/invite-page.tsx:102
 #: ../../apps/web/src/modules/onboarding/components/referral-step.tsx:63
 msgid "Pomiń"
@@ -1681,6 +1936,10 @@ msgstr "Zoom out"
 #: ../../apps/web/src/shared/lib/recurring.ts:19
 msgid "poniedziałki"
 msgstr "Mondays"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:163
+msgid "ponowne zaproszenie niedozwolone"
+msgstr "re-invitation not allowed"
 
 #: ../../apps/web/src/modules/auth/pages/invite-page.tsx:30
 msgid "Poproś o nowy link osobę, która Cię zaprosiła."
@@ -1731,6 +1990,10 @@ msgstr "Confirmed"
 #: ../../apps/web/src/shared/components/sidebar.tsx:41
 msgid "Powiadomienia"
 msgstr "Notifications"
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:226
+msgid "powiadomienia – 30 dni,"
+msgstr "notifications – 30 days,"
 
 #: ../../apps/web/src/shared/components/photo-crop-sheet.tsx:111
 msgid "Powiększ"
@@ -1806,6 +2069,14 @@ msgstr "Profile saved"
 msgid "Profil, kluby i dostępność znikną, a imię zastąpi „Usunięte konto”."
 msgstr "The profile, clubs and availability will disappear, and the name will be replaced with “Deleted account”."
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:123
+msgid "profil: imię lub pseudonim, zdjęcie, opis, poziom, stronę kortu, od kiedy grasz, jak grasz (mecze, treningi, turnieje) i kluby,"
+msgstr "your profile: name or nickname, photo, description, level, court side, how long you have played, how you play (matches, training, tournaments) and clubs,"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:37
+msgid "Propozycja klubu"
+msgstr "Club suggested"
+
 #: ../../apps/web/src/shared/lib/event-time.ts:27
 msgid "przed chwilą"
 msgstr "just now"
@@ -1822,6 +2093,18 @@ msgstr "Go to the home page"
 #: ../../apps/web/src/modules/system/pages/account-deleted-page.tsx:18
 msgid "Przejdź na stronę główną"
 msgstr "Go to the home page"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:67
+msgid "Przejrzenie zaproszeń"
+msgstr "Invitations seen"
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:147
+msgid "Przetwarzamy je, żeby aplikacja działała dla Ciebie tak, jak przy zakładaniu konta (art. 6 ust. 1 lit. b RODO). Rozpatrywanie zgłoszeń i ochrona przed nadużyciami to nasz prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO). Twój profil widzą inni gracze, a zaproszenia i wiadomości – ich odbiorcy."
+msgstr "We process it so that the app works for you as agreed when you created the account (Art. 6(1)(b) GDPR). Handling reports and protecting against abuse is our legitimate interest (Art. 6(1)(f) GDPR). Other players see your profile; invitations and messages are seen by their recipients."
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:121
+msgid "Przyjęcie linku z zaproszeniem"
+msgstr "Invite link accepted"
 
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:24
 msgid "Przyjęcie zaproszenia"
@@ -1865,9 +2148,17 @@ msgstr "Account restored"
 msgid "pt"
 msgstr "Fr"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:193
+msgid "Railway – serwer i baza danych (w Unii Europejskiej),"
+msgstr "Railway – the server and the database (in the European Union),"
+
 #: ../../apps/web/src/modules/onboarding/constants.ts:107
 msgid "Regularnie gram turnieje PZP i najwyższe kategorie wydarzeń, bywam na podium."
 msgstr "I regularly play PZP tournaments and the top event categories, and sometimes reach the podium."
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:202
+msgid "Resend – wysyłka e-maili."
+msgstr "Resend – sending emails."
 
 #: ../../apps/web/src/modules/availability/components/window-dialog.tsx:287
 msgid "Rodzaj terminu"
@@ -1905,6 +2196,10 @@ msgstr "Conversation"
 msgid "Rozmowy"
 msgstr "Conversations"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:223
+msgid "rozmowy – 12 miesięcy od ostatniej wiadomości,"
+msgstr "conversations – 12 months after the last message,"
+
 #: ../../apps/web/src/modules/schedule/components/notifications-bell.tsx:92
 msgid "Są nowe"
 msgstr "There are new ones"
@@ -1918,7 +2213,7 @@ msgstr "Sa"
 msgid "Ściany, także dwie, rzadko są dla mnie problemem; kontruję po ścianie."
 msgstr "Walls, even two, rarely trouble me; I counter-attack off the wall."
 
-#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:102
+#: ../../apps/web/src/modules/admin/components/admin-shell.tsx:108
 msgid "Sekcje panelu"
 msgstr "Panel sections"
 
@@ -1936,6 +2231,10 @@ msgstr "The server returned an error. It's not your fault. Try again shortly."
 msgid "Skład już pełny"
 msgstr "Team already complete"
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:76
+msgid "Skompletowanie składu"
+msgstr "Team completed"
+
 #: ../../apps/web/src/shared/lib/recurring.ts:24
 msgid "soboty"
 msgstr "Saturdays"
@@ -1944,6 +2243,7 @@ msgstr "Saturdays"
 msgid "Spam lub oszustwo"
 msgstr "Spam or fraud"
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:91
 #: ../../apps/web/src/modules/admin/lib/labels.ts:113
 msgid "Spór o nieobecność"
 msgstr "Absence dispute"
@@ -2082,7 +2382,7 @@ msgstr "You've blocked this player."
 msgid "Tak"
 msgstr "Yes"
 
-#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:40
+#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:41
 msgid "Tak zobaczą Cię inni gracze."
 msgstr "This is how other players will see you."
 
@@ -2153,9 +2453,21 @@ msgstr "This week"
 msgid "Termin"
 msgstr "Time slot"
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:157
+msgid "termin minął"
+msgstr "slot in the past"
+
 #: ../../apps/web/src/shared/lib/validation-messages.ts:36
 msgid "Termin musi trwać co najmniej godzinę"
 msgstr "Hours must cover at least one hour"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:166
+msgid "termin zajęty"
+msgstr "slot taken"
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:206
+msgid "To firmy z USA. Gdy dane trafiają poza Europejski Obszar Gospodarczy, chronią je standardowe klauzule umowne zatwierdzone przez Komisję Europejską lub EU-US Data Privacy Framework. Nie sprzedajemy danych i nie pokazujemy reklam."
+msgstr "These are US companies. When data leaves the European Economic Area, it is protected by standard contractual clauses approved by the European Commission or by the EU-US Data Privacy Framework. We do not sell data and show no ads."
 
 #: ../../apps/web/src/modules/admin/components/delete-player-dialog.tsx:14
 msgid "To konto jest już usunięte."
@@ -2165,7 +2477,7 @@ msgstr "This account is already deleted."
 msgid "To konto nie istnieje albo zostało usunięte."
 msgstr "This account doesn't exist or has been deleted."
 
-#: ../../apps/web/src/shared/components/demo-welcome-sheet.tsx:26
+#: ../../apps/web/src/shared/components/demo-welcome-sheet.tsx:29
 msgid "To konto pokazuje, co już działa w Pogramy: wyszukiwanie graczy, zaproszenia do gry, rozmowy, znajomych i dostępność. Wszystko możesz klikać i zmieniać."
 msgstr "This account shows what already works in Pogramy: finding players, game invitations, messages, friends and availability. Click and change anything you like."
 
@@ -2180,6 +2492,14 @@ msgstr "This invitation is no longer valid."
 #: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:69
 msgid "To zgłoszenie jest już rozpatrzone."
 msgstr "This report has already been resolved."
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:104
+msgid "To, co wpiszesz na tym koncie (opis, wiadomości), widzą kolejni odwiedzający do północy, gdy konto wraca do stanu początkowego. Nie podawaj tam swoich danych."
+msgstr "What you type on this account (description, messages) is seen by the next visitors until midnight, when the account goes back to its starting state. Do not enter your own data there."
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:129
+msgid "to, kiedy możesz grać,"
+msgstr "when you can play,"
 
 #: ../../apps/web/src/shared/lib/player.ts:62
 msgid "Treningi"
@@ -2216,9 +2536,17 @@ msgstr "Your data has been deleted and your arranged games cancelled. Thanks for
 msgid "Twoje kluby"
 msgstr "Your clubs"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:111
+msgid "Twoje konto"
+msgstr "Your account"
+
 #: ../../apps/web/src/modules/auth/lib/auth-errors.ts:34
 msgid "Twoje konto jest zawieszone. Szczegóły i informację o odwołaniu wysłaliśmy mailem."
 msgstr "Your account is suspended. We've emailed you the details and how to appeal."
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:237
+msgid "Twoje prawa"
+msgstr "Your rights"
 
 #: ../../apps/web/src/modules/profile/components/delete-account-section.tsx:41
 msgid "Twoje wiadomości zostaną usunięte."
@@ -2301,8 +2629,12 @@ msgstr "Set when you can play, see who is free at the same time and invite them 
 msgid "Ustawienia"
 msgstr "Settings"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:143
+msgid "ustawienia powiadomień, język i datę akceptacji tej polityki."
+msgstr "notification settings, language and the date you accepted this policy."
+
 #: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:167
-#: ../../apps/web/src/shared/components/photo-field.tsx:93
+#: ../../apps/web/src/shared/components/photo-field.tsx:103
 msgid "Usuń"
 msgstr "Delete"
 
@@ -2345,9 +2677,26 @@ msgstr "Remove from friends?"
 msgid "Usunięci"
 msgstr "Deleted"
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:49
+msgid "Usunięcie jednorazowej dostępności"
+msgstr "One-off availability deleted"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:19
 #: ../../apps/web/src/modules/admin/lib/labels.ts:97
 msgid "Usunięcie konta"
 msgstr "Account deleted"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:43
+msgid "Usunięcie stałej dostępności"
+msgstr "Regular availability deleted"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:133
+msgid "Usunięcie zdjęcia"
+msgstr "Photo removed"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:109
+msgid "Usunięcie znajomego"
+msgstr "Friend removed"
 
 #: ../../apps/web/src/modules/admin/lib/labels.ts:50
 msgid "Usunięte"
@@ -2403,6 +2752,10 @@ msgstr "In C categories I sometimes reach the podium and I'm trying B."
 msgid "W które dni?"
 msgstr "Which days?"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:165
+msgid "W pamięci przeglądarki zapisujemy motyw, język, niedokończony onboarding, link z zaproszenia i to, czy zamknięto pasek konta demonstracyjnego. Te dane zostają na Twoim urządzeniu."
+msgstr "Browser storage keeps the theme, language, unfinished onboarding, the invite link and whether the demo account bar was closed. This data stays on your device."
+
 #: ../../apps/web/src/modules/admin/lib/labels.ts:38
 msgid "W rejestracji"
 msgstr "Signing up"
@@ -2423,7 +2776,7 @@ msgstr "During these hours others will see you when they're missing a player. Th
 msgid "W tym mieście jest już klub o tej nazwie."
 msgstr "There's already a club with this name in this city."
 
-#: ../../apps/web/src/shared/components/photo-field.tsx:74
+#: ../../apps/web/src/shared/components/photo-field.tsx:79
 msgid "W weryfikacji"
 msgstr "Being checked"
 
@@ -2435,6 +2788,11 @@ msgstr "Earlier absence disputes"
 msgid "Wczoraj"
 msgstr "Yesterday"
 
+#: ../../apps/web/src/shared/lib/event-time.ts:41
+msgid "wczoraj, {time}"
+msgstr "yesterday, {time}"
+
+#: ../../apps/web/src/modules/admin/pages/demo-page.tsx:78
 #: ../../apps/web/src/modules/invitations/pages/invitations-page.tsx:78
 #: ../../apps/web/src/modules/messages/components/skeletons.tsx:20
 #: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:89
@@ -2460,6 +2818,10 @@ msgstr "Weekend mornings"
 #: ../../apps/web/src/shared/lib/recurring.ts:58
 msgid "Weekendy"
 msgstr "Weekends"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:199
+msgid "Wejście na konto demo"
+msgstr "Entered the demo account"
 
 #: ../../apps/web/src/modules/messages/components/composer.tsx:75
 msgid "Wiadomość"
@@ -2516,6 +2878,18 @@ msgstr "More"
 msgid "Wieczory w tygodniu"
 msgstr "Weekday evenings"
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:228
+msgid "Wizyta {day}, {time}"
+msgstr "Visit {day}, {time}"
+
+#: ../../apps/web/src/modules/admin/pages/demo-page.tsx:161
+msgid "Wizyty"
+msgstr "Visits"
+
+#: ../../apps/web/src/modules/admin/pages/demo-page.tsx:157
+msgid "Wizyty na koncie demo"
+msgstr "Demo account visits"
+
 #: ../../apps/web/src/shared/hooks/use-theme.ts:13
 msgid "Włącz ciemny motyw"
 msgstr "Switch to dark theme"
@@ -2523,6 +2897,10 @@ msgstr "Switch to dark theme"
 #: ../../apps/web/src/shared/hooks/use-theme.ts:13
 msgid "Włącz jasny motyw"
 msgstr "Switch to light theme"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:22
+msgid "Włączenie powiadomień push"
+msgstr "Push notifications on"
 
 #: ../../apps/web/src/modules/search/components/player-row.tsx:131
 msgid "Wolne"
@@ -2577,6 +2955,10 @@ msgstr "Training together"
 #: ../../apps/web/src/modules/onboarding/pages/onboarding-page.tsx:148
 msgid "Wstecz"
 msgstr "Back"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:52
+msgid "Wstrzymanie dostępności"
+msgstr "Availability paused"
 
 #: ../../apps/web/src/modules/admin/pages/players-page.tsx:35
 msgid "Wszyscy"
@@ -2669,7 +3051,7 @@ msgstr "Choose a year from 1970"
 msgid "Wybierz stronę"
 msgstr "Choose a side"
 
-#: ../../apps/web/src/shared/components/photo-field.tsx:117
+#: ../../apps/web/src/shared/components/photo-field.tsx:132
 msgid "Wybierz zdjęcie JPEG, PNG albo WebP."
 msgstr "Choose a JPEG, PNG or WebP photo."
 
@@ -2693,6 +3075,10 @@ msgstr "Selected: {count}"
 msgid "Wybrane: {count} (najwyżej {MAX_CLUBS})"
 msgstr "Selected: {count} (at most {MAX_CLUBS})"
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:103
+msgid "Wycofanie zaproszenia do znajomych"
+msgstr "Friend request withdrawn"
+
 #: ../../apps/web/src/modules/search/components/applied-filters.tsx:114
 #: ../../apps/web/src/modules/search/components/filters-sheet.tsx:49
 #: ../../apps/web/src/shared/components/search-field.tsx:48
@@ -2706,6 +3092,10 @@ msgstr "Events: not yet, or a first americano for beginners."
 #: ../../apps/web/src/modules/messages/lib/entries.ts:111
 msgid "Wygasło"
 msgstr "Expired"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:25
+msgid "Wyłączenie powiadomień push"
+msgstr "Push notifications off"
 
 #: ../../apps/web/src/modules/onboarding/components/onboarding-layout.tsx:47
 #: ../../apps/web/src/shared/components/account-menu.tsx:54
@@ -2745,6 +3135,14 @@ msgstr "Sent"
 msgid "Wysłane: {sent} bez odpowiedzi"
 msgstr "Sent: {sent} without an answer"
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:79
+msgid "Wysłanie wiadomości"
+msgstr "Message sent"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:58
+msgid "Wysłanie zaproszenia"
+msgstr "Invitation sent"
+
 #: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:36
 #: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:113
 msgid "Wysłanie zgłoszenia dotyczącego nieobecności jest obecnie niemożliwe."
@@ -2783,6 +3181,10 @@ msgstr "Send report"
 msgid "Wystarczy mniej więcej."
 msgstr "Roughly is fine."
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:55
+msgid "Wznowienie dostępności"
+msgstr "Availability resumed"
+
 #: ../../apps/web/src/modules/onboarding/constants.ts:106
 msgid "Z partnerem gramy taktycznie przez cały mecz."
 msgstr "My partner and I play tactically the whole game."
@@ -2799,6 +3201,14 @@ msgstr "Too many actions at once"
 msgid "Za dużo wiadomości naraz. Spróbuj za chwilę."
 msgstr "Too many messages at once. Try again shortly."
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:178
+msgid "za dużo żądań"
+msgstr "too many requests"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:172
+msgid "za dużo zaproszeń"
+msgstr "too many invitations"
+
 #: ../../apps/web/src/shared/components/invite-sheet.tsx:39
 msgid "Za dużo zaproszeń w krótkim czasie. Spróbuj ponownie za godzinę."
 msgstr "Too many invitations in a short time. Try again in an hour."
@@ -2811,6 +3221,10 @@ msgstr "Block {0}?"
 #: ../../apps/web/src/modules/profile/pages/profile-page.tsx:89
 msgid "Zablokowane"
 msgstr "Blocked"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:124
+msgid "Zablokowanie gracza"
+msgstr "Player blocked"
 
 #: ../../apps/web/src/shared/components/block-sheet.tsx:71
 #: ../../apps/web/src/shared/components/player-safety-actions.tsx:71
@@ -2826,7 +3240,7 @@ msgstr "Block absence disputes"
 msgid "Zablokuj też tego gracza"
 msgstr "Block this player too"
 
-#: ../../apps/web/src/shared/components/demo-welcome-sheet.tsx:46
+#: ../../apps/web/src/shared/components/demo-welcome-sheet.tsx:51
 msgid "Zaczynam"
 msgstr "Let's go"
 
@@ -2850,9 +3264,13 @@ msgstr "It takes about a minute."
 msgid "Zajrzyj do spamu. Link działa 24 godziny."
 msgstr "Check your spam folder. The link works for 24 hours."
 
-#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:62
-msgid "Zakładając konto, akceptujesz regulamin i politykę prywatności."
-msgstr "By creating an account you accept the terms and the privacy policy."
+#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:63
+msgid "Zakładając konto, akceptujesz <0>politykę prywatności</0>."
+msgstr "By creating an account, you accept the <0>privacy policy</0>."
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:13
+msgid "Zakończenie onboardingu"
+msgstr "Onboarding finished"
 
 #: ../../apps/web/src/modules/auth/components/sign-in-form.tsx:58
 #: ../../apps/web/src/modules/auth/components/token-verification.tsx:41
@@ -2873,11 +3291,15 @@ msgstr "Sign in with an email link"
 msgid "Zaloguj się nowym hasłem."
 msgstr "Sign in with your new password."
 
-#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:65
+#: ../../apps/web/src/modules/auth/components/sign-up-form.tsx:72
 #: ../../apps/web/src/modules/auth/components/welcome-screen.tsx:39
 #: ../../apps/web/src/modules/auth/pages/sign-up-page.tsx:48
 msgid "Załóż konto"
 msgstr "Create account"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:94
+msgid "Zamknięcie nieobecności"
+msgstr "Absence closed"
 
 #: ../../apps/web/src/modules/auth/components/auth-layout.tsx:88
 #: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:160
@@ -2890,6 +3312,18 @@ msgstr "Close"
 #: ../../apps/web/src/modules/onboarding/components/intro-screen.tsx:20
 msgid "Zanim zaczniesz szukać graczy, uzupełnij profil. Inni zobaczą, jak grasz, a my będziemy wiedzieć, w których klubach Cię pokazać."
 msgstr "Before you look for players, complete your profile. Others will see how you play, and we'll know in which clubs to show you."
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:46
+msgid "Zapisanie jednorazowej dostępności"
+msgstr "One-off availability saved"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:40
+msgid "Zapisanie stałej dostępności"
+msgstr "Regular availability saved"
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:229
+msgid "zapisy konta demonstracyjnego – 30 dni,"
+msgstr "demo account records – 30 days,"
 
 #: ../../apps/web/src/modules/admin/components/club-dialog.tsx:79
 msgid "Zapisz"
@@ -2951,6 +3385,10 @@ msgstr "Invite to a game"
 msgid "Zaproszenia"
 msgstr "Invitations"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:132
+msgid "zaproszenia do gry, wiadomości, oceny po grze, znajomych, obserwowanych i zablokowanych graczy,"
+msgstr "game invitations, messages, ratings after games, friends, followed and blocked players,"
+
 #: ../../apps/web/src/modules/relationships/pages/friends-page.tsx:117
 #: ../../apps/web/src/shared/components/account-menu.tsx:133
 #: ../../apps/web/src/shared/components/sidebar.tsx:107
@@ -2967,6 +3405,7 @@ msgstr "Request taken back"
 msgid "Zaproszenie do gry"
 msgstr "Game invitation"
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:97
 #: ../../apps/web/src/shared/lib/notification-text.ts:59
 msgid "Zaproszenie do znajomych"
 msgstr "Friend request"
@@ -2980,6 +3419,10 @@ msgstr "Friend request accepted"
 #: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:153
 msgid "Zaproszenie do znajomych wysłane"
 msgstr "Friend request sent"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:160
+msgid "zaproszenie już wysłane"
+msgstr "invitation already sent"
 
 #: ../../apps/web/src/modules/search/components/player-row.tsx:91
 msgid "Zaproszenie oczekuje na akceptację"
@@ -3062,11 +3505,11 @@ msgstr "Photos"
 msgid "Zdjęcie"
 msgstr "Photo"
 
-#: ../../apps/web/src/shared/components/photo-field.tsx:67
+#: ../../apps/web/src/shared/components/photo-field.tsx:72
 msgid "Zdjęcie <0>(opcjonalnie)</0>"
 msgstr "Photo <0>(optional)</0>"
 
-#: ../../apps/web/src/shared/components/photo-field.tsx:110
+#: ../../apps/web/src/shared/components/photo-field.tsx:125
 msgid "Zdjęcie nie zostało zaakceptowane. Wybierz inne."
 msgstr "The photo wasn't accepted. Choose another one."
 
@@ -3082,6 +3525,10 @@ msgstr "Photo approved"
 #: ../../apps/web/src/modules/admin/pages/photos-page.tsx:190
 msgid "Zdjęcie: {0}"
 msgstr "Photo: {0}"
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:178
+msgid "Żeby ograniczyć liczbę prób logowania i działań, serwer używa pełnego adresu IP: w pamięci przez najwyżej godzinę, a w bazie danych przez dobę od ostatniej próby logowania."
+msgstr "To limit sign-in attempts and actions, the server uses the full IP address: in memory for at most an hour, and in the database for a day after the last sign-in attempt."
 
 #: ../../apps/web/src/modules/admin/pages/report-page.tsx:240
 #: ../../apps/web/src/modules/admin/pages/reports-page.tsx:51
@@ -3111,9 +3558,17 @@ msgstr "Report player"
 msgid "Zgłoszenia"
 msgstr "Reports"
 
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:138
+msgid "zgłoszenia, które wysyłasz lub które Ciebie dotyczą, i decyzje w ich sprawie,"
+msgstr "reports you send or that concern you, and the decisions on them,"
+
 #: ../../apps/web/src/modules/admin/pages/report-page.tsx:207
 msgid "Zgłoszenie"
 msgstr "Report"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:130
+msgid "Zgłoszenie gracza"
+msgstr "Player reported"
 
 #. placeholder {0}: dayAndMonth(absence.disputeUntil)
 #: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:139
@@ -3154,6 +3609,26 @@ msgstr "Report from the profile."
 msgid "Zgłoszony gracz"
 msgstr "Reported player"
 
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:106
+msgid "Zmiana języka"
+msgstr "Language changed"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:34
+msgid "Zmiana klubów"
+msgstr "Clubs changed"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:16
+msgid "Zmiana profilu"
+msgstr "Profile changed"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:73
+msgid "Zmiana terminu gry"
+msgstr "Game rescheduled"
+
+#: ../../apps/web/src/modules/admin/lib/demo-visits.ts:28
+msgid "Zmiana ustawień powiadomień"
+msgstr "Notification settings changed"
+
 #: ../../apps/web/src/modules/schedule/components/start-tiles.tsx:42
 #: ../../apps/web/src/shared/components/app-shell.tsx:93
 #: ../../apps/web/src/shared/components/sidebar.tsx:98
@@ -3173,7 +3648,7 @@ msgstr "Edit hours"
 msgid "Zmień termin: {title}, {hours}"
 msgstr "Edit hours: {title}, {hours}"
 
-#: ../../apps/web/src/shared/components/photo-field.tsx:83
+#: ../../apps/web/src/shared/components/photo-field.tsx:93
 msgid "Zmień zdjęcie"
 msgstr "Change photo"
 

@@ -27,15 +27,18 @@ export const formatEventTime = (instant: string, now = new Date()) => {
     return { label: t`przed chwilą`, full, isRelative: true };
   }
   if (elapsed < HOUR_MS) {
-    return { label: `${Math.floor(elapsed / MINUTE_MS)} min temu`, full, isRelative: true };
+    const minutes = Math.floor(elapsed / MINUTE_MS);
+    return { label: t`${minutes} min temu`, full, isRelative: true };
   }
   const event = toWarsawTime(instant);
   const today = toWarsawTime(now.toISOString()).date;
   if (elapsed < DAY_MS && event.date === today) {
-    return { label: `${Math.floor(elapsed / HOUR_MS)} godz. temu`, full, isRelative: true };
+    const hours = Math.floor(elapsed / HOUR_MS);
+    return { label: t`${hours} godz. temu`, full, isRelative: true };
   }
   if (event.date === dayBefore(today)) {
-    return { label: `wczoraj, ${toLocalTime(event.minute)}`, full, isRelative: true };
+    const time = toLocalTime(event.minute);
+    return { label: t`wczoraj, ${time}`, full, isRelative: true };
   }
   return { label: full, full, isRelative: false };
 };

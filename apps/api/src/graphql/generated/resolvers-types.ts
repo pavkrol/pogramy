@@ -1,5 +1,5 @@
 import type { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
-import type { Player as PlayerModel, Club as ClubModel, RecurringWindow as RecurringWindowModel, OneOffWindow as OneOffWindowModel, Invitation as InvitationModel, Message as MessageModel, AttendanceCheck as AttendanceCheckModel, FriendRequest as FriendRequestModel, Referral as ReferralModel, ClubSuggestion as ClubSuggestionModel, Report as ReportModel, Notification as NotificationModel, AdminAction as AdminActionModel, ProfilePhoto as ProfilePhotoModel } from '../../generated/prisma/client.js';
+import type { Player as PlayerModel, Club as ClubModel, RecurringWindow as RecurringWindowModel, OneOffWindow as OneOffWindowModel, Invitation as InvitationModel, Message as MessageModel, AttendanceCheck as AttendanceCheckModel, FriendRequest as FriendRequestModel, Referral as ReferralModel, ClubSuggestion as ClubSuggestionModel, Report as ReportModel, Notification as NotificationModel, AdminAction as AdminActionModel, DemoEvent as DemoEventModel, ProfilePhoto as ProfilePhotoModel } from '../../generated/prisma/client.js';
 import type { ConversationView as ConversationViewModel } from '../../conversations/service.js';
 import type { AbsenceView as AbsenceViewModel } from '../../ratings/disputes.js';
 import type { ReportMessageView as ReportMessageViewModel } from '../../admin/reports.js';
@@ -358,6 +358,40 @@ export type ConversationEntryPage = {
   newestCursor?: Maybe<Scalars['String']['output']>;
   /** Cursor of the oldest entry, to load older ones; null when there are none. */
   olderCursor?: Maybe<Scalars['String']['output']>;
+};
+
+export type DemoEvent = {
+  __typename?: 'DemoEvent';
+  createdAt: Scalars['DateTime']['output'];
+  /** `extensions.code` of the error if the mutation failed; not always an ErrorCode value. */
+  errorCode?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  kind: DemoEventKind;
+  /** The mutation's root field (MUTATION only). */
+  operation?: Maybe<Scalars['String']['output']>;
+};
+
+/** Demo account activity (D-112). */
+export type DemoEventKind =
+  | 'MUTATION'
+  | 'SIGN_IN';
+
+/** One sign-in into the demo account and what was done in that session (ADM-10, D-112). */
+export type DemoVisit = {
+  __typename?: 'DemoVisit';
+  /** Mutations, the rejected ones included. */
+  actionCount: Scalars['Int']['output'];
+  id: Scalars['ID']['output'];
+  lastEventAt: Scalars['DateTime']['output'];
+  /** Mutations that failed with an error. */
+  rejectedCount: Scalars['Int']['output'];
+  startedAt: Scalars['DateTime']['output'];
+};
+
+export type DemoVisitPage = {
+  __typename?: 'DemoVisitPage';
+  items: Array<DemoVisit>;
+  total: Scalars['Int']['output'];
 };
 
 export type DevicePlatform =
@@ -1154,6 +1188,10 @@ export type Query = {
   adminActions: AdminActionPage;
   /** Admin only (ADM-01). */
   adminClubs: AdminClubPage;
+  /** Admin only (ADM-10): the events of one demo visit, oldest first. */
+  adminDemoVisit: Array<DemoEvent>;
+  /** Admin only (ADM-10): demo visits of the last 30 days, the latest first (D-112). */
+  adminDemoVisits: DemoVisitPage;
   /** Admin only (ADM-09): photos waiting for the admin, oldest first; demo players are left out (D-106). */
   adminPhotos: AdminPhotoPage;
   /** Admin only (ADM-04, ADM-05). `search` matches the name or email. */
@@ -1226,6 +1264,17 @@ export type QueryAdminClubsArgs = {
   search?: InputMaybe<Scalars['String']['input']>;
   sortBy?: InputMaybe<ClubSortField>;
   sortDirection?: InputMaybe<SortDirection>;
+};
+
+
+export type QueryAdminDemoVisitArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryAdminDemoVisitsArgs = {
+  page?: InputMaybe<Scalars['Int']['input']>;
+  pageSize?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
@@ -1642,6 +1691,10 @@ export type ResolversTypes = {
   ConversationEntryPage: ResolverTypeWrapper<Omit<ConversationEntryPage, 'entries'> & { entries: Array<ResolversTypes['ConversationEntry']> }>;
   Date: ResolverTypeWrapper<Scalars['Date']['output']>;
   DateTime: ResolverTypeWrapper<Scalars['DateTime']['output']>;
+  DemoEvent: ResolverTypeWrapper<DemoEventModel>;
+  DemoEventKind: DemoEventKind;
+  DemoVisit: ResolverTypeWrapper<DemoVisit>;
+  DemoVisitPage: ResolverTypeWrapper<DemoVisitPage>;
   DevicePlatform: DevicePlatform;
   ErrorCode: ErrorCode;
   FreeTime: ResolverTypeWrapper<FreeTime>;
@@ -1737,6 +1790,9 @@ export type ResolversParentTypes = {
   ConversationEntryPage: Omit<ConversationEntryPage, 'entries'> & { entries: Array<ResolversParentTypes['ConversationEntry']> };
   Date: Scalars['Date']['output'];
   DateTime: Scalars['DateTime']['output'];
+  DemoEvent: DemoEventModel;
+  DemoVisit: DemoVisit;
+  DemoVisitPage: DemoVisitPage;
   FreeTime: FreeTime;
   FreeTogether: FreeTogether;
   FriendRequest: FriendRequestModel;
@@ -1949,6 +2005,27 @@ export interface DateScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes
 export interface DateTimeScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['DateTime'], any> {
   name: 'DateTime';
 }
+
+export type DemoEventResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['DemoEvent'] = ResolversParentTypes['DemoEvent']> = {
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  errorCode?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  kind?: Resolver<ResolversTypes['DemoEventKind'], ParentType, ContextType>;
+  operation?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+};
+
+export type DemoVisitResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['DemoVisit'] = ResolversParentTypes['DemoVisit']> = {
+  actionCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  lastEventAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  rejectedCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  startedAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+};
+
+export type DemoVisitPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['DemoVisitPage'] = ResolversParentTypes['DemoVisitPage']> = {
+  items?: Resolver<Array<ResolversTypes['DemoVisit']>, ParentType, ContextType>;
+  total?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
 
 export type FreeTimeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FreeTime'] = ResolversParentTypes['FreeTime']> = {
   end?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
@@ -2167,6 +2244,8 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   absences?: Resolver<Array<ResolversTypes['Absence']>, ParentType, ContextType>;
   adminActions?: Resolver<ResolversTypes['AdminActionPage'], ParentType, ContextType, RequireFields<QueryAdminActionsArgs, 'page' | 'pageSize' | 'sortDirection'>>;
   adminClubs?: Resolver<ResolversTypes['AdminClubPage'], ParentType, ContextType, RequireFields<QueryAdminClubsArgs, 'page' | 'pageSize' | 'sortBy' | 'sortDirection'>>;
+  adminDemoVisit?: Resolver<Array<ResolversTypes['DemoEvent']>, ParentType, ContextType, RequireFields<QueryAdminDemoVisitArgs, 'id'>>;
+  adminDemoVisits?: Resolver<ResolversTypes['DemoVisitPage'], ParentType, ContextType, RequireFields<QueryAdminDemoVisitsArgs, 'page' | 'pageSize'>>;
   adminPhotos?: Resolver<ResolversTypes['AdminPhotoPage'], ParentType, ContextType, RequireFields<QueryAdminPhotosArgs, 'page' | 'pageSize'>>;
   adminPlayers?: Resolver<ResolversTypes['AdminPlayerPage'], ParentType, ContextType, RequireFields<QueryAdminPlayersArgs, 'page' | 'pageSize' | 'sortBy' | 'sortDirection'>>;
   adminReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<QueryAdminReportArgs, 'id'>>;
@@ -2274,6 +2353,9 @@ export type Resolvers<ContextType = GraphQLContext> = {
   ConversationEntryPage?: ConversationEntryPageResolvers<ContextType>;
   Date?: GraphQLScalarType;
   DateTime?: GraphQLScalarType;
+  DemoEvent?: DemoEventResolvers<ContextType>;
+  DemoVisit?: DemoVisitResolvers<ContextType>;
+  DemoVisitPage?: DemoVisitPageResolvers<ContextType>;
   FreeTime?: FreeTimeResolvers<ContextType>;
   FreeTogether?: FreeTogetherResolvers<ContextType>;
   FriendRequest?: FriendRequestResolvers<ContextType>;

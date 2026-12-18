@@ -18,6 +18,7 @@ import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as InvitationsRouteImport } from './routes/invitations'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SearchRouteRouteImport } from './routes/search/route'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -28,6 +29,7 @@ import { Route as AuthSignUpRouteImport } from './routes/_auth/sign-up'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAdminsRouteImport } from './routes/admin/admins'
 import { Route as AdminClubsRouteImport } from './routes/admin/clubs'
+import { Route as AdminDemoRouteImport } from './routes/admin/demo'
 import { Route as AdminLogRouteImport } from './routes/admin/log'
 import { Route as AdminPhotosRouteImport } from './routes/admin/photos'
 import { Route as AdminPlayersRouteImport } from './routes/admin/players'
@@ -88,6 +90,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -136,6 +143,11 @@ const AdminAdminsRoute = AdminAdminsRouteImport.update({
 const AdminClubsRoute = AdminClubsRouteImport.update({
   id: '/clubs',
   path: '/clubs',
+  getParentRoute: () => AdminRouteRoute,
+} as any)
+const AdminDemoRoute = AdminDemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => AdminRouteRoute,
 } as any)
 const AdminLogRoute = AdminLogRouteImport.update({
@@ -224,6 +236,7 @@ export interface FileRoutesByFullPath {
   '/invitations': typeof InvitationsRoute
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
@@ -232,6 +245,7 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof AuthSignUpRoute
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/clubs': typeof AdminClubsRoute
+  '/admin/demo': typeof AdminDemoRoute
   '/admin/log': typeof AdminLogRoute
   '/admin/photos': typeof AdminPhotosRoute
   '/admin/players': typeof AdminPlayersRoute
@@ -257,6 +271,7 @@ export interface FileRoutesByTo {
   '/invitations': typeof InvitationsRoute
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
@@ -265,6 +280,7 @@ export interface FileRoutesByTo {
   '/sign-up': typeof AuthSignUpRoute
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/clubs': typeof AdminClubsRoute
+  '/admin/demo': typeof AdminDemoRoute
   '/admin/log': typeof AdminLogRoute
   '/admin/photos': typeof AdminPhotosRoute
   '/admin/players': typeof AdminPlayersRoute
@@ -294,6 +310,7 @@ export interface FileRoutesById {
   '/invitations': typeof InvitationsRoute
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
@@ -302,6 +319,7 @@ export interface FileRoutesById {
   '/_auth/sign-up': typeof AuthSignUpRoute
   '/admin/admins': typeof AdminAdminsRoute
   '/admin/clubs': typeof AdminClubsRoute
+  '/admin/demo': typeof AdminDemoRoute
   '/admin/log': typeof AdminLogRoute
   '/admin/photos': typeof AdminPhotosRoute
   '/admin/players': typeof AdminPlayersRoute
@@ -331,6 +349,7 @@ export interface FileRouteTypes {
     | '/invitations'
     | '/notifications'
     | '/onboarding'
+    | '/privacy'
     | '/profile'
     | '/settings'
     | '/forgot-password'
@@ -339,6 +358,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/admin/admins'
     | '/admin/clubs'
+    | '/admin/demo'
     | '/admin/log'
     | '/admin/photos'
     | '/admin/players'
@@ -364,6 +384,7 @@ export interface FileRouteTypes {
     | '/invitations'
     | '/notifications'
     | '/onboarding'
+    | '/privacy'
     | '/profile'
     | '/settings'
     | '/forgot-password'
@@ -372,6 +393,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/admin/admins'
     | '/admin/clubs'
+    | '/admin/demo'
     | '/admin/log'
     | '/admin/photos'
     | '/admin/players'
@@ -400,6 +422,7 @@ export interface FileRouteTypes {
     | '/invitations'
     | '/notifications'
     | '/onboarding'
+    | '/privacy'
     | '/profile'
     | '/settings'
     | '/_auth/forgot-password'
@@ -408,6 +431,7 @@ export interface FileRouteTypes {
     | '/_auth/sign-up'
     | '/admin/admins'
     | '/admin/clubs'
+    | '/admin/demo'
     | '/admin/log'
     | '/admin/photos'
     | '/admin/players'
@@ -437,6 +461,7 @@ export interface RootRouteChildren {
   InvitationsRoute: typeof InvitationsRoute
   NotificationsRoute: typeof NotificationsRoute
   OnboardingRoute: typeof OnboardingRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   SettingsRoute: typeof SettingsRoute
   ITokenRoute: typeof ITokenRoute
@@ -510,6 +535,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -578,6 +610,13 @@ declare module '@tanstack/react-router' {
       path: '/clubs'
       fullPath: '/admin/clubs'
       preLoaderRoute: typeof AdminClubsRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/demo': {
+      id: '/admin/demo'
+      path: '/demo'
+      fullPath: '/admin/demo'
+      preLoaderRoute: typeof AdminDemoRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/log': {
@@ -691,6 +730,7 @@ declare module '@tanstack/react-router' {
 interface AdminRouteRouteChildren {
   AdminAdminsRoute: typeof AdminAdminsRoute
   AdminClubsRoute: typeof AdminClubsRoute
+  AdminDemoRoute: typeof AdminDemoRoute
   AdminLogRoute: typeof AdminLogRoute
   AdminPhotosRoute: typeof AdminPhotosRoute
   AdminPlayersRoute: typeof AdminPlayersRoute
@@ -702,6 +742,7 @@ interface AdminRouteRouteChildren {
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminAdminsRoute: AdminAdminsRoute,
   AdminClubsRoute: AdminClubsRoute,
+  AdminDemoRoute: AdminDemoRoute,
   AdminLogRoute: AdminLogRoute,
   AdminPhotosRoute: AdminPhotosRoute,
   AdminPlayersRoute: AdminPlayersRoute,
@@ -763,6 +804,7 @@ const rootRouteChildren: RootRouteChildren = {
   InvitationsRoute: InvitationsRoute,
   NotificationsRoute: NotificationsRoute,
   OnboardingRoute: OnboardingRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   SettingsRoute: SettingsRoute,
   ITokenRoute: ITokenRoute,

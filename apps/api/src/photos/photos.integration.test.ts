@@ -219,6 +219,17 @@ describe("profile photos (PRO-05, D-108)", () => {
     expect((await call<Queue>(QUEUE, {}, adminCookie)).data?.adminPhotos.total).toBe(0);
   });
 
+  it("keeps the demo account's photo as it is (D-113)", async () => {
+    await upload(await jpeg());
+    await t.db.player.update({ where: { id: olaId }, data: { isDemo: true } });
+
+    expect(await upload(await jpeg())).toEqual({ status: 403, code: "FORBIDDEN" });
+    expect((await call(`mutation { removeProfilePhoto { id } }`, {}, olaCookie)).code).toBe(
+      "FORBIDDEN",
+    );
+    expect(await t.db.profilePhoto.count()).toBe(1);
+  });
+
   it("removes every photo and its files on request and with the account", async () => {
     await upload(await jpeg());
     await call(

@@ -8,6 +8,30 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-113 · The demo account's photo cannot be changed
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Decision:** the API refuses a photo upload and „Usuń” from the demo account (`FORBIDDEN`); in „Profil” both buttons are disabled with „Na koncie demonstracyjnym nie można zmieniać zdjęcia.” ("The photo cannot be changed on the demo account."). Onboarding is not affected: the demo account is already onboarded.
+- **Reason:** a photo uploaded to the shared account would be seen by every later visitor until midnight, and demo photos never reach the admin's queue (D-106, D-108); a photo is the easiest content to abuse. The demo activity log (D-112) does not cover uploads, which go through a REST route.
+- **Rejected options:** logging uploads in the demo activity log and keeping them allowed (the abuse would still be visible to visitors); sending demo photos to the admin's queue (work for the admin with no benefit).
+
+---
+
+## D-112 · Demo account activity log and the first privacy policy
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Decision:**
+  - every sign-in into the demo account and every mutation made from it is recorded in `demo_events`: the time, the visit (the demo session's id), the kind, the mutation's root field and its error code. Nothing else: no IP address, no user agent, no arguments or results. An Apollo plugin writes the mutations after the response, the demo sign-in route writes the sign-in; a failed write is logged and never fails the request,
+  - the table has no foreign keys, so the nightly demo reset leaves it alone; the daily retention job deletes events older than 30 days,
+  - the admin sees the visits in the „Demo” tab (ADM-10): start, length, number of actions and of rejected ones, and the list of one visit's actions,
+  - a public privacy policy (`/privacy`, Polish and English) describes what the app collects now, with only the retention periods a job already enforces; it is linked from the development banner, the sign-up form and the demo welcome sheet. The sign-up sentence mentions only the policy, as there are no terms yet.
+- **Reason:** the owner wants to know whether anyone uses the demo account and what they do there, while collecting as little as possible. A visit without an IP address or browser cannot be linked to a person (Art. 11 GDPR), and the published demo needs a policy that says so.
+- **Rejected options:** a truncated IP address per visit (not needed until the demo is abused; can be added then); logging queries (page views say little and multiply the rows); a third-party analytics service (a new processor and a cookie banner); promising in the policy the retention periods that are still only planned (SR-DATA-06).
+
+---
+
 ## D-111 · Project skills for repeated procedures
 
 - **Date:** 2026-12-18

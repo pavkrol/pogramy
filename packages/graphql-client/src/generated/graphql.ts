@@ -89,6 +89,11 @@ export type CompleteOnboardingInput = {
   preferredSide: PreferredSide;
 };
 
+/** Demo account activity (D-112). */
+export type DemoEventKind =
+  | 'MUTATION'
+  | 'SIGN_IN';
+
 export type FriendRequestStatus =
   | 'ACCEPTED'
   | 'CANCELLED'
@@ -477,6 +482,21 @@ export type RejectPhotoMutationVariables = Exact<{
 
 
 export type RejectPhotoMutation = { rejectPhoto: boolean };
+
+export type AdminDemoVisitsQueryVariables = Exact<{
+  page?: number | null | undefined;
+  pageSize?: number | null | undefined;
+}>;
+
+
+export type AdminDemoVisitsQuery = { adminDemoVisits: { total: number, items: Array<{ id: string, startedAt: string, lastEventAt: string, actionCount: number, rejectedCount: number }> } };
+
+export type AdminDemoVisitQueryVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type AdminDemoVisitQuery = { adminDemoVisit: Array<{ id: string, kind: DemoEventKind, operation: string | null, errorCode: string | null, createdAt: string }> };
 
 export type AvailabilityFieldsFragment = { clubs: Array<{ id: string, name: string, city: string, address: string | null }>, recurringWindows: Array<{ id: string, weekday: number, start: string, end: string }>, oneOffWindows: Array<{ id: string, date: string, start: string, end: string }> };
 
@@ -1362,6 +1382,31 @@ export const RejectPhotoDocument = new TypedDocumentString(`
   rejectPhoto(id: $id)
 }
     `) as unknown as TypedDocumentString<RejectPhotoMutation, RejectPhotoMutationVariables>;
+export const AdminDemoVisitsDocument = new TypedDocumentString(`
+    query AdminDemoVisits($page: Int, $pageSize: Int) {
+  adminDemoVisits(page: $page, pageSize: $pageSize) {
+    total
+    items {
+      id
+      startedAt
+      lastEventAt
+      actionCount
+      rejectedCount
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<AdminDemoVisitsQuery, AdminDemoVisitsQueryVariables>;
+export const AdminDemoVisitDocument = new TypedDocumentString(`
+    query AdminDemoVisit($id: ID!) {
+  adminDemoVisit(id: $id) {
+    id
+    kind
+    operation
+    errorCode
+    createdAt
+  }
+}
+    `) as unknown as TypedDocumentString<AdminDemoVisitQuery, AdminDemoVisitQueryVariables>;
 export const MyAvailabilityDocument = new TypedDocumentString(`
     query MyAvailability {
   me {

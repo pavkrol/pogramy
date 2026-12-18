@@ -34,6 +34,7 @@ const config: CodegenConfig = {
           ReportMessage: "../../admin/reports.js#ReportMessageView",
           AdminClub: "../../generated/prisma/client.js#Club",
           AdminAction: "../../generated/prisma/client.js#AdminAction",
+          DemoEvent: "../../generated/prisma/client.js#DemoEvent",
           Admin: "../../admin/players.js#AdminView",
           PhotoReview: "../../generated/prisma/client.js#ProfilePhoto",
           AdminPhoto: "../../photos/service.js#AdminPhotoView",

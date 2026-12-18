@@ -142,6 +142,12 @@ enum AdminActionType {
   PHOTO_REJECTED
 }
 
+/// Demo account activity (D-112).
+enum DemoEventKind {
+  SIGN_IN
+  MUTATION
+}
+
 /// Fixed list, provisional until the cancel screen is designed (D-050).
 /// Notification types a player can turn off (D-052). Shared with the outbox (D-044).
 enum NotificationType {
@@ -703,6 +709,23 @@ model AdminAction {
   @@index([adminId, createdAt])
   @@index([targetPlayerId, createdAt])
   @@map("admin_actions")
+}
+
+/// Demo account activity (D-112): no foreign keys, so it outlives the nightly demo reset; deleted after 30 days.
+model DemoEvent {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  /// The demo session's id; one sign-in is one visit.
+  visitId   String        @map("visit_id") @db.Uuid
+  kind      DemoEventKind
+  /// The mutation's root field (MUTATION only).
+  operation String?
+  /// `extensions.code` of the error, if the mutation failed.
+  errorCode String?       @map("error_code")
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([visitId, createdAt])
+  @@index([createdAt])
+  @@map("demo_events")
 }
 
 // CHECK, partial unique and exclusion constraints live in hand-written migrations.

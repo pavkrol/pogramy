@@ -195,6 +195,8 @@ Domain: `pogramy.app` (Cloudflare Registrar and DNS). These need no code but tak
 - [ ] **Before the public launch:** consider proxying `api.pogramy.app` through Cloudflare (DDoS protection, WAF); needs a new `TRUST_PROXY_HOPS` value and a rate-limit check.
 - The general mutation limit (D-107) keeps its counters in the API process: running a second API instance needs them moved to Postgres first.
 - [x] **Cloudflare Email Routing:** `kontakt@pogramy.app` forwarded to the owner's mailbox (contact address for replies, `SECURITY.md` and the privacy policy).
+- [ ] **Railway DPA:** Railway's data processing agreement is not part of its terms; it is signed through the DocuSign form linked from railway.com/legal/dpa. The privacy policy relies on its standard contractual clauses (D-112). Resend's DPA is part of its terms and adds the EU-US Data Privacy Framework.
+- [ ] **Privacy policy on a plan change:** the policy states that Railway keeps logs for 7 days (Hobby; Pro keeps 30). A plan change updates `/privacy` and its date (D-112).
 - [ ] **Replies from `kontakt@pogramy.app`:** before the public launch, set up Gmail "Send mail as" through Resend SMTP (verify `pogramy.app` in Resend, a separate API key for Gmail), so replies to players do not reveal the owner's private address.
 - [x] **DMARC** on `pogramy.app` with `p=none`; reports collected by Cloudflare DMARC Management.
 - [x] **Deliverability** (2026-09-27): the verification email lands in the Gmail inbox; SPF, DKIM and DMARC all pass.

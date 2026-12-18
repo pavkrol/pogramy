@@ -11,6 +11,7 @@ import { demoRoutes } from "./demo/routes.js";
 import { createEmailSender, type EmailSender } from "./email/email.js";
 import type { Env } from "./env.js";
 import type { GraphQLContext } from "./graphql/context.js";
+import { demoActivityLog } from "./graphql/demo-activity.js";
 import { createFormatError } from "./graphql/errors.js";
 import { MAX_TOKENS, operationLimits } from "./graphql/limits.js";
 import { createLoaders } from "./graphql/loaders.js";
@@ -55,7 +56,7 @@ export const buildApp = async (
   });
 
   await app.register(authRoutes, { auth, env });
-  await app.register(demoRoutes, { auth, env });
+  await app.register(demoRoutes, { auth, db, env });
   await app.register(photoRoutes, { auth, db, env, storage });
 
   app.get("/health", async (_request, reply) => {
@@ -72,7 +73,7 @@ export const buildApp = async (
   const apollo = new ApolloServer<GraphQLContext>({
     typeDefs,
     resolvers,
-    plugins: [fastifyApolloDrainPlugin(app), requireSession, mutationRateLimit()],
+    plugins: [fastifyApolloDrainPlugin(app), requireSession, mutationRateLimit(), demoActivityLog],
     // SR-API-03
     parseOptions: { maxTokens: MAX_TOKENS },
     validationRules: [operationLimits],
@@ -91,6 +92,7 @@ export const buildApp = async (
         db,
         viewerId,
         isDemo: active ? player.isDemo === true : false,
+        demoVisitId: active && player.isDemo === true ? session.session.id : null,
         ip: request.ip,
         loaders: createLoaders(db, viewerId),
         email,

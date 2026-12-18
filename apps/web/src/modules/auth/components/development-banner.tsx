@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import { Construction } from "lucide-react";
 
+import { TextLink } from "@/shared/components/text-link";
 import { cn } from "@/shared/lib/utils";
 
 // D-106: shown before signing in while the app is in development.
@@ -16,7 +17,10 @@ export const DevelopmentBanner = ({ className }: { className?: string }) => (
       <Trans>
         Aplikacja jest w trakcie rozwoju, a wszystkie dane w niej są testowe. Możesz ją wypróbować
         na koncie demonstracyjnym.
-      </Trans>
+      </Trans>{" "}
+      <TextLink to="/privacy" tone="inherit" className="whitespace-nowrap">
+        <Trans>Polityka prywatności</Trans>
+      </TextLink>
     </p>
   </div>
 );

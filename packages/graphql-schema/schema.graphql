@@ -805,6 +805,38 @@ type AdminActionPage {
   total: Int!
 }
 
+"Demo account activity (D-112)."
+enum DemoEventKind {
+  SIGN_IN
+  MUTATION
+}
+
+"One sign-in into the demo account and what was done in that session (ADM-10, D-112)."
+type DemoVisit {
+  id: ID!
+  startedAt: DateTime!
+  lastEventAt: DateTime!
+  "Mutations, the rejected ones included."
+  actionCount: Int!
+  "Mutations that failed with an error."
+  rejectedCount: Int!
+}
+
+type DemoVisitPage {
+  items: [DemoVisit!]!
+  total: Int!
+}
+
+type DemoEvent {
+  id: ID!
+  kind: DemoEventKind!
+  "The mutation's root field (MUTATION only)."
+  operation: String
+  "`extensions.code` of the error if the mutation failed; not always an ErrorCode value."
+  errorCode: String
+  createdAt: DateTime!
+}
+
 # ─── Queries ──────────────────────────────────────────────────────────────────
 
 type Query {
@@ -906,6 +938,10 @@ type Query {
     pageSize: Int = 25
     sortDirection: SortDirection = DESC
   ): AdminActionPage!
+  "Admin only (ADM-10): demo visits of the last 30 days, the latest first (D-112)."
+  adminDemoVisits(page: Int = 1, pageSize: Int = 25): DemoVisitPage!
+  "Admin only (ADM-10): the events of one demo visit, oldest first."
+  adminDemoVisit(id: ID!): [DemoEvent!]!
   "The viewer's notifications of the last 30 days, newest first, at most 100 (D-096)."
   notifications: [Notification!]!
 }

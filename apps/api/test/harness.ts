@@ -38,7 +38,7 @@ export const startApp = async (
 
 export const resetDatabase = async (db: Db): Promise<void> => {
   await db.$executeRawUnsafe(
-    "TRUNCATE players, clubs, verifications, rate_limits RESTART IDENTITY CASCADE",
+    "TRUNCATE players, clubs, verifications, rate_limits, demo_events RESTART IDENTITY CASCADE",
   );
 };
 

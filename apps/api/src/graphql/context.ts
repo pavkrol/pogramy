@@ -11,6 +11,8 @@ export interface GraphQLContext {
   viewerId: string | null;
   // D-106: the shared demo account; its rate limits count per visitor (SR-API-04).
   isDemo: boolean;
+  // D-112: the demo session's id, which groups its activity into one visit; null outside the demo.
+  demoVisitId: string | null;
   ip: string;
   loaders: Loaders;
   email: EmailSender;

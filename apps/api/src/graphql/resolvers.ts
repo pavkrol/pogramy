@@ -73,6 +73,7 @@ import {
   markConversationRead,
   sendMessage,
 } from "../conversations/service.js";
+import { listDemoVisitEvents, listDemoVisits } from "../demo/events.js";
 import { notifiedPartyId, visibleReason } from "../invitations/notified-party.js";
 import {
   acceptInvitation,
@@ -137,7 +138,7 @@ import {
 import { blockPlayer, reportPlayer, unblockPlayer } from "../safety/service.js";
 import { availablePlayers, clubPlayers, freeTogether } from "../search/service.js";
 import { viewerIdOf } from "./context.js";
-import { parseInput } from "./errors.js";
+import { DomainError, parseInput } from "./errors.js";
 import type { Resolvers } from "./generated/resolvers-types.js";
 import { DateScalar, DateTimeScalar, LocalTimeScalar } from "./scalars.js";
 
@@ -243,6 +244,12 @@ export const resolvers: Resolvers = {
         ...parseInput(adminListSchema, args),
         ...parseInput(actionSortSchema, sortOf(args)),
       }),
+    ),
+    adminDemoVisits: adminOnly((_adminId, args, { db }) =>
+      listDemoVisits(db, parseInput(adminListSchema, args)),
+    ),
+    adminDemoVisit: adminOnly((_adminId, args, { db }) =>
+      listDemoVisitEvents(db, parseInput(z.object({ id: z.uuid() }), args).id),
     ),
     pendingRatings: (_parent, _args, context) => pendingRatings(context.db, viewerIdOf(context)),
     notifications: (_parent, _args, context) => listNotifications(context.db, viewerIdOf(context)),
@@ -370,6 +377,10 @@ export const resolvers: Resolvers = {
     ),
     removeProfilePhoto: async (_parent, _args, context) => {
       const viewerId = viewerIdOf(context);
+      // D-113
+      if (context.isDemo) {
+        throw new DomainError("FORBIDDEN");
+      }
       await removeProfilePhoto(context.db, context.storage, viewerId);
       return context.db.player.findUniqueOrThrow({ where: { id: viewerId } });
     },

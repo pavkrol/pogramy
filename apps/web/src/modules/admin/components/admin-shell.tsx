@@ -46,6 +46,12 @@ const TABS = [
       return t`Dziennik`;
     },
   },
+  {
+    to: "/admin/demo",
+    get label() {
+      return t`Demo`;
+    },
+  },
 ] as const;
 
 export type AdminTab = (typeof TABS)[number]["to"];

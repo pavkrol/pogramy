@@ -95,7 +95,7 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
         </div>
         <div className="flex flex-col gap-6 lg:rounded-xl lg:bg-card lg:p-8 lg:shadow-card">
           <form className="flex flex-col gap-6" noValidate onSubmit={save}>
-            <PhotoField />
+            <PhotoField isDemo={me?.isDemo === true} />
             <TextField
               id="displayName"
               label={t`Jak się nazywasz?`}

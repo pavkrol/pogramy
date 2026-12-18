@@ -40,6 +40,10 @@ export const photoRoutes = async (
     if (!player || player.suspendedAt || player.deletedAt) {
       return reply.code(401).send({ code: "UNAUTHENTICATED" });
     }
+    // D-113: visitors share the demo account, so its photo cannot change.
+    if (player.isDemo) {
+      return reply.code(403).send({ code: "FORBIDDEN" });
+    }
     if (!limiter.tryTake([{ key: player.id, windows: [[5, DAY_MS]] }], 1)) {
       return reply.code(429).send({ code: "TOO_MANY_REQUESTS" });
     }

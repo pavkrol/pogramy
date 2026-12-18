@@ -10,15 +10,20 @@ import { PhotoCropSheet } from "@/shared/components/photo-crop-sheet";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { FieldLabel } from "@/shared/ui/field";
+import { FieldDescription, FieldLabel } from "@/shared/ui/field";
 
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const codeOf = (error: unknown) =>
   typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
 
+interface PhotoFieldProps {
+  // D-113: visitors share the demo account, so its photo cannot change.
+  isDemo?: boolean;
+}
+
 // PRO-05, D-108: in the profile and in onboarding; a new photo waits for the admin.
-export const PhotoField = () => {
+export const PhotoField = ({ isDemo = false }: PhotoFieldProps) => {
   const { t } = useLingui();
   const { data } = useQuery(myPhotoQuery);
   const upload = useUploadPhoto();
@@ -78,7 +83,12 @@ export const PhotoField = () => {
       <div className="flex items-center gap-4">
         <Avatar src={shownPhoto?.url} className="size-22" />
         <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={() => inputRef.current?.click()}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isDemo}
+            onClick={() => inputRef.current?.click()}
+          >
             <Camera className="size-4.5" aria-hidden />
             {hasPhoto ? t`Zmień zdjęcie` : t`Dodaj zdjęcie`}
           </Button>
@@ -86,7 +96,7 @@ export const PhotoField = () => {
             <Button
               type="button"
               variant="ghost"
-              disabled={remove.isPending}
+              disabled={isDemo || remove.isPending}
               onClick={() => remove.mutate()}
             >
               <Trash2 className="size-4.5" aria-hidden />
@@ -104,6 +114,11 @@ export const PhotoField = () => {
           onChange={choosePhoto}
         />
       </div>
+      {isDemo && (
+        <FieldDescription>
+          <Trans>Na koncie demonstracyjnym nie można zmieniać zdjęcia.</Trans>
+        </FieldDescription>
+      )}
       {isRejected && !upload.isPending && (
         <Alert tone="error">
           <AlertTitle>

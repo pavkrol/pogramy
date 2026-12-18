@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 
 import { PasswordField } from "@/shared/components/password-field";
 import { TextField } from "@/shared/components/text-field";
+import { TextLink } from "@/shared/components/text-link";
 import { Alert, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 
@@ -59,7 +60,13 @@ export const SignUpForm = ({
         {...register("password")}
       />
       <p className="text-caption text-muted-foreground">
-        <Trans>Zakładając konto, akceptujesz regulamin i politykę prywatności.</Trans>
+        <Trans>
+          Zakładając konto, akceptujesz{" "}
+          <TextLink to="/privacy" className="text-caption">
+            politykę prywatności
+          </TextLink>
+          .
+        </Trans>
       </p>
       <Button type="submit" size="lg" disabled={signUp.isPending}>
         <Trans>Załóż konto</Trans>

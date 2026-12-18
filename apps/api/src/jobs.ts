@@ -8,6 +8,7 @@ import { deleteOldRateLimits } from "./auth/retention.js";
 import { deleteInactiveConversations } from "./conversations/service.js";
 import type { Db } from "./db.js";
 import { DEMO_ACCOUNT_EMAIL } from "./demo/constants.js";
+import { deleteOldDemoEvents } from "./demo/events.js";
 import { resetDemoWorld } from "./demo/world.js";
 import type { EmailSender } from "./email/email.js";
 import { expireInvitations } from "./invitations/service.js";
@@ -25,6 +26,7 @@ export const REMIND_OF_GAMES = "remind-of-games";
 export const DELIVER_NOTIFICATIONS = "deliver-notifications";
 export const DELETE_OLD_NOTIFICATIONS = "delete-old-notifications";
 export const DELETE_OLD_RATE_LIMITS = "delete-old-rate-limits";
+export const DELETE_OLD_DEMO_EVENTS = "delete-old-demo-events";
 export const RESET_DEMO_WORLD = "reset-demo-world";
 // D-087: at most one email an hour about new reports.
 export const HOURLY_CRON = "0 * * * *";
@@ -146,6 +148,16 @@ export const startJobs = async (
   await boss.work(DELETE_OLD_RATE_LIMITS, { pollingIntervalSeconds: 30 }, async () => {
     const count = await deleteOldRateLimits(db);
     log.info({ count }, "old rate limit counters deleted");
+  });
+
+  await boss.createQueue(DELETE_OLD_DEMO_EVENTS);
+  await boss.schedule(DELETE_OLD_DEMO_EVENTS, RETENTION_CRON, null, {
+    tz: "Europe/Warsaw",
+    missed: "once",
+  });
+  await boss.work(DELETE_OLD_DEMO_EVENTS, { pollingIntervalSeconds: 30 }, async () => {
+    const count = await deleteOldDemoEvents(db);
+    log.info({ count }, "old demo events deleted");
   });
 
   if (demoPassword) {

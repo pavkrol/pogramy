@@ -10,6 +10,7 @@ import {
   WEB_URL,
 } from "../../test/harness.js";
 import { DEMO_ACCOUNT_EMAIL } from "./constants.js";
+import { deleteOldDemoEvents } from "./events.js";
 import { DEMO_SESSION_PATH } from "./routes.js";
 import { resetDemoWorld } from "./world.js";
 
@@ -176,5 +177,66 @@ describe("demo account (D-106)", () => {
       demoCookie,
     );
     expect(message.code).toBe("NOT_FOUND");
+  });
+});
+
+describe("demo activity log (D-112, ADM-10)", () => {
+  const REMOVE_FRIEND = `mutation ($id: ID!) { removeFriend(playerId: $id) }`;
+  const VISITS = `query { adminDemoVisits { total items { id actionCount rejectedCount } } }`;
+  const VISIT = `query ($id: ID!) { adminDemoVisit(id: $id) { kind operation errorCode } }`;
+
+  const listEvents = () =>
+    t.db.demoEvent.findMany({
+      orderBy: { createdAt: "asc" },
+      select: { visitId: true, kind: true, operation: true, errorCode: true },
+    });
+
+  it("records the sign-in and each mutation with its result, nothing else", async () => {
+    await call(REMOVE_FRIEND, { id: await demoPlayerId("Kuba") }, demoCookie);
+    await call(REMOVE_FRIEND, { id: "not-a-player" }, demoCookie);
+    await call(FRIENDS, {}, demoCookie);
+    await call(REMOVE_FRIEND, { id: await demoPlayerId("Kuba") }, olaCookie);
+
+    await expect.poll(async () => (await listEvents()).length).toBe(3);
+    const [signIn, removed, rejected] = await listEvents();
+    expect(signIn).toMatchObject({ kind: "SIGN_IN", operation: null, errorCode: null });
+    expect(removed).toMatchObject({ kind: "MUTATION", operation: "removeFriend", errorCode: null });
+    expect(rejected).toMatchObject({ operation: "removeFriend", errorCode: "VALIDATION_FAILED" });
+    expect(new Set((await listEvents()).map((event) => event.visitId)).size).toBe(1);
+  });
+
+  it("starts a new visit with every sign-in and survives the reset", async () => {
+    await signInToDemo();
+    await expect.poll(async () => (await listEvents()).length).toBe(2);
+    await resetDemoWorld(t.db, t.storage, DEMO_PASSWORD);
+    expect(new Set((await listEvents()).map((event) => event.visitId)).size).toBe(2);
+  });
+
+  it("shows the visits to an admin only", async () => {
+    await call(REMOVE_FRIEND, { id: "not-a-player" }, demoCookie);
+    await expect.poll(async () => (await listEvents()).length).toBe(2);
+
+    expect((await call(VISITS, {}, olaCookie)).code).toBe("FORBIDDEN");
+    await t.db.player.update({ where: { id: olaId }, data: { role: "ADMIN" } });
+    const visits = await call<{
+      adminDemoVisits: { total: number; items: { id: string }[] };
+    }>(VISITS, {}, olaCookie);
+    expect(visits.data?.adminDemoVisits).toMatchObject({
+      total: 1,
+      items: [{ actionCount: 1, rejectedCount: 1 }],
+    });
+    const id = visits.data?.adminDemoVisits.items[0]?.id;
+    const visit = await call<{ adminDemoVisit: unknown[] }>(VISIT, { id }, olaCookie);
+    expect(visit.data?.adminDemoVisit).toEqual([
+      { kind: "SIGN_IN", operation: null, errorCode: null },
+      { kind: "MUTATION", operation: "removeFriend", errorCode: "VALIDATION_FAILED" },
+    ]);
+  });
+
+  it("deletes events after 30 days", async () => {
+    await expect.poll(async () => (await listEvents()).length).toBe(1);
+    const day = 24 * 60 * 60 * 1000;
+    expect(await deleteOldDemoEvents(t.db, new Date(Date.now() + 29 * day))).toBe(0);
+    expect(await deleteOldDemoEvents(t.db, new Date(Date.now() + 31 * day))).toBe(1);
   });
 });
