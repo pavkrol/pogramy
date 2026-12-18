@@ -3,21 +3,22 @@ import { useNavigate } from "@tanstack/react-router";
 
 import { authClient } from "./auth-client";
 import { unwrap } from "./auth-request";
-import { refreshSession } from "./session";
+import { clearAccountData, refreshSession } from "./session";
 
-export const useSignOut = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: () => unwrap(authClient.signOut()),
-    onSuccess: () => refreshSession(queryClient),
-  });
-};
-
+// Cleared after leaving the screen, so the screen does not refetch its data without a session.
 export const useSignOutToStart = (beforeSignOut?: () => void) => {
-  const signOut = useSignOut();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const signOut = useMutation({
+    mutationFn: () => unwrap(authClient.signOut()),
+    onSuccess: async () => {
+      await refreshSession(queryClient);
+      await navigate({ to: "/" });
+      clearAccountData(queryClient);
+    },
+  });
   return () => {
     beforeSignOut?.();
-    signOut.mutate(undefined, { onSuccess: () => void navigate({ to: "/" }) });
+    signOut.mutate();
   };
 };

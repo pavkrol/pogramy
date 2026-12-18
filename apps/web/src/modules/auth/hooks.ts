@@ -9,13 +9,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryClient } from "@/api/query-client";
 import { authClient } from "@/shared/session/auth-client";
 import { unwrap } from "@/shared/session/auth-request";
-import { refreshSession } from "@/shared/session/session";
+import { resetSession } from "@/shared/session/session";
 
 export const useSignIn = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: SignInInput) => unwrap(authClient.signIn.email(input)),
-    onSuccess: () => refreshSession(queryClient),
+    onSuccess: () => resetSession(queryClient),
   });
 };
 
@@ -51,7 +51,7 @@ export const useVerifyToken = (kind: "email" | "magic-link", token: string) =>
       } else {
         await unwrap(authClient.magicLink.verify({ query: { token } }));
       }
-      await refreshSession(queryClient);
+      await resetSession(queryClient);
       return true;
     },
     enabled: token.length > 0,

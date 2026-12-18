@@ -5,7 +5,7 @@ import { writeStored } from "@/shared/lib/browser-storage";
 import { env } from "@/shared/lib/env";
 
 import { AuthRequestError } from "./auth-request";
-import { refreshSession } from "./session";
+import { resetSession } from "./session";
 
 export const DEMO_WELCOME_KEY = "demoWelcome";
 
@@ -25,7 +25,7 @@ export const useDemoSignIn = () => {
     },
     onSuccess: async () => {
       writeStored("session", DEMO_WELCOME_KEY, "1");
-      await refreshSession(queryClient);
+      await resetSession(queryClient);
       await navigate({ to: "/" });
     },
   });
