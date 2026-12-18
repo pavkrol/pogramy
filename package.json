@@ -23,6 +23,7 @@
   },
   "simple-git-hooks": {
     "pre-commit": "yarn lint-staged",
+    "commit-msg": "node scripts/check-commit-msg.js \"$1\"",
     "pre-push": "yarn typecheck && yarn test"
   },
   "devDependencies": {

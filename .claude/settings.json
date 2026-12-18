@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(yarn lint)",
+      "Bash(yarn lint:fix)",
+      "Bash(yarn typecheck)",
+      "Bash(yarn test)",
+      "Bash(yarn build)",
+      "Bash(yarn format:check)",
+      "Bash(yarn codegen)",
+      "Bash(yarn workspace @pogramy/* typecheck)",
+      "Bash(yarn workspace @pogramy/* test)",
+      "Bash(yarn workspace @pogramy/* vitest run:*)",
+      "Bash(yarn workspace @pogramy/i18n extract)",
+      "Bash(yarn workspace @pogramy/tokens build)",
+      "Bash(yarn workspace @pogramy/api prisma:generate)",
+      "Bash(yarn workspace @pogramy/api prisma:validate)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(yarn workspace @pogramy/api prisma migrate reset:*)",
+      "Bash(docker compose down -v:*)",
+      "Read(**/.env)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-generated.js\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.js\""
+          }
+        ]
+      }
+    ]
+  }
+}

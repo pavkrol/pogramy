@@ -35,7 +35,7 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 - UI: no control that does not work (e.g. a drag handle without swipe), no pre-filled values the player should choose, no explanatory copy or notes the design did not ask for.
 - A screen with a mockup is built as drawn. Before handover, screenshot it at phone, tablet and desktop next to the mockup boards and end the handover with `Differences from the mockup:` and a list, or `none`.
 - New dependency: its one-sentence justification goes into `docs/tech-stack.md` in the same change.
-- Before handing over, run what CI runs, without local `.env` files: `yarn install --immutable`, `yarn format:check`, `yarn lint`, `yarn typecheck`, `yarn test`, `yarn build`.
+- Before handing over, run what CI runs, without local `.env` files: `yarn install --immutable`, `yarn codegen` (generated files must not change), `yarn format:check`, `yarn lint`, `yarn typecheck`, `yarn test`, `yarn build` (`packages/tokens/theme.css` must not change). After a `schema.prisma` change also CI's migrations check: `yarn workspace @pogramy/api prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code`.
 - The handover message ends with `Deviations from CLAUDE.md:` and a list, or `none`. Never omit it.
 - Never `git push`; commit messages are one line, no body, no trailers.
 
@@ -61,6 +61,16 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 - Run `yarn typecheck` and `yarn lint` (or `yarn workspace @pogramy/<name> typecheck` for one workspace). Fix what they report; never leave the repo in a broken compile state.
 - Changed `packages/graphql-schema/schema.graphql` or any `.graphql` operation → run codegen and commit the generated files.
 - Changed `apps/api/prisma/schema.prisma` → create a migration and run `prisma:generate` (Prisma 7 no longer generates on `migrate dev`).
+
+## Generated files — never edit by hand
+
+- `apps/api/src/graphql/generated/`, `packages/graphql-client/src/generated/` → `yarn codegen`
+- `apps/api/src/generated/prisma/` → `yarn workspace @pogramy/api prisma:generate`
+- `apps/web/src/routeTree.gen.ts` → the TanStack Router Vite plugin (`dev` / `build`)
+- `packages/tokens/theme.css` → `yarn workspace @pogramy/tokens build` from `tokens.json`
+- Applied migrations in `apps/api/prisma/migrations/` → add a new migration instead
+
+A Claude Code hook (`.claude/hooks/protect-generated.js`) blocks edits of these files; another runs Prettier on every edited file.
 
 ## Change discipline
 
@@ -100,9 +110,9 @@ When asked to review:
 2. Proposed fixes as a numbered list, each with a before/after snippet.
 3. Ask which numbers to apply (e.g. `1,3,7`); apply only those.
 
-## Tests (once the tooling is in place)
+## Tests
 
-- Vitest everywhere; Testing Library on the web, MSW for API mocks, Playwright for web E2E, Testcontainers (real Postgres) for API integration tests.
+- Vitest everywhere; Testing Library on the web, Testcontainers (real Postgres) for API integration tests. MSW (API mocks) and Playwright (web E2E) are planned, not installed yet.
 - Colocate unit tests as `name.test.ts(x)` next to the source.
 - Query by role first (`getByRole`), then text; `getByTestId` only when neither works. Assert what the user sees, not implementation details.
 
@@ -110,7 +120,7 @@ When asked to review:
 
 Node 24 (`.nvmrc`), Yarn 4 via Corepack (`corepack enable`).
 
-- `yarn install` — install dependencies and the git hooks: pre-commit (lint-staged), pre-push (`yarn typecheck && yarn test`, needs Docker for the API integration tests)
+- `yarn install` — install dependencies and the git hooks: pre-commit (lint-staged), commit-msg (one line only), pre-push (`yarn typecheck && yarn test`, needs Docker for the API integration tests)
 - `yarn format` / `yarn format:check` — Prettier
 - `yarn lint` / `yarn lint:fix` — ESLint (one flat config at the root)
 - `yarn typecheck` — `tsc` in every workspace that has a `typecheck` script
@@ -118,6 +128,7 @@ Node 24 (`.nvmrc`), Yarn 4 via Corepack (`corepack enable`).
 - `yarn workspace @pogramy/web dev` — web app on http://localhost:5173 (needs the API; copy `apps/web/.env.example` to `apps/web/.env`)
 - `yarn workspace @pogramy/tokens build` — regenerate `packages/tokens/theme.css` after changing `tokens.json`
 - `yarn test` — Vitest in every workspace that has a `test` script; API integration tests (`*.integration.test.ts`) start Postgres with Testcontainers, so Docker must be running
+- `yarn workspace @pogramy/api vitest run src/time.test.ts` — one test file (same for `web` and `i18n`)
 - `yarn codegen` — GraphQL Code Generator (config in `packages/graphql-schema/codegen.ts`)
 - `yarn workspace @pogramy/i18n extract` — collect UI texts into `packages/i18n/locales/*.po` (D-104)
 - `docker compose up -d` — local Postgres on port 5433; then copy `apps/api/.env.example` to `apps/api/.env`, set `BETTER_AUTH_SECRET` (`openssl rand -base64 32`) and run `yarn workspace @pogramy/api prisma:migrate`

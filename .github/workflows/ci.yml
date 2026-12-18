@@ -26,7 +26,7 @@ jobs:
       - name: Generated GraphQL types are up to date
         run: |
           yarn codegen
-          git diff --exit-code -- apps/api/src/graphql/generated
+          git diff --exit-code -- apps/api/src/graphql/generated packages/graphql-client/src/generated
       - run: yarn format:check
       - run: yarn lint
       - run: yarn typecheck

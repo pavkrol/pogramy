@@ -7,7 +7,7 @@ Vite SPA: React 19, TanStack Router + Query, shadcn/ui, Tailwind v4, React Hook 
 Dependencies go one way: `routes` → `modules` → `shared` → `api` → `shared/lib`. `eslint-plugin-boundaries` enforces it.
 
 - `src/routes/` — TanStack Router file-based routes only: path, `beforeLoad` guards, search params, and at most a small wrapper that passes route data (e.g. `token`) to a page. The only place that knows every module.
-- `src/modules/<domain>/` — one module per product domain, named after the glossary (`auth`, `onboarding`, `schedule`, `availability`, `search`; later `invitations`, `profile`, …); `system` holds app-wide screens (404, errors):
+- `src/modules/<domain>/` — one module per product domain, named after the glossary (e.g. `schedule`, `search`, `invitations`); `system` holds app-wide screens (404, errors):
   - `pages/<name>-page.tsx` — pages as flat files; a page gets its own folder (`pages/<name>/` with private `components/`) only when it has more than one or two private files,
   - `components/`, `hooks.ts`, `constants.ts`, `types.ts` — shared by the module's pages, only when needed; a file becomes a folder when it grows,
   - `lib/` — the module's plain functions (no React), each file with its colocated test; it never imports the module's components, hooks or pages (lint), like `src/shared/lib`.
@@ -35,7 +35,7 @@ Dependencies go one way: `routes` → `modules` → `shared` → `api` → `shar
 - Build screens from `src/shared/ui` and `src/shared/components` before reaching for raw elements.
 - Colours, radii, spacing and type come from `@pogramy/tokens` through the Tailwind theme. No hex values and no arbitrary values (`bg-[#…]`, `p-[13px]`) unless a token is missing — then add the token.
 - Both themes (light and dark) must work for every screen (D-015).
-- Tailwind classes combined with `cn()` from `@/lib/utils` (it knows the token type styles; importing `cn` directly is a lint error); inline `style` only for truly dynamic values.
+- Tailwind classes combined with `cn()` from `@/shared/lib/utils` (it knows the token type styles; importing `cn` directly is a lint error); inline `style` only for truly dynamic values.
 - After `shadcn add`, adapt the component to the design system (tokens, sizes, pill shape) before using it.
 - Accessibility: real `<button>`, `<a href>`, labelled inputs; `aria-label` on icon-only buttons.
 - Table rows with up to three actions show them at once as icon buttons (`TableAction`) with an instant `Tooltip`, never the native `title`. More than three actions per row: ask how to show them before building (D-088).
