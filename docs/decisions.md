@@ -8,6 +8,19 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-114 · Images load into a reserved, placeholder-filled space
+
+- **Date:** 2026-12-18
+- **Status:** accepted
+- **Decision:**
+  - a profile photo shows the Skeleton (D-089) until it loads, then fades in; a photo from the browser cache shows at once, and one that fails to load falls back to the neutral figure,
+  - every illustration in `Image` carries the width and height of its SVG `viewBox`, so the browser reserves its space before the file arrives; until then the space shows the skeleton colour,
+  - the SVG files the web app serves (illustrations E1–E6, O1–O5, S1, S2, S7 and the logo) are optimised once with SVGO 3.3.2 (`multipass`, `removeViewBox` off), checked pixel by pixel against the originals; SVGO is run with `npx`, not added as a dependency. A new SVG asset goes through the same step.
+- **Reason:** photos appeared as empty circles and illustrations pushed the content down when they arrived. The optimised files are 30–70% smaller after compression (O1 80 → 47 KB, O3 867 → 621 KB) with no visible change.
+- **Rejected options:** the neutral figure as the loading state (it reads as "no photo"); WebP illustrations (a second format to keep, and O3 is still worth redrawing with fewer paths if it stays heavy); a `preconnect` to R2 (the web app does not know the bucket's host, and thumbnails are 1–2 KB).
+
+---
+
 ## D-113 · The demo account's photo cannot be changed
 
 - **Date:** 2026-12-18
