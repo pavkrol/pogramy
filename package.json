@@ -19,7 +19,8 @@
     "typecheck": "yarn workspaces foreach --all --exclude pogramy --parallel --topological --verbose run typecheck",
     "build": "yarn workspaces foreach --all --exclude pogramy --topological --verbose run build",
     "codegen": "yarn workspace @pogramy/graphql-schema codegen",
-    "test": "yarn workspaces foreach --all --exclude pogramy --parallel --topological --verbose run test"
+    "test": "yarn workspaces foreach --all --exclude pogramy --parallel --topological --verbose run test",
+    "verify": "bash scripts/verify.sh"
   },
   "simple-git-hooks": {
     "pre-commit": "yarn lint-staged",

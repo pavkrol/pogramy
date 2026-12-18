@@ -29,6 +29,7 @@ jobs:
           git diff --exit-code -- apps/api/src/graphql/generated packages/graphql-client/src/generated
       - run: yarn format:check
       - run: yarn lint
+      - run: node scripts/check-names.js
       - run: yarn typecheck
       - run: yarn test
       - run: yarn build

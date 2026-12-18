@@ -19,19 +19,19 @@ Fastify 5 + Apollo Server 5 (`@as-integrations/fastify`), Prisma 7 on PostgreSQL
 - Business-rule violations throw `DomainError(code)` from `src/graphql/errors.ts` (`extensions.code` from `ErrorCode`). No other error shapes.
 - Validate mutation input with `parseInput(schema, input)`; it throws `VALIDATION_FAILED` with the invalid fields.
 - A database constraint that means a business rule (e.g. the invitation overlap exclusion → `SLOT_TAKEN`) is mapped in `CONSTRAINT_CODES` in `errors.ts`, not caught in resolvers.
+- A GraphQL type backed by a Prisma model gets a mapper in `packages/graphql-schema/codegen.ts` (`mappers`), so its resolvers receive the Prisma row.
 - Authorization in every resolver: the viewer must be a party to the invitation, the owner of the record, or an admin. Suspended and deleted players are treated as absent.
 
 ## Database
 
-- After changing `schema.prisma`: `prisma migrate dev --name <change>` and `prisma:generate`.
+- After changing `schema.prisma`: `yarn workspace @pogramy/api prisma:migrate --name <change>` and `prisma:generate`.
 - Constraints Prisma cannot express (CHECK, partial unique, exclusion) go into the migration SQL by hand, in a new migration marked "Hand-written". Never edit an applied migration: Prisma checks its checksum.
-- All timestamps in UTC; availability windows are local minutes from midnight (Europe/Warsaw).
 - Never hard-delete players: account deletion anonymises the row (D-019).
 
 ## Environment and logging
 
-- Read configuration only through the zod-validated env module; add every new variable to `.env.example`.
-- Log with the Fastify logger (pino). No tokens, secrets or personal data in logs.
+- Read configuration only through the zod-validated env module (`src/env.ts`).
+- Log with the Fastify logger (pino).
 
 ## Background jobs
 

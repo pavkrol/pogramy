@@ -47,3 +47,4 @@ test-results/
 
 #claude output
 Claude outputs/
+.claude/settings.local.json

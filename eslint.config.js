@@ -99,6 +99,13 @@ export default defineConfig(
       "@eslint-react/dom-no-script-url": "error",
       "@eslint-react/dom-no-unsafe-target-blank": "error", // SR-CLIENT-02
       "no-restricted-imports": ["error", { paths: [CN_IMPORT, ...API_ONLY_IMPORTS] }],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Literal[value='pl-PL']",
+          message: "Use intlLocale() from @/shared/lib/locale, never a fixed locale.",
+        },
+      ],
       // Our Base UI wrappers render a real input, so a label around them is associated.
       "jsx-a11y/label-has-associated-control": [
         "error",
@@ -221,7 +228,20 @@ export default defineConfig(
         { property: "$executeRawUnsafe", message: "Use $executeRaw with a template." },
         { object: "Prisma", property: "raw", message: "Never build SQL from strings." },
       ],
+      "no-restricted-imports": [
+        "error",
+        {
+          name: "@prisma/client",
+          message: "Import Prisma Client from the generated output (src/generated/prisma).",
+        },
+      ],
     },
+  },
+  {
+    // Logs go through the Fastify logger (pino); command-line scripts print to the console.
+    files: ["apps/api/src/**/*.ts"],
+    ignores: ["apps/api/src/**/*-cli.ts"],
+    rules: { "no-console": "error" },
   },
   {
     files: ["**/*.test.{ts,tsx}"],

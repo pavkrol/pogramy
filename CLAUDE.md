@@ -2,6 +2,18 @@
 
 Mobile-first app that helps padel players find a missing player for a game, or a regular partner. It works alongside Playtomic: courts are booked where they always are; Pogramy only finds the player. Built by one developer, 10–20 hours a week.
 
+## Repository map
+
+- `apps/web` — Vite SPA, the only client so far; rules in `apps/web/CLAUDE.md`
+- `apps/api` — Fastify + GraphQL + Prisma; rules in `apps/api/CLAUDE.md`
+- `apps/mobile` — Expo app, not started (only `package.json`); add nothing there yet
+- `packages/graphql-schema` — the API contract `schema.graphql` and `codegen.ts`
+- `packages/graphql-client` — operations in `src/operations/<domain>.graphql`, typed documents generated from them
+- `packages/validation` — zod schemas shared by web and API
+- `packages/tokens` — design tokens: edit `tokens.json`, `theme.css` is generated
+- `packages/i18n` — Lingui config and catalogs; Polish is the source, `en.po` is filled by hand after `extract`
+- `packages/assets` — images shared by the apps
+
 ## Documentation — read before changing behaviour
 
 | File                     | Use it for                                                          |
@@ -30,14 +42,14 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 ## Guardrails for AI-written changes
 
 - Before writing code, read this file and the CLAUDE.md of every workspace the change touches. Existing code is not proof that a pattern is allowed: if it breaks a rule here, do not copy it — report it.
-- No exception to any rule in these files without asking first. Not for "a small thing", not because neighbouring code does it.
+- No exception to any rule in these files without asking first, including rules phrased as „prefer”. Not for "a small thing", not because neighbouring code does it.
 - A change that touches more than three files, adds a pattern, a dependency or a screen: first write a short plan (files, approach, any rule it bends) and wait for approval.
 - UI: no control that does not work (e.g. a drag handle without swipe), no pre-filled values the player should choose, no explanatory copy or notes the design did not ask for.
 - A screen with a mockup is built as drawn. Before handover, screenshot it at phone, tablet and desktop next to the mockup boards and end the handover with `Differences from the mockup:` and a list, or `none`.
 - New dependency: its one-sentence justification goes into `docs/tech-stack.md` in the same change.
-- Before handing over, run what CI runs, without local `.env` files: `yarn install --immutable`, `yarn codegen` (generated files must not change), `yarn format:check`, `yarn lint`, `yarn typecheck`, `yarn test`, `yarn build` (`packages/tokens/theme.css` must not change). After a `schema.prisma` change also CI's migrations check: `yarn workspace @pogramy/api prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code`.
+- Before handing over, run `yarn verify` (what CI runs, without local `.env` files). After a `schema.prisma` change also CI's migrations check: `yarn workspace @pogramy/api prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code`.
 - The handover message ends with `Deviations from CLAUDE.md:` and a list, or `none`. Never omit it.
-- Never `git push`; commit messages are one line, no body, no trailers.
+- Never `git push` and never offer to; commit messages are one line, no body, no trailers.
 
 ## Language
 
@@ -52,9 +64,7 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 - Database tables and columns in `snake_case` (`@@map` / `@map`); models and fields in camelCase/PascalCase.
 - Enum values in `UPPER_SNAKE_CASE`, identical in Prisma and GraphQL. Docs write them in camelCase (`pending` → `PENDING`).
 - Timestamps in UTC (`timestamptz`); availability windows as local wall-clock time (Europe/Warsaw), minutes from midnight.
-- Players are never hard-deleted — deletion anonymises the account (D-019).
 - Business-rule errors are GraphQL errors with `extensions.code` from the `ErrorCode` enum.
-- Game invitation state changes that touch several rows (accept, reschedule, team complete, block, account closure) run in one transaction.
 
 ## Before you finish a change
 
@@ -81,10 +91,7 @@ A Claude Code hook (`.claude/hooks/protect-generated.js`) blocks edits of these 
 
 ## TypeScript
 
-- `import type` for type-only imports (`verbatimModuleSyntax` enforces it).
-- Functions as arrow functions (`const parseEnv = () => …`), never `function` declarations; enforced by `prefer-arrow-functions`. Imports are sorted by `simple-import-sort` (autofix).
-- Every `if` / `else` body is a braced block, even a single `return` (`curly: all`); no one-line `if (x) return …`.
-- No `any`: use `unknown` and narrow. Prefer type guards to casts.
+- ESLint enforces `import type`, arrow functions instead of `function` declarations, sorted imports, a braced body for every `if` / `else` and no `any` (use `unknown` and narrow); `yarn lint:fix` fixes most of it. Prefer type guards to casts.
 - Prefer string-literal unions and generated enums to bare `string`.
 - Names say plainly what a value holds or what a function does:
   - a boolean reads as a yes/no question and starts with `is`, `has`, `can` or `should`: `isOpen`, `isAvailable`, `hasError`, `canInvite` — not `open`, `available`, `error`;
@@ -118,21 +125,21 @@ When asked to review:
 
 ## Commands
 
-Node 24 (`.nvmrc`), Yarn 4 via Corepack (`corepack enable`).
+Node 24 (`.nvmrc`), Yarn 4 via Corepack (`corepack enable`). First-time setup (Docker, `.env` files, migrations, seed): `README.md`, „Running locally”.
 
 - `yarn install` — install dependencies and the git hooks: pre-commit (lint-staged), commit-msg (one line only), pre-push (`yarn typecheck && yarn test`, needs Docker for the API integration tests)
+- `yarn verify` — everything CI checks, with the `.env` files set aside (`scripts/verify.sh`; needs Docker)
 - `yarn format` / `yarn format:check` — Prettier
 - `yarn lint` / `yarn lint:fix` — ESLint (one flat config at the root)
 - `yarn typecheck` — `tsc` in every workspace that has a `typecheck` script
 - `yarn build` — builds every workspace with a `build` script (theme from tokens, then the web app)
-- `yarn workspace @pogramy/web dev` — web app on http://localhost:5173 (needs the API; copy `apps/web/.env.example` to `apps/web/.env`)
+- `yarn workspace @pogramy/web dev` — web app on http://localhost:5173 (needs the API)
 - `yarn workspace @pogramy/tokens build` — regenerate `packages/tokens/theme.css` after changing `tokens.json`
 - `yarn test` — Vitest in every workspace that has a `test` script; API integration tests (`*.integration.test.ts`) start Postgres with Testcontainers, so Docker must be running
 - `yarn workspace @pogramy/api vitest run src/time.test.ts` — one test file (same for `web` and `i18n`)
 - `yarn codegen` — GraphQL Code Generator (config in `packages/graphql-schema/codegen.ts`)
 - `yarn workspace @pogramy/i18n extract` — collect UI texts into `packages/i18n/locales/*.po` (D-104)
-- `docker compose up -d` — local Postgres on port 5433; then copy `apps/api/.env.example` to `apps/api/.env`, set `BETTER_AUTH_SECRET` (`openssl rand -base64 32`) and run `yarn workspace @pogramy/api prisma:migrate`
-- `yarn workspace @pogramy/api dev` — API with reload on http://localhost:4000 (`/graphql`, `/health`, `/api/auth/*`); in development, auth emails (verification, magic link, password reset) are printed to the console
-- `yarn workspace @pogramy/api prisma:seed` — development data: real padel clubs in Warszawa and Trójmiasto, dev players (`ola@example.com` … , password `pogramy-dev-password`) with clubs, availability and relationships; refuses to run in production
+- `yarn workspace @pogramy/api dev` — API with reload on http://localhost:4000 (`/graphql`, `/health`, `/api/auth/*`); in development, auth emails are printed to the console
+- `yarn workspace @pogramy/api prisma:seed` — development data; dev players sign in as `ola@example.com` … with the password `pogramy-dev-password`
 - `yarn workspace @pogramy/api prisma:migrate` — create and apply migrations locally (`--create-only` to hand-edit SQL first); `prisma:deploy` applies them in production
 - `yarn workspace @pogramy/api prisma:generate` / `prisma:validate` — Prisma client (also generated on install) / schema check

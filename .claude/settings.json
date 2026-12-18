@@ -9,6 +9,7 @@
       "Bash(yarn build)",
       "Bash(yarn format:check)",
       "Bash(yarn codegen)",
+      "Bash(yarn verify)",
       "Bash(yarn workspace @pogramy/* typecheck)",
       "Bash(yarn workspace @pogramy/* test)",
       "Bash(yarn workspace @pogramy/* vitest run:*)",
