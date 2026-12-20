@@ -306,6 +306,13 @@ export type CompleteOnboardingInput = {
   preferredSide: PreferredSide;
 };
 
+/** Profile content waits for the model (`PENDING`) or the admin (`IN_REVIEW`); other players see only an approved one (D-105, D-108). */
+export type ContentStatus =
+  | 'APPROVED'
+  | 'IN_REVIEW'
+  | 'PENDING'
+  | 'REJECTED';
+
 /**
  * The viewer's conversation with another player (D-074, D-081). Before the first message it exists
  * only in the API: `id` and `lastActivityAt` are null, and invitations between the two already show.
@@ -1109,14 +1116,8 @@ export type PhotoReview = {
   __typename?: 'PhotoReview';
   /** Null once rejected: its files are deleted. */
   photo?: Maybe<Photo>;
-  status: PhotoStatus;
+  status: ContentStatus;
 };
-
-/** A new photo waits for the admin; other players see only an approved one (D-108). */
-export type PhotoStatus =
-  | 'APPROVED'
-  | 'PENDING'
-  | 'REJECTED';
 
 /** Public profile of a player, as other players see it (PRO-03). */
 export type Player = {
@@ -1686,6 +1687,7 @@ export type ResolversTypes = {
   ClubSuggestion: ResolverTypeWrapper<ClubSuggestionModel>;
   ClubSuggestionStatus: ClubSuggestionStatus;
   CompleteOnboardingInput: CompleteOnboardingInput;
+  ContentStatus: ContentStatus;
   Conversation: ResolverTypeWrapper<ConversationViewModel>;
   ConversationEntry: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['ConversationEntry']>;
   ConversationEntryPage: ResolverTypeWrapper<Omit<ConversationEntryPage, 'entries'> & { entries: Array<ResolversTypes['ConversationEntry']> }>;
@@ -1726,7 +1728,6 @@ export type ResolversTypes = {
   OneOffWindow: ResolverTypeWrapper<OneOffWindowModel>;
   Photo: ResolverTypeWrapper<Photo>;
   PhotoReview: ResolverTypeWrapper<ProfilePhotoModel>;
-  PhotoStatus: PhotoStatus;
   Player: ResolverTypeWrapper<PlayerModel>;
   PlayerLevel: PlayerLevel;
   PlayerSortField: PlayerSortField;
@@ -2213,7 +2214,7 @@ export type PhotoResolvers<ContextType = GraphQLContext, ParentType extends Reso
 
 export type PhotoReviewResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PhotoReview'] = ResolversParentTypes['PhotoReview']> = {
   photo?: Resolver<Maybe<ResolversTypes['Photo']>, ParentType, ContextType>;
-  status?: Resolver<ResolversTypes['PhotoStatus'], ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['ContentStatus'], ParentType, ContextType>;
 };
 
 export type PlayerResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Player'] = ResolversParentTypes['Player']> = {

@@ -5,7 +5,7 @@ import sharp from "sharp";
 
 import { logAction } from "../admin/log.js";
 import type { Db } from "../db.js";
-import type { Prisma } from "../generated/prisma/client.js";
+import type { ContentStatus, Prisma } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
 import type { Storage } from "../storage/storage.js";
 
@@ -16,6 +16,7 @@ const MAX_INPUT_PIXELS = 40_000_000;
 const ACCEPTED_FORMATS = new Set(["jpeg", "png", "webp"]);
 const SIZES = { large: 512, small: 128 } as const;
 const WEBP = "image/webp";
+const NOT_APPROVED: ContentStatus[] = ["PENDING", "IN_REVIEW", "REJECTED"];
 
 const fileOf = (key: string, size: number) => `${key}/${size}.webp`;
 const filesOf = (keys: readonly (string | null)[]) =>
@@ -67,10 +68,11 @@ export const uploadPhoto = async (db: Db, storage: Storage, playerId: string, in
   try {
     const replaced = await db.$transaction(async (tx) => {
       const old = await tx.profilePhoto.findMany({
-        where: { playerId, status: { in: ["PENDING", "REJECTED"] } },
+        where: { playerId, status: { in: NOT_APPROVED } },
       });
       await tx.profilePhoto.deleteMany({ where: { id: { in: old.map((photo) => photo.id) } } });
-      await tx.profilePhoto.create({ data: { playerId, key } });
+      // D-105: the admin checks every photo until the model does.
+      await tx.profilePhoto.create({ data: { playerId, key, status: "IN_REVIEW" } });
       return old;
     });
     await storage.remove(filesOf(replaced.map((photo) => photo.key)));
@@ -104,12 +106,12 @@ export const approvedPhotoKeys = async (db: Db, playerIds: readonly string[]) =>
 
 export const photoReviewOf = (db: Db, playerId: string) =>
   db.profilePhoto.findFirst({
-    where: { playerId, status: { in: ["PENDING", "REJECTED"] } },
+    where: { playerId, status: { in: NOT_APPROVED } },
     orderBy: { createdAt: "desc" },
   });
 
 // D-106: the demo world's photos never reach the admin.
-const waiting = { status: "PENDING" as const, player: { isDemo: false, deletedAt: null } };
+const waiting = { status: "IN_REVIEW" as const, player: { isDemo: false, deletedAt: null } };
 
 export const pendingPhotoCount = (db: Db) => db.profilePhoto.count({ where: waiting });
 

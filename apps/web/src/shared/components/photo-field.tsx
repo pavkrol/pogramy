@@ -42,7 +42,7 @@ export const PhotoField = ({ isDemo = false }: PhotoFieldProps) => {
   );
 
   const review = data?.photoReview;
-  const isPending = review?.status === "PENDING";
+  const isPending = review?.status === "PENDING" || review?.status === "IN_REVIEW";
   const isRejected = review?.status === "REJECTED";
   const shownPhoto = (isPending ? review.photo : null) ?? data?.profile.photo;
   const hasPhoto = Boolean(shownPhoto);

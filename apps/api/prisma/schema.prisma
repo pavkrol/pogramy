@@ -44,9 +44,10 @@ enum DevicePlatform {
   ANDROID
 }
 
-/// D-108: a new photo waits for the admin; others see only an approved one.
-enum PhotoStatus {
+/// D-105: profile content waits for the model (PENDING) or the admin (IN_REVIEW); others see only an approved one.
+enum ContentStatus {
   PENDING
+  IN_REVIEW
   APPROVED
   REJECTED
 }
@@ -420,13 +421,13 @@ model OneOffWindow {
 }
 
 /// D-108: one row per uploaded photo; the files live in storage under `key`, removed with the row.
-/// At most one pending and one approved photo per player (partial unique indexes, hand-written).
+/// At most one waiting (pending or in review) and one approved photo per player (partial unique indexes, hand-written).
 model ProfilePhoto {
   id           String      @id @default(uuid(7)) @db.Uuid
   playerId     String      @map("player_id") @db.Uuid
   /// Storage prefix of the resized files; null once a rejected photo's files are deleted.
   key          String?
-  status       PhotoStatus @default(PENDING)
+  status       ContentStatus @default(PENDING)
   createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   reviewedAt   DateTime?   @map("reviewed_at") @db.Timestamptz(3)
   reviewedById String?     @map("reviewed_by_id") @db.Uuid

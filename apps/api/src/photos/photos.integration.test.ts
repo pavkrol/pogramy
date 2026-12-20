@@ -116,7 +116,7 @@ describe("profile photos (PRO-05, D-108)", () => {
 
     const review = await call<Review>(REVIEW, {}, olaCookie);
     const pending = review.data?.me.photoReview;
-    expect(pending?.status).toBe("PENDING");
+    expect(pending?.status).toBe("IN_REVIEW");
     expect(pending?.photo?.url).toMatch(/512\.webp$/);
     expect((await call<Profile>(PROFILE, { id: olaId }, kubaCookie)).data?.player.photo).toBeNull();
   });

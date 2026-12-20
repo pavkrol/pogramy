@@ -111,7 +111,7 @@ erDiagram
     ProfilePhoto {
         uuid id PK
         string key "storage prefix, null once rejected, D-108"
-        enum status "pending | approved | rejected"
+        enum status "pending | inReview | approved | rejected, ContentStatus, D-105"
         datetime createdAt
         datetime reviewedAt "optional"
     }

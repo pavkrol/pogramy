@@ -198,9 +198,10 @@ enum AdminActionType {
   PHOTO_REJECTED
 }
 
-"A new photo waits for the admin; other players see only an approved one (D-108)."
-enum PhotoStatus {
+"Profile content waits for the model (`PENDING`) or the admin (`IN_REVIEW`); other players see only an approved one (D-105, D-108)."
+enum ContentStatus {
   PENDING
+  IN_REVIEW
   APPROVED
   REJECTED
 }
@@ -433,7 +434,7 @@ type Photo {
 
 "The viewer's newest photo that is not approved yet (D-108)."
 type PhotoReview {
-  status: PhotoStatus!
+  status: ContentStatus!
   "Null once rejected: its files are deleted."
   photo: Photo
 }

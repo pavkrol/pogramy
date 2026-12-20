@@ -89,6 +89,13 @@ export type CompleteOnboardingInput = {
   preferredSide: PreferredSide;
 };
 
+/** Profile content waits for the model (`PENDING`) or the admin (`IN_REVIEW`); other players see only an approved one (D-105, D-108). */
+export type ContentStatus =
+  | 'APPROVED'
+  | 'IN_REVIEW'
+  | 'PENDING'
+  | 'REJECTED';
+
 /** Demo account activity (D-112). */
 export type DemoEventKind =
   | 'MUTATION'
@@ -175,12 +182,6 @@ export type NotificationType =
   /** Marked as absent, with the „To pomyłka" action (D-032). */
   | 'MARKED_ABSENT'
   | 'RATING_REQUEST';
-
-/** A new photo waits for the admin; other players see only an approved one (D-108). */
-export type PhotoStatus =
-  | 'APPROVED'
-  | 'PENDING'
-  | 'REJECTED';
 
 /** Declared by the player, lowest to highest (D-065). */
 export type PlayerLevel =
@@ -719,7 +720,7 @@ export type DeleteAccountMutation = { deleteAccount: boolean };
 export type MyPhotoQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MyPhotoQuery = { me: { id: string, profile: { id: string, photo: { url: string, thumbnailUrl: string } | null }, photoReview: { status: PhotoStatus, photo: { url: string, thumbnailUrl: string } | null } | null } };
+export type MyPhotoQuery = { me: { id: string, profile: { id: string, photo: { url: string, thumbnailUrl: string } | null }, photoReview: { status: ContentStatus, photo: { url: string, thumbnailUrl: string } | null } | null } };
 
 export type RemoveProfilePhotoMutationVariables = Exact<{ [key: string]: never; }>;
 
