@@ -58,7 +58,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 - **Date:** 2026-12-18
 - **Status:** accepted
 - **Decision:**
-  - `.claude/settings.json` is committed: it allows the routine checks (lint, typecheck, tests, build, codegen, i18n extract) without a prompt, denies `git push`, `prisma migrate reset`, `docker compose down -v` and reading `.env` files,
+  - `.claude/settings.json` is committed: it allows the routine checks (lint, typecheck, tests, build, codegen, i18n extract) without a prompt, asks before every `git commit` (added 2026-12-20, after commits made without a request), denies `git push`, `prisma migrate reset`, `docker compose down -v` and reading `.env` files,
   - a PreToolUse hook blocks edits of generated files and applied migrations; a PostToolUse hook runs Prettier on every edited file,
   - a `commit-msg` git hook (simple-git-hooks) accepts one-line messages only, for people and agents alike; CI's codegen check also covers `packages/graphql-client/src/generated`.
 - **Reason:** rules written only in CLAUDE.md are requests an agent can miss; the ones that can be checked mechanically are now enforced, and the hook scripts are plain Node with no new dependency.

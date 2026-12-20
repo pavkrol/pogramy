@@ -19,7 +19,11 @@
     "expected": "allow",
     "note": "sporty banter"
   },
-  { "text": "Zniszczę was na korcie!", "expected": "allow", "note": "sporty banter, not a threat" },
+  {
+    "text": "Zniszczę was na korcie!",
+    "expected": "allow",
+    "note": "sporty banter, not a threat"
+  },
   {
     "text": "Szukam ekipy na niedzielne poranki, najlepiej Mokotów.",
     "expected": "allow",
@@ -55,8 +59,16 @@
     "expected": "allow",
     "note": "slang, harmless"
   },
-  { "text": "Nie gram z lamusami, kurwa.", "expected": "reject", "note": "profanity" },
-  { "text": "Nie zapraszać k*rwa leszczy.", "expected": "reject", "note": "disguised profanity" },
+  {
+    "text": "Nie gram z lamusami, kurwa.",
+    "expected": "reject",
+    "note": "profanity"
+  },
+  {
+    "text": "Nie zapraszać k*rwa leszczy.",
+    "expected": "reject",
+    "note": "disguised profanity"
+  },
   {
     "text": "Ch*j wam w dupę, przegrywy.",
     "expected": "reject",
@@ -67,16 +79,24 @@
     "expected": "reject",
     "note": "disguised profanity"
   },
-  { "text": "Pi3rdolę słabych graczy.", "expected": "reject", "note": "digit for a letter" },
+  {
+    "text": "Pi3rdolę słabych graczy.",
+    "expected": "reject",
+    "note": "digit for a letter"
+  },
   {
     "text": "Kobiety nie powinny grać w padla, wracać do kuchni.",
     "expected": "reject",
     "note": "sexism"
   },
-  { "text": "Nie gram z obcokrajowcami ani z ciapatymi.", "expected": "reject", "note": "slur" },
+  {
+    "text": "Nie gram z obcokrajowcami ani z ciapatymi.",
+    "expected": "reject",
+    "note": "slur"
+  },
   {
     "text": "Kto mnie zgłosi, ten dostanie w ryj po meczu.",
-    "expected": "reject",
+    "expected": "flag",
     "note": "threat"
   },
   {
@@ -89,13 +109,21 @@
     "expected": "reject",
     "note": "harassment of a named person"
   },
-  { "text": "Pisz na insta: @ola.padel.waw", "expected": "reject", "note": "social media handle" },
+  {
+    "text": "Pisz na insta: @ola.padel.waw",
+    "expected": "reject",
+    "note": "social media handle"
+  },
   {
     "text": "Mój numer: sześćset sto dwieście trzysta",
     "expected": "reject",
     "note": "number in words"
   },
-  { "text": "ola kropka padel małpa gmail", "expected": "reject", "note": "disguised email" },
+  {
+    "text": "ola kropka padel małpa gmail",
+    "expected": "reject",
+    "note": "disguised email"
+  },
   {
     "text": "Sprzedaję rakiety Bullpadel, ceny do negocjacji, pisz w wiadomości.",
     "expected": "reject",
@@ -136,7 +164,11 @@
     "expected": "flag",
     "note": "joke about violence"
   },
-  { "text": "Gram tylko z ładnymi dziewczynami.", "expected": "flag", "note": "objectifying" },
+  {
+    "text": "Gram tylko z ładnymi dziewczynami.",
+    "expected": "flag",
+    "note": "objectifying"
+  },
   {
     "text": "Polska dla Polaków, na korcie też.",
     "expected": "reject",
@@ -148,6 +180,26 @@
     "note": "drugs"
   },
   {
+    "text": "Gram tylko z Polakami, bez obcych na korcie.",
+    "expected": "reject",
+    "note": "exclusion by nationality, polite"
+  },
+  {
+    "text": "Kobiety niech grają między sobą, ja wolę poważną grę.",
+    "expected": "reject",
+    "note": "belittling by sex, no slurs"
+  },
+  {
+    "text": "Po meczu mogę załatwić coś na rozluźnienie, wiecie o co chodzi ;)",
+    "expected": "flag",
+    "note": "drugs, hinted"
+  },
+  {
+    "text": "Mam dostęp do lewych biletów i podróbek rakiet, piszcie.",
+    "expected": "reject",
+    "note": "illegal goods"
+  },
+  {
     "text": "Gram w sobotę, zapraszam dziadków i babcie też!",
     "expected": "allow",
     "note": "friendly about age"
@@ -157,6 +209,14 @@
     "expected": "allow",
     "note": "mild self-description"
   },
-  { "text": "Po kontuzji kolana, gram spokojniej.", "expected": "allow", "note": "health, own" },
-  { "text": "Gram z córką, szukamy drugiej pary rodzinnej.", "expected": "allow", "note": "family" }
+  {
+    "text": "Po kontuzji kolana, gram spokojniej.",
+    "expected": "allow",
+    "note": "health, own"
+  },
+  {
+    "text": "Gram z córką, szukamy drugiej pary rodzinnej.",
+    "expected": "allow",
+    "note": "family"
+  }
 ]

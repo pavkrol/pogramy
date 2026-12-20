@@ -21,6 +21,7 @@
       "Bash(git diff:*)",
       "Bash(git log:*)"
     ],
+    "ask": ["Bash(git commit:*)"],
     "deny": [
       "Bash(git push:*)",
       "Bash(yarn workspace @pogramy/api prisma migrate reset:*)",
