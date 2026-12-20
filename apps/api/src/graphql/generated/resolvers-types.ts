@@ -1,10 +1,11 @@
 import type { GraphQLResolveInfo, GraphQLScalarType, GraphQLScalarTypeConfig } from 'graphql';
-import type { Player as PlayerModel, Club as ClubModel, RecurringWindow as RecurringWindowModel, OneOffWindow as OneOffWindowModel, Invitation as InvitationModel, Message as MessageModel, AttendanceCheck as AttendanceCheckModel, FriendRequest as FriendRequestModel, Referral as ReferralModel, ClubSuggestion as ClubSuggestionModel, Report as ReportModel, Notification as NotificationModel, AdminAction as AdminActionModel, DemoEvent as DemoEventModel, ProfilePhoto as ProfilePhotoModel } from '../../generated/prisma/client.js';
+import type { Player as PlayerModel, Club as ClubModel, RecurringWindow as RecurringWindowModel, OneOffWindow as OneOffWindowModel, Invitation as InvitationModel, Message as MessageModel, AttendanceCheck as AttendanceCheckModel, FriendRequest as FriendRequestModel, Referral as ReferralModel, ClubSuggestion as ClubSuggestionModel, Report as ReportModel, Notification as NotificationModel, AdminAction as AdminActionModel, DemoEvent as DemoEventModel, ProfilePhoto as ProfilePhotoModel, ProfileDescription as ProfileDescriptionModel } from '../../generated/prisma/client.js';
 import type { ConversationView as ConversationViewModel } from '../../conversations/service.js';
 import type { AbsenceView as AbsenceViewModel } from '../../ratings/disputes.js';
 import type { ReportMessageView as ReportMessageViewModel } from '../../admin/reports.js';
 import type { AdminView as AdminViewModel } from '../../admin/players.js';
 import type { AdminPhotoView as AdminPhotoViewModel } from '../../photos/service.js';
+import type { AdminDescriptionView as AdminDescriptionViewModel } from '../../moderation/descriptions.js';
 import type { GraphQLContext } from '../context.js';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
@@ -92,6 +93,8 @@ export type AdminActionType =
   | 'CLUB_HIDDEN'
   | 'CLUB_SHOWN'
   | 'CLUB_UPDATED'
+  | 'DESCRIPTION_APPROVED'
+  | 'DESCRIPTION_REJECTED'
   | 'NO_SHOW_DISPUTES_BLOCKED'
   | 'NO_SHOW_DISPUTES_UNBLOCKED'
   | 'PHOTO_APPROVED'
@@ -105,6 +108,8 @@ export type AdminActionType =
 
 export type AdminAlerts = {
   __typename?: 'AdminAlerts';
+  /** Descriptions waiting for the admin (ADM-09, D-105). */
+  descriptionsToReview: Scalars['Int']['output'];
   openReports: Scalars['Int']['output'];
   pendingClubSuggestions: Scalars['Int']['output'];
   /** Photos waiting for the admin (ADM-09, D-108). */
@@ -124,6 +129,30 @@ export type AdminClub = {
 export type AdminClubPage = {
   __typename?: 'AdminClubPage';
   items: Array<AdminClub>;
+  total: Scalars['Int']['output'];
+};
+
+/** A description in the admin's queue or decided by the model (ADM-09, D-105). */
+export type AdminDescription = {
+  __typename?: 'AdminDescription';
+  checkCategories: Array<ContentCategory>;
+  /** Null when the model has not answered (an error, or no model configured). */
+  checkDecision?: Maybe<ContentCheckDecision>;
+  /** The model's reason, seen only by the admin (SR-PRIV-17). */
+  checkReason?: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['DateTime']['output'];
+  decidedAt?: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  player: AdminPlayer;
+  /** The owner asked a person to check the model's rejection (PRO-04). */
+  reviewRequestedAt?: Maybe<Scalars['DateTime']['output']>;
+  status: ContentStatus;
+  text: Scalars['String']['output'];
+};
+
+export type AdminDescriptionPage = {
+  __typename?: 'AdminDescriptionPage';
+  items: Array<AdminDescription>;
   total: Scalars['Int']['output'];
 };
 
@@ -306,6 +335,23 @@ export type CompleteOnboardingInput = {
   preferredSide: PreferredSide;
 };
 
+/** Why content breaks the rules; the owner sees a fixed message for each (D-105). */
+export type ContentCategory =
+  | 'ADVERTISING'
+  | 'CONTACT'
+  | 'HARASSMENT'
+  | 'HATE'
+  | 'OTHER'
+  | 'SEXUAL'
+  | 'VIOLENCE'
+  | 'VULGAR';
+
+/** The model's answer on profile content (D-105). */
+export type ContentCheckDecision =
+  | 'ALLOW'
+  | 'REJECT'
+  | 'REVIEW';
+
 /** Profile content waits for the model (`PENDING`) or the admin (`IN_REVIEW`); other players see only an approved one (D-105, D-108). */
 export type ContentStatus =
   | 'APPROVED'
@@ -399,6 +445,23 @@ export type DemoVisitPage = {
   __typename?: 'DemoVisitPage';
   items: Array<DemoVisit>;
   total: Scalars['Int']['output'];
+};
+
+/** ADM-09: the admin's queue, or the model's decisions of the last 30 days (D-105). */
+export type DescriptionFilter =
+  | 'APPROVED_BY_MODEL'
+  | 'REJECTED_BY_MODEL'
+  | 'TO_REVIEW';
+
+/** The viewer's newest „Opis” that is not approved yet; others still see `Player.bio` (D-105). */
+export type DescriptionReview = {
+  __typename?: 'DescriptionReview';
+  /** A rejection by the model that the viewer has not asked a person to check yet (PRO-04). */
+  canRequestReview: Scalars['Boolean']['output'];
+  /** Set when rejected; the web app shows a fixed message for it. */
+  rejectedCategory?: Maybe<ContentCategory>;
+  status: ContentStatus;
+  text: Scalars['String']['output'];
 };
 
 export type DevicePlatform =
@@ -576,6 +639,8 @@ export type Me = {
   /** Admins only, null for players: what waits in the panel (the dot at „Admin”, D-087). */
   adminAlerts?: Maybe<AdminAlerts>;
   availability: Availability;
+  /** A description waiting for the check or rejected; null when there is none (PRO-02, D-105). */
+  descriptionReview?: Maybe<DescriptionReview>;
   email: Scalars['String']['output'];
   emailVerified: Scalars['Boolean']['output'];
   /** Players who follow the viewer; read-only, a block is the only way to stop it (D-101). */
@@ -630,6 +695,8 @@ export type Mutation = {
    * none was sent: the link is not valid, it is the viewer's own, they are friends or one blocked the other.
    */
   acceptReferralAsFriend: Scalars['Boolean']['output'];
+  /** Admin only (ADM-09, D-105): shows the text on the profile; also overturns the model's rejection. */
+  approveDescription: Scalars['Boolean']['output'];
   /** Admin only (ADM-09, D-108): the photo replaces the player's approved one. */
   approvePhoto: Scalars['Boolean']['output'];
   /** SEC-01. Removes the relationships and cancels pending and accepted invitations between the two, in one transaction (D-020, D-037, D-086). */
@@ -691,6 +758,8 @@ export type Mutation = {
   regenerateReferralLink: Referral;
   /** ACC-07. */
   registerPushDevice: Scalars['Boolean']['output'];
+  /** Admin only (ADM-09, D-105): hides the text; also overturns the model's approval. */
+  rejectDescription: Scalars['Boolean']['output'];
   /** Admin only (ADM-09, D-108): the files are deleted; the player sees the rejection until a new photo. */
   rejectPhoto: Scalars['Boolean']['output'];
   /** ADM-03. On a NO_SHOW_DISPUTE `rejectReport` keeps the rating. */
@@ -701,6 +770,8 @@ export type Mutation = {
   removeProfilePhoto: Me;
   /** SEC-02. Stored for the admin; from a conversation with a copy of it (D-086). */
   reportPlayer: Scalars['Boolean']['output'];
+  /** PRO-04: once per version, for a rejection by the model (D-105). */
+  requestDescriptionReview: Me;
   /** GAME-14. Inviter only; returns the new invitation (D-035). */
   rescheduleInvitation: Invitation;
   /** ADM-02. With `accept`, creates the club from the suggestion (optionally edited). */
@@ -754,6 +825,11 @@ export type MutationAcceptInvitationArgs = {
 
 export type MutationAcceptReferralAsFriendArgs = {
   token: Scalars['String']['input'];
+};
+
+
+export type MutationApproveDescriptionArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -888,6 +964,12 @@ export type MutationRateInviterArgs = {
 
 export type MutationRegisterPushDeviceArgs = {
   input: RegisterPushDeviceInput;
+};
+
+
+export type MutationRejectDescriptionArgs = {
+  category: ContentCategory;
+  id: Scalars['ID']['input'];
 };
 
 
@@ -1127,7 +1209,7 @@ export type Player = {
   /** Aggregate only; individual ratings are never exposed (D-031). */
   attendance: AttendanceSummary;
   avatarUrl?: Maybe<Scalars['String']['output']>;
-  /** „Opis”: plain text, at most 200 characters; null when there is none (D-102). */
+  /** „Opis”: plain text, at most 200 characters; only an approved one, null when there is none (D-102, D-105). */
   bio?: Maybe<Scalars['String']['output']>;
   /** The viewer may write to this player (MSG-01, D-074, D-081, SR-AUTHZ-07). */
   canMessage: Scalars['Boolean']['output'];
@@ -1193,6 +1275,8 @@ export type Query = {
   adminDemoVisit: Array<DemoEvent>;
   /** Admin only (ADM-10): demo visits of the last 30 days, the latest first (D-112). */
   adminDemoVisits: DemoVisitPage;
+  /** Admin only (ADM-09, D-105): the queue oldest first, the model's decisions newest first; demo players are left out. */
+  adminDescriptions: AdminDescriptionPage;
   /** Admin only (ADM-09): photos waiting for the admin, oldest first; demo players are left out (D-106). */
   adminPhotos: AdminPhotoPage;
   /** Admin only (ADM-04, ADM-05). `search` matches the name or email. */
@@ -1274,6 +1358,13 @@ export type QueryAdminDemoVisitArgs = {
 
 
 export type QueryAdminDemoVisitsArgs = {
+  page?: InputMaybe<Scalars['Int']['input']>;
+  pageSize?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryAdminDescriptionsArgs = {
+  filter?: InputMaybe<DescriptionFilter>;
   page?: InputMaybe<Scalars['Int']['input']>;
   pageSize?: InputMaybe<Scalars['Int']['input']>;
 };
@@ -1667,6 +1758,8 @@ export type ResolversTypes = {
   AdminAlerts: ResolverTypeWrapper<AdminAlerts>;
   AdminClub: ResolverTypeWrapper<ClubModel>;
   AdminClubPage: ResolverTypeWrapper<Omit<AdminClubPage, 'items'> & { items: Array<ResolversTypes['AdminClub']> }>;
+  AdminDescription: ResolverTypeWrapper<AdminDescriptionViewModel>;
+  AdminDescriptionPage: ResolverTypeWrapper<Omit<AdminDescriptionPage, 'items'> & { items: Array<ResolversTypes['AdminDescription']> }>;
   AdminPhoto: ResolverTypeWrapper<AdminPhotoViewModel>;
   AdminPhotoPage: ResolverTypeWrapper<Omit<AdminPhotoPage, 'items'> & { items: Array<ResolversTypes['AdminPhoto']> }>;
   AdminPlayer: ResolverTypeWrapper<PlayerModel>;
@@ -1687,6 +1780,8 @@ export type ResolversTypes = {
   ClubSuggestion: ResolverTypeWrapper<ClubSuggestionModel>;
   ClubSuggestionStatus: ClubSuggestionStatus;
   CompleteOnboardingInput: CompleteOnboardingInput;
+  ContentCategory: ContentCategory;
+  ContentCheckDecision: ContentCheckDecision;
   ContentStatus: ContentStatus;
   Conversation: ResolverTypeWrapper<ConversationViewModel>;
   ConversationEntry: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['ConversationEntry']>;
@@ -1697,6 +1792,8 @@ export type ResolversTypes = {
   DemoEventKind: DemoEventKind;
   DemoVisit: ResolverTypeWrapper<DemoVisit>;
   DemoVisitPage: ResolverTypeWrapper<DemoVisitPage>;
+  DescriptionFilter: DescriptionFilter;
+  DescriptionReview: ResolverTypeWrapper<ProfileDescriptionModel>;
   DevicePlatform: DevicePlatform;
   ErrorCode: ErrorCode;
   FreeTime: ResolverTypeWrapper<FreeTime>;
@@ -1770,6 +1867,8 @@ export type ResolversParentTypes = {
   AdminAlerts: AdminAlerts;
   AdminClub: ClubModel;
   AdminClubPage: Omit<AdminClubPage, 'items'> & { items: Array<ResolversParentTypes['AdminClub']> };
+  AdminDescription: AdminDescriptionViewModel;
+  AdminDescriptionPage: Omit<AdminDescriptionPage, 'items'> & { items: Array<ResolversParentTypes['AdminDescription']> };
   AdminPhoto: AdminPhotoViewModel;
   AdminPhotoPage: Omit<AdminPhotoPage, 'items'> & { items: Array<ResolversParentTypes['AdminPhoto']> };
   AdminPlayer: PlayerModel;
@@ -1794,6 +1893,7 @@ export type ResolversParentTypes = {
   DemoEvent: DemoEventModel;
   DemoVisit: DemoVisit;
   DemoVisitPage: DemoVisitPage;
+  DescriptionReview: ProfileDescriptionModel;
   FreeTime: FreeTime;
   FreeTogether: FreeTogether;
   FriendRequest: FriendRequestModel;
@@ -1869,6 +1969,7 @@ export type AdminActionPageResolvers<ContextType = GraphQLContext, ParentType ex
 };
 
 export type AdminAlertsResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminAlerts'] = ResolversParentTypes['AdminAlerts']> = {
+  descriptionsToReview?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   openReports?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   pendingClubSuggestions?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   pendingPhotos?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
@@ -1885,6 +1986,24 @@ export type AdminClubResolvers<ContextType = GraphQLContext, ParentType extends 
 
 export type AdminClubPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminClubPage'] = ResolversParentTypes['AdminClubPage']> = {
   items?: Resolver<Array<ResolversTypes['AdminClub']>, ParentType, ContextType>;
+  total?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+};
+
+export type AdminDescriptionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminDescription'] = ResolversParentTypes['AdminDescription']> = {
+  checkCategories?: Resolver<Array<ResolversTypes['ContentCategory']>, ParentType, ContextType>;
+  checkDecision?: Resolver<Maybe<ResolversTypes['ContentCheckDecision']>, ParentType, ContextType>;
+  checkReason?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
+  decidedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  player?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType>;
+  reviewRequestedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['ContentStatus'], ParentType, ContextType>;
+  text?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
+export type AdminDescriptionPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminDescriptionPage'] = ResolversParentTypes['AdminDescriptionPage']> = {
+  items?: Resolver<Array<ResolversTypes['AdminDescription']>, ParentType, ContextType>;
   total?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 
@@ -2028,6 +2147,13 @@ export type DemoVisitPageResolvers<ContextType = GraphQLContext, ParentType exte
   total?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 
+export type DescriptionReviewResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['DescriptionReview'] = ResolversParentTypes['DescriptionReview']> = {
+  canRequestReview?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  rejectedCategory?: Resolver<Maybe<ResolversTypes['ContentCategory']>, ParentType, ContextType>;
+  status?: Resolver<ResolversTypes['ContentStatus'], ParentType, ContextType>;
+  text?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
 export type FreeTimeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['FreeTime'] = ResolversParentTypes['FreeTime']> = {
   end?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
   start?: Resolver<ResolversTypes['LocalTime'], ParentType, ContextType>;
@@ -2096,6 +2222,7 @@ export interface LocalTimeScalarConfig extends GraphQLScalarTypeConfig<Resolvers
 export type MeResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Me'] = ResolversParentTypes['Me']> = {
   adminAlerts?: Resolver<Maybe<ResolversTypes['AdminAlerts']>, ParentType, ContextType>;
   availability?: Resolver<ResolversTypes['Availability'], ParentType, ContextType>;
+  descriptionReview?: Resolver<Maybe<ResolversTypes['DescriptionReview']>, ParentType, ContextType>;
   email?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   emailVerified?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   followers?: Resolver<Array<ResolversTypes['Player']>, ParentType, ContextType>;
@@ -2129,6 +2256,7 @@ export type MessageResolvers<ContextType = GraphQLContext, ParentType extends Re
 export type MutationResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
   acceptInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationAcceptInvitationArgs, 'id'>>;
   acceptReferralAsFriend?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationAcceptReferralAsFriendArgs, 'token'>>;
+  approveDescription?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationApproveDescriptionArgs, 'id'>>;
   approvePhoto?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationApprovePhotoArgs, 'id'>>;
   block?: Resolver<ResolversTypes['Player'], ParentType, ContextType, RequireFields<MutationBlockArgs, 'playerId'>>;
   blockNoShowDisputes?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType, RequireFields<MutationBlockNoShowDisputesArgs, 'playerId'>>;
@@ -2155,11 +2283,13 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   rateInviter?: Resolver<ResolversTypes['AttendanceCheck'], ParentType, ContextType, RequireFields<MutationRateInviterArgs, 'attendanceCheckId' | 'levelAssessment'>>;
   regenerateReferralLink?: Resolver<ResolversTypes['Referral'], ParentType, ContextType>;
   registerPushDevice?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRegisterPushDeviceArgs, 'input'>>;
+  rejectDescription?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRejectDescriptionArgs, 'category' | 'id'>>;
   rejectPhoto?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRejectPhotoArgs, 'id'>>;
   rejectReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<MutationRejectReportArgs, 'id' | 'input'>>;
   removeFriend?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRemoveFriendArgs, 'playerId'>>;
   removeProfilePhoto?: Resolver<ResolversTypes['Me'], ParentType, ContextType>;
   reportPlayer?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationReportPlayerArgs, 'input'>>;
+  requestDescriptionReview?: Resolver<ResolversTypes['Me'], ParentType, ContextType>;
   rescheduleInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationRescheduleInvitationArgs, 'id' | 'input'>>;
   resolveClubSuggestion?: Resolver<ResolversTypes['ClubSuggestion'], ParentType, ContextType, RequireFields<MutationResolveClubSuggestionArgs, 'accept' | 'id'>>;
   respondToFriendRequest?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationRespondToFriendRequestArgs, 'accept' | 'id'>>;
@@ -2247,6 +2377,7 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   adminClubs?: Resolver<ResolversTypes['AdminClubPage'], ParentType, ContextType, RequireFields<QueryAdminClubsArgs, 'page' | 'pageSize' | 'sortBy' | 'sortDirection'>>;
   adminDemoVisit?: Resolver<Array<ResolversTypes['DemoEvent']>, ParentType, ContextType, RequireFields<QueryAdminDemoVisitArgs, 'id'>>;
   adminDemoVisits?: Resolver<ResolversTypes['DemoVisitPage'], ParentType, ContextType, RequireFields<QueryAdminDemoVisitsArgs, 'page' | 'pageSize'>>;
+  adminDescriptions?: Resolver<ResolversTypes['AdminDescriptionPage'], ParentType, ContextType, RequireFields<QueryAdminDescriptionsArgs, 'filter' | 'page' | 'pageSize'>>;
   adminPhotos?: Resolver<ResolversTypes['AdminPhotoPage'], ParentType, ContextType, RequireFields<QueryAdminPhotosArgs, 'page' | 'pageSize'>>;
   adminPlayers?: Resolver<ResolversTypes['AdminPlayerPage'], ParentType, ContextType, RequireFields<QueryAdminPlayersArgs, 'page' | 'pageSize' | 'sortBy' | 'sortDirection'>>;
   adminReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<QueryAdminReportArgs, 'id'>>;
@@ -2338,6 +2469,8 @@ export type Resolvers<ContextType = GraphQLContext> = {
   AdminAlerts?: AdminAlertsResolvers<ContextType>;
   AdminClub?: AdminClubResolvers<ContextType>;
   AdminClubPage?: AdminClubPageResolvers<ContextType>;
+  AdminDescription?: AdminDescriptionResolvers<ContextType>;
+  AdminDescriptionPage?: AdminDescriptionPageResolvers<ContextType>;
   AdminPhoto?: AdminPhotoResolvers<ContextType>;
   AdminPhotoPage?: AdminPhotoPageResolvers<ContextType>;
   AdminPlayer?: AdminPlayerResolvers<ContextType>;
@@ -2357,6 +2490,7 @@ export type Resolvers<ContextType = GraphQLContext> = {
   DemoEvent?: DemoEventResolvers<ContextType>;
   DemoVisit?: DemoVisitResolvers<ContextType>;
   DemoVisitPage?: DemoVisitPageResolvers<ContextType>;
+  DescriptionReview?: DescriptionReviewResolvers<ContextType>;
   FreeTime?: FreeTimeResolvers<ContextType>;
   FreeTogether?: FreeTogetherResolvers<ContextType>;
   FriendRequest?: FriendRequestResolvers<ContextType>;

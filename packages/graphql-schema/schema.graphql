@@ -196,6 +196,8 @@ enum AdminActionType {
   PLAYER_DELETED
   PHOTO_APPROVED
   PHOTO_REJECTED
+  DESCRIPTION_APPROVED
+  DESCRIPTION_REJECTED
 }
 
 "Profile content waits for the model (`PENDING`) or the admin (`IN_REVIEW`); other players see only an approved one (D-105, D-108)."
@@ -204,6 +206,32 @@ enum ContentStatus {
   IN_REVIEW
   APPROVED
   REJECTED
+}
+
+"The model's answer on profile content (D-105)."
+enum ContentCheckDecision {
+  ALLOW
+  REJECT
+  REVIEW
+}
+
+"Why content breaks the rules; the owner sees a fixed message for each (D-105)."
+enum ContentCategory {
+  VULGAR
+  SEXUAL
+  HATE
+  HARASSMENT
+  VIOLENCE
+  CONTACT
+  ADVERTISING
+  OTHER
+}
+
+"ADM-09: the admin's queue, or the model's decisions of the last 30 days (D-105)."
+enum DescriptionFilter {
+  TO_REVIEW
+  REJECTED_BY_MODEL
+  APPROVED_BY_MODEL
 }
 
 "Whether the viewer can dispute a no-show now (D-092)."
@@ -321,7 +349,7 @@ type Player {
   playingSince: Date
   "Empty when the player has not chosen any (D-093)."
   activities: [Activity!]!
-  "„Opis”: plain text, at most 200 characters; null when there is none (D-102)."
+  "„Opis”: plain text, at most 200 characters; only an approved one, null when there is none (D-102, D-105)."
   bio: String
   clubs: [Club!]!
   "Aggregate only; individual ratings are never exposed (D-031)."
@@ -432,6 +460,16 @@ type Photo {
   thumbnailUrl: String!
 }
 
+"The viewer's newest „Opis” that is not approved yet; others still see `Player.bio` (D-105)."
+type DescriptionReview {
+  status: ContentStatus!
+  text: String!
+  "Set when rejected; the web app shows a fixed message for it."
+  rejectedCategory: ContentCategory
+  "A rejection by the model that the viewer has not asked a person to check yet (PRO-04)."
+  canRequestReview: Boolean!
+}
+
 "The viewer's newest photo that is not approved yet (D-108)."
 type PhotoReview {
   status: ContentStatus!
@@ -476,6 +514,8 @@ type Me {
   notificationSettings: [NotificationSetting!]!
   "A photo waiting for the admin or rejected; null when there is none (PRO-05, D-108)."
   photoReview: PhotoReview
+  "A description waiting for the check or rejected; null when there is none (PRO-02, D-105)."
+  descriptionReview: DescriptionReview
   "Admins only, null for players: what waits in the panel (the dot at „Admin”, D-087)."
   adminAlerts: AdminAlerts
 }
@@ -770,6 +810,8 @@ type AdminAlerts {
   pendingClubSuggestions: Int!
   "Photos waiting for the admin (ADM-09, D-108)."
   pendingPhotos: Int!
+  "Descriptions waiting for the admin (ADM-09, D-105)."
+  descriptionsToReview: Int!
 }
 
 "A photo waiting for the admin (ADM-09)."
@@ -782,6 +824,28 @@ type AdminPhoto {
 
 type AdminPhotoPage {
   items: [AdminPhoto!]!
+  total: Int!
+}
+
+"A description in the admin's queue or decided by the model (ADM-09, D-105)."
+type AdminDescription {
+  id: ID!
+  player: AdminPlayer!
+  text: String!
+  status: ContentStatus!
+  "Null when the model has not answered (an error, or no model configured)."
+  checkDecision: ContentCheckDecision
+  checkCategories: [ContentCategory!]!
+  "The model's reason, seen only by the admin (SR-PRIV-17)."
+  checkReason: String
+  "The owner asked a person to check the model's rejection (PRO-04)."
+  reviewRequestedAt: DateTime
+  createdAt: DateTime!
+  decidedAt: DateTime
+}
+
+type AdminDescriptionPage {
+  items: [AdminDescription!]!
   total: Int!
 }
 
@@ -932,6 +996,12 @@ type Query {
   admins: [Admin!]!
   "Admin only (ADM-09): photos waiting for the admin, oldest first; demo players are left out (D-106)."
   adminPhotos(page: Int = 1, pageSize: Int = 25): AdminPhotoPage!
+  "Admin only (ADM-09, D-105): the queue oldest first, the model's decisions newest first; demo players are left out."
+  adminDescriptions(
+    filter: DescriptionFilter = TO_REVIEW
+    page: Int = 1
+    pageSize: Int = 25
+  ): AdminDescriptionPage!
   "Admin only (ADM-07), newest first. `search` matches the name or email of the admin or the player, or the name or city of the club."
   adminActions(
     search: String
@@ -1094,6 +1164,12 @@ type Mutation {
   approvePhoto(id: ID!): Boolean!
   "Admin only (ADM-09, D-108): the files are deleted; the player sees the rejection until a new photo."
   rejectPhoto(id: ID!): Boolean!
+  "Admin only (ADM-09, D-105): shows the text on the profile; also overturns the model's rejection."
+  approveDescription(id: ID!): Boolean!
+  "Admin only (ADM-09, D-105): hides the text; also overturns the model's approval."
+  rejectDescription(id: ID!, category: ContentCategory!): Boolean!
+  "PRO-04: once per version, for a rejection by the model (D-105)."
+  requestDescriptionReview: Me!
   "PRO-05: removes the viewer's photos, approved and waiting (D-108)."
   removeProfilePhoto: Me!
   "ADM-03. On a NO_SHOW_DISPUTE `rejectReport` keeps the rating."

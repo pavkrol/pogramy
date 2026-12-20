@@ -14,7 +14,10 @@ export type MyProfile = MyProfileQuery["me"]["profile"];
 export const myProfileQuery = (playerId: string) =>
   queryOptions({
     queryKey: ["my-profile", playerId],
-    queryFn: async () => (await graphqlRequest(MyProfileDocument)).me.profile,
+    queryFn: async () => {
+      const { me } = await graphqlRequest(MyProfileDocument);
+      return { ...me.profile, descriptionReview: me.descriptionReview };
+    },
   });
 
 export type MyPhoto = MyPhotoQuery["me"];

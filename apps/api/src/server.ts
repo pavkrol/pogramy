@@ -5,6 +5,7 @@ import { createDb } from "./db.js";
 import { createEmailSender } from "./email/email.js";
 import { parseEnv } from "./env.js";
 import { startJobs } from "./jobs.js";
+import { createContentChecker } from "./moderation/checker.js";
 import { createStorage } from "./storage/storage.js";
 
 config({ quiet: true });
@@ -21,6 +22,7 @@ const stopJobs = await startJobs(
   env.WEB_URL,
   env.DEMO_PASSWORD,
   storage,
+  createContentChecker(env.ANTHROPIC_API_KEY),
 );
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

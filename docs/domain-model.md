@@ -20,6 +20,7 @@ erDiagram
     Player ||--o{ OneOffWindow : "has one-off windows"
     Player ||--o{ ClubSuggestion : "suggests"
     Player ||--o{ ProfilePhoto : "uploads"
+    Player ||--o{ ProfileDescription : "writes"
     ClubSuggestion }o--o| Club : "results in"
 
     Player ||--o{ FriendRequest : "sends"
@@ -114,6 +115,20 @@ erDiagram
         enum status "pending | inReview | approved | rejected, ContentStatus, D-105"
         datetime createdAt
         datetime reviewedAt "optional"
+    }
+    ProfileDescription {
+        uuid id PK
+        string text "at most 200 characters, D-102"
+        enum status "pending | inReview | approved | rejected, ContentStatus, D-105"
+        enum checkDecision "allow | reject | review, optional"
+        enum checkCategories "ContentCategory list"
+        string checkReason "optional, admin only"
+        int checkAttempts
+        datetime checkDueAt "optional"
+        enum rejectedCategory "optional"
+        datetime reviewRequestedAt "optional"
+        datetime createdAt
+        datetime decidedAt "optional"
     }
     ClubSuggestion {
         uuid id PK
@@ -226,11 +241,12 @@ erDiagram
 
 ### Account
 
-| Entity         | What it is                                                                                                                                                                                                           | Cardinality and rules                                                                                                                                                                                                                                                                   |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Player`       | A player, including the admin (`role`). `termsAcceptedAt` records acceptance of the terms and privacy policy at sign-up; every sign-up method is shown together with the terms (ACC-01). Better Auth's user (D-045). | The row stays after account deletion: personal data is cleared and `deletedAt` is set, so other players' history and ratings keep their references (D-019).                                                                                                                             |
-| `AuthIdentity` | One way a player signs in: email + password (`credential`, holds the password hash), Google or Apple. Better Auth's account (D-045).                                                                                 | 0..n per player; (`provider`, `providerUserId`) is unique. Signing in with an existing email links the identity instead of creating a second player, but only when the email is verified on both sides (SR-AUTH-04). Magic link has no row: it signs in through `Player.email` (D-011). |
-| `PushDevice`   | A device with an Expo Push token.                                                                                                                                                                                    | 0..n per player. No active device → email is the fallback channel.                                                                                                                                                                                                                      |
+| Entity               | What it is                                                                                                                                                                                                           | Cardinality and rules                                                                                                                                                                                                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Player`             | A player, including the admin (`role`). `termsAcceptedAt` records acceptance of the terms and privacy policy at sign-up; every sign-up method is shown together with the terms (ACC-01). Better Auth's user (D-045). | The row stays after account deletion: personal data is cleared and `deletedAt` is set, so other players' history and ratings keep their references (D-019).                                                                                                                             |
+| `AuthIdentity`       | One way a player signs in: email + password (`credential`, holds the password hash), Google or Apple. Better Auth's account (D-045).                                                                                 | 0..n per player; (`provider`, `providerUserId`) is unique. Signing in with an existing email links the identity instead of creating a second player, but only when the email is verified on both sides (SR-AUTH-04). Magic link has no row: it signs in through `Player.email` (D-011). |
+| `PushDevice`         | A device with an Expo Push token.                                                                                                                                                                                    | 0..n per player. No active device → email is the fallback channel.                                                                                                                                                                                                                      |
+| `ProfileDescription` | A version of „Opis” on its way to the profile (D-105).                                                                                                                                                               | 0..n per player; at most one `pending` or `inReview` (partial unique index). `Player.bio` holds only the approved text. A newer version replaces the waiting or rejected one; decided versions are deleted after 30 days.                                                               |
 
 Sessions, verification tokens (magic link, email verification, password reset) and rate-limit counters are Better Auth's implementation detail (D-045): they are in `schema.prisma` (`Session`, `Verification`, `RateLimit`) but outside the domain model.
 

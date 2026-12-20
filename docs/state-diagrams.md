@@ -105,6 +105,31 @@ stateDiagram-v2
 
 Marking a player as absent shows them the „Nieobecność na meczu” tile on Start, where they can dispute it within 7 days; „Unieważnij ocenę” in the admin panel moves the rating to `voided` (D-032, D-092). A push comes with notifications.
 
+## Profile description (`ProfileDescription`)
+
+D-105. A new „Opis” waits for the model; others see the last approved text (`Player.bio`) until then.
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending: player saves a new text
+    pending --> approved: model allows
+    pending --> rejected: model rejects
+    pending --> inReview: model unsure, or 3 failed checks
+    rejected --> inReview: owner asks for a review (once)
+    inReview --> approved: admin approves
+    inReview --> rejected: admin rejects
+    rejected --> approved: admin overturns (30 days)
+    approved --> rejected: admin overturns (30 days)
+    pending --> [*]: replaced by a newer text
+    inReview --> [*]: replaced by a newer text
+    rejected --> [*]: replaced, or after 30 days
+    approved --> [*]: after 30 days (the text stays in Player.bio)
+```
+
+- `approved` copies the text to `Player.bio`; a rejection of the shown text clears it.
+- An error leaves the version `pending` and asks again after 1 and 5 minutes; it is never approved on an error.
+- The demo world never reaches `inReview`: it stays `pending` until the nightly reset (SR-PRIV-18).
+
 ## Open
 
 1. **When the rating reminder is sent** before the request expires (D-033).

@@ -102,6 +102,12 @@ export const ACTION_LABELS: Record<AdminActionType, string> = {
   get PHOTO_REJECTED() {
     return t`Odrzucenie zdjęcia`;
   },
+  get DESCRIPTION_APPROVED() {
+    return t`Zatwierdzenie opisu`;
+  },
+  get DESCRIPTION_REJECTED() {
+    return t`Odrzucenie opisu`;
+  },
 };
 
 // D-092: a no-show dispute has no category of its own.

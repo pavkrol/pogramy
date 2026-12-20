@@ -4,6 +4,7 @@ import { ensureActiveClubs } from "../clubs/service.js";
 import type { Db } from "../db.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
+import { submitDescription } from "../moderation/descriptions.js";
 import { notifyCancelled } from "../notifications/service.js";
 import { deletePhotosOf } from "../photos/service.js";
 
@@ -16,11 +17,12 @@ export const updateProfile = (db: Db, playerId: string, input: UpdateProfileInpu
     // Updating the row first locks it, so concurrent saves replace the clubs one after another.
     const { count } = await tx.player.updateMany({
       where: { id: playerId, onboardedAt: { not: null } },
-      data: { ...profile, bio: bio || null, playingSince: new Date(`${playingSince}T00:00:00Z`) },
+      data: { ...profile, playingSince: new Date(`${playingSince}T00:00:00Z`) },
     });
     if (count === 0) {
       throw new DomainError("ONBOARDING_REQUIRED");
     }
+    await submitDescription(tx, playerId, bio);
     await ensureActiveClubs(tx, clubIds);
     await tx.playerClub.deleteMany({ where: { playerId } });
     await tx.playerClub.createMany({ data: clubIds.map((clubId) => ({ playerId, clubId })) });
@@ -72,6 +74,7 @@ export const anonymisePlayer = async (tx: Prisma.TransactionClient, playerId: st
   await tx.session.deleteMany({ where: { playerId } });
   await tx.authIdentity.deleteMany({ where: { playerId } });
   await tx.pushDevice.deleteMany({ where: { playerId } });
+  await tx.profileDescription.deleteMany({ where: { playerId } });
   const photoKeys = await deletePhotosOf(tx, playerId);
   // Better Auth keys sign-in tokens by the email or, for a password reset, by the player id.
   await tx.verification.deleteMany({

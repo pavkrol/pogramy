@@ -52,6 +52,25 @@ enum ContentStatus {
   REJECTED
 }
 
+/// The model's answer on profile content (D-105).
+enum ContentCheckDecision {
+  ALLOW
+  REJECT
+  REVIEW
+}
+
+/// Why content breaks the rules; the owner sees a fixed message for each (D-105).
+enum ContentCategory {
+  VULGAR
+  SEXUAL
+  HATE
+  HARASSMENT
+  VIOLENCE
+  CONTACT
+  ADVERTISING
+  OTHER
+}
+
 enum ClubSuggestionStatus {
   PENDING
   ACCEPTED
@@ -141,6 +160,8 @@ enum AdminActionType {
   PLAYER_DELETED
   PHOTO_APPROVED
   PHOTO_REJECTED
+  DESCRIPTION_APPROVED
+  DESCRIPTION_REJECTED
 }
 
 /// Demo account activity (D-112).
@@ -231,17 +252,19 @@ model Player {
   createdAt                 DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt                 DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  notifications       Notification[]    @relation("NotificationRecipient")
-  causedNotifications Notification[]    @relation("NotificationActor")
-  authIdentities      AuthIdentity[]
-  sessions            Session[]
-  pushDevices         PushDevice[]
-  clubs               PlayerClub[]
-  recurringWindows    RecurringWindow[]
-  oneOffWindows       OneOffWindow[]
-  clubSuggestions     ClubSuggestion[]
-  photos              ProfilePhoto[]      @relation("ProfilePhotoPlayer")
-  reviewedPhotos      ProfilePhoto[]      @relation("ProfilePhotoReviewer")
+  notifications        Notification[]       @relation("NotificationRecipient")
+  causedNotifications  Notification[]       @relation("NotificationActor")
+  authIdentities       AuthIdentity[]
+  sessions             Session[]
+  pushDevices          PushDevice[]
+  clubs                PlayerClub[]
+  recurringWindows     RecurringWindow[]
+  oneOffWindows        OneOffWindow[]
+  clubSuggestions      ClubSuggestion[]
+  photos               ProfilePhoto[]       @relation("ProfilePhotoPlayer")
+  reviewedPhotos       ProfilePhoto[]       @relation("ProfilePhotoReviewer")
+  descriptions         ProfileDescription[] @relation("ProfileDescriptionPlayer")
+  reviewedDescriptions ProfileDescription[] @relation("ProfileDescriptionReviewer")
 
   sentFriendRequests     FriendRequest[] @relation("FriendRequestSender")
   receivedFriendRequests FriendRequest[] @relation("FriendRequestReceiver")
@@ -423,14 +446,14 @@ model OneOffWindow {
 /// D-108: one row per uploaded photo; the files live in storage under `key`, removed with the row.
 /// At most one waiting (pending or in review) and one approved photo per player (partial unique indexes, hand-written).
 model ProfilePhoto {
-  id           String      @id @default(uuid(7)) @db.Uuid
-  playerId     String      @map("player_id") @db.Uuid
+  id           String        @id @default(uuid(7)) @db.Uuid
+  playerId     String        @map("player_id") @db.Uuid
   /// Storage prefix of the resized files; null once a rejected photo's files are deleted.
   key          String?
   status       ContentStatus @default(PENDING)
-  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  reviewedAt   DateTime?   @map("reviewed_at") @db.Timestamptz(3)
-  reviewedById String?     @map("reviewed_by_id") @db.Uuid
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  reviewedAt   DateTime?     @map("reviewed_at") @db.Timestamptz(3)
+  reviewedById String?       @map("reviewed_by_id") @db.Uuid
 
   player     Player  @relation("ProfilePhotoPlayer", fields: [playerId], references: [id])
   reviewedBy Player? @relation("ProfilePhotoReviewer", fields: [reviewedById], references: [id])
@@ -438,6 +461,41 @@ model ProfilePhoto {
   @@index([playerId])
   @@index([status, createdAt])
   @@map("profile_photos")
+}
+
+/// D-105: one row per changed „Opis”; `Player.bio` holds only the approved text.
+/// At most one waiting (pending or in review) description per player (partial unique index, hand-written).
+model ProfileDescription {
+  id                String                @id @default(uuid(7)) @db.Uuid
+  playerId          String                @map("player_id") @db.Uuid
+  /// At most 200 characters (D-102; CHECK in SQL).
+  text              String
+  status            ContentStatus         @default(PENDING)
+  /// The model's answer; null until it gave one.
+  checkDecision     ContentCheckDecision? @map("check_decision")
+  checkCategories   ContentCategory[]     @map("check_categories")
+  /// Seen only by the admin (SR-PRIV-17).
+  checkReason       String?               @map("check_reason")
+  checkAttempts     Int                   @default(0) @map("check_attempts")
+  /// When the model is asked next; null once it is not waiting for the model.
+  checkDueAt        DateTime?             @map("check_due_at") @db.Timestamptz(3)
+  /// The category shown to the owner of a rejected description.
+  rejectedCategory  ContentCategory?      @map("rejected_category")
+  reviewRequestedAt DateTime?             @map("review_requested_at") @db.Timestamptz(3)
+  createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// When it was approved or rejected, by the model or the admin.
+  decidedAt         DateTime?             @map("decided_at") @db.Timestamptz(3)
+  reviewedAt        DateTime?             @map("reviewed_at") @db.Timestamptz(3)
+  reviewedById      String?               @map("reviewed_by_id") @db.Uuid
+
+  player     Player  @relation("ProfileDescriptionPlayer", fields: [playerId], references: [id], onDelete: Cascade)
+  reviewedBy Player? @relation("ProfileDescriptionReviewer", fields: [reviewedById], references: [id])
+
+  @@index([playerId, createdAt])
+  @@index([status, createdAt])
+  @@index([checkDueAt])
+  @@index([decidedAt])
+  @@map("profile_descriptions")
 }
 
 model ClubSuggestion {

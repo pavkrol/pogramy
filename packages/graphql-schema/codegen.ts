@@ -38,6 +38,8 @@ const config: CodegenConfig = {
           Admin: "../../admin/players.js#AdminView",
           PhotoReview: "../../generated/prisma/client.js#ProfilePhoto",
           AdminPhoto: "../../photos/service.js#AdminPhotoView",
+          DescriptionReview: "../../generated/prisma/client.js#ProfileDescription",
+          AdminDescription: "../../moderation/descriptions.js#AdminDescriptionView",
         },
         // Implemented in apps/api/src/graphql/scalars.ts.
         scalars: {

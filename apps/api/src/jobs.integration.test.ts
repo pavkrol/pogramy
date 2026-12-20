@@ -3,9 +3,11 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { startApp, type TestApp } from "../test/harness.js";
 import { MemoryEmailSender } from "./email/email.js";
 import {
+  CHECK_DESCRIPTIONS,
   DELETE_INACTIVE_CONVERSATIONS,
   DELETE_OLD_ADMIN_ACTIONS,
   DELETE_OLD_DEMO_EVENTS,
+  DELETE_OLD_DESCRIPTIONS,
   DELETE_OLD_NOTIFICATIONS,
   DELETE_OLD_RATE_LIMITS,
   DELIVER_NOTIFICATIONS,
@@ -49,14 +51,17 @@ describe("background jobs (D-080)", () => {
       "https://pogramy.app",
       undefined,
       t.storage,
+      null,
     );
     try {
       const schedules = await t.db.$queryRaw<{ name: string; cron: string; timezone: string }[]>`
         SELECT name, cron, timezone FROM pgboss.schedule ORDER BY name`;
       expect(schedules).toEqual([
+        { name: CHECK_DESCRIPTIONS, cron: EVERY_MINUTE_CRON, timezone: "Europe/Warsaw" },
         { name: DELETE_INACTIVE_CONVERSATIONS, cron: RETENTION_CRON, timezone: "Europe/Warsaw" },
         { name: DELETE_OLD_ADMIN_ACTIONS, cron: RETENTION_CRON, timezone: "Europe/Warsaw" },
         { name: DELETE_OLD_DEMO_EVENTS, cron: RETENTION_CRON, timezone: "Europe/Warsaw" },
+        { name: DELETE_OLD_DESCRIPTIONS, cron: RETENTION_CRON, timezone: "Europe/Warsaw" },
         { name: DELETE_OLD_NOTIFICATIONS, cron: RETENTION_CRON, timezone: "Europe/Warsaw" },
         { name: DELETE_OLD_RATE_LIMITS, cron: RETENTION_CRON, timezone: "Europe/Warsaw" },
         { name: DELIVER_NOTIFICATIONS, cron: EVERY_MINUTE_CRON, timezone: "Europe/Warsaw" },

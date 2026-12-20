@@ -3,6 +3,7 @@ import type { CompleteOnboardingInput } from "@pogramy/validation";
 import { ensureActiveClubs } from "../clubs/service.js";
 import type { Db } from "../db.js";
 import { DomainError } from "../graphql/errors.js";
+import { submitDescription } from "../moderation/descriptions.js";
 
 // PRO-01, D-024: profile basics and at least one active club, once.
 export const completeOnboarding = (db: Db, playerId: string, input: CompleteOnboardingInput) =>
@@ -13,7 +14,6 @@ export const completeOnboarding = (db: Db, playerId: string, input: CompleteOnbo
       where: { id: playerId, onboardedAt: null },
       data: {
         ...profile,
-        bio: bio || null,
         playingSince: new Date(`${playingSince}T00:00:00Z`),
         onboardedAt: new Date(),
       },
@@ -22,6 +22,7 @@ export const completeOnboarding = (db: Db, playerId: string, input: CompleteOnbo
       throw new DomainError("INVALID_STATE", "Onboarding already completed");
     }
 
+    await submitDescription(tx, playerId, bio);
     await ensureActiveClubs(tx, clubIds);
 
     await tx.playerClub.createMany({

@@ -133,7 +133,7 @@ msgid "Administratorem danych jest Paweł Król. W każdej sprawie dotyczącej d
 msgstr "Administratorem danych jest Paweł Król. W każdej sprawie dotyczącej danych napisz na <0/>."
 
 #: ../../apps/web/src/modules/admin/components/club-dialog.tsx:71
-#: ../../apps/web/src/modules/admin/lib/labels.ts:126
+#: ../../apps/web/src/modules/admin/lib/labels.ts:132
 #: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:43
 msgid "Adres"
 msgstr "Adres"
@@ -202,6 +202,10 @@ msgstr "Aplikacja jest w trakcie rozwoju, a wszystkie dane w niej są testowe. M
 #: ../../apps/web/src/modules/onboarding/constants.ts:92
 msgid "Bandeją i viborą utrzymuję się przy siatce, wolejem kończę punkt."
 msgstr "Bandeją i viborą utrzymuję się przy siatce, wolejem kończę punkt."
+
+#: ../../apps/web/src/shared/lib/validation-messages.ts:52
+msgid "Bez linków, adresów email i numerów telefonów"
+msgstr "Bez linków, adresów email i numerów telefonów"
 
 #: ../../apps/web/src/modules/search/components/club-player-row.tsx:27
 msgid "Bez stałych terminów"
@@ -731,7 +735,7 @@ msgid "Historia gracza"
 msgstr "Historia gracza"
 
 #: ../../apps/web/src/modules/onboarding/components/about-step.tsx:27
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:103
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:104
 msgid "Imię albo jak na Ciebie wołają znajomi."
 msgstr "Imię albo jak na Ciebie wołają znajomi."
 
@@ -760,7 +764,7 @@ msgid "Jak długo przechowujemy dane"
 msgstr "Jak długo przechowujemy dane"
 
 #: ../../apps/web/src/modules/onboarding/components/about-step.tsx:25
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:101
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:102
 msgid "Jak się nazywasz?"
 msgstr "Jak się nazywasz?"
 
@@ -838,7 +842,7 @@ msgstr "Klub dodany"
 msgid "klub już istnieje"
 msgstr "klub już istnieje"
 
-#: ../../apps/web/src/shared/lib/validation-messages.ts:53
+#: ../../apps/web/src/shared/lib/validation-messages.ts:54
 msgid "Klub powtarza się na liście"
 msgstr "Klub powtarza się na liście"
 
@@ -1076,7 +1080,7 @@ msgid "Menu konta"
 msgstr "Menu konta"
 
 #: ../../apps/web/src/modules/admin/components/club-dialog.tsx:65
-#: ../../apps/web/src/modules/admin/lib/labels.ts:123
+#: ../../apps/web/src/modules/admin/lib/labels.ts:129
 #: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:36
 msgid "Miasto"
 msgstr "Miasto"
@@ -1176,7 +1180,7 @@ msgid "Następna strona"
 msgstr "Następna strona"
 
 #: ../../apps/web/src/modules/admin/components/club-dialog.tsx:62
-#: ../../apps/web/src/modules/admin/lib/labels.ts:120
+#: ../../apps/web/src/modules/admin/lib/labels.ts:126
 #: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:29
 msgid "Nazwa"
 msgstr "Nazwa"
@@ -1691,6 +1695,10 @@ msgstr "Odpowiedź na zaproszenie do znajomych"
 msgid "Odrzuć"
 msgstr "Odrzuć"
 
+#: ../../apps/web/src/modules/admin/lib/labels.ts:109
+msgid "Odrzucenie opisu"
+msgstr "Odrzucenie opisu"
+
 #: ../../apps/web/src/modules/admin/lib/demo-visits.ts:64
 msgid "Odrzucenie zaproszenia"
 msgstr "Odrzucenie zaproszenia"
@@ -1790,7 +1798,7 @@ msgstr "Opis, który do Ciebie pasuje"
 msgid "Opisz powód"
 msgstr "Opisz powód"
 
-#: ../../apps/web/src/shared/lib/validation-messages.ts:60
+#: ../../apps/web/src/shared/lib/validation-messages.ts:61
 msgid "Opisz, co się stało"
 msgstr "Opisz, co się stało"
 
@@ -1839,11 +1847,11 @@ msgid "pn"
 msgstr "pn"
 
 #: ../../apps/web/src/modules/onboarding/components/about-step.tsx:33
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:109
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:110
 msgid "Po której stronie zazwyczaj grasz?"
 msgstr "Po której stronie zazwyczaj grasz?"
 
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:138
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:139
 msgid "Po zmianie poziomu oceny innych graczy liczą się od nowa."
 msgstr "Po zmianie poziomu oceny innych graczy liczą się od nowa."
 
@@ -1870,7 +1878,7 @@ msgstr "Podaj poprawny adres e-mail"
 #: ../../apps/web/src/modules/admin/pages/photos-page.tsx:151
 #: ../../apps/web/src/modules/admin/pages/players-page.tsx:102
 #: ../../apps/web/src/modules/admin/pages/players-page.tsx:106
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:93
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:94
 msgid "Podgląd profilu"
 msgstr "Podgląd profilu"
 
@@ -2029,7 +2037,7 @@ msgstr "Powód"
 msgid "Poziom"
 msgstr "Poziom"
 
-#: ../../apps/web/src/shared/lib/validation-messages.ts:59
+#: ../../apps/web/src/shared/lib/validation-messages.ts:60
 msgid "Poziomu nie ocenia się przy nieobecności"
 msgstr "Poziomu nie ocenia się przy nieobecności"
 
@@ -2051,7 +2059,7 @@ msgid "Prawidłowy"
 msgstr "Prawidłowy"
 
 #: ../../apps/web/src/modules/admin/pages/report-page.tsx:233
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:85
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:86
 #: ../../apps/web/src/shared/components/account-menu.tsx:121
 #: ../../apps/web/src/shared/components/sidebar.tsx:145
 msgid "Profil"
@@ -2061,7 +2069,7 @@ msgstr "Profil"
 msgid "Profil gotowy. Został jeden krok, najważniejszy: powiedz, kiedy zwykle masz czas. Bez tego nikt Cię nie znajdzie, gdy będzie szukać czwartego do gry."
 msgstr "Profil gotowy. Został jeden krok, najważniejszy: powiedz, kiedy zwykle masz czas. Bez tego nikt Cię nie znajdzie, gdy będzie szukać czwartego do gry."
 
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:74
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:75
 msgid "Profil zapisany"
 msgstr "Profil zapisany"
 
@@ -2244,7 +2252,7 @@ msgid "Spam lub oszustwo"
 msgstr "Spam lub oszustwo"
 
 #: ../../apps/web/src/modules/admin/lib/demo-visits.ts:91
-#: ../../apps/web/src/modules/admin/lib/labels.ts:113
+#: ../../apps/web/src/modules/admin/lib/labels.ts:119
 msgid "Spór o nieobecność"
 msgstr "Spór o nieobecność"
 
@@ -2518,7 +2526,7 @@ msgid "Turnieje"
 msgstr "Turnieje"
 
 #: ../../apps/web/src/modules/onboarding/constants.ts:16
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:122
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:123
 msgid "Twój poziom"
 msgstr "Twój poziom"
 
@@ -2914,7 +2922,7 @@ msgstr "Wpisy"
 msgid "Wpisz „{displayName}”, żeby potwierdzić"
 msgstr "Wpisz „{displayName}”, żeby potwierdzić"
 
-#: ../../apps/web/src/shared/lib/validation-messages.ts:56
+#: ../../apps/web/src/shared/lib/validation-messages.ts:57
 msgid "Wpisz imię"
 msgstr "Wpisz imię"
 
@@ -3019,11 +3027,11 @@ msgstr "Wybierz klub"
 msgid "Wybierz miesiąc i rok"
 msgstr "Wybierz miesiąc i rok"
 
-#: ../../apps/web/src/shared/lib/validation-messages.ts:52
+#: ../../apps/web/src/shared/lib/validation-messages.ts:53
 msgid "Wybierz najwyżej {MAX_CLUBS} klubów"
 msgstr "Wybierz najwyżej {MAX_CLUBS} klubów"
 
-#: ../../apps/web/src/shared/lib/validation-messages.ts:57
+#: ../../apps/web/src/shared/lib/validation-messages.ts:58
 msgid "Wybierz ocenę poziomu"
 msgstr "Wybierz ocenę poziomu"
 
@@ -3039,7 +3047,7 @@ msgstr "Wybierz pełną godzinę albo wpół do"
 msgid "Wybierz powód"
 msgstr "Wybierz powód"
 
-#: ../../apps/web/src/shared/lib/validation-messages.ts:55
+#: ../../apps/web/src/shared/lib/validation-messages.ts:56
 msgid "Wybierz poziom"
 msgstr "Wybierz poziom"
 
@@ -3047,7 +3055,7 @@ msgstr "Wybierz poziom"
 msgid "Wybierz rok od 1970"
 msgstr "Wybierz rok od 1970"
 
-#: ../../apps/web/src/shared/lib/validation-messages.ts:54
+#: ../../apps/web/src/shared/lib/validation-messages.ts:55
 msgid "Wybierz stronę"
 msgstr "Wybierz stronę"
 
@@ -3055,7 +3063,7 @@ msgstr "Wybierz stronę"
 msgid "Wybierz zdjęcie JPEG, PNG albo WebP."
 msgstr "Wybierz zdjęcie JPEG, PNG albo WebP."
 
-#: ../../apps/web/src/shared/lib/validation-messages.ts:58
+#: ../../apps/web/src/shared/lib/validation-messages.ts:59
 msgid "Wybierz, czy gracz pojawił się na meczu"
 msgstr "Wybierz, czy gracz pojawił się na meczu"
 
@@ -3351,7 +3359,7 @@ msgid "Zapisz zdjęcie"
 msgstr "Zapisz zdjęcie"
 
 #: ../../apps/web/src/modules/availability/components/window-dialog.tsx:46
-#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:158
+#: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:159
 msgid "Zapisz zmiany"
 msgstr "Zapisz zmiany"
 
@@ -3456,6 +3464,10 @@ msgstr "Zaproszenie wysłane"
 #: ../../apps/web/src/modules/admin/pages/photos-page.tsx:209
 msgid "Zatwierdź"
 msgstr "Zatwierdź"
+
+#: ../../apps/web/src/modules/admin/lib/labels.ts:106
+msgid "Zatwierdzenie opisu"
+msgstr "Zatwierdzenie opisu"
 
 #: ../../apps/web/src/modules/admin/lib/labels.ts:100
 msgid "Zatwierdzenie zdjęcia"

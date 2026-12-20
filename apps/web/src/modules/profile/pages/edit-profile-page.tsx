@@ -49,7 +49,8 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
       level: profile.level ?? undefined,
       playingSince: profile.playingSince ?? "",
       activities: profile.activities,
-      bio: profile.bio ?? "",
+      // D-105: the owner edits the newest version, also one still being checked.
+      bio: profile.descriptionReview?.text ?? profile.bio ?? "",
       clubIds: profile.clubs.map((club) => club.id),
     },
   });

@@ -49,6 +49,7 @@ const messages = (): Record<string, string> => ({
   "Wybierz rok od 1970": t`Wybierz rok od 1970`,
   "Ta data jest jeszcze przed nami": t`Ta data jest jeszcze przed nami`,
   [`Najwyżej ${BIO_MAX_LENGTH} znaków`]: t`Najwyżej ${BIO_MAX_LENGTH} znaków`,
+  "Bez linków, adresów email i numerów telefonów": t`Bez linków, adresów email i numerów telefonów`,
   [`Wybierz najwyżej ${MAX_CLUBS} klubów`]: t`Wybierz najwyżej ${MAX_CLUBS} klubów`,
   "Klub powtarza się na liście": t`Klub powtarza się na liście`,
   "Wybierz stronę": t`Wybierz stronę`,

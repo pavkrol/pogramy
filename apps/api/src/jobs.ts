@@ -12,6 +12,8 @@ import { deleteOldDemoEvents } from "./demo/events.js";
 import { resetDemoWorld } from "./demo/world.js";
 import type { EmailSender } from "./email/email.js";
 import { expireInvitations } from "./invitations/service.js";
+import type { ContentChecker } from "./moderation/checker.js";
+import { checkDescriptions, deleteOldDescriptions } from "./moderation/descriptions.js";
 import { deliverNotifications } from "./notifications/delivery.js";
 import { deleteOldNotifications, remindOfGames } from "./notifications/service.js";
 import { expireRatings, requestRatings } from "./ratings/service.js";
@@ -28,6 +30,8 @@ export const DELETE_OLD_NOTIFICATIONS = "delete-old-notifications";
 export const DELETE_OLD_RATE_LIMITS = "delete-old-rate-limits";
 export const DELETE_OLD_DEMO_EVENTS = "delete-old-demo-events";
 export const RESET_DEMO_WORLD = "reset-demo-world";
+export const CHECK_DESCRIPTIONS = "check-descriptions";
+export const DELETE_OLD_DESCRIPTIONS = "delete-old-descriptions";
 // D-087: at most one email an hour about new reports.
 export const HOURLY_CRON = "0 * * * *";
 export const EVERY_MINUTE_CRON = "* * * * *";
@@ -56,6 +60,7 @@ export const startJobs = async (
   webUrl: string,
   demoPassword: string | undefined,
   storage: Storage,
+  checker: ContentChecker | null,
 ) => {
   const boss = new PgBoss({ connectionString: databaseUrl, max: 2 });
   boss.on("error", (error) => log.error(error, "background jobs failed"));
@@ -158,6 +163,26 @@ export const startJobs = async (
   await boss.work(DELETE_OLD_DEMO_EVENTS, { pollingIntervalSeconds: 30 }, async () => {
     const count = await deleteOldDemoEvents(db);
     log.info({ count }, "old demo events deleted");
+  });
+
+  // SYS-05, D-105: like the outbox, rows carry their own attempts and next check time.
+  await boss.createQueue(CHECK_DESCRIPTIONS);
+  await boss.schedule(CHECK_DESCRIPTIONS, EVERY_MINUTE_CRON, null, { tz: "Europe/Warsaw" });
+  await boss.work(CHECK_DESCRIPTIONS, { pollingIntervalSeconds: 10 }, async () => {
+    const count = await checkDescriptions(db, checker, log);
+    if (count > 0) {
+      log.info({ count }, "descriptions checked");
+    }
+  });
+
+  await boss.createQueue(DELETE_OLD_DESCRIPTIONS);
+  await boss.schedule(DELETE_OLD_DESCRIPTIONS, RETENTION_CRON, null, {
+    tz: "Europe/Warsaw",
+    missed: "once",
+  });
+  await boss.work(DELETE_OLD_DESCRIPTIONS, { pollingIntervalSeconds: 30 }, async () => {
+    const count = await deleteOldDescriptions(db);
+    log.info({ count }, "old description decisions deleted");
   });
 
   if (demoPassword) {

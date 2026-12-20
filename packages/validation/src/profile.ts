@@ -35,7 +35,22 @@ export const playingSinceSchema = z
 // D-102: „Opis”, a few sentences; an empty one is stored as none.
 export const BIO_MAX_LENGTH = 200;
 
-export const bioSchema = z.string().trim().max(BIO_MAX_LENGTH, `Najwyżej ${BIO_MAX_LENGTH} znaków`);
+// D-105: contact data is refused before the model sees the text; the model catches disguised ones.
+const CONTACT_PATTERNS = [
+  /\b(?:https?:\/\/|www\.)\S+/i,
+  /\b[\p{L}\d-]+\.(?:pl|com|eu|net|org|io|app|me|info|link|ly)\b/iu,
+  /[^\s@]+@[^\s@]+\.[^\s@]+/,
+  /(?:\+?\d[\s.-]?){9,}/,
+];
+
+export const hasContactData = (text: string) =>
+  CONTACT_PATTERNS.some((pattern) => pattern.test(text));
+
+export const bioSchema = z
+  .string()
+  .trim()
+  .max(BIO_MAX_LENGTH, `Najwyżej ${BIO_MAX_LENGTH} znaków`)
+  .refine((text) => !hasContactData(text), "Bez linków, adresów email i numerów telefonów");
 
 export const clubIdsSchema = z
   .array(z.uuid())

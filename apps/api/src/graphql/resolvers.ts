@@ -87,6 +87,15 @@ import {
   sendInvitation,
 } from "../invitations/service.js";
 import {
+  approveDescription,
+  canRequestReview,
+  descriptionReviewOf,
+  descriptionsToReviewCount,
+  listDescriptions,
+  rejectDescription,
+  requestDescriptionReview,
+} from "../moderation/descriptions.js";
+import {
   hasUnreadNotifications,
   listNotifications,
   markNotificationsRead,
@@ -143,6 +152,22 @@ import type { Resolvers } from "./generated/resolvers-types.js";
 import { DateScalar, DateTimeScalar, LocalTimeScalar } from "./scalars.js";
 
 const idArgs = z.object({ id: z.uuid() });
+const descriptionFilterArgs = z.object({
+  filter: z.enum(["TO_REVIEW", "REJECTED_BY_MODEL", "APPROVED_BY_MODEL"]),
+});
+const rejectDescriptionArgs = z.object({
+  id: z.uuid(),
+  category: z.enum([
+    "VULGAR",
+    "SEXUAL",
+    "HATE",
+    "HARASSMENT",
+    "VIOLENCE",
+    "CONTACT",
+    "ADVERTISING",
+    "OTHER",
+  ]),
+});
 
 // A null sort argument means the default order.
 const sortOf = ({
@@ -238,6 +263,13 @@ export const resolvers: Resolvers = {
     admins: adminOnly((_adminId, _args, { db }) => listAdmins(db)),
     adminPhotos: adminOnly((_adminId, args, { db }) =>
       listPendingPhotos(db, parseInput(adminListSchema, args)),
+    ),
+    adminDescriptions: adminOnly((_adminId, { filter, ...args }, { db }) =>
+      listDescriptions(
+        db,
+        parseInput(descriptionFilterArgs, { filter }).filter,
+        parseInput(adminListSchema, args),
+      ),
     ),
     adminActions: adminOnly((_adminId, args, { db }) =>
       listActions(db, {
@@ -375,6 +407,15 @@ export const resolvers: Resolvers = {
     rejectPhoto: adminOnly((adminId, args, { db, storage }) =>
       rejectPhoto(db, storage, adminId, parseInput(idArgs, args).id),
     ),
+    approveDescription: adminOnly((adminId, args, { db }) =>
+      approveDescription(db, adminId, parseInput(idArgs, args).id),
+    ),
+    rejectDescription: adminOnly((adminId, args, { db }) => {
+      const { id, category } = parseInput(rejectDescriptionArgs, args);
+      return rejectDescription(db, adminId, id, category);
+    }),
+    requestDescriptionReview: (_parent, _args, context) =>
+      requestDescriptionReview(context.db, viewerIdOf(context)),
     removeProfilePhoto: async (_parent, _args, context) => {
       const viewerId = viewerIdOf(context);
       // D-113
@@ -494,6 +535,7 @@ export const resolvers: Resolvers = {
 
   Me: {
     photoReview: (me, _args, { db }) => photoReviewOf(db, me.id),
+    descriptionReview: (me, _args, { db }) => descriptionReviewOf(db, me.id),
     onboardingCompleted: (me) => me.onboardedAt !== null,
     profile: (me) => me,
     availability: (me, _args, { db }) => loadAvailability(db, me.id),
@@ -516,6 +558,7 @@ export const resolvers: Resolvers = {
             }),
             pendingClubSuggestions: await db.clubSuggestion.count({ where: { status: "PENDING" } }),
             pendingPhotos: await pendingPhotoCount(db),
+            descriptionsToReview: await descriptionsToReviewCount(db),
           }
         : null,
   },
@@ -594,6 +637,10 @@ export const resolvers: Resolvers = {
 
   AdminClub: {
     playerCount: (club, _args, { db }) => db.playerClub.count({ where: { clubId: club.id } }),
+  },
+
+  DescriptionReview: {
+    canRequestReview: (description) => canRequestReview(description),
   },
 
   PhotoReview: {

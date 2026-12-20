@@ -26,6 +26,8 @@ export type AdminActionType =
   | 'CLUB_HIDDEN'
   | 'CLUB_SHOWN'
   | 'CLUB_UPDATED'
+  | 'DESCRIPTION_APPROVED'
+  | 'DESCRIPTION_REJECTED'
   | 'NO_SHOW_DISPUTES_BLOCKED'
   | 'NO_SHOW_DISPUTES_UNBLOCKED'
   | 'PHOTO_APPROVED'
@@ -88,6 +90,17 @@ export type CompleteOnboardingInput = {
   playingSince: string;
   preferredSide: PreferredSide;
 };
+
+/** Why content breaks the rules; the owner sees a fixed message for each (D-105). */
+export type ContentCategory =
+  | 'ADVERTISING'
+  | 'CONTACT'
+  | 'HARASSMENT'
+  | 'HATE'
+  | 'OTHER'
+  | 'SEXUAL'
+  | 'VIOLENCE'
+  | 'VULGAR';
 
 /** Profile content waits for the model (`PENDING`) or the admin (`IN_REVIEW`); other players see only an approved one (D-105, D-108). */
 export type ContentStatus =
@@ -701,7 +714,7 @@ export type PlayerQuery = { player: { id: string, displayName: string, level: Pl
 export type MyProfileQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MyProfileQuery = { me: { id: string, profile: { id: string, displayName: string, preferredSide: PreferredSide | null, level: PlayerLevel | null, playingSince: string | null, activities: Array<Activity>, bio: string | null, clubs: Array<{ id: string, name: string }> } } };
+export type MyProfileQuery = { me: { id: string, profile: { id: string, displayName: string, preferredSide: PreferredSide | null, level: PlayerLevel | null, playingSince: string | null, activities: Array<Activity>, bio: string | null, clubs: Array<{ id: string, name: string }> }, descriptionReview: { status: ContentStatus, text: string, rejectedCategory: ContentCategory | null, canRequestReview: boolean } | null } };
 
 export type UpdateProfileMutationVariables = Exact<{
   input: UpdateProfileInput;
@@ -1938,6 +1951,12 @@ export const MyProfileDocument = new TypedDocumentString(`
         id
         name
       }
+    }
+    descriptionReview {
+      status
+      text
+      rejectedCategory
+      canRequestReview
     }
   }
 }

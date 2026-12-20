@@ -14,9 +14,12 @@
     "prisma:deploy": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
     "prisma:validate": "prisma validate",
-    "demo:reset": "tsx src/demo/reset-cli.ts"
+    "demo:reset": "tsx src/demo/reset-cli.ts",
+    "moderation:check-existing": "tsx src/moderation/check-existing-cli.ts",
+    "eval:descriptions": "tsx src/moderation/eval-cli.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@apollo/server": "^5.5.1",
     "@as-integrations/fastify": "^3.1.0",
     "@better-auth/expo": "1.7.30",

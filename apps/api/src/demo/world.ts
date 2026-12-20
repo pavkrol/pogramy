@@ -418,6 +418,7 @@ const clearWorld = async (tx: Tx, ids: string[]) => {
   await tx.oneOffWindow.deleteMany({ where: { playerId: { in: ids } } });
   await tx.recurringWindow.deleteMany({ where: { playerId: { in: ids } } });
   await tx.playerClub.deleteMany({ where: { playerId: { in: ids } } });
+  await tx.profileDescription.deleteMany({ where: { playerId: { in: ids } } });
   const photos = await tx.profilePhoto.findMany({ where: { playerId: { in: ids } } });
   await tx.profilePhoto.deleteMany({ where: { playerId: { in: ids } } });
   return photos.map((photo) => photo.key).filter((key) => !key?.startsWith("demo/"));

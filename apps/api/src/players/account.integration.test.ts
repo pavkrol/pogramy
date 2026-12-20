@@ -103,16 +103,16 @@ describe("updateProfile (PRO-02, D-093, D-100)", () => {
     });
   });
 
-  it("saves a trimmed description, removes an empty one and refuses a long one (D-102)", async () => {
-    const BIO = `mutation ($input: UpdateProfileInput!) { updateProfile(input: $input) { profile { bio } } }`;
+  it("saves a trimmed description for the check, removes an empty one and refuses a long one (D-102, D-105)", async () => {
+    const BIO = `mutation ($input: UpdateProfileInput!) { updateProfile(input: $input) { profile { bio } descriptionReview { text } } }`;
     expect(
       (await call(BIO, { input: { ...profileInput(), bio: "  Gram wieczorami.  " } }, olaCookie))
         .data,
     ).toEqual({
-      updateProfile: { profile: { bio: "Gram wieczorami." } },
+      updateProfile: { profile: { bio: null }, descriptionReview: { text: "Gram wieczorami." } },
     });
     expect((await call(BIO, { input: { ...profileInput(), bio: " " } }, olaCookie)).data).toEqual({
-      updateProfile: { profile: { bio: null } },
+      updateProfile: { profile: { bio: null }, descriptionReview: null },
     });
     expect(
       (await call(BIO, { input: { ...profileInput(), bio: "x".repeat(201) } }, olaCookie)).fields,
@@ -213,6 +213,7 @@ describe("deleteAccount (ACC-06, D-019, D-037, D-093)", () => {
       },
     });
 
+    await t.db.profileDescription.create({ data: { playerId: olaId, text: "Gram w środy." } });
     expect((await call(DELETE_ACCOUNT, { name: " Ola " }, olaCookie)).data).toEqual({
       deleteAccount: true,
     });
@@ -230,6 +231,7 @@ describe("deleteAccount (ACC-06, D-019, D-037, D-093)", () => {
     expect((await t.db.message.findFirstOrThrow()).body).toBeNull();
     expect(await t.db.friendship.count()).toBe(0);
     expect(await t.db.playerClub.count({ where: { playerId: olaId } })).toBe(0);
+    expect(await t.db.profileDescription.count({ where: { playerId: olaId } })).toBe(0);
     expect(await isSignedIn(t.app, olaCookie)).toBe(false);
     const signIn = await post(t.app, "/api/auth/sign-in/email", {
       email: "ola@example.com",

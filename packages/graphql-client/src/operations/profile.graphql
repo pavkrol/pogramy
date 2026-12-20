@@ -14,6 +14,12 @@ query MyProfile {
         name
       }
     }
+    descriptionReview {
+      status
+      text
+      rejectedCategory
+      canRequestReview
+    }
   }
 }
 
