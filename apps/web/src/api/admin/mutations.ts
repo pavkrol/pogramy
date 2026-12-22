@@ -102,11 +102,21 @@ export const useDeletePlayer = () =>
   );
 
 // ADM-09, D-108
+// ADM-09, D-105: a rejection carries the category the owner sees.
 export const useReviewPhoto = () =>
-  useAdminMutation(async ({ id, decision }: { id: string; decision: "approve" | "reject" }) =>
-    decision === "approve"
-      ? (await graphqlRequest(ApprovePhotoDocument, { id })).approvePhoto
-      : (await graphqlRequest(RejectPhotoDocument, { id })).rejectPhoto,
+  useAdminMutation(
+    async ({
+      id,
+      category,
+      message,
+    }: {
+      id: string;
+      category?: ContentCategory;
+      message?: string;
+    }) =>
+      category
+        ? (await graphqlRequest(RejectPhotoDocument, { id, category, message })).rejectPhoto
+        : (await graphqlRequest(ApprovePhotoDocument, { id })).approvePhoto,
   );
 
 // ADM-09, D-105: a rejection carries the category the owner sees.

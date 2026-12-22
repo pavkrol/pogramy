@@ -14,6 +14,7 @@ import type { EmailSender } from "./email/email.js";
 import { expireInvitations } from "./invitations/service.js";
 import type { ContentChecker } from "./moderation/checker.js";
 import { checkDescriptions, deleteOldDescriptions } from "./moderation/descriptions.js";
+import { checkPhotos, deleteOldRejectedPhotoFiles } from "./moderation/photos.js";
 import { deliverNotifications } from "./notifications/delivery.js";
 import { deleteOldNotifications, remindOfGames } from "./notifications/service.js";
 import { expireRatings, requestRatings } from "./ratings/service.js";
@@ -32,6 +33,8 @@ export const DELETE_OLD_DEMO_EVENTS = "delete-old-demo-events";
 export const RESET_DEMO_WORLD = "reset-demo-world";
 export const CHECK_DESCRIPTIONS = "check-descriptions";
 export const DELETE_OLD_DESCRIPTIONS = "delete-old-descriptions";
+export const CHECK_PHOTOS = "check-photos";
+export const DELETE_OLD_PHOTO_FILES = "delete-old-photo-files";
 // D-087: at most one email an hour about new reports.
 export const HOURLY_CRON = "0 * * * *";
 export const EVERY_MINUTE_CRON = "* * * * *";
@@ -183,6 +186,25 @@ export const startJobs = async (
   await boss.work(DELETE_OLD_DESCRIPTIONS, { pollingIntervalSeconds: 30 }, async () => {
     const count = await deleteOldDescriptions(db);
     log.info({ count }, "old description decisions deleted");
+  });
+
+  await boss.createQueue(CHECK_PHOTOS);
+  await boss.schedule(CHECK_PHOTOS, EVERY_MINUTE_CRON, null, { tz: "Europe/Warsaw" });
+  await boss.work(CHECK_PHOTOS, { pollingIntervalSeconds: 10 }, async () => {
+    const count = await checkPhotos(db, storage, checker, log);
+    if (count > 0) {
+      log.info({ count }, "photos checked");
+    }
+  });
+
+  await boss.createQueue(DELETE_OLD_PHOTO_FILES);
+  await boss.schedule(DELETE_OLD_PHOTO_FILES, RETENTION_CRON, null, {
+    tz: "Europe/Warsaw",
+    missed: "once",
+  });
+  await boss.work(DELETE_OLD_PHOTO_FILES, { pollingIntervalSeconds: 30 }, async () => {
+    const count = await deleteOldRejectedPhotoFiles(db, storage);
+    log.info({ count }, "files of old rejected photos deleted");
   });
 
   if (demoPassword) {

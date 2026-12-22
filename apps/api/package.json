@@ -16,7 +16,8 @@
     "prisma:validate": "prisma validate",
     "demo:reset": "tsx src/demo/reset-cli.ts",
     "moderation:check-existing": "tsx src/moderation/check-existing-cli.ts",
-    "eval:descriptions": "tsx src/moderation/eval-cli.ts"
+    "eval:descriptions": "tsx src/moderation/eval-cli.ts descriptions",
+    "eval:photos": "tsx src/moderation/eval-cli.ts photos"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

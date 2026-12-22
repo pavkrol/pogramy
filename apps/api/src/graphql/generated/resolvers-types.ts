@@ -137,7 +137,7 @@ export type AdminContent = {
   /** Failed calls to the model; 3 send the content to the admin. */
   checkAttempts: Scalars['Int']['output'];
   checkCategories: Array<ContentCategory>;
-  /** Null when the model has not answered (an error, no model configured, or a photo). */
+  /** Null when the model has not answered (an error, no model configured, or content from before the check). */
   checkDecision?: Maybe<ContentCheckDecision>;
   /** The model's reason, in English, seen only by the admin (SR-PRIV-17). */
   checkReason?: Maybe<Scalars['String']['output']>;
@@ -694,7 +694,7 @@ export type Mutation = {
   acceptReferralAsFriend: Scalars['Boolean']['output'];
   /** Admin only (ADM-09, D-105): shows the text on the profile; also overturns the model's rejection. */
   approveDescription: Scalars['Boolean']['output'];
-  /** Admin only (ADM-09, D-108): the photo replaces the player's approved one. */
+  /** Admin only (ADM-09, D-105, D-108): the photo replaces the player's approved one; also overturns the model's rejection. */
   approvePhoto: Scalars['Boolean']['output'];
   /** SEC-01. Removes the relationships and cancels pending and accepted invitations between the two, in one transaction (D-020, D-037, D-086). */
   block: Player;
@@ -757,7 +757,7 @@ export type Mutation = {
   registerPushDevice: Scalars['Boolean']['output'];
   /** Admin only (ADM-09, D-105): hides the text; also overturns the model's approval. `message` is required for OTHER and only allowed there. */
   rejectDescription: Scalars['Boolean']['output'];
-  /** Admin only (ADM-09, D-108): the files are deleted; the player sees the rejection until a new photo. */
+  /** Admin only (ADM-09, D-105, D-108): the files are deleted; also overturns the model's approval. `message` is required for OTHER and only allowed there. */
   rejectPhoto: Scalars['Boolean']['output'];
   /** ADM-03. On a NO_SHOW_DISPUTE `rejectReport` keeps the rating. */
   rejectReport: Report;
@@ -769,6 +769,8 @@ export type Mutation = {
   reportPlayer: Scalars['Boolean']['output'];
   /** PRO-04: once per version, for a rejection by the model (D-105). */
   requestDescriptionReview: Me;
+  /** PRO-05: once per photo, for a rejection by the model (D-105). */
+  requestPhotoReview: Me;
   /** GAME-14. Inviter only; returns the new invitation (D-035). */
   rescheduleInvitation: Invitation;
   /** ADM-02. With `accept`, creates the club from the suggestion (optionally edited). */
@@ -972,7 +974,9 @@ export type MutationRejectDescriptionArgs = {
 
 
 export type MutationRejectPhotoArgs = {
+  category: ContentCategory;
   id: Scalars['ID']['input'];
+  message?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -1148,6 +1152,7 @@ export type NotificationEvent =
   | 'INVITATION_WITHDRAWN'
   | 'MARKED_ABSENT'
   | 'NEW_MESSAGE'
+  | 'PHOTO_APPROVED'
   | 'PHOTO_REJECTED'
   | 'RATING_REQUEST'
   | 'REPORT_RESOLVED';
@@ -1194,11 +1199,17 @@ export type Photo = {
   url: Scalars['String']['output'];
 };
 
-/** The viewer's newest photo that is not approved yet (D-108). */
+/** The viewer's newest photo that is not approved yet (D-105, D-108). */
 export type PhotoReview = {
   __typename?: 'PhotoReview';
-  /** Null once rejected: its files are deleted. */
+  /** A rejection by the model that the viewer has not asked a person to check yet (PRO-05). */
+  canRequestReview: Scalars['Boolean']['output'];
+  /** Null once its files are deleted: rejected by the admin, or 30 days after the model's rejection. */
   photo?: Maybe<Photo>;
+  /** Set when rejected; the web app shows a fixed message for it. */
+  rejectedCategory?: Maybe<ContentCategory>;
+  /** The admin's own words for OTHER, shown instead of the category's message. */
+  rejectionMessage?: Maybe<Scalars['String']['output']>;
   status: ContentStatus;
 };
 
@@ -2266,12 +2277,13 @@ export type MutationResolvers<ContextType = GraphQLContext, ParentType extends R
   regenerateReferralLink?: Resolver<ResolversTypes['Referral'], ParentType, ContextType>;
   registerPushDevice?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRegisterPushDeviceArgs, 'input'>>;
   rejectDescription?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRejectDescriptionArgs, 'category' | 'id'>>;
-  rejectPhoto?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRejectPhotoArgs, 'id'>>;
+  rejectPhoto?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRejectPhotoArgs, 'category' | 'id'>>;
   rejectReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<MutationRejectReportArgs, 'id' | 'input'>>;
   removeFriend?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationRemoveFriendArgs, 'playerId'>>;
   removeProfilePhoto?: Resolver<ResolversTypes['Me'], ParentType, ContextType>;
   reportPlayer?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationReportPlayerArgs, 'input'>>;
   requestDescriptionReview?: Resolver<ResolversTypes['Me'], ParentType, ContextType>;
+  requestPhotoReview?: Resolver<ResolversTypes['Me'], ParentType, ContextType>;
   rescheduleInvitation?: Resolver<ResolversTypes['Invitation'], ParentType, ContextType, RequireFields<MutationRescheduleInvitationArgs, 'id' | 'input'>>;
   resolveClubSuggestion?: Resolver<ResolversTypes['ClubSuggestion'], ParentType, ContextType, RequireFields<MutationResolveClubSuggestionArgs, 'accept' | 'id'>>;
   respondToFriendRequest?: Resolver<ResolversTypes['FriendRequest'], ParentType, ContextType, RequireFields<MutationRespondToFriendRequestArgs, 'accept' | 'id'>>;
@@ -2325,7 +2337,10 @@ export type PhotoResolvers<ContextType = GraphQLContext, ParentType extends Reso
 };
 
 export type PhotoReviewResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['PhotoReview'] = ResolversParentTypes['PhotoReview']> = {
+  canRequestReview?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   photo?: Resolver<Maybe<ResolversTypes['Photo']>, ParentType, ContextType>;
+  rejectedCategory?: Resolver<Maybe<ResolversTypes['ContentCategory']>, ParentType, ContextType>;
+  rejectionMessage?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['ContentStatus'], ParentType, ContextType>;
 };
 

@@ -316,8 +316,8 @@ mutation ApprovePhoto($id: ID!) {
   approvePhoto(id: $id)
 }
 
-mutation RejectPhoto($id: ID!) {
-  rejectPhoto(id: $id)
+mutation RejectPhoto($id: ID!, $category: ContentCategory!, $message: String) {
+  rejectPhoto(id: $id, category: $category, message: $message)
 }
 
 mutation ApproveDescription($id: ID!) {

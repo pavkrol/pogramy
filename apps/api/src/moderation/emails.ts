@@ -1,7 +1,7 @@
 import type { Email } from "../email/email.js";
 import type { ContentCategory } from "../generated/prisma/client.js";
 
-// D-105: the same sentences the web app shows next to a rejected description.
+// D-105: the same sentences the web app shows next to rejected content.
 const CATEGORY_SENTENCES: Record<ContentCategory, string> = {
   VULGAR: "Zawiera wulgarne słowa.",
   SEXUAL: "Zawiera treści o charakterze seksualnym.",
@@ -13,13 +13,20 @@ const CATEGORY_SENTENCES: Record<ContentCategory, string> = {
   OTHER: "Narusza zasady aplikacji.",
 };
 
+// A photo has no words of its own; the rest reads the same for both.
+const PHOTO_SENTENCES: Record<ContentCategory, string> = {
+  ...CATEGORY_SENTENCES,
+  VULGAR: "Zawiera wulgarne gesty albo napisy.",
+};
+
+interface Reason {
+  category: ContentCategory | null;
+  message: string | null;
+}
+
 const profileLink = (webUrl: string) => new URL("/profile", webUrl).toString();
 
-export const descriptionRejectedEmail = (
-  to: string,
-  reason: { category: ContentCategory | null; message: string | null },
-  webUrl: string,
-): Email => ({
+export const descriptionRejectedEmail = (to: string, reason: Reason, webUrl: string): Email => ({
   to,
   subject: "Twój opis nie został zaakceptowany",
   text: [
@@ -34,8 +41,17 @@ export const descriptionApprovedEmail = (to: string): Email => ({
   text: "Po sprawdzeniu inni gracze widzą już Twój nowy opis.",
 });
 
-export const photoRejectedEmail = (to: string, webUrl: string): Email => ({
+export const photoRejectedEmail = (to: string, reason: Reason, webUrl: string): Email => ({
   to,
   subject: "Twoje zdjęcie nie zostało zaakceptowane",
-  text: `Wybierz inne w profilu: ${profileLink(webUrl)}`,
+  text: [
+    reason.message ?? PHOTO_SENTENCES[reason.category ?? "OTHER"],
+    `Możesz wybrać inne w profilu: ${profileLink(webUrl)}`,
+  ].join("\n\n"),
+});
+
+export const photoApprovedEmail = (to: string): Email => ({
+  to,
+  subject: "Twoje zdjęcie zostało zatwierdzone",
+  text: "Po sprawdzeniu inni gracze widzą już Twoje nowe zdjęcie.",
 });

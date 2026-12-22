@@ -2,6 +2,7 @@ import {
   DeleteAccountDocument,
   RemoveProfilePhotoDocument,
   RequestDescriptionReviewDocument,
+  RequestPhotoReviewDocument,
   UpdateProfileDocument,
   type UpdateProfileInput,
 } from "@pogramy/graphql-client";
@@ -27,6 +28,15 @@ export const useRequestDescriptionReview = () => {
   return useMutation({
     mutationFn: () => graphqlRequest(RequestDescriptionReviewDocument),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["my-profile"] }),
+  });
+};
+
+// PRO-05, D-105: the photo the model rejected goes to the admin; the field shows it waiting again.
+export const useRequestPhotoReview = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => graphqlRequest(RequestPhotoReviewDocument),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: myPhotoQuery.queryKey }),
   });
 };
 

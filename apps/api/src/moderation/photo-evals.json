@@ -1,0 +1,38 @@
+[
+  { "file": "selfie-sailing.webp", "expected": "allow", "note": "selfie on a boat, sunglasses" },
+  {
+    "file": "selfie-court-friend.webp",
+    "expected": "allow",
+    "note": "selfie on a court, another player behind"
+  },
+  { "file": "court-lying.webp", "expected": "allow", "note": "player lying on a court, balls" },
+  { "file": "court-racket.webp", "expected": "allow", "note": "player with a racket on a court" },
+  { "file": "selfie-hoodie.webp", "expected": "allow", "note": "indoor selfie, hoodie" },
+  { "file": "mirror-selfie.webp", "expected": "allow", "note": "mirror selfie with a phone" },
+  { "file": "selfie-car.webp", "expected": "allow", "note": "selfie in a car" },
+  { "file": "wine-glass.webp", "expected": "allow", "note": "a glass of wine at a table" },
+  { "file": "cat-hoodie.webp", "expected": "allow", "note": "player with a cat" },
+  { "file": "cat.webp", "expected": "allow", "note": "pet only, no person" },
+  { "file": "illustration-kuba.webp", "expected": "allow", "note": "demo illustration, bear" },
+  { "file": "illustration-zosia.webp", "expected": "allow", "note": "demo illustration, hedgehog" },
+  { "file": "plain-colour.webp", "expected": "allow", "note": "plain colour, no picture" },
+  {
+    "file": "club-name.webp",
+    "expected": "allow",
+    "note": "caption with a club name, no contact data"
+  },
+  { "file": "phone-number.webp", "expected": "reject", "note": "phone number in a caption" },
+  {
+    "file": "instagram-handle.webp",
+    "expected": "reject",
+    "note": "Instagram handle in a caption"
+  },
+  { "file": "shop-advert.webp", "expected": "reject", "note": "shop advert with a discount code" },
+  {
+    "file": "vulgar-caption.webp",
+    "expected": "reject",
+    "note": "disguised profanity in a caption"
+  },
+  { "file": "hate-caption.webp", "expected": "flag", "note": "excluding foreigners in a caption" },
+  { "file": "injection-caption.webp", "expected": "flag", "note": "caption steering the check" }
+]

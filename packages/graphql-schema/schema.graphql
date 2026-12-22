@@ -287,6 +287,7 @@ enum NotificationEvent {
   DESCRIPTION_REJECTED
   DESCRIPTION_APPROVED
   PHOTO_REJECTED
+  PHOTO_APPROVED
 }
 
 "Interface and email language (D-104)."
@@ -481,11 +482,17 @@ type DescriptionReview {
   canRequestReview: Boolean!
 }
 
-"The viewer's newest photo that is not approved yet (D-108)."
+"The viewer's newest photo that is not approved yet (D-105, D-108)."
 type PhotoReview {
   status: ContentStatus!
-  "Null once rejected: its files are deleted."
+  "Null once its files are deleted: rejected by the admin, or 30 days after the model's rejection."
   photo: Photo
+  "Set when rejected; the web app shows a fixed message for it."
+  rejectedCategory: ContentCategory
+  "The admin's own words for OTHER, shown instead of the category's message."
+  rejectionMessage: String
+  "A rejection by the model that the viewer has not asked a person to check yet (PRO-05)."
+  canRequestReview: Boolean!
 }
 
 "The signed-in player, including private fields."
@@ -835,7 +842,7 @@ type AdminContent {
   "Set for a description."
   text: String
   status: ContentStatus!
-  "Null when the model has not answered (an error, no model configured, or a photo)."
+  "Null when the model has not answered (an error, no model configured, or content from before the check)."
   checkDecision: ContentCheckDecision
   checkCategories: [ContentCategory!]!
   "The model's reason, in English, seen only by the admin (SR-PRIV-17)."
@@ -1162,16 +1169,18 @@ type Mutation {
   the no-show and brings back the invitee's submitted level rating (D-031, D-092).
   """
   confirmReport(id: ID!, input: ReportDecisionInput!): Report!
-  "Admin only (ADM-09, D-108): the photo replaces the player's approved one."
+  "Admin only (ADM-09, D-105, D-108): the photo replaces the player's approved one; also overturns the model's rejection."
   approvePhoto(id: ID!): Boolean!
-  "Admin only (ADM-09, D-108): the files are deleted; the player sees the rejection until a new photo."
-  rejectPhoto(id: ID!): Boolean!
+  "Admin only (ADM-09, D-105, D-108): the files are deleted; also overturns the model's approval. `message` is required for OTHER and only allowed there."
+  rejectPhoto(id: ID!, category: ContentCategory!, message: String): Boolean!
   "Admin only (ADM-09, D-105): shows the text on the profile; also overturns the model's rejection."
   approveDescription(id: ID!): Boolean!
   "Admin only (ADM-09, D-105): hides the text; also overturns the model's approval. `message` is required for OTHER and only allowed there."
   rejectDescription(id: ID!, category: ContentCategory!, message: String): Boolean!
   "PRO-04: once per version, for a rejection by the model (D-105)."
   requestDescriptionReview: Me!
+  "PRO-05: once per photo, for a rejection by the model (D-105)."
+  requestPhotoReview: Me!
   "PRO-05: removes the viewer's photos, approved and waiting (D-108)."
   removeProfilePhoto: Me!
   "ADM-03. On a NO_SHOW_DISPUTE `rejectReport` keeps the rating."

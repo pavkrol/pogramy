@@ -13,7 +13,7 @@ msgid "{0, plural, one {# nieobecność do sprawdzenia} few {# nieobecności do 
 msgstr "{0, plural, one {# nieobecność do sprawdzenia} few {# nieobecności do sprawdzenia} many {# nieobecności do sprawdzenia} other {# nieobecności do sprawdzenia}}"
 
 #. placeholder {0}: content.checkAttempts
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:70
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:67
 msgid "{0, plural, one {# nieudana próba} few {# nieudane próby} other {# nieudanych prób}}"
 msgstr "{0, plural, one {# nieudana próba} few {# nieudane próby} other {# nieudanych prób}}"
 
@@ -187,13 +187,13 @@ msgid "Aktywny"
 msgstr "Aktywny"
 
 #: ../../apps/web/src/modules/system/pages/privacy-page.tsx:205
-msgid "Anthropic (przetwarzanie w USA) – automatyczne sprawdzanie opisów profilu pod kątem treści łamiących zasady. Przekazujemy tylko treść opisu, bez imienia i adresu e-mail. Anthropic nie używa jej do trenowania modeli i usuwa ją w ciągu 30 dni."
-msgstr "Anthropic (przetwarzanie w USA) – automatyczne sprawdzanie opisów profilu pod kątem treści łamiących zasady. Przekazujemy tylko treść opisu, bez imienia i adresu e-mail. Anthropic nie używa jej do trenowania modeli i usuwa ją w ciągu 30 dni."
+msgid "Anthropic (przetwarzanie w USA) – automatyczne sprawdzanie opisów i zdjęć profilu pod kątem treści łamiących zasady. Przekazujemy tylko treść opisu albo zdjęcie, bez imienia i adresu e-mail. Anthropic nie używa ich do trenowania modeli i usuwa je w ciągu 30 dni."
+msgstr "Anthropic (przetwarzanie w USA) – automatyczne sprawdzanie opisów i zdjęć profilu pod kątem treści łamiących zasady. Przekazujemy tylko treść opisu albo zdjęcie, bez imienia i adresu e-mail. Anthropic nie używa ich do trenowania modeli i usuwa je w ciągu 30 dni."
 
 #: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:144
 #: ../../apps/web/src/modules/admin/components/club-dialog.tsx:82
 #: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:137
-#: ../../apps/web/src/modules/admin/components/reject-description-dialog.tsx:126
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:157
 #: ../../apps/web/src/modules/admin/components/suspend-dialog.tsx:152
 #: ../../apps/web/src/modules/availability/components/delete-window-dialog.tsx:64
 #: ../../apps/web/src/modules/schedule/components/rating-form.tsx:186
@@ -259,7 +259,7 @@ msgstr "Brak klubów."
 msgid "Brak nowych powiadomień."
 msgstr "Brak nowych powiadomień."
 
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:97
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:94
 msgid "Brak odpowiedzi"
 msgstr "Brak odpowiedzi"
 
@@ -452,7 +452,7 @@ msgid "Do regularnej gry"
 msgstr "Do regularnej gry"
 
 #: ../../apps/web/src/modules/admin/pages/content-page.tsx:34
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:87
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:84
 msgid "Do sprawdzenia"
 msgstr "Do sprawdzenia"
 
@@ -490,7 +490,7 @@ msgstr "Dodaj klub"
 msgid "Dodaj termin"
 msgstr "Dodaj termin"
 
-#: ../../apps/web/src/shared/components/photo-field.tsx:93
+#: ../../apps/web/src/shared/components/photo-field.tsx:110
 msgid "Dodaj zdjęcie"
 msgstr "Dodaj zdjęcie"
 
@@ -643,7 +643,7 @@ msgid "gra od {0} · {1}<0/>{clubNames}"
 msgstr "gra od {0} · {1}<0/>{clubNames}"
 
 #: ../../apps/web/src/shared/components/cancel-sheet.tsx:55
-#: ../../apps/web/src/shared/lib/notification-text.ts:45
+#: ../../apps/web/src/shared/lib/notification-text.ts:46
 msgid "Gra odwołana"
 msgstr "Gra odwołana"
 
@@ -651,7 +651,7 @@ msgstr "Gra odwołana"
 msgid "Gra towarzyska"
 msgstr "Gra towarzyska"
 
-#: ../../apps/web/src/shared/lib/notification-text.ts:48
+#: ../../apps/web/src/shared/lib/notification-text.ts:49
 msgid "Gra za 2 godziny"
 msgstr "Gra za 2 godziny"
 
@@ -689,13 +689,21 @@ msgstr "gracz zablokowany"
 msgid "Gracz zablokowany"
 msgstr "Gracz zablokowany"
 
-#: ../../apps/web/src/modules/admin/components/reject-description-dialog.tsx:110
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:48
 msgid "Gracz zobaczy powód przy swoim opisie."
 msgstr "Gracz zobaczy powód przy swoim opisie."
 
-#: ../../apps/web/src/modules/admin/components/reject-description-dialog.tsx:109
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:39
+msgid "Gracz zobaczy powód przy swoim zdjęciu."
+msgstr "Gracz zobaczy powód przy swoim zdjęciu."
+
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:49
 msgid "Gracz zobaczy tę wiadomość przy opisie i w mailu."
 msgstr "Gracz zobaczy tę wiadomość przy opisie i w mailu."
+
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:40
+msgid "Gracz zobaczy tę wiadomość przy zdjęciu i w mailu."
+msgstr "Gracz zobaczy tę wiadomość przy zdjęciu i w mailu."
 
 #: ../../apps/web/src/modules/admin/components/suspend-dialog.tsx:124
 msgid "Gracz zostanie wylogowany, a jego zaproszenia odwołane. Dostanie maila z powodem i informacją, że może się odwołać, odpowiadając na wiadomość."
@@ -799,7 +807,7 @@ msgstr "Inny klub"
 msgid "Inny klub…"
 msgstr "Inny klub…"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:221
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:222
 msgid "Jak długo przechowujemy dane"
 msgstr "Jak długo przechowujemy dane"
 
@@ -919,7 +927,7 @@ msgstr "Koniec obserwowania gracza"
 msgid "Konta admina nie można usunąć."
 msgstr "Konta admina nie można usunąć."
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:224
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:225
 msgid "konto – do jego usunięcia; usunięcie kasuje dane osobowe, a w historii innych graczy zostaje konto bez nich,"
 msgstr "konto – do jego usunięcia; usunięcie kasuje dane osobowe, a w historii innych graczy zostaje konto bez nich,"
 
@@ -978,7 +986,7 @@ msgstr "Kontynuuj z Google"
 msgid "Kopia rozmowy"
 msgstr "Kopia rozmowy"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:242
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:249
 msgid "kopie zapasowe bazy – 30 dni; usunięte dane znikają z nich w tym czasie."
 msgstr "kopie zapasowe bazy – 30 dni; usunięte dane znikają z nich w tym czasie."
 
@@ -1103,7 +1111,7 @@ msgstr "Masz już umówioną grę w tym czasie."
 msgid "Masz już zaproszenie do tej osoby na ten czas."
 msgstr "Masz już zaproszenie do tej osoby na ten czas."
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:249
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:256
 msgid "Masz prawo dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania i przeniesienia, a także sprzeciwu wobec przetwarzania opartego na naszym prawnie uzasadnionym interesie. Profil zmienisz i konto usuniesz w „Profilu”. W innych sprawach napisz na <0/>."
 msgstr "Masz prawo dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania i przeniesienia, a także sprzeciwu wobec przetwarzania opartego na naszym prawnie uzasadnionym interesie. Profil zmienisz i konto usuniesz w „Profilu”. W innych sprawach napisz na <0/>."
 
@@ -1154,7 +1162,7 @@ msgstr "moment wejścia na konto,"
 msgid "Możesz grać {0}"
 msgstr "Możesz grać {0}"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:257
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:264
 msgid "Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, uodo.gov.pl)."
 msgstr "Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, uodo.gov.pl)."
 
@@ -1162,7 +1170,7 @@ msgstr "Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowy
 msgid "Na jakim poziomie grasz?"
 msgstr "Na jakim poziomie grasz?"
 
-#: ../../apps/web/src/shared/components/photo-field.tsx:119
+#: ../../apps/web/src/shared/components/photo-field.tsx:136
 msgid "Na koncie demonstracyjnym nie można zmieniać zdjęcia."
 msgstr "Na koncie demonstracyjnym nie można zmieniać zdjęcia."
 
@@ -1329,7 +1337,7 @@ msgstr "Nie odwołuj"
 msgid "Nie pamiętasz hasła?"
 msgstr "Nie pamiętasz hasła?"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:263
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:270
 msgid "Nie podejmujemy wobec Ciebie decyzji w sposób zautomatyzowany."
 msgstr "Nie podejmujemy wobec Ciebie decyzji w sposób zautomatyzowany."
 
@@ -1349,9 +1357,13 @@ msgstr "Nie udało się odebrać roli."
 msgid "Nie udało się odpowiedzieć na zaproszenie. Spróbuj ponownie."
 msgstr "Nie udało się odpowiedzieć na zaproszenie. Spróbuj ponownie."
 
-#: ../../apps/web/src/modules/admin/components/reject-description-dialog.tsx:113
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:50
 msgid "Nie udało się odrzucić opisu."
 msgstr "Nie udało się odrzucić opisu."
+
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:41
+msgid "Nie udało się odrzucić zdjęcia."
+msgstr "Nie udało się odrzucić zdjęcia."
 
 #: ../../apps/web/src/api/errors.ts:33
 msgid "Nie udało się odwołać pozostałych zaproszeń. Spróbuj ponownie."
@@ -1425,7 +1437,7 @@ msgstr "Nie udało się wczytać rozmowy."
 msgid "Nie udało się wczytać tego tygodnia."
 msgstr "Nie udało się wczytać tego tygodnia."
 
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:191
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:188
 msgid "Nie udało się wczytać treści."
 msgstr "Nie udało się wczytać treści."
 
@@ -1442,6 +1454,7 @@ msgid "Nie udało się wczytać zgłoszeń."
 msgstr "Nie udało się wczytać zgłoszeń."
 
 #: ../../apps/web/src/shared/components/bio-field.tsx:35
+#: ../../apps/web/src/shared/components/photo-field.tsx:56
 msgid "Nie udało się wysłać prośby o sprawdzenie."
 msgstr "Nie udało się wysłać prośby o sprawdzenie."
 
@@ -1525,7 +1538,7 @@ msgstr "Nienawiść lub wykluczanie"
 
 #: ../../apps/web/src/modules/schedule/components/absence-sheet.tsx:95
 #: ../../apps/web/src/modules/schedule/components/start-tiles.tsx:50
-#: ../../apps/web/src/shared/lib/notification-text.ts:54
+#: ../../apps/web/src/shared/lib/notification-text.ts:55
 msgid "Nieobecność na meczu"
 msgstr "Nieobecność na meczu"
 
@@ -1534,8 +1547,8 @@ msgid "Nieprawidłowy e-mail lub hasło."
 msgstr "Nieprawidłowy e-mail lub hasło."
 
 #: ../../apps/web/src/modules/messages/components/conversation-list.tsx:66
-#: ../../apps/web/src/shared/components/notification-row.tsx:73
-#: ../../apps/web/src/shared/components/notification-row.tsx:79
+#: ../../apps/web/src/shared/components/notification-row.tsx:74
+#: ../../apps/web/src/shared/components/notification-row.tsx:80
 msgid "Nieprzeczytane"
 msgstr "Nieprzeczytane"
 
@@ -1575,7 +1588,7 @@ msgid "Notatka może mieć najwyżej {MAX_ADMIN_NOTE_LENGTH} znaków"
 msgstr "Notatka może mieć najwyżej {MAX_ADMIN_NOTE_LENGTH} znaków"
 
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:28
-#: ../../apps/web/src/shared/lib/notification-text.ts:60
+#: ../../apps/web/src/shared/lib/notification-text.ts:61
 msgid "Nowa wiadomość"
 msgstr "Nowa wiadomość"
 
@@ -1644,8 +1657,8 @@ msgid "obie strony"
 msgstr "obie strony"
 
 #: ../../apps/web/src/modules/system/pages/privacy-page.tsx:54
-msgid "Obowiązuje od 20 grudnia 2026 r."
-msgstr "Obowiązuje od 20 grudnia 2026 r."
+msgid "Obowiązuje od 22 grudnia 2026 r."
+msgstr "Obowiązuje od 22 grudnia 2026 r."
 
 #: ../../apps/web/src/shared/lib/content-categories.ts:46
 msgid "Obraża innych graczy."
@@ -1681,7 +1694,7 @@ msgstr "Obserwujesz"
 #: ../../apps/web/src/modules/schedule/components/rating-sheet.tsx:26
 #: ../../apps/web/src/modules/schedule/components/rating-sheet.tsx:54
 #: ../../apps/web/src/modules/schedule/components/start-tiles.tsx:55
-#: ../../apps/web/src/shared/lib/notification-text.ts:51
+#: ../../apps/web/src/shared/lib/notification-text.ts:52
 msgid "Oceń grę"
 msgstr "Oceń grę"
 
@@ -1770,8 +1783,8 @@ msgstr "Odpowiedź na zaproszenie do znajomych"
 
 #: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:33
 #: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:59
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:276
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:314
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:273
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:311
 #: ../../apps/web/src/modules/admin/pages/report-page.tsx:288
 #: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:121
 #: ../../apps/web/src/modules/relationships/components/friend-request-actions.tsx:39
@@ -1779,9 +1792,13 @@ msgstr "Odpowiedź na zaproszenie do znajomych"
 msgid "Odrzuć"
 msgstr "Odrzuć"
 
-#: ../../apps/web/src/modules/admin/components/reject-description-dialog.tsx:123
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:46
 msgid "Odrzuć opis"
 msgstr "Odrzuć opis"
+
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:37
+msgid "Odrzuć zdjęcie"
+msgstr "Odrzuć zdjęcie"
 
 #: ../../apps/web/src/modules/admin/lib/labels.ts:109
 msgid "Odrzucenie opisu"
@@ -1799,13 +1816,17 @@ msgstr "Odrzucenie zdjęcia"
 msgid "Odrzucenie zgłoszenia"
 msgstr "Odrzucenie zgłoszenia"
 
-#: ../../apps/web/src/modules/admin/components/reject-description-dialog.tsx:61
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:45
 msgid "Odrzucić opis?"
 msgstr "Odrzucić opis?"
 
 #: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:56
 msgid "Odrzucić spór?"
 msgstr "Odrzucić spór?"
+
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:36
+msgid "Odrzucić zdjęcie?"
+msgstr "Odrzucić zdjęcie?"
 
 #: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:30
 msgid "Odrzucić zgłoszenie?"
@@ -1828,7 +1849,7 @@ msgstr "Odrzucone przez model"
 msgid "Odrzucone: {0}"
 msgstr "Odrzucone: {0}"
 
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:82
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:79
 msgid "Odrzucony"
 msgstr "Odrzucony"
 
@@ -1891,16 +1912,16 @@ msgid "Opis może mieć najwyżej {MAX_SUSPENSION_DETAILS_LENGTH} znaków"
 msgstr "Opis może mieć najwyżej {MAX_SUSPENSION_DETAILS_LENGTH} znaków"
 
 #: ../../apps/web/src/shared/components/bio-field.tsx:64
-#: ../../apps/web/src/shared/lib/notification-text.ts:69
+#: ../../apps/web/src/shared/lib/notification-text.ts:70
 msgid "Opis nie został zaakceptowany"
 msgstr "Opis nie został zaakceptowany"
 
-#: ../../apps/web/src/modules/admin/components/reject-description-dialog.tsx:45
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:47
 msgid "Opis odrzucony"
 msgstr "Opis odrzucony"
 
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:141
-#: ../../apps/web/src/shared/lib/notification-text.ts:72
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:138
+#: ../../apps/web/src/shared/lib/notification-text.ts:73
 msgid "Opis zatwierdzony"
 msgstr "Opis zatwierdzony"
 
@@ -1965,9 +1986,13 @@ msgstr "pn"
 msgid "Po której stronie zazwyczaj grasz?"
 msgstr "Po której stronie zazwyczaj grasz?"
 
-#: ../../apps/web/src/shared/lib/notification-text.ts:82
+#: ../../apps/web/src/shared/lib/notification-text.ts:86
 msgid "Po sprawdzeniu inni widzą Twój nowy opis"
 msgstr "Po sprawdzeniu inni widzą Twój nowy opis"
+
+#: ../../apps/web/src/shared/lib/notification-text.ts:88
+msgid "Po sprawdzeniu inni widzą Twoje nowe zdjęcie"
+msgstr "Po sprawdzeniu inni widzą Twoje nowe zdjęcie"
 
 #: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:139
 msgid "Po zmianie poziomu oceny innych graczy liczą się od nowa."
@@ -1993,7 +2018,7 @@ msgstr "Podaj imię lub pseudonim"
 msgid "Podaj poprawny adres e-mail"
 msgstr "Podaj poprawny adres e-mail"
 
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:260
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:257
 #: ../../apps/web/src/modules/admin/pages/players-page.tsx:102
 #: ../../apps/web/src/modules/admin/pages/players-page.tsx:106
 #: ../../apps/web/src/modules/profile/pages/edit-profile-page.tsx:94
@@ -2016,7 +2041,7 @@ msgid "pogramy.app"
 msgstr "pogramy.app"
 
 #: ../../apps/web/src/modules/admin/pages/clubs-page.tsx:179
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:173
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:170
 #: ../../apps/web/src/modules/schedule/components/free-time.tsx:29
 msgid "Pokaż"
 msgstr "Pokaż"
@@ -2073,6 +2098,7 @@ msgid "Poproś o nowy link osobę, która Cię zaprosiła."
 msgstr "Poproś o nowy link osobę, która Cię zaprosiła."
 
 #: ../../apps/web/src/shared/components/bio-field.tsx:82
+#: ../../apps/web/src/shared/components/photo-field.tsx:157
 msgid "Poproś o sprawdzenie"
 msgstr "Poproś o sprawdzenie"
 
@@ -2122,7 +2148,7 @@ msgstr "Potwierdzone"
 msgid "Powiadomienia"
 msgstr "Powiadomienia"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:233
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:234
 msgid "powiadomienia – 30 dni,"
 msgstr "powiadomienia – 30 dni,"
 
@@ -2131,7 +2157,7 @@ msgid "Powiększ"
 msgstr "Powiększ"
 
 #. placeholder {0}: content.player.displayName
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:230
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:227
 msgid "Powiększ zdjęcie: {0}"
 msgstr "Powiększ zdjęcie: {0}"
 
@@ -2147,7 +2173,7 @@ msgstr "Powinien być niższy"
 msgid "Powinien być wyższy"
 msgstr "Powinien być wyższy"
 
-#: ../../apps/web/src/modules/admin/components/reject-description-dialog.tsx:67
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:102
 #: ../../apps/web/src/modules/admin/components/suspend-dialog.tsx:86
 #: ../../apps/web/src/modules/admin/pages/report-page.tsx:238
 #: ../../apps/web/src/modules/admin/pages/reports-page.tsx:45
@@ -2209,7 +2235,7 @@ msgstr "profil: imię lub pseudonim, zdjęcie, opis, poziom, stronę kortu, od k
 msgid "Propozycja klubu"
 msgstr "Propozycja klubu"
 
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:102
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:99
 msgid "Prośba gracza"
 msgstr "Prośba gracza"
 
@@ -2336,7 +2362,7 @@ msgstr "Rozmowa"
 msgid "Rozmowy"
 msgstr "Rozmowy"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:230
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:231
 msgid "rozmowy – 12 miesięcy od ostatniej wiadomości,"
 msgstr "rozmowy – 12 miesięcy od ostatniej wiadomości,"
 
@@ -2410,7 +2436,8 @@ msgstr "Spory zablokowane"
 msgid "Sprawdź połączenie i spróbuj ponownie."
 msgstr "Sprawdź połączenie i spróbuj ponownie."
 
-#: ../../apps/web/src/shared/lib/notification-text.ts:81
+#: ../../apps/web/src/shared/lib/notification-text.ts:85
+#: ../../apps/web/src/shared/lib/notification-text.ts:87
 msgid "Sprawdź powód w profilu"
 msgstr "Sprawdź powód w profilu"
 
@@ -2427,7 +2454,7 @@ msgstr "Sprawdź Wi-Fi albo dane komórkowe i spróbuj ponownie."
 msgid "Sprawdzamy link…"
 msgstr "Sprawdzamy link…"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:236
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:237
 msgid "sprawdzone wersje opisu profilu – 30 dni od decyzji,"
 msgstr "sprawdzone wersje opisu profilu – 30 dni od decyzji,"
 
@@ -2574,7 +2601,7 @@ msgstr "Ten gracz jest zablokowany, więc nie można już pisać w tej rozmowie.
 msgid "Ten gracz nie ukończył jeszcze rejestracji."
 msgstr "Ten gracz nie ukończył jeszcze rejestracji."
 
-#: ../../apps/web/src/modules/admin/components/reject-description-dialog.tsx:114
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:51
 msgid "Ten opis został już zmieniony albo rozpatrzony."
 msgstr "Ten opis został już zmieniony albo rozpatrzony."
 
@@ -2617,7 +2644,7 @@ msgstr "Termin musi trwać co najmniej godzinę"
 msgid "termin zajęty"
 msgstr "termin zajęty"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:213
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:214
 msgid "To firmy z USA. Gdy dane trafiają poza Europejski Obszar Gospodarczy, chronią je standardowe klauzule umowne zatwierdzone przez Komisję Europejską lub EU-US Data Privacy Framework. Nie sprzedajemy danych i nie pokazujemy reklam."
 msgstr "To firmy z USA. Gdy dane trafiają poza Europejski Obszar Gospodarczy, chronią je standardowe klauzule umowne zatwierdzone przez Komisję Europejską lub EU-US Data Privacy Framework. Nie sprzedajemy danych i nie pokazujemy reklam."
 
@@ -2641,6 +2668,10 @@ msgstr "To konto pokazuje, co już działa w Pogramy: wyszukiwanie graczy, zapro
 msgid "To zaproszenie jest już nieaktualne."
 msgstr "To zaproszenie jest już nieaktualne."
 
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:42
+msgid "To zdjęcie zostało już zmienione albo rozpatrzone."
+msgstr "To zdjęcie zostało już zmienione albo rozpatrzone."
+
 #: ../../apps/web/src/modules/admin/components/decision-dialog.tsx:69
 msgid "To zgłoszenie jest już rozpatrzone."
 msgstr "To zgłoszenie jest już rozpatrzone."
@@ -2662,8 +2693,8 @@ msgid "Treść"
 msgstr "Treść"
 
 #: ../../apps/web/src/modules/admin/components/admin-shell.tsx:22
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:198
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:202
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:195
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:199
 msgid "Treści"
 msgstr "Treści"
 
@@ -2710,7 +2741,7 @@ msgstr "Twoje konto"
 msgid "Twoje konto jest zawieszone. Szczegóły i informację o odwołaniu wysłaliśmy mailem."
 msgstr "Twoje konto jest zawieszone. Szczegóły i informację o odwołaniu wysłaliśmy mailem."
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:247
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:254
 msgid "Twoje prawa"
 msgstr "Twoje prawa"
 
@@ -2800,7 +2831,7 @@ msgid "ustawienia powiadomień, język i datę akceptacji tej polityki."
 msgstr "ustawienia powiadomień, język i datę akceptacji tej polityki."
 
 #: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:167
-#: ../../apps/web/src/shared/components/photo-field.tsx:103
+#: ../../apps/web/src/shared/components/photo-field.tsx:120
 msgid "Usuń"
 msgstr "Usuń"
 
@@ -2943,7 +2974,7 @@ msgid "W tym mieście jest już klub o tej nazwie."
 msgstr "W tym mieście jest już klub o tej nazwie."
 
 #: ../../apps/web/src/shared/components/bio-field.tsx:45
-#: ../../apps/web/src/shared/components/photo-field.tsx:79
+#: ../../apps/web/src/shared/components/photo-field.tsx:96
 msgid "W weryfikacji"
 msgstr "W weryfikacji"
 
@@ -2998,7 +3029,7 @@ msgstr "Wiadomość"
 msgid "Wiadomość (opcjonalnie)"
 msgstr "Wiadomość (opcjonalnie)"
 
-#: ../../apps/web/src/modules/admin/components/reject-description-dialog.tsx:94
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:129
 msgid "Wiadomość dla gracza"
 msgstr "Wiadomość dla gracza"
 
@@ -3182,9 +3213,17 @@ msgstr "Wybierz godzinę"
 msgid "Wybierz hasło, którego nie używasz nigdzie indziej."
 msgstr "Wybierz hasło, którego nie używasz nigdzie indziej."
 
-#: ../../apps/web/src/shared/lib/notification-text.ts:83
-msgid "Wybierz inne zdjęcie w profilu"
-msgstr "Wybierz inne zdjęcie w profilu"
+#: ../../apps/web/src/shared/components/photo-field.tsx:65
+msgid "Wybierz inne albo poproś o sprawdzenie, jeśli to pomyłka."
+msgstr "Wybierz inne albo poproś o sprawdzenie, jeśli to pomyłka."
+
+#: ../../apps/web/src/shared/components/photo-field.tsx:64
+msgid "Wybierz inne albo poproś o sprawdzenie, jeśli to pomyłka. Do tego czasu inni widzą poprzednie zdjęcie."
+msgstr "Wybierz inne albo poproś o sprawdzenie, jeśli to pomyłka. Do tego czasu inni widzą poprzednie zdjęcie."
+
+#: ../../apps/web/src/shared/components/photo-field.tsx:61
+msgid "Wybierz inne, żeby inni mogli je zobaczyć."
+msgstr "Wybierz inne, żeby inni mogli je zobaczyć."
 
 #: ../../apps/web/src/modules/availability/components/quick-start.tsx:19
 msgid "Wybierz jeden z poniższych terminów albo dodaj własny."
@@ -3230,7 +3269,7 @@ msgstr "Wybierz rok od 1970"
 msgid "Wybierz stronę"
 msgstr "Wybierz stronę"
 
-#: ../../apps/web/src/shared/components/photo-field.tsx:132
+#: ../../apps/web/src/shared/components/photo-field.tsx:167
 msgid "Wybierz zdjęcie JPEG, PNG albo WebP."
 msgstr "Wybierz zdjęcie JPEG, PNG albo WebP."
 
@@ -3504,7 +3543,7 @@ msgstr "Zapisanie jednorazowej dostępności"
 msgid "Zapisanie stałej dostępności"
 msgstr "Zapisanie stałej dostępności"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:239
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:246
 msgid "zapisy konta demonstracyjnego – 30 dni,"
 msgstr "zapisy konta demonstracyjnego – 30 dni,"
 
@@ -3584,16 +3623,16 @@ msgid "Zaproszenie cofnięte"
 msgstr "Zaproszenie cofnięte"
 
 #: ../../apps/web/src/modules/settings/pages/settings-page.tsx:23
-#: ../../apps/web/src/shared/lib/notification-text.ts:33
+#: ../../apps/web/src/shared/lib/notification-text.ts:34
 msgid "Zaproszenie do gry"
 msgstr "Zaproszenie do gry"
 
 #: ../../apps/web/src/modules/admin/lib/demo-visits.ts:97
-#: ../../apps/web/src/shared/lib/notification-text.ts:63
+#: ../../apps/web/src/shared/lib/notification-text.ts:64
 msgid "Zaproszenie do znajomych"
 msgstr "Zaproszenie do znajomych"
 
-#: ../../apps/web/src/shared/lib/notification-text.ts:66
+#: ../../apps/web/src/shared/lib/notification-text.ts:67
 msgid "Zaproszenie do znajomych przyjęte"
 msgstr "Zaproszenie do znajomych przyjęte"
 
@@ -3614,19 +3653,19 @@ msgstr "Zaproszenie oczekuje na akceptację"
 #: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:70
 #: ../../apps/web/src/modules/relationships/components/friend-request-actions.tsx:25
 #: ../../apps/web/src/shared/components/invitation-card.tsx:107
-#: ../../apps/web/src/shared/lib/notification-text.ts:39
+#: ../../apps/web/src/shared/lib/notification-text.ts:40
 msgid "Zaproszenie odrzucone"
 msgstr "Zaproszenie odrzucone"
 
 #: ../../apps/web/src/shared/components/cancel-sheet.tsx:55
-#: ../../apps/web/src/shared/lib/notification-text.ts:42
+#: ../../apps/web/src/shared/lib/notification-text.ts:43
 msgid "Zaproszenie odwołane"
 msgstr "Zaproszenie odwołane"
 
 #: ../../apps/web/src/modules/profile/components/relationship-actions.tsx:70
 #: ../../apps/web/src/modules/relationships/components/friend-request-actions.tsx:25
 #: ../../apps/web/src/shared/components/invitation-card.tsx:118
-#: ../../apps/web/src/shared/lib/notification-text.ts:36
+#: ../../apps/web/src/shared/lib/notification-text.ts:37
 msgid "Zaproszenie przyjęte"
 msgstr "Zaproszenie przyjęte"
 
@@ -3635,8 +3674,8 @@ msgstr "Zaproszenie przyjęte"
 msgid "Zaproszenie wysłane"
 msgstr "Zaproszenie wysłane"
 
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:267
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:318
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:264
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:315
 msgid "Zatwierdź"
 msgstr "Zatwierdź"
 
@@ -3652,7 +3691,7 @@ msgstr "Zatwierdzenie zdjęcia"
 msgid "Zatwierdzone przez model"
 msgstr "Zatwierdzone przez model"
 
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:92
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:89
 msgid "Zatwierdzony"
 msgstr "Zatwierdzony"
 
@@ -3671,6 +3710,10 @@ msgstr "Zawiera reklamę."
 #: ../../apps/web/src/shared/lib/content-categories.ts:40
 msgid "Zawiera treści o charakterze seksualnym."
 msgstr "Zawiera treści o charakterze seksualnym."
+
+#: ../../apps/web/src/shared/lib/content-categories.ts:65
+msgid "Zawiera wulgarne gesty albo napisy."
+msgstr "Zawiera wulgarne gesty albo napisy."
 
 #: ../../apps/web/src/shared/lib/content-categories.ts:37
 msgid "Zawiera wulgarne słowa."
@@ -3710,32 +3753,34 @@ msgstr "Zaznacz kluby, w których bywasz. Tam poszukamy Ci graczy."
 msgid "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie."
 msgstr "Zbyt wiele prób. Odczekaj chwilę i spróbuj ponownie."
 
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:237
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:234
 msgid "Zdjęcie"
 msgstr "Zdjęcie"
 
-#: ../../apps/web/src/shared/components/photo-field.tsx:72
+#: ../../apps/web/src/shared/components/photo-field.tsx:89
 msgid "Zdjęcie <0>(opcjonalnie)</0>"
 msgstr "Zdjęcie <0>(opcjonalnie)</0>"
 
-#: ../../apps/web/src/shared/lib/notification-text.ts:75
+#: ../../apps/web/src/shared/components/photo-field.tsx:142
+#: ../../apps/web/src/shared/lib/notification-text.ts:76
 msgid "Zdjęcie nie zostało zaakceptowane"
 msgstr "Zdjęcie nie zostało zaakceptowane"
 
-#: ../../apps/web/src/shared/components/photo-field.tsx:125
-msgid "Zdjęcie nie zostało zaakceptowane. Wybierz inne."
-msgstr "Zdjęcie nie zostało zaakceptowane. Wybierz inne."
-
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:161
+#: ../../apps/web/src/modules/admin/components/reject-content-dialog.tsx:38
 msgid "Zdjęcie odrzucone"
 msgstr "Zdjęcie odrzucone"
 
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:141
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:240
+msgid "zdjęcie profilowe odrzucone przy automatycznym sprawdzaniu – 30 dni od decyzji, żeby można było poprosić o sprawdzenie,"
+msgstr "zdjęcie profilowe odrzucone przy automatycznym sprawdzaniu – 30 dni od decyzji, żeby można było poprosić o sprawdzenie,"
+
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:138
+#: ../../apps/web/src/shared/lib/notification-text.ts:79
 msgid "Zdjęcie zatwierdzone"
 msgstr "Zdjęcie zatwierdzone"
 
 #. placeholder {0}: previewed.player.displayName
-#: ../../apps/web/src/modules/admin/pages/content-page.tsx:303
+#: ../../apps/web/src/modules/admin/pages/content-page.tsx:300
 msgid "Zdjęcie: {0}"
 msgstr "Zdjęcie: {0}"
 
@@ -3796,7 +3841,7 @@ msgstr "Zgłoszenie odrzucone"
 msgid "Zgłoszenie potwierdzone"
 msgstr "Zgłoszenie potwierdzone"
 
-#: ../../apps/web/src/shared/lib/notification-text.ts:57
+#: ../../apps/web/src/shared/lib/notification-text.ts:58
 msgid "Zgłoszenie rozpatrzone"
 msgstr "Zgłoszenie rozpatrzone"
 
@@ -3810,7 +3855,7 @@ msgid "Zgłoszenie wysłane, gracz zablokowany"
 msgstr "Zgłoszenie wysłane, gracz zablokowany"
 
 #. placeholder {0}: dayAndMonth(reportedAt)
-#: ../../apps/web/src/shared/lib/notification-text.ts:104
+#: ../../apps/web/src/shared/lib/notification-text.ts:109
 msgid "Zgłoszenie z {0}"
 msgstr "Zgłoszenie z {0}"
 
@@ -3869,7 +3914,7 @@ msgstr "Zmień termin"
 msgid "Zmień termin: {title}, {hours}"
 msgstr "Zmień termin: {title}, {hours}"
 
-#: ../../apps/web/src/shared/components/photo-field.tsx:93
+#: ../../apps/web/src/shared/components/photo-field.tsx:110
 msgid "Zmień zdjęcie"
 msgstr "Zmień zdjęcie"
 

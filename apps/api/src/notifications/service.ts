@@ -24,6 +24,7 @@ const EMAILED: readonly NotificationEvent[] = [
   "DESCRIPTION_REJECTED",
   "DESCRIPTION_APPROVED",
   "PHOTO_REJECTED",
+  "PHOTO_APPROVED",
 ];
 
 // D-052: the setting that turns an event's email off; REPORT_RESOLVED and content decisions (D-105) are always sent.

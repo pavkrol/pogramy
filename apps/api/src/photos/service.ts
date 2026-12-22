@@ -2,11 +2,9 @@ import { randomUUID } from "node:crypto";
 
 import sharp from "sharp";
 
-import { logAction } from "../admin/log.js";
 import type { Db } from "../db.js";
 import type { ContentStatus, Prisma } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
-import { notify } from "../notifications/service.js";
 import type { Storage } from "../storage/storage.js";
 
 type Tx = Prisma.TransactionClient;
@@ -19,6 +17,8 @@ const WEBP = "image/webp";
 const NOT_APPROVED: ContentStatus[] = ["PENDING", "IN_REVIEW", "REJECTED"];
 
 const fileOf = (key: string, size: number) => `${key}/${size}.webp`;
+// D-105: the model sees the file other players see.
+export const largeFileOf = (key: string) => fileOf(key, SIZES.large);
 const filesOf = (keys: readonly (string | null)[]) =>
   keys.flatMap((key) => (key ? [fileOf(key, SIZES.large), fileOf(key, SIZES.small)] : []));
 
@@ -71,8 +71,8 @@ export const uploadPhoto = async (db: Db, storage: Storage, playerId: string, in
         where: { playerId, status: { in: NOT_APPROVED } },
       });
       await tx.profilePhoto.deleteMany({ where: { id: { in: old.map((photo) => photo.id) } } });
-      // D-105: the admin checks every photo until the model does.
-      await tx.profilePhoto.create({ data: { playerId, key, status: "IN_REVIEW" } });
+      // D-105: the check job asks the model first.
+      await tx.profilePhoto.create({ data: { playerId, key, checkDueAt: new Date() } });
       return old;
     });
     await storage.remove(filesOf(replaced.map((photo) => photo.key)));
@@ -109,63 +109,6 @@ export const photoReviewOf = (db: Db, playerId: string) =>
     where: { playerId, status: { in: NOT_APPROVED } },
     orderBy: { createdAt: "desc" },
   });
-
-// D-106: the demo world's photos never reach the admin.
-const waiting = { status: "IN_REVIEW" as const, player: { isDemo: false, deletedAt: null } };
-
-export const pendingPhotoCount = (db: Db) => db.profilePhoto.count({ where: waiting });
-
-export type AdminPhotoView = Prisma.ProfilePhotoGetPayload<{ include: { player: true } }>;
-
-// ADM-09: the queue's first photos, oldest first, so nobody waits longest.
-export const waitingPhotos = (db: Db, take: number) =>
-  db.profilePhoto.findMany({
-    where: waiting,
-    include: { player: true },
-    orderBy: { createdAt: "asc" },
-    take,
-  });
-
-const pendingPhoto = async (tx: Tx, id: string) => {
-  const photo = await tx.profilePhoto.findFirst({ where: { id, ...waiting } });
-  if (!photo) {
-    throw new DomainError("NOT_FOUND");
-  }
-  return photo;
-};
-
-export const approvePhoto = async (db: Db, storage: Storage, adminId: string, id: string) => {
-  const replacedKeys = await db.$transaction(async (tx) => {
-    const photo = await pendingPhoto(tx, id);
-    const replaced = await tx.profilePhoto.findMany({
-      where: { playerId: photo.playerId, status: "APPROVED" },
-    });
-    await tx.profilePhoto.deleteMany({ where: { id: { in: replaced.map((old) => old.id) } } });
-    await tx.profilePhoto.update({
-      where: { id },
-      data: { status: "APPROVED", reviewedAt: new Date(), reviewedById: adminId },
-    });
-    await logAction(tx, { adminId, action: "PHOTO_APPROVED", targetPlayerId: photo.playerId });
-    return replaced.map((old) => old.key);
-  });
-  await removePhotoFiles(storage, replacedKeys);
-  return true;
-};
-
-export const rejectPhoto = async (db: Db, storage: Storage, adminId: string, id: string) => {
-  const key = await db.$transaction(async (tx) => {
-    const photo = await pendingPhoto(tx, id);
-    await tx.profilePhoto.update({
-      where: { id },
-      data: { status: "REJECTED", key: null, reviewedAt: new Date(), reviewedById: adminId },
-    });
-    await logAction(tx, { adminId, action: "PHOTO_REJECTED", targetPlayerId: photo.playerId });
-    await notify(tx, [{ event: "PHOTO_REJECTED", recipientId: photo.playerId, photoId: id }]);
-    return photo.key;
-  });
-  await removePhotoFiles(storage, [key]);
-  return true;
-};
 
 // D-106: the demo players' illustrations, approved from the start.
 export const putDemoPhoto = async (storage: Storage, key: string, svg: Buffer) => {

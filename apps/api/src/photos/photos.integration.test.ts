@@ -9,6 +9,7 @@ import {
   type TestApp,
   WEB_URL,
 } from "../../test/harness.js";
+import { checkPhotos } from "../moderation/photos.js";
 import { PHOTO_UPLOAD_PATH } from "./routes.js";
 
 let t: TestApp;
@@ -97,11 +98,14 @@ interface Queue {
   adminContent: { total: number; items: { id: string; player: { displayName: string } }[] };
 }
 
+// Without a model every photo goes to the admin (D-105); the model's answers: moderation/photos.
+const sendToAdmin = () => checkPhotos(t.db, t.storage, null, t.app.log);
+
 const pendingId = async () =>
   (await call<Queue>(QUEUE, {}, adminCookie)).data?.adminContent.items[0]?.id ?? "";
 
 describe("profile photos (PRO-05, D-108)", () => {
-  it("stores two WebP sizes without metadata and waits for the admin", async () => {
+  it("stores two WebP sizes without metadata and waits for the check", async () => {
     expect(await upload(await jpeg())).toEqual({ status: 204, code: undefined });
 
     const files = [...t.storage.files.entries()];
@@ -116,7 +120,7 @@ describe("profile photos (PRO-05, D-108)", () => {
 
     const review = await call<Review>(REVIEW, {}, olaCookie);
     const pending = review.data?.me.photoReview;
-    expect(pending?.status).toBe("IN_REVIEW");
+    expect(pending?.status).toBe("PENDING");
     expect(pending?.photo?.url).toMatch(/512\.webp$/);
     expect((await call<Profile>(PROFILE, { id: olaId }, kubaCookie)).data?.player.photo).toBeNull();
   });
@@ -151,6 +155,7 @@ describe("profile photos (PRO-05, D-108)", () => {
 
   it("shows an approved photo to others and keeps it until the next one is approved", async () => {
     await upload(await jpeg());
+    await sendToAdmin();
     expect((await call<Queue>(QUEUE, {}, adminCookie)).data?.adminContent).toMatchObject({
       total: 1,
       items: [{ player: { displayName: "Ola" } }],
@@ -170,6 +175,7 @@ describe("profile photos (PRO-05, D-108)", () => {
     expect((await call<Review>(REVIEW, {}, olaCookie)).data?.me.photoReview).toBeNull();
 
     await upload(await jpeg(300, 300));
+    await sendToAdmin();
     expect((await call<Profile>(PROFILE, { id: olaId }, kubaCookie)).data?.player.photo).toEqual(
       first,
     );
@@ -187,8 +193,9 @@ describe("profile photos (PRO-05, D-108)", () => {
 
   it("deletes a rejected photo's files and tells only its owner", async () => {
     await upload(await jpeg());
+    await sendToAdmin();
     await call(
-      `mutation ($id: ID!) { rejectPhoto(id: $id) }`,
+      `mutation ($id: ID!) { rejectPhoto(id: $id, category: SEXUAL) }`,
       { id: await pendingId() },
       adminCookie,
     );
@@ -220,6 +227,7 @@ describe("profile photos (PRO-05, D-108)", () => {
   it("leaves demo players' photos out of the admin queue (D-106)", async () => {
     await upload(await jpeg());
     await t.db.player.update({ where: { id: olaId }, data: { isDemo: true } });
+    await sendToAdmin();
 
     expect((await call<Queue>(QUEUE, {}, adminCookie)).data?.adminContent.total).toBe(0);
   });
@@ -237,6 +245,7 @@ describe("profile photos (PRO-05, D-108)", () => {
 
   it("removes every photo and its files on request and with the account", async () => {
     await upload(await jpeg());
+    await sendToAdmin();
     await call(
       `mutation ($id: ID!) { approvePhoto(id: $id) }`,
       { id: await pendingId() },

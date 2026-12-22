@@ -15,7 +15,7 @@ import {
   playerSortSchema,
   rateInviteeSchema,
   rateInviterSchema,
-  rejectDescriptionSchema,
+  rejectContentSchema,
   reportDecisionSchema,
   reportPlayerSchema,
   reportSortSchema,
@@ -97,21 +97,20 @@ import {
   requestDescriptionReview,
 } from "../moderation/descriptions.js";
 import {
+  approvePhoto,
+  canRequestPhotoReview,
+  photosToReviewCount,
+  rejectPhoto,
+  requestPhotoReview,
+} from "../moderation/photos.js";
+import {
   hasUnreadNotifications,
   listNotifications,
   markNotificationsRead,
   notificationSettings,
   setNotificationEnabled,
 } from "../notifications/service.js";
-import {
-  approvePhoto,
-  pendingPhotoCount,
-  photoOf,
-  photoReviewOf,
-  rejectPhoto,
-  removePhotoFiles,
-  removeProfilePhoto,
-} from "../photos/service.js";
+import { photoOf, photoReviewOf, removePhotoFiles, removeProfilePhoto } from "../photos/service.js";
 import { deleteAccount, updateProfile } from "../players/account.js";
 import { accountDeletedEmail } from "../players/emails.js";
 import { completeOnboarding } from "../players/onboarding.js";
@@ -388,8 +387,14 @@ export const resolvers: Resolvers = {
     approvePhoto: adminOnly((adminId, args, { db, storage }) =>
       approvePhoto(db, storage, adminId, parseInput(idArgs, args).id),
     ),
-    rejectPhoto: adminOnly((adminId, args, { db, storage }) =>
-      rejectPhoto(db, storage, adminId, parseInput(idArgs, args).id),
+    rejectPhoto: adminOnly((adminId, { id, ...input }, { db, storage }) =>
+      rejectPhoto(
+        db,
+        storage,
+        adminId,
+        parseInput(idArgs, { id }).id,
+        parseInput(rejectContentSchema, input),
+      ),
     ),
     approveDescription: adminOnly((adminId, args, { db }) =>
       approveDescription(db, adminId, parseInput(idArgs, args).id),
@@ -399,11 +404,13 @@ export const resolvers: Resolvers = {
         db,
         adminId,
         parseInput(idArgs, { id }).id,
-        parseInput(rejectDescriptionSchema, input),
+        parseInput(rejectContentSchema, input),
       ),
     ),
     requestDescriptionReview: (_parent, _args, context) =>
       requestDescriptionReview(context.db, viewerIdOf(context)),
+    requestPhotoReview: (_parent, _args, context) =>
+      requestPhotoReview(context.db, viewerIdOf(context)),
     removeProfilePhoto: async (_parent, _args, context) => {
       const viewerId = viewerIdOf(context);
       // D-113
@@ -545,7 +552,7 @@ export const resolvers: Resolvers = {
               where: { status: "OPEN", reporter: { isDemo: false } },
             }),
             pendingClubSuggestions: await db.clubSuggestion.count({ where: { status: "PENDING" } }),
-            pendingPhotos: await pendingPhotoCount(db),
+            pendingPhotos: await photosToReviewCount(db),
             descriptionsToReview: await descriptionsToReviewCount(db),
           }
         : null,
@@ -633,6 +640,7 @@ export const resolvers: Resolvers = {
 
   PhotoReview: {
     photo: (review, _args, { storage }) => (review.key ? photoOf(storage, review.key) : null),
+    canRequestReview: (photo) => canRequestPhotoReview(photo),
   },
 
   AdminContent: {

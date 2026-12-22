@@ -7,6 +7,7 @@ import type { Prisma } from "../generated/prisma/client.js";
 import {
   descriptionApprovedEmail,
   descriptionRejectedEmail,
+  photoApprovedEmail,
   photoRejectedEmail,
 } from "../moderation/emails.js";
 import {
@@ -64,7 +65,16 @@ const emailFor = async (db: Db, due: Due, webUrl: string, now: Date): Promise<Em
     return description?.status === "APPROVED" ? descriptionApprovedEmail(recipient.email) : null;
   }
   if (event === "PHOTO_REJECTED") {
-    return photo?.status === "REJECTED" ? photoRejectedEmail(recipient.email, webUrl) : null;
+    return photo?.status === "REJECTED"
+      ? photoRejectedEmail(
+          recipient.email,
+          { category: photo.rejectedCategory, message: photo.rejectionMessage },
+          webUrl,
+        )
+      : null;
+  }
+  if (event === "PHOTO_APPROVED") {
+    return photo?.status === "APPROVED" ? photoApprovedEmail(recipient.email) : null;
   }
   if (!actor) {
     return null;

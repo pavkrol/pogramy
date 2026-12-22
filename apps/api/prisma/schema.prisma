@@ -213,7 +213,10 @@ enum NotificationEvent {
   DESCRIPTION_REJECTED
   /// D-105: approved by the admin after the owner asked for a review.
   DESCRIPTION_APPROVED
+  /// D-105: rejected by the model or the admin.
   PHOTO_REJECTED
+  /// D-105: approved by the admin after the owner asked for a review.
+  PHOTO_APPROVED
 }
 
 // ─── Account ──────────────────────────────────────────────────────────────────
@@ -451,14 +454,29 @@ model OneOffWindow {
 /// D-108: one row per uploaded photo; the files live in storage under `key`, removed with the row.
 /// At most one waiting (pending or in review) and one approved photo per player (partial unique indexes, hand-written).
 model ProfilePhoto {
-  id           String        @id @default(uuid(7)) @db.Uuid
-  playerId     String        @map("player_id") @db.Uuid
+  id                String                @id @default(uuid(7)) @db.Uuid
+  playerId          String                @map("player_id") @db.Uuid
   /// Storage prefix of the resized files; null once a rejected photo's files are deleted.
-  key          String?
-  status       ContentStatus @default(PENDING)
-  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  reviewedAt   DateTime?     @map("reviewed_at") @db.Timestamptz(3)
-  reviewedById String?       @map("reviewed_by_id") @db.Uuid
+  key               String?
+  status            ContentStatus         @default(PENDING)
+  /// The model's answer; null until it gave one (D-105).
+  checkDecision     ContentCheckDecision? @map("check_decision")
+  checkCategories   ContentCategory[]     @map("check_categories")
+  /// Seen only by the admin (SR-PRIV-17).
+  checkReason       String?               @map("check_reason")
+  checkAttempts     Int                   @default(0) @map("check_attempts")
+  /// When the model is asked next; null once it is not waiting for the model.
+  checkDueAt        DateTime?             @map("check_due_at") @db.Timestamptz(3)
+  /// The category shown to the owner of a rejected photo.
+  rejectedCategory  ContentCategory?      @map("rejected_category")
+  /// The admin's own words for OTHER, shown instead of the category's sentence (CHECK in SQL).
+  rejectionMessage  String?               @map("rejection_message")
+  reviewRequestedAt DateTime?             @map("review_requested_at") @db.Timestamptz(3)
+  createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// When it was approved or rejected, by the model or the admin.
+  decidedAt         DateTime?             @map("decided_at") @db.Timestamptz(3)
+  reviewedAt        DateTime?             @map("reviewed_at") @db.Timestamptz(3)
+  reviewedById      String?               @map("reviewed_by_id") @db.Uuid
 
   player        Player         @relation("ProfilePhotoPlayer", fields: [playerId], references: [id])
   reviewedBy    Player?        @relation("ProfilePhotoReviewer", fields: [reviewedById], references: [id])
@@ -466,6 +484,7 @@ model ProfilePhoto {
 
   @@index([playerId])
   @@index([status, createdAt])
+  @@index([checkDueAt])
   @@map("profile_photos")
 }
 

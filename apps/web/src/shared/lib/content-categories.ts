@@ -31,7 +31,7 @@ export const CONTENT_CATEGORY_LABELS: Record<ContentCategory, string> = {
   },
 };
 
-// D-105: what the owner of rejected content reads; never the model's own reason.
+// D-105: what the owner of a rejected description reads; never the model's own reason.
 export const CONTENT_CATEGORY_MESSAGES: Record<ContentCategory, string> = {
   get VULGAR() {
     return t`Zawiera wulgarne słowa.`;
@@ -58,3 +58,9 @@ export const CONTENT_CATEGORY_MESSAGES: Record<ContentCategory, string> = {
     return t`Narusza zasady aplikacji.`;
   },
 };
+
+// D-105: a photo has no words of its own; the rest reads the same as for a description.
+export const photoRejectionMessage = (category: ContentCategory) =>
+  category === "VULGAR"
+    ? t`Zawiera wulgarne gesty albo napisy.`
+    : CONTENT_CATEGORY_MESSAGES[category];

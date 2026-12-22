@@ -75,7 +75,7 @@ Session: a cookie set by `api.<domain>` for the parent domain (same-site, also w
 | Validation      | zod: env, external data (OAuth, push subscriptions), business rules                                                                                                                                                                            |
 | Background jobs | pg-boss (Postgres-backed queue: delayed jobs, cron, retries, deduplication), in the API process, own `pgboss` schema, at most 2 connections (D-080); `@opentelemetry/api` only because pg-boss 12 requires it as a peer — no-op without an SDK |
 | Files           | Cloudflare R2 through `aws4fetch` (a small S3 request signer, for uploads and signed links); `@fastify/multipart` for the photo upload route; `sharp` (libvips) decodes, crops and re-encodes photos to WebP (D-108)                           |
-| Content check   | `@anthropic-ai/sdk`, the official client for the Anthropic API, whose structured output with a zod schema keeps the model's answer to a fixed shape; Claude Haiku 5.5 checks new profile descriptions in a job every minute (D-105)            |
+| Content check   | `@anthropic-ai/sdk`, the official client for the Anthropic API, whose structured output with a zod schema keeps the model's answer to a fixed shape; Claude Haiku 5.5 checks new profile descriptions and photos in jobs every minute (D-105)  |
 | Email           | Resend                                                                                                                                                                                                                                         |
 | Logging         | pino (built into Fastify)                                                                                                                                                                                                                      |
 | Runtime         | long-running Docker container; TypeScript run with tsx, no build step (D-043)                                                                                                                                                                  |
@@ -155,18 +155,18 @@ Rules:
 
 ## Infrastructure and costs
 
-| Item                  | Service                                          | Cost                                                                  |
-| --------------------- | ------------------------------------------------ | --------------------------------------------------------------------- |
-| API + background jobs | Railway (EU region), spending limit set          | Hobby USD 5/month with USD 5 usage included, realistically ~USD 10–15 |
-| PostgreSQL            | Railway (same private network)                   | within usage                                                          |
-| Database backups      | own encrypted `pg_dump` to Cloudflare R2 (D-057) | 0 within the R2 free tier                                             |
-| Profile photos        | Cloudflare R2, private bucket (D-108)            | 0 within the R2 free tier (10 GB)                                     |
-| Description check     | Anthropic API, Claude Haiku 5.5 (D-105)          | well under USD 1 a month; a monthly spend limit in the Console        |
-| Web                   | Cloudflare (static)                              | 0                                                                     |
-| Email                 | Resend                                           | 0 up to 3,000/month and 100/day                                       |
-| Push                  | Expo Push Service                                | 0                                                                     |
-| App Store             | Apple Developer Program                          | USD 99/year                                                           |
-| Google Play           | developer account                                | USD 25 one-off                                                        |
+| Item                  | Service                                          | Cost                                                                                      |
+| --------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| API + background jobs | Railway (EU region), spending limit set          | Hobby USD 5/month with USD 5 usage included, realistically ~USD 10–15                     |
+| PostgreSQL            | Railway (same private network)                   | within usage                                                                              |
+| Database backups      | own encrypted `pg_dump` to Cloudflare R2 (D-057) | 0 within the R2 free tier                                                                 |
+| Profile photos        | Cloudflare R2, private bucket (D-108)            | 0 within the R2 free tier (10 GB)                                                         |
+| Content check         | Anthropic API, Claude Haiku 5.5 (D-105)          | well under USD 1 a month (about USD 0.0001 a photo); a monthly spend limit in the Console |
+| Web                   | Cloudflare (static)                              | 0                                                                                         |
+| Email                 | Resend                                           | 0 up to 3,000/month and 100/day                                                           |
+| Push                  | Expo Push Service                                | 0                                                                                         |
+| App Store             | Apple Developer Program                          | USD 99/year                                                                               |
+| Google Play           | developer account                                | USD 25 one-off                                                                            |
 
 The API runs in a Docker container, so moving to a VPS (e.g. Hetzner + Dokploy) stays easy.
 

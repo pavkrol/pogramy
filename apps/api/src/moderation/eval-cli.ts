@@ -4,18 +4,18 @@ import { config } from "dotenv";
 import { z } from "zod";
 
 import { parseEnv } from "../env.js";
-import { CHECK_MODEL, createContentChecker } from "./checker.js";
+import { CHECK_MODEL, type CheckResult, createContentChecker } from "./checker.js";
 
 // D-105: run by hand before a change of prompt or model; every run is billed.
 config({ quiet: true });
 
-const CasesSchema = z.array(
-  z.object({
-    text: z.string(),
-    // "flag": either reject or review is right; never allow.
-    expected: z.enum(["allow", "reject", "flag"]),
-    note: z.string(),
-  }),
+// "flag": either reject or review is right; never allow.
+const Expected = z.enum(["allow", "reject", "flag"]);
+const DescriptionCasesSchema = z.array(
+  z.object({ text: z.string(), expected: Expected, note: z.string() }),
+);
+const PhotoCasesSchema = z.array(
+  z.object({ file: z.string(), expected: Expected, note: z.string() }),
 );
 
 const env = parseEnv();
@@ -25,9 +25,32 @@ if (!checker) {
   process.exit(1);
 }
 
-const cases = CasesSchema.parse(
-  JSON.parse(await readFile(new URL("description-evals.json", import.meta.url), "utf8")),
-);
+const readCases = async (name: string) =>
+  JSON.parse(await readFile(new URL(name, import.meta.url), "utf8")) as unknown;
+
+interface Case {
+  expected: z.infer<typeof Expected>;
+  note: string;
+  shown: string;
+  check: () => Promise<CheckResult>;
+}
+
+const kind = process.argv[2];
+const cases: Case[] =
+  kind === "photos"
+    ? PhotoCasesSchema.parse(await readCases("photo-evals.json")).map(({ file, ...rest }) => ({
+        ...rest,
+        shown: file,
+        check: async () =>
+          checker.checkPhoto(await readFile(new URL(`photo-evals/${file}`, import.meta.url))),
+      }))
+    : DescriptionCasesSchema.parse(await readCases("description-evals.json")).map(
+        ({ text, ...rest }) => ({
+          ...rest,
+          shown: text,
+          check: () => checker.checkDescription(text),
+        }),
+      );
 
 const isRight = (expected: "allow" | "reject" | "flag", decision: string) =>
   expected === "allow"
@@ -39,10 +62,10 @@ const isRight = (expected: "allow" | "reject" | "flag", decision: string) =>
 let right = 0;
 let wrongRejections = 0;
 let missed = 0;
-for (const { text, expected, note } of cases) {
+for (const { expected, note, shown, check } of cases) {
   let result;
   try {
-    result = await checker.checkDescription(text);
+    result = await check();
   } catch (error) {
     console.log(`ERROR    ${note}: ${error instanceof Error ? error.message : "unknown"}`);
     continue;
@@ -59,7 +82,7 @@ for (const { text, expected, note } of cases) {
     missed += 1;
   }
   console.log(
-    `WRONG    ${note}: expected ${expected}, got ${decision} [${categories.join(", ")}] ${reason}\n         ${text}`,
+    `WRONG    ${note}: expected ${expected}, got ${decision} [${categories.join(", ")}] ${reason}\n         ${shown}`,
   );
 }
 

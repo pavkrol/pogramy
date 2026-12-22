@@ -40,6 +40,7 @@ const ICONS: Record<Notification["event"], LucideIcon> = {
   DESCRIPTION_REJECTED: CircleX,
   DESCRIPTION_APPROVED: CircleCheck,
   PHOTO_REJECTED: CircleX,
+  PHOTO_APPROVED: CircleCheck,
 };
 
 const ROW =

@@ -194,6 +194,7 @@ export type NotificationEvent =
   | 'INVITATION_WITHDRAWN'
   | 'MARKED_ABSENT'
   | 'NEW_MESSAGE'
+  | 'PHOTO_APPROVED'
   | 'PHOTO_REJECTED'
   | 'RATING_REQUEST'
   | 'REPORT_RESOLVED';
@@ -513,6 +514,8 @@ export type ApprovePhotoMutation = { approvePhoto: boolean };
 
 export type RejectPhotoMutationVariables = Exact<{
   id: string | number;
+  category: ContentCategory;
+  message?: string | null | undefined;
 }>;
 
 
@@ -758,6 +761,11 @@ export type RequestDescriptionReviewMutationVariables = Exact<{ [key: string]: n
 
 export type RequestDescriptionReviewMutation = { requestDescriptionReview: { id: string } };
 
+export type RequestPhotoReviewMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type RequestPhotoReviewMutation = { requestPhotoReview: { id: string } };
+
 export type UpdateProfileMutationVariables = Exact<{
   input: UpdateProfileInput;
 }>;
@@ -775,7 +783,7 @@ export type DeleteAccountMutation = { deleteAccount: boolean };
 export type MyPhotoQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MyPhotoQuery = { me: { id: string, profile: { id: string, photo: { url: string, thumbnailUrl: string } | null }, photoReview: { status: ContentStatus, photo: { url: string, thumbnailUrl: string } | null } | null } };
+export type MyPhotoQuery = { me: { id: string, profile: { id: string, photo: { url: string, thumbnailUrl: string } | null }, photoReview: { status: ContentStatus, rejectedCategory: ContentCategory | null, rejectionMessage: string | null, canRequestReview: boolean, photo: { url: string, thumbnailUrl: string } | null } | null } };
 
 export type RemoveProfilePhotoMutationVariables = Exact<{ [key: string]: never; }>;
 
@@ -1442,8 +1450,8 @@ export const ApprovePhotoDocument = new TypedDocumentString(`
 }
     `) as unknown as TypedDocumentString<ApprovePhotoMutation, ApprovePhotoMutationVariables>;
 export const RejectPhotoDocument = new TypedDocumentString(`
-    mutation RejectPhoto($id: ID!) {
-  rejectPhoto(id: $id)
+    mutation RejectPhoto($id: ID!, $category: ContentCategory!, $message: String) {
+  rejectPhoto(id: $id, category: $category, message: $message)
 }
     `) as unknown as TypedDocumentString<RejectPhotoMutation, RejectPhotoMutationVariables>;
 export const ApproveDescriptionDocument = new TypedDocumentString(`
@@ -2030,6 +2038,13 @@ export const RequestDescriptionReviewDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<RequestDescriptionReviewMutation, RequestDescriptionReviewMutationVariables>;
+export const RequestPhotoReviewDocument = new TypedDocumentString(`
+    mutation RequestPhotoReview {
+  requestPhotoReview {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<RequestPhotoReviewMutation, RequestPhotoReviewMutationVariables>;
 export const UpdateProfileDocument = new TypedDocumentString(`
     mutation UpdateProfile($input: UpdateProfileInput!) {
   updateProfile(input: $input) {
@@ -2059,6 +2074,9 @@ export const MyPhotoDocument = new TypedDocumentString(`
         url
         thumbnailUrl
       }
+      rejectedCategory
+      rejectionMessage
+      canRequestReview
     }
   }
 }

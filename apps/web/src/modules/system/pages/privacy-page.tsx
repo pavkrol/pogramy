@@ -51,7 +51,7 @@ export const PrivacyPage = () => (
           <Trans>Polityka prywatności</Trans>
         </h1>
         <p className="text-body-sm text-muted-foreground">
-          <Trans>Obowiązuje od 20 grudnia 2026 r.</Trans>
+          <Trans>Obowiązuje od 22 grudnia 2026 r.</Trans>
         </p>
         <p>
           <Trans>
@@ -203,9 +203,10 @@ export const PrivacyPage = () => (
           </li>
           <li>
             <Trans>
-              Anthropic (przetwarzanie w USA) – automatyczne sprawdzanie opisów profilu pod kątem
-              treści łamiących zasady. Przekazujemy tylko treść opisu, bez imienia i adresu e-mail.
-              Anthropic nie używa jej do trenowania modeli i usuwa ją w ciągu 30 dni.
+              Anthropic (przetwarzanie w USA) – automatyczne sprawdzanie opisów i zdjęć profilu pod
+              kątem treści łamiących zasady. Przekazujemy tylko treść opisu albo zdjęcie, bez
+              imienia i adresu e-mail. Anthropic nie używa ich do trenowania modeli i usuwa je w
+              ciągu 30 dni.
             </Trans>
           </li>
         </List>
@@ -234,6 +235,12 @@ export const PrivacyPage = () => (
           </li>
           <li>
             <Trans>sprawdzone wersje opisu profilu – 30 dni od decyzji,</Trans>
+          </li>
+          <li>
+            <Trans>
+              zdjęcie profilowe odrzucone przy automatycznym sprawdzaniu – 30 dni od decyzji, żeby
+              można było poprosić o sprawdzenie,
+            </Trans>
           </li>
           <li>
             <Trans>zapisy konta demonstracyjnego – 30 dni,</Trans>

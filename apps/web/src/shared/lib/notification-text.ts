@@ -18,7 +18,8 @@ export type NotificationEvent =
   | "FRIEND_REQUEST_ACCEPTED"
   | "DESCRIPTION_REJECTED"
   | "DESCRIPTION_APPROVED"
-  | "PHOTO_REJECTED";
+  | "PHOTO_REJECTED"
+  | "PHOTO_APPROVED";
 
 interface NotificationSubject {
   event?: NotificationEvent;
@@ -74,13 +75,17 @@ export const NOTIFICATION_TITLES: Record<NotificationEvent, string> = {
   get PHOTO_REJECTED() {
     return t`Zdjęcie nie zostało zaakceptowane`;
   },
+  get PHOTO_APPROVED() {
+    return t`Zdjęcie zatwierdzone`;
+  },
 };
 
 // D-105: a decision about the player's own content has no other player or slot to name.
 const CONTENT_DETAILS: Partial<Record<NotificationEvent, () => string>> = {
   DESCRIPTION_REJECTED: () => t`Sprawdź powód w profilu`,
   DESCRIPTION_APPROVED: () => t`Po sprawdzeniu inni widzą Twój nowy opis`,
-  PHOTO_REJECTED: () => t`Wybierz inne zdjęcie w profilu`,
+  PHOTO_REJECTED: () => t`Sprawdź powód w profilu`,
+  PHOTO_APPROVED: () => t`Po sprawdzeniu inni widzą Twoje nowe zdjęcie`,
 };
 
 // "17.11", in Warsaw time.
@@ -128,7 +133,8 @@ export const notificationTarget = (event: NotificationEvent) => {
   if (
     event === "DESCRIPTION_REJECTED" ||
     event === "DESCRIPTION_APPROVED" ||
-    event === "PHOTO_REJECTED"
+    event === "PHOTO_REJECTED" ||
+    event === "PHOTO_APPROVED"
   ) {
     return "/profile" as const;
   }

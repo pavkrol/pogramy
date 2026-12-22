@@ -26,7 +26,7 @@ import {
 } from "@/shared/ui/data-table";
 
 import { AdminHeader, AdminShell, AdminToolbar } from "../components/admin-shell";
-import { RejectDescriptionDialog } from "../components/reject-description-dialog";
+import { RejectContentDialog, type RejectedContent } from "../components/reject-content-dialog";
 import type { AdminSearchParams } from "../lib/search-params";
 
 const filters = () =>
@@ -58,11 +58,8 @@ const emptyText = (filter: ContentFilter) => {
   }
 };
 
-// D-105: the model's answer, its categories and reason; a photo is not checked by the model yet.
+// D-105: the model's answer, its categories and reason.
 const ModelVerdict = ({ content }: { content: AdminContentRow }) => {
-  if (content.kind === "PHOTO") {
-    return <span className="text-muted-foreground">—</span>;
-  }
   const categories = content.checkCategories.map((category) => CONTENT_CATEGORY_LABELS[category]);
   const detail =
     content.checkDecision === null
@@ -129,7 +126,7 @@ export const ContentPage = ({ viewerId, params, onParamsChange }: ContentPagePro
   const reviewPhoto = useReviewPhoto();
   const reviewDescription = useReviewDescription();
   const [previewed, setPreviewed] = useState<AdminContentRow>();
-  const [rejected, setRejected] = useState<AdminContentRow>();
+  const [rejected, setRejected] = useState<RejectedContent>();
   const isBusy = reviewPhoto.isPending || reviewDescription.isPending;
   const columns = columnsFor(filter);
 
@@ -142,25 +139,25 @@ export const ContentPage = ({ viewerId, params, onParamsChange }: ContentPagePro
       });
     };
     if (content.kind === "PHOTO") {
-      reviewPhoto.mutate({ id: content.id, decision: "approve" }, { onSuccess });
+      reviewPhoto.mutate({ id: content.id }, { onSuccess });
     } else {
       reviewDescription.mutate({ id: content.id }, { onSuccess });
     }
   };
 
   const reject = (content: AdminContentRow) => {
-    if (content.kind === "DESCRIPTION") {
-      setRejected(content);
-      return;
-    }
-    reviewPhoto.mutate(
-      { id: content.id, decision: "reject" },
-      {
-        onSuccess: () => {
-          setPreviewed(undefined);
-          showToast({ tone: "success", title: t`Zdjęcie odrzucone` });
-        },
-      },
+    const playerName = content.player.displayName;
+    // One sheet at a time: the reasons replace the preview.
+    setPreviewed(undefined);
+    setRejected(
+      content.kind === "PHOTO"
+        ? {
+            kind: "PHOTO",
+            id: content.id,
+            playerName,
+            thumbnailUrl: content.photo?.thumbnailUrl ?? "",
+          }
+        : { kind: "DESCRIPTION", id: content.id, playerName, text: content.text ?? "" },
     );
   };
 
@@ -322,14 +319,7 @@ export const ContentPage = ({ viewerId, params, onParamsChange }: ContentPagePro
         </SheetDialog>
       )}
       {rejected && (
-        <RejectDescriptionDialog
-          description={{
-            id: rejected.id,
-            text: rejected.text ?? "",
-            playerName: rejected.player.displayName,
-          }}
-          onClose={() => setRejected(undefined)}
-        />
+        <RejectContentDialog content={rejected} onClose={() => setRejected(undefined)} />
       )}
     </AdminShell>
   );

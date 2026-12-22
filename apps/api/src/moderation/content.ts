@@ -7,8 +7,7 @@ import type {
   ContentStatus,
   Player,
 } from "../generated/prisma/client.js";
-import { pendingPhotoCount, waitingPhotos } from "../photos/service.js";
-import { type ContentFilter, descriptionsWhere } from "./descriptions.js";
+import { type ContentFilter, contentWhere } from "./descriptions.js";
 
 export interface AdminContentView {
   id: string;
@@ -26,34 +25,22 @@ export interface AdminContentView {
   decidedAt: Date | null;
 }
 
-const NOT_CHECKED = {
-  checkDecision: null,
-  checkCategories: [],
-  checkReason: null,
-  checkAttempts: 0,
-  reviewRequestedAt: null,
-};
-
-// ADM-09, D-105: photos and descriptions in one list; photos are not checked by the model yet.
+// ADM-09, D-105: photos and descriptions in one list.
 export const listContent = async (
   db: Db,
   filter: ContentFilter,
   { page, pageSize }: AdminListInput,
 ) => {
   const isQueue = filter === "TO_REVIEW";
-  const where = descriptionsWhere(filter);
+  const where = contentWhere(filter);
   const end = page * pageSize;
+  // The queue oldest first, so nobody waits longest; the model's decisions newest first.
+  const orderBy = isQueue ? { createdAt: "asc" as const } : { decidedAt: "desc" as const };
   const [descriptions, descriptionTotal, photos, photoTotal] = await Promise.all([
-    db.profileDescription.findMany({
-      where,
-      include: { player: true },
-      // The queue oldest first, so nobody waits longest; the model's decisions newest first.
-      orderBy: isQueue ? { createdAt: "asc" } : { decidedAt: "desc" },
-      take: end,
-    }),
+    db.profileDescription.findMany({ where, include: { player: true }, orderBy, take: end }),
     db.profileDescription.count({ where }),
-    isQueue ? waitingPhotos(db, end) : [],
-    isQueue ? pendingPhotoCount(db) : 0,
+    db.profilePhoto.findMany({ where, include: { player: true }, orderBy, take: end }),
+    db.profilePhoto.count({ where }),
   ]);
   const items: AdminContentView[] = [
     ...descriptions.map(({ playerId: _playerId, reviewedById: _reviewer, ...description }) => ({
@@ -61,16 +48,11 @@ export const listContent = async (
       kind: "DESCRIPTION" as const,
       photoKey: null,
     })),
-    ...photos.map(({ key, player, id, status, createdAt, reviewedAt }) => ({
-      ...NOT_CHECKED,
-      id,
+    ...photos.map(({ playerId: _playerId, reviewedById: _reviewer, key, ...photo }) => ({
+      ...photo,
       kind: "PHOTO" as const,
-      player,
       photoKey: key,
       text: null,
-      status,
-      createdAt,
-      decidedAt: reviewedAt,
     })),
   ];
   const sorted = items.sort((a, b) =>

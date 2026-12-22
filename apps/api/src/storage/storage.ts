@@ -7,6 +7,7 @@ import type { Env } from "../env.js";
 
 export interface Storage {
   put: (key: string, body: Uint8Array, contentType: string) => Promise<void>;
+  get: (key: string) => Promise<Buffer>;
   remove: (keys: readonly string[]) => Promise<void>;
   // A link the browser can load; may expire, so it is made per request.
   urlFor: (key: string, now?: Date) => Promise<string>;
@@ -45,6 +46,11 @@ export const createR2Storage = (
         }),
         "upload",
       );
+    },
+    get: async (key) => {
+      const response = await client.fetch(objectUrl(key));
+      check(response, "download");
+      return Buffer.from(await response.arrayBuffer());
     },
     remove: async (keys) => {
       for (const key of keys) {
@@ -88,6 +94,7 @@ export const createDiskStorage = (root: string, apiUrl: string): Storage => {
       await mkdir(dirname(path), { recursive: true });
       await writeFile(path, body);
     },
+    get: (key) => readFile(pathOf(key)),
     remove: async (keys) => {
       await Promise.all(keys.map((key) => rm(pathOf(key), { force: true })));
     },
@@ -101,6 +108,13 @@ export class MemoryStorage implements Storage {
   put(key: string, body: Uint8Array, contentType: string) {
     this.files.set(key, { body, contentType });
     return Promise.resolve();
+  }
+
+  get(key: string) {
+    const file = this.files.get(key);
+    return file
+      ? Promise.resolve(Buffer.from(file.body))
+      : Promise.reject(new Error(`No file: ${key}`));
   }
 
   remove(keys: readonly string[]) {

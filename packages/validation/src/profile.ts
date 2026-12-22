@@ -61,7 +61,7 @@ export const CONTENT_CATEGORIES = [
 // D-105: the admin's own words to the player, only for OTHER.
 export const REJECTION_MESSAGE_MAX_LENGTH = 300;
 
-export const rejectDescriptionSchema = z
+export const rejectContentSchema = z
   .object({
     category: z.enum(CONTENT_CATEGORIES, "Wybierz powód"),
     message: z
@@ -80,7 +80,7 @@ export const rejectDescriptionSchema = z
     message: category === "OTHER" ? message : undefined,
   }));
 
-export type RejectDescriptionInput = z.infer<typeof rejectDescriptionSchema>;
+export type RejectContentInput = z.infer<typeof rejectContentSchema>;
 
 export const bioSchema = z
   .string()

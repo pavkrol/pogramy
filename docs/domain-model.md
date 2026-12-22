@@ -111,9 +111,18 @@ erDiagram
     }
     ProfilePhoto {
         uuid id PK
-        string key "storage prefix, null once rejected, D-108"
+        string key "storage prefix, null once its files are deleted, D-108"
         enum status "pending | inReview | approved | rejected, ContentStatus, D-105"
+        enum checkDecision "allow | reject | review, optional"
+        enum checkCategories "ContentCategory list"
+        string checkReason "optional, admin only"
+        int checkAttempts
+        datetime checkDueAt "optional"
+        enum rejectedCategory "optional"
+        string rejectionMessage "optional, the admin's words for other, at most 300 characters"
+        datetime reviewRequestedAt "optional"
         datetime createdAt
+        datetime decidedAt "optional"
         datetime reviewedAt "optional"
     }
     ProfileDescription {
@@ -199,7 +208,7 @@ erDiagram
     }
     Notification {
         uuid id PK
-        enum event "invitationReceived | invitationAccepted | invitationDeclined | invitationWithdrawn | gameCancelled | gameReminder | ratingRequest | markedAbsent | reportResolved | newMessage | friendRequestReceived | friendRequestAccepted | descriptionRejected | descriptionApproved | photoRejected, D-096, D-105"
+        enum event "invitationReceived | invitationAccepted | invitationDeclined | invitationWithdrawn | gameCancelled | gameReminder | ratingRequest | markedAbsent | reportResolved | newMessage | friendRequestReceived | friendRequestAccepted | descriptionRejected | descriptionApproved | photoRejected | photoApproved, D-096, D-105"
         string dedupeKey UK "event + subject + recipient, D-044"
         datetime readAt "optional"
         datetime emailDueAt "optional, when the email is to go out"

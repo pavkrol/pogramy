@@ -1,4 +1,4 @@
-import type { RejectDescriptionInput } from "@pogramy/validation";
+import type { RejectContentInput } from "@pogramy/validation";
 import type { FastifyBaseLogger } from "fastify";
 
 import { logAction } from "../admin/log.js";
@@ -12,13 +12,13 @@ import type { CheckResult, ContentChecker } from "./checker.js";
 type Tx = Prisma.TransactionClient;
 
 const MINUTE_MS = 60 * 1000;
-const DAY_MS = 24 * 60 * MINUTE_MS;
+export const DAY_MS = 24 * 60 * MINUTE_MS;
 export const MAX_DESCRIPTION_CHANGES_PER_DAY = 5;
 export const MAX_CHECK_ATTEMPTS = 3;
 // The admin sees the model's decisions this long; rejected descriptions are kept for a review request as long.
 export const DECISION_DAYS = 30;
-const RETRY_DELAYS_MS = [MINUTE_MS, 5 * MINUTE_MS];
-const BATCH_SIZE = 20;
+export const RETRY_DELAYS_MS = [MINUTE_MS, 5 * MINUTE_MS];
+export const BATCH_SIZE = 20;
 
 const changeLimiter = new RateLimiter();
 
@@ -193,7 +193,10 @@ export type ContentFilter = "TO_REVIEW" | "REJECTED_BY_MODEL" | "APPROVED_BY_MOD
 
 const realPlayer = { isDemo: false, deletedAt: null };
 
-export const descriptionsWhere = (filter: ContentFilter): Prisma.ProfileDescriptionWhereInput => {
+// The same conditions fit descriptions and photos.
+export const contentWhere = (
+  filter: ContentFilter,
+): Prisma.ProfileDescriptionWhereInput & Prisma.ProfilePhotoWhereInput => {
   const recent = { gt: new Date(Date.now() - DECISION_DAYS * DAY_MS) };
   switch (filter) {
     case "TO_REVIEW": {
@@ -209,7 +212,7 @@ export const descriptionsWhere = (filter: ContentFilter): Prisma.ProfileDescript
 };
 
 export const descriptionsToReviewCount = (db: Db) =>
-  db.profileDescription.count({ where: descriptionsWhere("TO_REVIEW") });
+  db.profileDescription.count({ where: contentWhere("TO_REVIEW") });
 
 // Only the player's newest description, in the queue or decided by the model in the last 30 days.
 const decidable = async (tx: Tx, id: string, statuses: ContentStatus[]) => {
@@ -272,7 +275,7 @@ export const rejectDescription = (
   db: Db,
   adminId: string,
   id: string,
-  { category, message }: RejectDescriptionInput,
+  { category, message }: RejectContentInput,
 ) =>
   db.$transaction(async (tx) => {
     const description = await decidable(tx, id, ["APPROVED"]);

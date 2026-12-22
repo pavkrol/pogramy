@@ -30,6 +30,12 @@ mutation RequestDescriptionReview {
   }
 }
 
+mutation RequestPhotoReview {
+  requestPhotoReview {
+    id
+  }
+}
+
 mutation UpdateProfile($input: UpdateProfileInput!) {
   updateProfile(input: $input) {
     id
@@ -56,6 +62,9 @@ query MyPhoto {
         url
         thumbnailUrl
       }
+      rejectedCategory
+      rejectionMessage
+      canRequestReview
     }
   }
 }

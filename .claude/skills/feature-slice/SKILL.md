@@ -10,7 +10,7 @@ Contract first, then API, then web. Each step says where the code goes; the CLAU
 ## 0. Before code
 
 - Find the use case in `docs/use-cases.md` and its rules in `state-diagrams.md` and `decisions.md`; check it is in v1 (`docs/product-scope.md`).
-- A new screen or a new placement on a screen needs an agreed mockup first; without one, stop and ask.
+- A new screen or a new placement on a screen needs an agreed mockup first: boards on the design canvas, on a page for the topic, never only local screenshots; without one, stop and ask.
 - A slice touches more than three files: write the plan (files, approach, rules it bends) and wait for approval.
 - A database change comes first, with the `prisma-migration` skill.
 
