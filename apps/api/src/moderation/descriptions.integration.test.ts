@@ -7,6 +7,7 @@ import {
   startApp,
   type TestApp,
 } from "../../test/harness.js";
+import { deliverNotifications } from "../notifications/delivery.js";
 import { type CheckResult, MemoryContentChecker } from "./checker.js";
 import {
   checkDescriptions,
@@ -96,17 +97,17 @@ interface AdminDescription {
   checkReason: string | null;
   reviewRequestedAt: string | null;
 }
-const ADMIN_LIST = `query ($filter: DescriptionFilter) {
-  adminDescriptions(filter: $filter) { total items { id text checkDecision checkReason reviewRequestedAt } }
+const ADMIN_LIST = `query ($filter: ContentFilter) {
+  adminContent(filter: $filter) { total items { id text checkDecision checkReason reviewRequestedAt } }
 }`;
 const adminList = async (filter = "TO_REVIEW") =>
   (
-    await call<{ adminDescriptions: { total: number; items: AdminDescription[] } }>(
+    await call<{ adminContent: { total: number; items: AdminDescription[] } }>(
       ADMIN_LIST,
       { filter },
       adminCookie,
     )
-  ).data?.adminDescriptions;
+  ).data?.adminContent;
 
 const runCheck = (result: CheckResult | Error, withChecker = true) => {
   checker.next = result;
@@ -175,6 +176,87 @@ describe("profile description check (D-105)", () => {
     expect((await saveBio("Jeszcze jedna.")).code).toBe("RATE_LIMITED");
   });
 
+  it("tells the owner about every rejection and an approval they asked for, in the app and by email", async () => {
+    const eventsOf = async () =>
+      (
+        await t.db.notification.findMany({
+          where: { recipientId: olaId },
+          orderBy: { createdAt: "asc" },
+        })
+      ).map((notification) => notification.event);
+    const deliver = () => deliverNotifications(t.db, t.email, "http://localhost:5173", t.app.log);
+
+    await saveBio("Pisz na insta: ola kropka padel.");
+    await runCheck(reject(["CONTACT"]));
+    expect(await eventsOf()).toEqual(["DESCRIPTION_REJECTED"]);
+    expect(await deliver()).toBe(1);
+    expect(t.email.sent.at(-1)).toMatchObject({
+      to: "ola@example.com",
+      subject: "Twój opis nie został zaakceptowany",
+    });
+    expect(t.email.sent.at(-1)?.text).toContain("Zawiera dane kontaktowe.");
+
+    await call(`mutation { requestDescriptionReview { id } }`, {}, olaCookie);
+    const [item] = (await adminList())?.items ?? [];
+    const APPROVE = `mutation ($id: ID!) { approveDescription(id: $id) }`;
+    await call(APPROVE, { id: item?.id }, adminCookie);
+    expect(await eventsOf()).toEqual(["DESCRIPTION_REJECTED", "DESCRIPTION_APPROVED"]);
+    expect(await deliver()).toBe(1);
+    expect(t.email.sent.at(-1)?.subject).toBe("Twój opis został zatwierdzony");
+  });
+
+  it("asks the admin for their own words with „Inne” and shows them to the owner", async () => {
+    await saveBio("Mam lewe bilety na mecze.");
+    await runCheck({ decision: "REVIEW", categories: [], reason: "Unclear." });
+    const [item] = (await adminList())?.items ?? [];
+    const REJECT = `mutation ($id: ID!, $category: ContentCategory!, $message: String) {
+      rejectDescription(id: $id, category: $category, message: $message)
+    }`;
+
+    expect((await call(REJECT, { id: item?.id, category: "OTHER" }, adminCookie)).code).toBe(
+      "VALIDATION_FAILED",
+    );
+    const message = "Profil służy do szukania partnerów, nie do sprzedaży.";
+    expect(
+      (await call(REJECT, { id: item?.id, category: "OTHER", message }, adminCookie)).code,
+    ).toBeUndefined();
+    const REVIEW_MESSAGE = `query { me { descriptionReview { rejectedCategory rejectionMessage } } }`;
+    expect(
+      (await call<{ me: { descriptionReview: unknown } }>(REVIEW_MESSAGE, {}, olaCookie)).data?.me
+        .descriptionReview,
+    ).toEqual({ rejectedCategory: "OTHER", rejectionMessage: message });
+    await deliverNotifications(t.db, t.email, "http://localhost:5173", t.app.log);
+    expect(t.email.sent.at(-1)?.text).toContain(message);
+  });
+
+  it("keeps the admin's words only with „Inne”", async () => {
+    await saveBio("Inny tekst.");
+    await runCheck({ decision: "REVIEW", categories: [], reason: "Unclear." });
+    const [item] = (await adminList())?.items ?? [];
+    await call(
+      `mutation ($id: ID!) { rejectDescription(id: $id, category: VULGAR, message: "Słowo.") }`,
+      { id: item?.id },
+      adminCookie,
+    );
+    expect(
+      (await t.db.profileDescription.findFirstOrThrow({ where: { playerId: olaId } }))
+        .rejectionMessage,
+    ).toBeNull();
+  });
+
+  it("says nothing when an unclear description is simply approved", async () => {
+    await saveBio("Dwuznaczny tekst.");
+    await runCheck({ decision: "REVIEW", categories: [], reason: "Unclear." });
+    const [item] = (await adminList())?.items ?? [];
+    await call(
+      `mutation ($id: ID!) { approveDescription(id: $id) }`,
+      { id: item?.id },
+      adminCookie,
+    );
+
+    expect(await t.db.notification.count({ where: { recipientId: olaId } })).toBe(0);
+  });
+
   it("shows the owner the category of a rejection and lets them ask a person once", async () => {
     await saveBio("Brzydkie słowo.");
     await runCheck(reject(["VULGAR", "HARASSMENT"]));
@@ -229,6 +311,41 @@ describe("profile description check (D-105)", () => {
       rejectedCategory: "SEXUAL",
       canRequestReview: false,
     });
+  });
+
+  it("lists photos and descriptions together in the queue, oldest first, page by page", async () => {
+    const kubaId = (await t.db.player.findUniqueOrThrow({ where: { email: "kuba@example.com" } }))
+      .id;
+    await t.db.profilePhoto.create({
+      data: {
+        playerId: kubaId,
+        key: "photos/kuba",
+        status: "IN_REVIEW",
+        createdAt: new Date(Date.now() - 60_000),
+      },
+    });
+    await saveBio("Dwuznaczny tekst.");
+    await runCheck({ decision: "REVIEW", categories: [], reason: "Unclear." });
+
+    const PAGE = `query ($page: Int, $pageSize: Int) { adminContent(page: $page, pageSize: $pageSize) { total items { kind text photo { url } } } }`;
+    const page = async (number: number) =>
+      (
+        await call<{
+          adminContent: {
+            total: number;
+            items: { kind: string; text: string | null; photo: unknown }[];
+          };
+        }>(PAGE, { page: number, pageSize: 25 }, adminCookie)
+      ).data?.adminContent;
+    expect(await page(1)).toEqual({
+      total: 2,
+      items: [
+        { kind: "PHOTO", text: null, photo: { url: "memory://photos/kuba/512.webp" } },
+        { kind: "DESCRIPTION", text: "Dwuznaczny tekst.", photo: null },
+      ],
+    });
+    expect((await page(2))?.items).toEqual([]);
+    expect((await adminList("REJECTED_BY_MODEL"))?.total).toBe(0);
   });
 
   it("lets the admin overturn a description the model allowed", async () => {

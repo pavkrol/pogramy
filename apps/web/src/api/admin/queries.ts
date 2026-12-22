@@ -4,12 +4,12 @@ import {
   type AdminActionsQuery,
   AdminClubsDocument,
   type AdminClubsQuery,
+  AdminContentDocument,
+  type AdminContentQuery,
   AdminDemoVisitDocument,
   type AdminDemoVisitQuery,
   AdminDemoVisitsDocument,
   type AdminDemoVisitsQuery,
-  AdminPhotosDocument,
-  type AdminPhotosQuery,
   AdminPlayersDocument,
   type AdminPlayersQuery,
   AdminReportDocument,
@@ -19,6 +19,7 @@ import {
   AdminsDocument,
   type AdminsQuery,
   type ClubSortField,
+  type ContentFilter,
   type PlayerSortField,
   ReportConversationDocument,
   type ReportSortField,
@@ -33,6 +34,9 @@ export type {
   AccountStatus,
   AdminActionType,
   ClubSortField,
+  ContentCategory,
+  ContentCheckDecision,
+  ContentFilter,
   PlayerSortField,
   ReportSortField,
   ReportStatus,
@@ -45,7 +49,7 @@ export type AdminPlayerRow = AdminPlayersQuery["adminPlayers"]["items"][number];
 export type AdminClub = AdminClubsQuery["adminClubs"]["items"][number];
 export type AdminEntry = AdminsQuery["admins"][number];
 export type AdminActionRow = AdminActionsQuery["adminActions"]["items"][number];
-export type AdminPhotoRow = AdminPhotosQuery["adminPhotos"]["items"][number];
+export type AdminContentRow = AdminContentQuery["adminContent"]["items"][number];
 export type DemoVisitRow = AdminDemoVisitsQuery["adminDemoVisits"]["items"][number];
 export type DemoEvent = AdminDemoVisitQuery["adminDemoVisit"][number];
 
@@ -109,11 +113,15 @@ export const adminActionsQuery = (filter: AdminList) =>
     placeholderData: keepPreviousData,
   });
 
-// ADM-09, D-108: photos waiting for the admin, oldest first.
-export const adminPhotosQuery = (filter: { page: number; pageSize?: number }) =>
+// ADM-09, D-105: photos and descriptions waiting for the admin, or the model's decisions.
+export const adminContentQuery = (filter: {
+  filter: ContentFilter;
+  page: number;
+  pageSize?: number;
+}) =>
   queryOptions({
-    queryKey: ["admin", "photos", filter],
-    queryFn: async () => (await graphqlRequest(AdminPhotosDocument, filter)).adminPhotos,
+    queryKey: ["admin", "content", filter],
+    queryFn: async () => (await graphqlRequest(AdminContentDocument, filter)).adminContent,
     placeholderData: keepPreviousData,
   });
 

@@ -17,9 +17,9 @@ const TABS = [
     },
   },
   {
-    to: "/admin/photos",
+    to: "/admin/content",
     get label() {
-      return t`Zdjęcia`;
+      return t`Treści`;
     },
   },
   {
@@ -94,7 +94,8 @@ export const AdminHeader = ({ viewerId, tab, action }: AdminHeaderProps) => {
   const counts: Partial<Record<AdminTab, number>> = {
     "/admin/reports": me?.adminAlerts?.openReports ?? 0,
     "/admin/clubs": me?.adminAlerts?.pendingClubSuggestions ?? 0,
-    "/admin/photos": me?.adminAlerts?.pendingPhotos ?? 0,
+    "/admin/content":
+      (me?.adminAlerts?.pendingPhotos ?? 0) + (me?.adminAlerts?.descriptionsToReview ?? 0),
   };
   return (
     <div className="flex shrink-0 flex-col gap-5">

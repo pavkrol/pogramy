@@ -209,6 +209,11 @@ enum NotificationEvent {
   /// In the app only (D-101).
   FRIEND_REQUEST_RECEIVED
   FRIEND_REQUEST_ACCEPTED
+  /// D-105: rejected by the model or the admin.
+  DESCRIPTION_REJECTED
+  /// D-105: approved by the admin after the owner asked for a review.
+  DESCRIPTION_APPROVED
+  PHOTO_REJECTED
 }
 
 // ─── Account ──────────────────────────────────────────────────────────────────
@@ -455,8 +460,9 @@ model ProfilePhoto {
   reviewedAt   DateTime?     @map("reviewed_at") @db.Timestamptz(3)
   reviewedById String?       @map("reviewed_by_id") @db.Uuid
 
-  player     Player  @relation("ProfilePhotoPlayer", fields: [playerId], references: [id])
-  reviewedBy Player? @relation("ProfilePhotoReviewer", fields: [reviewedById], references: [id])
+  player        Player         @relation("ProfilePhotoPlayer", fields: [playerId], references: [id])
+  reviewedBy    Player?        @relation("ProfilePhotoReviewer", fields: [reviewedById], references: [id])
+  notifications Notification[]
 
   @@index([playerId])
   @@index([status, createdAt])
@@ -481,6 +487,8 @@ model ProfileDescription {
   checkDueAt        DateTime?             @map("check_due_at") @db.Timestamptz(3)
   /// The category shown to the owner of a rejected description.
   rejectedCategory  ContentCategory?      @map("rejected_category")
+  /// The admin's own words for OTHER, shown instead of the category's sentence (CHECK in SQL).
+  rejectionMessage  String?               @map("rejection_message")
   reviewRequestedAt DateTime?             @map("review_requested_at") @db.Timestamptz(3)
   createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
   /// When it was approved or rejected, by the model or the admin.
@@ -488,8 +496,9 @@ model ProfileDescription {
   reviewedAt        DateTime?             @map("reviewed_at") @db.Timestamptz(3)
   reviewedById      String?               @map("reviewed_by_id") @db.Uuid
 
-  player     Player  @relation("ProfileDescriptionPlayer", fields: [playerId], references: [id], onDelete: Cascade)
-  reviewedBy Player? @relation("ProfileDescriptionReviewer", fields: [reviewedById], references: [id])
+  player        Player         @relation("ProfileDescriptionPlayer", fields: [playerId], references: [id], onDelete: Cascade)
+  reviewedBy    Player?        @relation("ProfileDescriptionReviewer", fields: [reviewedById], references: [id])
+  notifications Notification[]
 
   @@index([playerId, createdAt])
   @@index([status, createdAt])
@@ -801,6 +810,9 @@ model Notification {
   invitationId   String?           @map("invitation_id") @db.Uuid
   reportId       String?           @map("report_id") @db.Uuid
   conversationId String?           @map("conversation_id") @db.Uuid
+  /// D-105: the decided version; the notification goes with it.
+  descriptionId  String?           @map("description_id") @db.Uuid
+  photoId        String?           @map("photo_id") @db.Uuid
   /// Event + subject + recipient: a repeated job run or request adds nothing (D-044).
   dedupeKey      String            @unique @map("dedupe_key")
   readAt         DateTime?         @map("read_at") @db.Timestamptz(3)
@@ -810,13 +822,17 @@ model Notification {
   emailAttempts  Int               @default(0) @map("email_attempts")
   createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  recipient    Player        @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
-  actor        Player?       @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Cascade)
-  invitation   Invitation?   @relation(fields: [invitationId], references: [id], onDelete: Cascade)
-  report       Report?       @relation(fields: [reportId], references: [id], onDelete: Cascade)
-  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  recipient    Player              @relation("NotificationRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  actor        Player?             @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Cascade)
+  invitation   Invitation?         @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  report       Report?             @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  conversation Conversation?       @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  description  ProfileDescription? @relation(fields: [descriptionId], references: [id], onDelete: Cascade)
+  photo        ProfilePhoto?       @relation(fields: [photoId], references: [id], onDelete: Cascade)
 
   @@index([recipientId, createdAt])
+  @@index([descriptionId])
+  @@index([photoId])
   @@index([emailDueAt])
   // Retention: 30 days (D-048).
   @@index([createdAt])

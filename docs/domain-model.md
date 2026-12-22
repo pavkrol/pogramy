@@ -126,6 +126,7 @@ erDiagram
         int checkAttempts
         datetime checkDueAt "optional"
         enum rejectedCategory "optional"
+        string rejectionMessage "optional, the admin's words for other, at most 300 characters"
         datetime reviewRequestedAt "optional"
         datetime createdAt
         datetime decidedAt "optional"
@@ -198,7 +199,7 @@ erDiagram
     }
     Notification {
         uuid id PK
-        enum event "invitationReceived | invitationAccepted | invitationDeclined | invitationWithdrawn | gameCancelled | gameReminder | ratingRequest | markedAbsent | reportResolved | newMessage, D-096"
+        enum event "invitationReceived | invitationAccepted | invitationDeclined | invitationWithdrawn | gameCancelled | gameReminder | ratingRequest | markedAbsent | reportResolved | newMessage | friendRequestReceived | friendRequestAccepted | descriptionRejected | descriptionApproved | photoRejected, D-096, D-105"
         string dedupeKey UK "event + subject + recipient, D-044"
         datetime readAt "optional"
         datetime emailDueAt "optional, when the email is to go out"

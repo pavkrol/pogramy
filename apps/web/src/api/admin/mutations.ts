@@ -1,11 +1,14 @@
 import {
+  ApproveDescriptionDocument,
   ApprovePhotoDocument,
   BlockNoShowDisputesDocument,
   type ClubInput,
   ConfirmReportDocument,
+  type ContentCategory,
   CreateClubDocument,
   DeletePlayerDocument,
   GrantAdminDocument,
+  RejectDescriptionDocument,
   RejectPhotoDocument,
   RejectReportDocument,
   type ReportDecisionInput,
@@ -104,4 +107,22 @@ export const useReviewPhoto = () =>
     decision === "approve"
       ? (await graphqlRequest(ApprovePhotoDocument, { id })).approvePhoto
       : (await graphqlRequest(RejectPhotoDocument, { id })).rejectPhoto,
+  );
+
+// ADM-09, D-105: a rejection carries the category the owner sees.
+export const useReviewDescription = () =>
+  useAdminMutation(
+    async ({
+      id,
+      category,
+      message,
+    }: {
+      id: string;
+      category?: ContentCategory;
+      message?: string;
+    }) =>
+      category
+        ? (await graphqlRequest(RejectDescriptionDocument, { id, category, message }))
+            .rejectDescription
+        : (await graphqlRequest(ApproveDescriptionDocument, { id })).approveDescription,
   );

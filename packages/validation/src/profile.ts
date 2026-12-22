@@ -46,6 +46,42 @@ const CONTACT_PATTERNS = [
 export const hasContactData = (text: string) =>
   CONTACT_PATTERNS.some((pattern) => pattern.test(text));
 
+// D-105: why a description breaks the rules; the same values as `ContentCategory` in the API.
+export const CONTENT_CATEGORIES = [
+  "VULGAR",
+  "SEXUAL",
+  "HATE",
+  "HARASSMENT",
+  "VIOLENCE",
+  "CONTACT",
+  "ADVERTISING",
+  "OTHER",
+] as const;
+
+// D-105: the admin's own words to the player, only for OTHER.
+export const REJECTION_MESSAGE_MAX_LENGTH = 300;
+
+export const rejectDescriptionSchema = z
+  .object({
+    category: z.enum(CONTENT_CATEGORIES, "Wybierz powód"),
+    message: z
+      .string()
+      .trim()
+      .max(REJECTION_MESSAGE_MAX_LENGTH, `Najwyżej ${REJECTION_MESSAGE_MAX_LENGTH} znaków`)
+      .optional(),
+  })
+  .superRefine(({ category, message }, ctx) => {
+    if (category === "OTHER" && !message) {
+      ctx.addIssue({ code: "custom", path: ["message"], message: "Napisz wiadomość dla gracza" });
+    }
+  })
+  .transform(({ category, message }) => ({
+    category,
+    message: category === "OTHER" ? message : undefined,
+  }));
+
+export type RejectDescriptionInput = z.infer<typeof rejectDescriptionSchema>;
+
 export const bioSchema = z
   .string()
   .trim()

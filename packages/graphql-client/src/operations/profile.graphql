@@ -18,8 +18,15 @@ query MyProfile {
       status
       text
       rejectedCategory
+      rejectionMessage
       canRequestReview
     }
+  }
+}
+
+mutation RequestDescriptionReview {
+  requestDescriptionReview {
+    id
   }
 }
 

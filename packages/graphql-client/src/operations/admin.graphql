@@ -286,12 +286,20 @@ mutation DeletePlayer($id: ID!, $displayName: String!) {
   deletePlayer(id: $id, displayName: $displayName)
 }
 
-query AdminPhotos($page: Int, $pageSize: Int) {
-  adminPhotos(page: $page, pageSize: $pageSize) {
+query AdminContent($filter: ContentFilter, $page: Int, $pageSize: Int) {
+  adminContent(filter: $filter, page: $page, pageSize: $pageSize) {
     total
     items {
       id
+      kind
+      text
+      checkDecision
+      checkCategories
+      checkReason
+      checkAttempts
+      reviewRequestedAt
       createdAt
+      decidedAt
       player {
         id
         displayName
@@ -310,6 +318,14 @@ mutation ApprovePhoto($id: ID!) {
 
 mutation RejectPhoto($id: ID!) {
   rejectPhoto(id: $id)
+}
+
+mutation ApproveDescription($id: ID!) {
+  approveDescription(id: $id)
+}
+
+mutation RejectDescription($id: ID!, $category: ContentCategory!, $message: String) {
+  rejectDescription(id: $id, category: $category, message: $message)
 }
 
 query AdminDemoVisits($page: Int, $pageSize: Int) {

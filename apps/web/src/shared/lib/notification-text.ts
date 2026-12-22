@@ -15,9 +15,13 @@ export type NotificationEvent =
   | "REPORT_RESOLVED"
   | "NEW_MESSAGE"
   | "FRIEND_REQUEST_RECEIVED"
-  | "FRIEND_REQUEST_ACCEPTED";
+  | "FRIEND_REQUEST_ACCEPTED"
+  | "DESCRIPTION_REJECTED"
+  | "DESCRIPTION_APPROVED"
+  | "PHOTO_REJECTED";
 
 interface NotificationSubject {
+  event?: NotificationEvent;
   player?: { displayName: string } | null;
   invitation?: { slotStart: string; slotEnd: string; club: { name: string } } | null;
   reportedAt?: string | null;
@@ -61,6 +65,22 @@ export const NOTIFICATION_TITLES: Record<NotificationEvent, string> = {
   get FRIEND_REQUEST_ACCEPTED() {
     return t`Zaproszenie do znajomych przyjęte`;
   },
+  get DESCRIPTION_REJECTED() {
+    return t`Opis nie został zaakceptowany`;
+  },
+  get DESCRIPTION_APPROVED() {
+    return t`Opis zatwierdzony`;
+  },
+  get PHOTO_REJECTED() {
+    return t`Zdjęcie nie zostało zaakceptowane`;
+  },
+};
+
+// D-105: a decision about the player's own content has no other player or slot to name.
+const CONTENT_DETAILS: Partial<Record<NotificationEvent, () => string>> = {
+  DESCRIPTION_REJECTED: () => t`Sprawdź powód w profilu`,
+  DESCRIPTION_APPROVED: () => t`Po sprawdzeniu inni widzą Twój nowy opis`,
+  PHOTO_REJECTED: () => t`Wybierz inne zdjęcie w profilu`,
 };
 
 // "17.11", in Warsaw time.
@@ -70,7 +90,16 @@ const dayAndMonth = (instant: string) => {
 };
 
 // "Kuba · wt 17.11, 19:00–20:30 · Kortownia", or the report's day.
-export const notificationDetails = ({ player, invitation, reportedAt }: NotificationSubject) => {
+export const notificationDetails = ({
+  event,
+  player,
+  invitation,
+  reportedAt,
+}: NotificationSubject) => {
+  const content = event && CONTENT_DETAILS[event];
+  if (content) {
+    return content();
+  }
   if (reportedAt) {
     return t`Zgłoszenie z ${dayAndMonth(reportedAt)}`;
   }
@@ -95,6 +124,13 @@ export const notificationTarget = (event: NotificationEvent) => {
   }
   if (event === "FRIEND_REQUEST_RECEIVED" || event === "FRIEND_REQUEST_ACCEPTED") {
     return "/friends" as const;
+  }
+  if (
+    event === "DESCRIPTION_REJECTED" ||
+    event === "DESCRIPTION_APPROVED" ||
+    event === "PHOTO_REJECTED"
+  ) {
+    return "/profile" as const;
   }
   return event === "REPORT_RESOLVED" ? undefined : ("/" as const);
 };

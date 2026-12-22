@@ -7,6 +7,7 @@ import {
   MAX_SUSPENSION_DETAILS_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  REJECTION_MESSAGE_MAX_LENGTH,
 } from "@pogramy/validation";
 
 // Constants of equal value give one message, so each text is listed once.
@@ -44,6 +45,8 @@ const messages = (): Record<string, string> => ({
   [`Wiadomość może mieć najwyżej ${MAX_CANCELLATION_MESSAGE} znaków`]: t`Wiadomość może mieć najwyżej ${MAX_CANCELLATION_MESSAGE} znaków`,
   "Wybierz co najmniej jeden klub": t`Wybierz co najmniej jeden klub`,
   "Napisz wiadomość": t`Napisz wiadomość`,
+  "Napisz wiadomość dla gracza": t`Napisz wiadomość dla gracza`,
+  [`Najwyżej ${REJECTION_MESSAGE_MAX_LENGTH} znaków`]: t`Najwyżej ${REJECTION_MESSAGE_MAX_LENGTH} znaków`,
   "Aktywność powtarza się na liście": t`Aktywność powtarza się na liście`,
   "Wybierz miesiąc i rok": t`Wybierz miesiąc i rok`,
   "Wybierz rok od 1970": t`Wybierz rok od 1970`,

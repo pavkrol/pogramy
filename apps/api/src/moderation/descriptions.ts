@@ -1,16 +1,12 @@
-import type { AdminListInput } from "@pogramy/validation";
+import type { RejectDescriptionInput } from "@pogramy/validation";
 import type { FastifyBaseLogger } from "fastify";
 
 import { logAction } from "../admin/log.js";
 import type { Db } from "../db.js";
-import type {
-  ContentCategory,
-  ContentStatus,
-  Prisma,
-  ProfileDescription,
-} from "../generated/prisma/client.js";
+import type { ContentStatus, Prisma, ProfileDescription } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
 import { RateLimiter } from "../graphql/rate-limit.js";
+import { notify } from "../notifications/service.js";
 import type { CheckResult, ContentChecker } from "./checker.js";
 
 type Tx = Prisma.TransactionClient;
@@ -129,6 +125,15 @@ const applyResult = (
         data: { bio: description.text },
       });
     }
+    if (count === 1 && result.decision === "REJECT") {
+      await notify(tx, [
+        {
+          event: "DESCRIPTION_REJECTED",
+          recipientId: description.playerId,
+          descriptionId: description.id,
+        },
+      ]);
+    }
   });
 
 const postpone = (db: Db, description: ProfileDescription, isDemo: boolean) => {
@@ -157,7 +162,10 @@ export const checkDescriptions = async (
   });
   for (const { player, ...description } of due) {
     if (!checker) {
-      await postpone(db, { ...description, checkAttempts: MAX_CHECK_ATTEMPTS }, player.isDemo);
+      await db.profileDescription.updateMany({
+        where: { id: description.id, status: "PENDING" },
+        data: { checkDueAt: null, ...(!player.isDemo && { status: "IN_REVIEW" }) },
+      });
       continue;
     }
     try {
@@ -181,11 +189,11 @@ export const checkDescriptions = async (
 
 // ─── Admin (ADM-09) ───────────────────────────────────────────────────────────
 
-export type DescriptionFilter = "TO_REVIEW" | "REJECTED_BY_MODEL" | "APPROVED_BY_MODEL";
+export type ContentFilter = "TO_REVIEW" | "REJECTED_BY_MODEL" | "APPROVED_BY_MODEL";
 
 const realPlayer = { isDemo: false, deletedAt: null };
 
-const whereOf = (filter: DescriptionFilter): Prisma.ProfileDescriptionWhereInput => {
+export const descriptionsWhere = (filter: ContentFilter): Prisma.ProfileDescriptionWhereInput => {
   const recent = { gt: new Date(Date.now() - DECISION_DAYS * DAY_MS) };
   switch (filter) {
     case "TO_REVIEW": {
@@ -201,31 +209,7 @@ const whereOf = (filter: DescriptionFilter): Prisma.ProfileDescriptionWhereInput
 };
 
 export const descriptionsToReviewCount = (db: Db) =>
-  db.profileDescription.count({ where: whereOf("TO_REVIEW") });
-
-export type AdminDescriptionView = Prisma.ProfileDescriptionGetPayload<{
-  include: { player: true };
-}>;
-
-export const listDescriptions = async (
-  db: Db,
-  filter: DescriptionFilter,
-  { page, pageSize }: AdminListInput,
-) => {
-  const where = whereOf(filter);
-  const [items, total] = await Promise.all([
-    db.profileDescription.findMany({
-      where,
-      include: { player: true },
-      // The queue oldest first, so nobody waits longest; the model's decisions newest first.
-      orderBy: filter === "TO_REVIEW" ? { createdAt: "asc" } : { decidedAt: "desc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    }),
-    db.profileDescription.count({ where }),
-  ]);
-  return { items, total };
-};
+  db.profileDescription.count({ where: descriptionsWhere("TO_REVIEW") });
 
 // Only the player's newest description, in the queue or decided by the model in the last 30 days.
 const decidable = async (tx: Tx, id: string, statuses: ContentStatus[]) => {
@@ -260,6 +244,7 @@ export const approveDescription = (db: Db, adminId: string, id: string) =>
       data: {
         status: "APPROVED",
         rejectedCategory: null,
+        rejectionMessage: null,
         decidedAt: now,
         reviewedAt: now,
         reviewedById: adminId,
@@ -274,10 +259,21 @@ export const approveDescription = (db: Db, adminId: string, id: string) =>
       action: "DESCRIPTION_APPROVED",
       targetPlayerId: description.playerId,
     });
+    // The owner is told only when they were waiting for it: they asked, or had a rejection.
+    if (description.reviewRequestedAt || description.status === "REJECTED") {
+      await notify(tx, [
+        { event: "DESCRIPTION_APPROVED", recipientId: description.playerId, descriptionId: id },
+      ]);
+    }
     return true;
   });
 
-export const rejectDescription = (db: Db, adminId: string, id: string, category: ContentCategory) =>
+export const rejectDescription = (
+  db: Db,
+  adminId: string,
+  id: string,
+  { category, message }: RejectDescriptionInput,
+) =>
   db.$transaction(async (tx) => {
     const description = await decidable(tx, id, ["APPROVED"]);
     const now = new Date();
@@ -286,6 +282,7 @@ export const rejectDescription = (db: Db, adminId: string, id: string, category:
       data: {
         status: "REJECTED",
         rejectedCategory: category,
+        rejectionMessage: message ?? null,
         decidedAt: now,
         reviewedAt: now,
         reviewedById: adminId,
@@ -300,6 +297,15 @@ export const rejectDescription = (db: Db, adminId: string, id: string, category:
       action: "DESCRIPTION_REJECTED",
       targetPlayerId: description.playerId,
     });
+    // A second notification for the same version, after the model's: the admin's decision.
+    await notify(tx, [
+      {
+        event: "DESCRIPTION_REJECTED",
+        recipientId: description.playerId,
+        descriptionId: id,
+        round: "admin",
+      },
+    ]);
     return true;
   });
 

@@ -15,6 +15,11 @@ describe("notificationDetails", () => {
     );
   });
 
+  it("points to the profile for a decision about the player's own content (D-105)", () => {
+    expect(notificationDetails({ event: "DESCRIPTION_REJECTED" })).toBe("Sprawdź powód w profilu");
+    expect(notificationTarget("PHOTO_REJECTED")).toBe("/profile");
+  });
+
   it("gives the day of a report", () => {
     expect(
       notificationDetails({

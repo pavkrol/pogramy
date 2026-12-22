@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 
-import type { AdminListInput } from "@pogramy/validation";
 import sharp from "sharp";
 
 import { logAction } from "../admin/log.js";
 import type { Db } from "../db.js";
 import type { ContentStatus, Prisma } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
+import { notify } from "../notifications/service.js";
 import type { Storage } from "../storage/storage.js";
 
 type Tx = Prisma.TransactionClient;
@@ -117,20 +117,14 @@ export const pendingPhotoCount = (db: Db) => db.profilePhoto.count({ where: wait
 
 export type AdminPhotoView = Prisma.ProfilePhotoGetPayload<{ include: { player: true } }>;
 
-// ADM-09: oldest first, so nobody waits longest.
-export const listPendingPhotos = async (db: Db, { page, pageSize }: AdminListInput) => {
-  const [items, total] = await Promise.all([
-    db.profilePhoto.findMany({
-      where: waiting,
-      include: { player: true },
-      orderBy: { createdAt: "asc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    }),
-    pendingPhotoCount(db),
-  ]);
-  return { items, total };
-};
+// ADM-09: the queue's first photos, oldest first, so nobody waits longest.
+export const waitingPhotos = (db: Db, take: number) =>
+  db.profilePhoto.findMany({
+    where: waiting,
+    include: { player: true },
+    orderBy: { createdAt: "asc" },
+    take,
+  });
 
 const pendingPhoto = async (tx: Tx, id: string) => {
   const photo = await tx.profilePhoto.findFirst({ where: { id, ...waiting } });
@@ -166,6 +160,7 @@ export const rejectPhoto = async (db: Db, storage: Storage, adminId: string, id:
       data: { status: "REJECTED", key: null, reviewedAt: new Date(), reviewedById: adminId },
     });
     await logAction(tx, { adminId, action: "PHOTO_REJECTED", targetPlayerId: photo.playerId });
+    await notify(tx, [{ event: "PHOTO_REJECTED", recipientId: photo.playerId, photoId: id }]);
     return photo.key;
   });
   await removePhotoFiles(storage, [key]);

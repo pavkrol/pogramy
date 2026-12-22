@@ -5,6 +5,11 @@ import type { Db } from "../db.js";
 import type { Email, EmailSender } from "../email/email.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import {
+  descriptionApprovedEmail,
+  descriptionRejectedEmail,
+  photoRejectedEmail,
+} from "../moderation/emails.js";
+import {
   gameCancelledEmail,
   gameReminderEmail,
   invitationAcceptedEmail,
@@ -25,13 +30,15 @@ const withSubject = {
   invitation: { include: { club: true } },
   report: true,
   conversation: true,
+  description: true,
+  photo: true,
 } satisfies Prisma.NotificationInclude;
 
 type Due = Prisma.NotificationGetPayload<{ include: typeof withSubject }>;
 
 // A job re-reads the state: the email is dropped when it no longer says anything true or wanted.
 const emailFor = async (db: Db, due: Due, webUrl: string, now: Date): Promise<Email | null> => {
-  const { recipient, actor, invitation, report, conversation, event } = due;
+  const { recipient, actor, invitation, report, conversation, description, photo, event } = due;
   const setting = SETTING_OF[event];
   if (
     recipient.deletedAt ||
@@ -42,6 +49,22 @@ const emailFor = async (db: Db, due: Due, webUrl: string, now: Date): Promise<Em
   }
   if (event === "REPORT_RESOLVED") {
     return report ? reportResolvedEmail(recipient.email, report.reporterMessage) : null;
+  }
+  // D-105: only while the decision still stands; a newer version deletes the notification.
+  if (event === "DESCRIPTION_REJECTED") {
+    return description?.status === "REJECTED"
+      ? descriptionRejectedEmail(
+          recipient.email,
+          { category: description.rejectedCategory, message: description.rejectionMessage },
+          webUrl,
+        )
+      : null;
+  }
+  if (event === "DESCRIPTION_APPROVED") {
+    return description?.status === "APPROVED" ? descriptionApprovedEmail(recipient.email) : null;
+  }
+  if (event === "PHOTO_REJECTED") {
+    return photo?.status === "REJECTED" ? photoRejectedEmail(recipient.email, webUrl) : null;
   }
   if (!actor) {
     return null;

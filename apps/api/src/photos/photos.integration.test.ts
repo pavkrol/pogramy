@@ -85,7 +85,7 @@ const call = async <T>(query: string, variables: Record<string, unknown>, cookie
 
 const REVIEW = `query { me { photoReview { status photo { url thumbnailUrl } } } }`;
 const PROFILE = `query ($id: ID!) { player(id: $id) { photo { url thumbnailUrl } } }`;
-const QUEUE = `query { adminPhotos { total items { id player { displayName } photo { url } } } }`;
+const QUEUE = `query { adminContent { total items { id kind player { displayName } photo { url } } } }`;
 
 interface Review {
   me: { photoReview: { status: string; photo: { url: string } | null } | null };
@@ -94,11 +94,11 @@ interface Profile {
   player: { photo: { url: string; thumbnailUrl: string } | null };
 }
 interface Queue {
-  adminPhotos: { total: number; items: { id: string; player: { displayName: string } }[] };
+  adminContent: { total: number; items: { id: string; player: { displayName: string } }[] };
 }
 
 const pendingId = async () =>
-  (await call<Queue>(QUEUE, {}, adminCookie)).data?.adminPhotos.items[0]?.id ?? "";
+  (await call<Queue>(QUEUE, {}, adminCookie)).data?.adminContent.items[0]?.id ?? "";
 
 describe("profile photos (PRO-05, D-108)", () => {
   it("stores two WebP sizes without metadata and waits for the admin", async () => {
@@ -151,7 +151,7 @@ describe("profile photos (PRO-05, D-108)", () => {
 
   it("shows an approved photo to others and keeps it until the next one is approved", async () => {
     await upload(await jpeg());
-    expect((await call<Queue>(QUEUE, {}, adminCookie)).data?.adminPhotos).toMatchObject({
+    expect((await call<Queue>(QUEUE, {}, adminCookie)).data?.adminContent).toMatchObject({
       total: 1,
       items: [{ player: { displayName: "Ola" } }],
     });
@@ -194,11 +194,16 @@ describe("profile photos (PRO-05, D-108)", () => {
     );
 
     expect(t.storage.files.size).toBe(0);
+    expect(
+      (await t.db.notification.findMany({ where: { recipientId: olaId } })).map(
+        (notification) => notification.event,
+      ),
+    ).toEqual(["PHOTO_REJECTED"]);
     expect((await call<Review>(REVIEW, {}, olaCookie)).data?.me.photoReview).toEqual({
       status: "REJECTED",
       photo: null,
     });
-    expect((await call<Queue>(QUEUE, {}, adminCookie)).data?.adminPhotos.total).toBe(0);
+    expect((await call<Queue>(QUEUE, {}, adminCookie)).data?.adminContent.total).toBe(0);
     expect(await t.db.adminAction.count({ where: { action: "PHOTO_REJECTED" } })).toBe(1);
   });
 
@@ -216,7 +221,7 @@ describe("profile photos (PRO-05, D-108)", () => {
     await upload(await jpeg());
     await t.db.player.update({ where: { id: olaId }, data: { isDemo: true } });
 
-    expect((await call<Queue>(QUEUE, {}, adminCookie)).data?.adminPhotos.total).toBe(0);
+    expect((await call<Queue>(QUEUE, {}, adminCookie)).data?.adminContent.total).toBe(0);
   });
 
   it("keeps the demo account's photo as it is (D-113)", async () => {

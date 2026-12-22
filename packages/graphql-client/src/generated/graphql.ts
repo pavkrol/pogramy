@@ -102,6 +102,23 @@ export type ContentCategory =
   | 'VIOLENCE'
   | 'VULGAR';
 
+/** The model's answer on profile content (D-105). */
+export type ContentCheckDecision =
+  | 'ALLOW'
+  | 'REJECT'
+  | 'REVIEW';
+
+/** ADM-09: the admin's queue, or the model's decisions of the last 30 days (D-105). */
+export type ContentFilter =
+  | 'APPROVED_BY_MODEL'
+  | 'REJECTED_BY_MODEL'
+  | 'TO_REVIEW';
+
+/** A photo or a description in the admin's „Treści” (ADM-09). */
+export type ContentKind =
+  | 'DESCRIPTION'
+  | 'PHOTO';
+
 /** Profile content waits for the model (`PENDING`) or the admin (`IN_REVIEW`); other players see only an approved one (D-105, D-108). */
 export type ContentStatus =
   | 'APPROVED'
@@ -163,6 +180,8 @@ export type NoShowDisputeAvailability =
 
 /** What a notification reports (D-096). NEW_MESSAGE goes out by email only and is never listed. */
 export type NotificationEvent =
+  | 'DESCRIPTION_APPROVED'
+  | 'DESCRIPTION_REJECTED'
   | 'FRIEND_REQUEST_ACCEPTED'
   /** In the app only, no email (D-101). */
   | 'FRIEND_REQUEST_RECEIVED'
@@ -175,6 +194,7 @@ export type NotificationEvent =
   | 'INVITATION_WITHDRAWN'
   | 'MARKED_ABSENT'
   | 'NEW_MESSAGE'
+  | 'PHOTO_REJECTED'
   | 'RATING_REQUEST'
   | 'REPORT_RESOLVED';
 
@@ -475,13 +495,14 @@ export type DeletePlayerMutationVariables = Exact<{
 
 export type DeletePlayerMutation = { deletePlayer: boolean };
 
-export type AdminPhotosQueryVariables = Exact<{
+export type AdminContentQueryVariables = Exact<{
+  filter?: ContentFilter | null | undefined;
   page?: number | null | undefined;
   pageSize?: number | null | undefined;
 }>;
 
 
-export type AdminPhotosQuery = { adminPhotos: { total: number, items: Array<{ id: string, createdAt: string, player: { id: string, displayName: string }, photo: { url: string, thumbnailUrl: string } }> } };
+export type AdminContentQuery = { adminContent: { total: number, items: Array<{ id: string, kind: ContentKind, text: string | null, checkDecision: ContentCheckDecision | null, checkCategories: Array<ContentCategory>, checkReason: string | null, checkAttempts: number, reviewRequestedAt: string | null, createdAt: string, decidedAt: string | null, player: { id: string, displayName: string }, photo: { url: string, thumbnailUrl: string } | null }> } };
 
 export type ApprovePhotoMutationVariables = Exact<{
   id: string | number;
@@ -496,6 +517,22 @@ export type RejectPhotoMutationVariables = Exact<{
 
 
 export type RejectPhotoMutation = { rejectPhoto: boolean };
+
+export type ApproveDescriptionMutationVariables = Exact<{
+  id: string | number;
+}>;
+
+
+export type ApproveDescriptionMutation = { approveDescription: boolean };
+
+export type RejectDescriptionMutationVariables = Exact<{
+  id: string | number;
+  category: ContentCategory;
+  message?: string | null | undefined;
+}>;
+
+
+export type RejectDescriptionMutation = { rejectDescription: boolean };
 
 export type AdminDemoVisitsQueryVariables = Exact<{
   page?: number | null | undefined;
@@ -617,7 +654,7 @@ export type CompleteTeamMutation = { completeTeam: Array<{ id: string, status: I
 export type MeQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, hasUnreadNotifications: boolean, hasFriendRequests: boolean, locale: Locale | null, role: Role, isDemo: boolean, adminAlerts: { openReports: number, pendingClubSuggestions: number, pendingPhotos: number } | null, profile: { id: string, displayName: string, photo: { thumbnailUrl: string } | null } } };
+export type MeQuery = { me: { id: string, onboardingCompleted: boolean, hasNewInvitations: boolean, hasScheduleUpdates: boolean, hasUnreadMessages: boolean, hasUnreadNotifications: boolean, hasFriendRequests: boolean, locale: Locale | null, role: Role, isDemo: boolean, adminAlerts: { openReports: number, pendingClubSuggestions: number, pendingPhotos: number, descriptionsToReview: number } | null, profile: { id: string, displayName: string, photo: { thumbnailUrl: string } | null } } };
 
 export type SetLocaleMutationVariables = Exact<{
   locale: Locale;
@@ -714,7 +751,12 @@ export type PlayerQuery = { player: { id: string, displayName: string, level: Pl
 export type MyProfileQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type MyProfileQuery = { me: { id: string, profile: { id: string, displayName: string, preferredSide: PreferredSide | null, level: PlayerLevel | null, playingSince: string | null, activities: Array<Activity>, bio: string | null, clubs: Array<{ id: string, name: string }> }, descriptionReview: { status: ContentStatus, text: string, rejectedCategory: ContentCategory | null, canRequestReview: boolean } | null } };
+export type MyProfileQuery = { me: { id: string, profile: { id: string, displayName: string, preferredSide: PreferredSide | null, level: PlayerLevel | null, playingSince: string | null, activities: Array<Activity>, bio: string | null, clubs: Array<{ id: string, name: string }> }, descriptionReview: { status: ContentStatus, text: string, rejectedCategory: ContentCategory | null, rejectionMessage: string | null, canRequestReview: boolean } | null } };
+
+export type RequestDescriptionReviewMutationVariables = Exact<{ [key: string]: never; }>;
+
+
+export type RequestDescriptionReviewMutation = { requestDescriptionReview: { id: string } };
 
 export type UpdateProfileMutationVariables = Exact<{
   input: UpdateProfileInput;
@@ -1367,13 +1409,21 @@ export const DeletePlayerDocument = new TypedDocumentString(`
   deletePlayer(id: $id, displayName: $displayName)
 }
     `) as unknown as TypedDocumentString<DeletePlayerMutation, DeletePlayerMutationVariables>;
-export const AdminPhotosDocument = new TypedDocumentString(`
-    query AdminPhotos($page: Int, $pageSize: Int) {
-  adminPhotos(page: $page, pageSize: $pageSize) {
+export const AdminContentDocument = new TypedDocumentString(`
+    query AdminContent($filter: ContentFilter, $page: Int, $pageSize: Int) {
+  adminContent(filter: $filter, page: $page, pageSize: $pageSize) {
     total
     items {
       id
+      kind
+      text
+      checkDecision
+      checkCategories
+      checkReason
+      checkAttempts
+      reviewRequestedAt
       createdAt
+      decidedAt
       player {
         id
         displayName
@@ -1385,7 +1435,7 @@ export const AdminPhotosDocument = new TypedDocumentString(`
     }
   }
 }
-    `) as unknown as TypedDocumentString<AdminPhotosQuery, AdminPhotosQueryVariables>;
+    `) as unknown as TypedDocumentString<AdminContentQuery, AdminContentQueryVariables>;
 export const ApprovePhotoDocument = new TypedDocumentString(`
     mutation ApprovePhoto($id: ID!) {
   approvePhoto(id: $id)
@@ -1396,6 +1446,16 @@ export const RejectPhotoDocument = new TypedDocumentString(`
   rejectPhoto(id: $id)
 }
     `) as unknown as TypedDocumentString<RejectPhotoMutation, RejectPhotoMutationVariables>;
+export const ApproveDescriptionDocument = new TypedDocumentString(`
+    mutation ApproveDescription($id: ID!) {
+  approveDescription(id: $id)
+}
+    `) as unknown as TypedDocumentString<ApproveDescriptionMutation, ApproveDescriptionMutationVariables>;
+export const RejectDescriptionDocument = new TypedDocumentString(`
+    mutation RejectDescription($id: ID!, $category: ContentCategory!, $message: String) {
+  rejectDescription(id: $id, category: $category, message: $message)
+}
+    `) as unknown as TypedDocumentString<RejectDescriptionMutation, RejectDescriptionMutationVariables>;
 export const AdminDemoVisitsDocument = new TypedDocumentString(`
     query AdminDemoVisits($page: Int, $pageSize: Int) {
   adminDemoVisits(page: $page, pageSize: $pageSize) {
@@ -1692,6 +1752,7 @@ export const MeDocument = new TypedDocumentString(`
       openReports
       pendingClubSuggestions
       pendingPhotos
+      descriptionsToReview
     }
     profile {
       id
@@ -1956,11 +2017,19 @@ export const MyProfileDocument = new TypedDocumentString(`
       status
       text
       rejectedCategory
+      rejectionMessage
       canRequestReview
     }
   }
 }
     `) as unknown as TypedDocumentString<MyProfileQuery, MyProfileQueryVariables>;
+export const RequestDescriptionReviewDocument = new TypedDocumentString(`
+    mutation RequestDescriptionReview {
+  requestDescriptionReview {
+    id
+  }
+}
+    `) as unknown as TypedDocumentString<RequestDescriptionReviewMutation, RequestDescriptionReviewMutationVariables>;
 export const UpdateProfileDocument = new TypedDocumentString(`
     mutation UpdateProfile($input: UpdateProfileInput!) {
   updateProfile(input: $input) {

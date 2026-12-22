@@ -37,6 +37,9 @@ const ICONS: Record<Notification["event"], LucideIcon> = {
   NEW_MESSAGE: MessageSquareText,
   FRIEND_REQUEST_RECEIVED: UserRoundPlus,
   FRIEND_REQUEST_ACCEPTED: UserRoundCheck,
+  DESCRIPTION_REJECTED: CircleX,
+  DESCRIPTION_APPROVED: CircleCheck,
+  PHOTO_REJECTED: CircleX,
 };
 
 const ROW =

@@ -4,8 +4,7 @@ import type { ConversationView as ConversationViewModel } from '../../conversati
 import type { AbsenceView as AbsenceViewModel } from '../../ratings/disputes.js';
 import type { ReportMessageView as ReportMessageViewModel } from '../../admin/reports.js';
 import type { AdminView as AdminViewModel } from '../../admin/players.js';
-import type { AdminPhotoView as AdminPhotoViewModel } from '../../photos/service.js';
-import type { AdminDescriptionView as AdminDescriptionViewModel } from '../../moderation/descriptions.js';
+import type { AdminContentView as AdminContentViewModel } from '../../moderation/content.js';
 import type { GraphQLContext } from '../context.js';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
@@ -132,42 +131,33 @@ export type AdminClubPage = {
   total: Scalars['Int']['output'];
 };
 
-/** A description in the admin's queue or decided by the model (ADM-09, D-105). */
-export type AdminDescription = {
-  __typename?: 'AdminDescription';
+/** A photo or a description in the admin's queue, or one the model decided (ADM-09, D-105). */
+export type AdminContent = {
+  __typename?: 'AdminContent';
+  /** Failed calls to the model; 3 send the content to the admin. */
+  checkAttempts: Scalars['Int']['output'];
   checkCategories: Array<ContentCategory>;
-  /** Null when the model has not answered (an error, or no model configured). */
+  /** Null when the model has not answered (an error, no model configured, or a photo). */
   checkDecision?: Maybe<ContentCheckDecision>;
-  /** The model's reason, seen only by the admin (SR-PRIV-17). */
+  /** The model's reason, in English, seen only by the admin (SR-PRIV-17). */
   checkReason?: Maybe<Scalars['String']['output']>;
   createdAt: Scalars['DateTime']['output'];
   decidedAt?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['ID']['output'];
+  kind: ContentKind;
+  /** Set for a photo. */
+  photo?: Maybe<Photo>;
   player: AdminPlayer;
   /** The owner asked a person to check the model's rejection (PRO-04). */
   reviewRequestedAt?: Maybe<Scalars['DateTime']['output']>;
   status: ContentStatus;
-  text: Scalars['String']['output'];
+  /** Set for a description. */
+  text?: Maybe<Scalars['String']['output']>;
 };
 
-export type AdminDescriptionPage = {
-  __typename?: 'AdminDescriptionPage';
-  items: Array<AdminDescription>;
-  total: Scalars['Int']['output'];
-};
-
-/** A photo waiting for the admin (ADM-09). */
-export type AdminPhoto = {
-  __typename?: 'AdminPhoto';
-  createdAt: Scalars['DateTime']['output'];
-  id: Scalars['ID']['output'];
-  photo: Photo;
-  player: AdminPlayer;
-};
-
-export type AdminPhotoPage = {
-  __typename?: 'AdminPhotoPage';
-  items: Array<AdminPhoto>;
+export type AdminContentPage = {
+  __typename?: 'AdminContentPage';
+  items: Array<AdminContent>;
   total: Scalars['Int']['output'];
 };
 
@@ -352,6 +342,17 @@ export type ContentCheckDecision =
   | 'REJECT'
   | 'REVIEW';
 
+/** ADM-09: the admin's queue, or the model's decisions of the last 30 days (D-105). */
+export type ContentFilter =
+  | 'APPROVED_BY_MODEL'
+  | 'REJECTED_BY_MODEL'
+  | 'TO_REVIEW';
+
+/** A photo or a description in the admin's „Treści” (ADM-09). */
+export type ContentKind =
+  | 'DESCRIPTION'
+  | 'PHOTO';
+
 /** Profile content waits for the model (`PENDING`) or the admin (`IN_REVIEW`); other players see only an approved one (D-105, D-108). */
 export type ContentStatus =
   | 'APPROVED'
@@ -447,12 +448,6 @@ export type DemoVisitPage = {
   total: Scalars['Int']['output'];
 };
 
-/** ADM-09: the admin's queue, or the model's decisions of the last 30 days (D-105). */
-export type DescriptionFilter =
-  | 'APPROVED_BY_MODEL'
-  | 'REJECTED_BY_MODEL'
-  | 'TO_REVIEW';
-
 /** The viewer's newest „Opis” that is not approved yet; others still see `Player.bio` (D-105). */
 export type DescriptionReview = {
   __typename?: 'DescriptionReview';
@@ -460,6 +455,8 @@ export type DescriptionReview = {
   canRequestReview: Scalars['Boolean']['output'];
   /** Set when rejected; the web app shows a fixed message for it. */
   rejectedCategory?: Maybe<ContentCategory>;
+  /** The admin's own words for OTHER, shown instead of the category's message. */
+  rejectionMessage?: Maybe<Scalars['String']['output']>;
   status: ContentStatus;
   text: Scalars['String']['output'];
 };
@@ -758,7 +755,7 @@ export type Mutation = {
   regenerateReferralLink: Referral;
   /** ACC-07. */
   registerPushDevice: Scalars['Boolean']['output'];
-  /** Admin only (ADM-09, D-105): hides the text; also overturns the model's approval. */
+  /** Admin only (ADM-09, D-105): hides the text; also overturns the model's approval. `message` is required for OTHER and only allowed there. */
   rejectDescription: Scalars['Boolean']['output'];
   /** Admin only (ADM-09, D-108): the files are deleted; the player sees the rejection until a new photo. */
   rejectPhoto: Scalars['Boolean']['output'];
@@ -970,6 +967,7 @@ export type MutationRegisterPushDeviceArgs = {
 export type MutationRejectDescriptionArgs = {
   category: ContentCategory;
   id: Scalars['ID']['input'];
+  message?: InputMaybe<Scalars['String']['input']>;
 };
 
 
@@ -1136,6 +1134,8 @@ export type Notification = {
 
 /** What a notification reports (D-096). NEW_MESSAGE goes out by email only and is never listed. */
 export type NotificationEvent =
+  | 'DESCRIPTION_APPROVED'
+  | 'DESCRIPTION_REJECTED'
   | 'FRIEND_REQUEST_ACCEPTED'
   /** In the app only, no email (D-101). */
   | 'FRIEND_REQUEST_RECEIVED'
@@ -1148,6 +1148,7 @@ export type NotificationEvent =
   | 'INVITATION_WITHDRAWN'
   | 'MARKED_ABSENT'
   | 'NEW_MESSAGE'
+  | 'PHOTO_REJECTED'
   | 'RATING_REQUEST'
   | 'REPORT_RESOLVED';
 
@@ -1271,14 +1272,12 @@ export type Query = {
   adminActions: AdminActionPage;
   /** Admin only (ADM-01). */
   adminClubs: AdminClubPage;
+  /** Admin only (ADM-09, D-105): the queue oldest first, the model's decisions newest first; demo players are left out. */
+  adminContent: AdminContentPage;
   /** Admin only (ADM-10): the events of one demo visit, oldest first. */
   adminDemoVisit: Array<DemoEvent>;
   /** Admin only (ADM-10): demo visits of the last 30 days, the latest first (D-112). */
   adminDemoVisits: DemoVisitPage;
-  /** Admin only (ADM-09, D-105): the queue oldest first, the model's decisions newest first; demo players are left out. */
-  adminDescriptions: AdminDescriptionPage;
-  /** Admin only (ADM-09): photos waiting for the admin, oldest first; demo players are left out (D-106). */
-  adminPhotos: AdminPhotoPage;
   /** Admin only (ADM-04, ADM-05). `search` matches the name or email. */
   adminPlayers: AdminPlayerPage;
   /** Admin only (ADM-03). */
@@ -1352,25 +1351,19 @@ export type QueryAdminClubsArgs = {
 };
 
 
+export type QueryAdminContentArgs = {
+  filter?: InputMaybe<ContentFilter>;
+  page?: InputMaybe<Scalars['Int']['input']>;
+  pageSize?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
 export type QueryAdminDemoVisitArgs = {
   id: Scalars['ID']['input'];
 };
 
 
 export type QueryAdminDemoVisitsArgs = {
-  page?: InputMaybe<Scalars['Int']['input']>;
-  pageSize?: InputMaybe<Scalars['Int']['input']>;
-};
-
-
-export type QueryAdminDescriptionsArgs = {
-  filter?: InputMaybe<DescriptionFilter>;
-  page?: InputMaybe<Scalars['Int']['input']>;
-  pageSize?: InputMaybe<Scalars['Int']['input']>;
-};
-
-
-export type QueryAdminPhotosArgs = {
   page?: InputMaybe<Scalars['Int']['input']>;
   pageSize?: InputMaybe<Scalars['Int']['input']>;
 };
@@ -1758,10 +1751,8 @@ export type ResolversTypes = {
   AdminAlerts: ResolverTypeWrapper<AdminAlerts>;
   AdminClub: ResolverTypeWrapper<ClubModel>;
   AdminClubPage: ResolverTypeWrapper<Omit<AdminClubPage, 'items'> & { items: Array<ResolversTypes['AdminClub']> }>;
-  AdminDescription: ResolverTypeWrapper<AdminDescriptionViewModel>;
-  AdminDescriptionPage: ResolverTypeWrapper<Omit<AdminDescriptionPage, 'items'> & { items: Array<ResolversTypes['AdminDescription']> }>;
-  AdminPhoto: ResolverTypeWrapper<AdminPhotoViewModel>;
-  AdminPhotoPage: ResolverTypeWrapper<Omit<AdminPhotoPage, 'items'> & { items: Array<ResolversTypes['AdminPhoto']> }>;
+  AdminContent: ResolverTypeWrapper<AdminContentViewModel>;
+  AdminContentPage: ResolverTypeWrapper<Omit<AdminContentPage, 'items'> & { items: Array<ResolversTypes['AdminContent']> }>;
   AdminPlayer: ResolverTypeWrapper<PlayerModel>;
   AdminPlayerPage: ResolverTypeWrapper<Omit<AdminPlayerPage, 'items'> & { items: Array<ResolversTypes['AdminPlayer']> }>;
   AttendanceCheck: ResolverTypeWrapper<AttendanceCheckModel>;
@@ -1782,6 +1773,8 @@ export type ResolversTypes = {
   CompleteOnboardingInput: CompleteOnboardingInput;
   ContentCategory: ContentCategory;
   ContentCheckDecision: ContentCheckDecision;
+  ContentFilter: ContentFilter;
+  ContentKind: ContentKind;
   ContentStatus: ContentStatus;
   Conversation: ResolverTypeWrapper<ConversationViewModel>;
   ConversationEntry: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['ConversationEntry']>;
@@ -1792,7 +1785,6 @@ export type ResolversTypes = {
   DemoEventKind: DemoEventKind;
   DemoVisit: ResolverTypeWrapper<DemoVisit>;
   DemoVisitPage: ResolverTypeWrapper<DemoVisitPage>;
-  DescriptionFilter: DescriptionFilter;
   DescriptionReview: ResolverTypeWrapper<ProfileDescriptionModel>;
   DevicePlatform: DevicePlatform;
   ErrorCode: ErrorCode;
@@ -1867,10 +1859,8 @@ export type ResolversParentTypes = {
   AdminAlerts: AdminAlerts;
   AdminClub: ClubModel;
   AdminClubPage: Omit<AdminClubPage, 'items'> & { items: Array<ResolversParentTypes['AdminClub']> };
-  AdminDescription: AdminDescriptionViewModel;
-  AdminDescriptionPage: Omit<AdminDescriptionPage, 'items'> & { items: Array<ResolversParentTypes['AdminDescription']> };
-  AdminPhoto: AdminPhotoViewModel;
-  AdminPhotoPage: Omit<AdminPhotoPage, 'items'> & { items: Array<ResolversParentTypes['AdminPhoto']> };
+  AdminContent: AdminContentViewModel;
+  AdminContentPage: Omit<AdminContentPage, 'items'> & { items: Array<ResolversParentTypes['AdminContent']> };
   AdminPlayer: PlayerModel;
   AdminPlayerPage: Omit<AdminPlayerPage, 'items'> & { items: Array<ResolversParentTypes['AdminPlayer']> };
   AttendanceCheck: AttendanceCheckModel;
@@ -1989,33 +1979,24 @@ export type AdminClubPageResolvers<ContextType = GraphQLContext, ParentType exte
   total?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 
-export type AdminDescriptionResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminDescription'] = ResolversParentTypes['AdminDescription']> = {
+export type AdminContentResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminContent'] = ResolversParentTypes['AdminContent']> = {
+  checkAttempts?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   checkCategories?: Resolver<Array<ResolversTypes['ContentCategory']>, ParentType, ContextType>;
   checkDecision?: Resolver<Maybe<ResolversTypes['ContentCheckDecision']>, ParentType, ContextType>;
   checkReason?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
   decidedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  kind?: Resolver<ResolversTypes['ContentKind'], ParentType, ContextType>;
+  photo?: Resolver<Maybe<ResolversTypes['Photo']>, ParentType, ContextType>;
   player?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType>;
   reviewRequestedAt?: Resolver<Maybe<ResolversTypes['DateTime']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['ContentStatus'], ParentType, ContextType>;
-  text?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  text?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
 };
 
-export type AdminDescriptionPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminDescriptionPage'] = ResolversParentTypes['AdminDescriptionPage']> = {
-  items?: Resolver<Array<ResolversTypes['AdminDescription']>, ParentType, ContextType>;
-  total?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-};
-
-export type AdminPhotoResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminPhoto'] = ResolversParentTypes['AdminPhoto']> = {
-  createdAt?: Resolver<ResolversTypes['DateTime'], ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  photo?: Resolver<ResolversTypes['Photo'], ParentType, ContextType>;
-  player?: Resolver<ResolversTypes['AdminPlayer'], ParentType, ContextType>;
-};
-
-export type AdminPhotoPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminPhotoPage'] = ResolversParentTypes['AdminPhotoPage']> = {
-  items?: Resolver<Array<ResolversTypes['AdminPhoto']>, ParentType, ContextType>;
+export type AdminContentPageResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['AdminContentPage'] = ResolversParentTypes['AdminContentPage']> = {
+  items?: Resolver<Array<ResolversTypes['AdminContent']>, ParentType, ContextType>;
   total?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
 };
 
@@ -2150,6 +2131,7 @@ export type DemoVisitPageResolvers<ContextType = GraphQLContext, ParentType exte
 export type DescriptionReviewResolvers<ContextType = GraphQLContext, ParentType extends ResolversParentTypes['DescriptionReview'] = ResolversParentTypes['DescriptionReview']> = {
   canRequestReview?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   rejectedCategory?: Resolver<Maybe<ResolversTypes['ContentCategory']>, ParentType, ContextType>;
+  rejectionMessage?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   status?: Resolver<ResolversTypes['ContentStatus'], ParentType, ContextType>;
   text?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
@@ -2375,10 +2357,9 @@ export type QueryResolvers<ContextType = GraphQLContext, ParentType extends Reso
   absences?: Resolver<Array<ResolversTypes['Absence']>, ParentType, ContextType>;
   adminActions?: Resolver<ResolversTypes['AdminActionPage'], ParentType, ContextType, RequireFields<QueryAdminActionsArgs, 'page' | 'pageSize' | 'sortDirection'>>;
   adminClubs?: Resolver<ResolversTypes['AdminClubPage'], ParentType, ContextType, RequireFields<QueryAdminClubsArgs, 'page' | 'pageSize' | 'sortBy' | 'sortDirection'>>;
+  adminContent?: Resolver<ResolversTypes['AdminContentPage'], ParentType, ContextType, RequireFields<QueryAdminContentArgs, 'filter' | 'page' | 'pageSize'>>;
   adminDemoVisit?: Resolver<Array<ResolversTypes['DemoEvent']>, ParentType, ContextType, RequireFields<QueryAdminDemoVisitArgs, 'id'>>;
   adminDemoVisits?: Resolver<ResolversTypes['DemoVisitPage'], ParentType, ContextType, RequireFields<QueryAdminDemoVisitsArgs, 'page' | 'pageSize'>>;
-  adminDescriptions?: Resolver<ResolversTypes['AdminDescriptionPage'], ParentType, ContextType, RequireFields<QueryAdminDescriptionsArgs, 'filter' | 'page' | 'pageSize'>>;
-  adminPhotos?: Resolver<ResolversTypes['AdminPhotoPage'], ParentType, ContextType, RequireFields<QueryAdminPhotosArgs, 'page' | 'pageSize'>>;
   adminPlayers?: Resolver<ResolversTypes['AdminPlayerPage'], ParentType, ContextType, RequireFields<QueryAdminPlayersArgs, 'page' | 'pageSize' | 'sortBy' | 'sortDirection'>>;
   adminReport?: Resolver<ResolversTypes['Report'], ParentType, ContextType, RequireFields<QueryAdminReportArgs, 'id'>>;
   adminReports?: Resolver<ResolversTypes['ReportPage'], ParentType, ContextType, RequireFields<QueryAdminReportsArgs, 'page' | 'pageSize' | 'sortBy' | 'sortDirection'>>;
@@ -2469,10 +2450,8 @@ export type Resolvers<ContextType = GraphQLContext> = {
   AdminAlerts?: AdminAlertsResolvers<ContextType>;
   AdminClub?: AdminClubResolvers<ContextType>;
   AdminClubPage?: AdminClubPageResolvers<ContextType>;
-  AdminDescription?: AdminDescriptionResolvers<ContextType>;
-  AdminDescriptionPage?: AdminDescriptionPageResolvers<ContextType>;
-  AdminPhoto?: AdminPhotoResolvers<ContextType>;
-  AdminPhotoPage?: AdminPhotoPageResolvers<ContextType>;
+  AdminContent?: AdminContentResolvers<ContextType>;
+  AdminContentPage?: AdminContentPageResolvers<ContextType>;
   AdminPlayer?: AdminPlayerResolvers<ContextType>;
   AdminPlayerPage?: AdminPlayerPageResolvers<ContextType>;
   AttendanceCheck?: AttendanceCheckResolvers<ContextType>;

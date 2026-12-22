@@ -1,6 +1,7 @@
 import {
   DeleteAccountDocument,
   RemoveProfilePhotoDocument,
+  RequestDescriptionReviewDocument,
   UpdateProfileDocument,
   type UpdateProfileInput,
 } from "@pogramy/graphql-client";
@@ -17,6 +18,15 @@ export const useUpdateProfile = () => {
   return useMutation({
     mutationFn: (input: UpdateProfileInput) => graphqlRequest(UpdateProfileDocument, { input }),
     onSuccess: () => queryClient.invalidateQueries(),
+  });
+};
+
+// PRO-04, D-105: the rejected description goes to the admin; the form shows it waiting again.
+export const useRequestDescriptionReview = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => graphqlRequest(RequestDescriptionReviewDocument),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["my-profile"] }),
   });
 };
 

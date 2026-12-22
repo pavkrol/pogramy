@@ -142,7 +142,14 @@ export const EditProfilePage = ({ playerId }: { playerId: string }) => {
               <FieldError errors={[errors.level]} />
             </Field>
             <ActivityChoices error={errors.activities} registration={form.register("activities")} />
-            <BioField registration={form.register("bio")} length={bio.length} error={errors.bio} />
+            <BioField
+              registration={form.register("bio")}
+              length={bio.length}
+              error={errors.bio}
+              review={
+                bio.trim() === profile.descriptionReview?.text ? profile.descriptionReview : null
+              }
+            />
             <ClubsField
               clubs={clubs}
               value={clubIds.value}

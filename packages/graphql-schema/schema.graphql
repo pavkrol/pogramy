@@ -215,6 +215,12 @@ enum ContentCheckDecision {
   REVIEW
 }
 
+"A photo or a description in the admin's „Treści” (ADM-09)."
+enum ContentKind {
+  PHOTO
+  DESCRIPTION
+}
+
 "Why content breaks the rules; the owner sees a fixed message for each (D-105)."
 enum ContentCategory {
   VULGAR
@@ -228,7 +234,7 @@ enum ContentCategory {
 }
 
 "ADM-09: the admin's queue, or the model's decisions of the last 30 days (D-105)."
-enum DescriptionFilter {
+enum ContentFilter {
   TO_REVIEW
   REJECTED_BY_MODEL
   APPROVED_BY_MODEL
@@ -278,6 +284,9 @@ enum NotificationEvent {
   "In the app only, no email (D-101)."
   FRIEND_REQUEST_RECEIVED
   FRIEND_REQUEST_ACCEPTED
+  DESCRIPTION_REJECTED
+  DESCRIPTION_APPROVED
+  PHOTO_REJECTED
 }
 
 "Interface and email language (D-104)."
@@ -466,6 +475,8 @@ type DescriptionReview {
   text: String!
   "Set when rejected; the web app shows a fixed message for it."
   rejectedCategory: ContentCategory
+  "The admin's own words for OTHER, shown instead of the category's message."
+  rejectionMessage: String
   "A rejection by the model that the viewer has not asked a person to check yet (PRO-04)."
   canRequestReview: Boolean!
 }
@@ -814,38 +825,31 @@ type AdminAlerts {
   descriptionsToReview: Int!
 }
 
-"A photo waiting for the admin (ADM-09)."
-type AdminPhoto {
+"A photo or a description in the admin's queue, or one the model decided (ADM-09, D-105)."
+type AdminContent {
   id: ID!
+  kind: ContentKind!
   player: AdminPlayer!
-  photo: Photo!
-  createdAt: DateTime!
-}
-
-type AdminPhotoPage {
-  items: [AdminPhoto!]!
-  total: Int!
-}
-
-"A description in the admin's queue or decided by the model (ADM-09, D-105)."
-type AdminDescription {
-  id: ID!
-  player: AdminPlayer!
-  text: String!
+  "Set for a photo."
+  photo: Photo
+  "Set for a description."
+  text: String
   status: ContentStatus!
-  "Null when the model has not answered (an error, or no model configured)."
+  "Null when the model has not answered (an error, no model configured, or a photo)."
   checkDecision: ContentCheckDecision
   checkCategories: [ContentCategory!]!
-  "The model's reason, seen only by the admin (SR-PRIV-17)."
+  "The model's reason, in English, seen only by the admin (SR-PRIV-17)."
   checkReason: String
+  "Failed calls to the model; 3 send the content to the admin."
+  checkAttempts: Int!
   "The owner asked a person to check the model's rejection (PRO-04)."
   reviewRequestedAt: DateTime
   createdAt: DateTime!
   decidedAt: DateTime
 }
 
-type AdminDescriptionPage {
-  items: [AdminDescription!]!
+type AdminContentPage {
+  items: [AdminContent!]!
   total: Int!
 }
 
@@ -994,14 +998,12 @@ type Query {
   ): AdminClubPage!
   "Admin only (ADM-06)."
   admins: [Admin!]!
-  "Admin only (ADM-09): photos waiting for the admin, oldest first; demo players are left out (D-106)."
-  adminPhotos(page: Int = 1, pageSize: Int = 25): AdminPhotoPage!
   "Admin only (ADM-09, D-105): the queue oldest first, the model's decisions newest first; demo players are left out."
-  adminDescriptions(
-    filter: DescriptionFilter = TO_REVIEW
+  adminContent(
+    filter: ContentFilter = TO_REVIEW
     page: Int = 1
     pageSize: Int = 25
-  ): AdminDescriptionPage!
+  ): AdminContentPage!
   "Admin only (ADM-07), newest first. `search` matches the name or email of the admin or the player, or the name or city of the club."
   adminActions(
     search: String
@@ -1166,8 +1168,8 @@ type Mutation {
   rejectPhoto(id: ID!): Boolean!
   "Admin only (ADM-09, D-105): shows the text on the profile; also overturns the model's rejection."
   approveDescription(id: ID!): Boolean!
-  "Admin only (ADM-09, D-105): hides the text; also overturns the model's approval."
-  rejectDescription(id: ID!, category: ContentCategory!): Boolean!
+  "Admin only (ADM-09, D-105): hides the text; also overturns the model's approval. `message` is required for OTHER and only allowed there."
+  rejectDescription(id: ID!, category: ContentCategory!, message: String): Boolean!
   "PRO-04: once per version, for a rejection by the model (D-105)."
   requestDescriptionReview: Me!
   "PRO-05: removes the viewer's photos, approved and waiting (D-108)."

@@ -21,9 +21,12 @@ const EMAILED: readonly NotificationEvent[] = [
   "GAME_REMINDER",
   "REPORT_RESOLVED",
   "NEW_MESSAGE",
+  "DESCRIPTION_REJECTED",
+  "DESCRIPTION_APPROVED",
+  "PHOTO_REJECTED",
 ];
 
-// D-052: the setting that turns an event's email off; REPORT_RESOLVED is always sent.
+// D-052: the setting that turns an event's email off; REPORT_RESOLVED and content decisions (D-105) are always sent.
 export const SETTING_OF: Partial<Record<NotificationEvent, NotificationType>> = {
   INVITATION_RECEIVED: "INVITATION_RECEIVED",
   INVITATION_ACCEPTED: "INVITATION_ANSWERED",
@@ -48,6 +51,8 @@ interface NewNotification {
   invitationId?: string;
   reportId?: string;
   conversationId?: string;
+  descriptionId?: string;
+  photoId?: string;
   // Tells apart repeats of one event for the same subject, e.g. each unread streak of a conversation.
   round?: string;
   emailDueAt?: Date;
@@ -64,7 +69,11 @@ export const notify = (
       ...item,
       dedupeKey: [
         item.event,
-        item.invitationId ?? item.reportId ?? item.conversationId,
+        item.invitationId ??
+          item.reportId ??
+          item.conversationId ??
+          item.descriptionId ??
+          item.photoId,
         item.recipientId,
         ...(round ? [round] : []),
       ].join(":"),

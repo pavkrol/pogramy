@@ -15,6 +15,7 @@ import {
   playerSortSchema,
   rateInviteeSchema,
   rateInviterSchema,
+  rejectDescriptionSchema,
   reportDecisionSchema,
   reportPlayerSchema,
   reportSortSchema,
@@ -86,12 +87,12 @@ import {
   markInvitationsSeen,
   sendInvitation,
 } from "../invitations/service.js";
+import { listContent } from "../moderation/content.js";
 import {
   approveDescription,
   canRequestReview,
   descriptionReviewOf,
   descriptionsToReviewCount,
-  listDescriptions,
   rejectDescription,
   requestDescriptionReview,
 } from "../moderation/descriptions.js";
@@ -104,7 +105,6 @@ import {
 } from "../notifications/service.js";
 import {
   approvePhoto,
-  listPendingPhotos,
   pendingPhotoCount,
   photoOf,
   photoReviewOf,
@@ -152,21 +152,8 @@ import type { Resolvers } from "./generated/resolvers-types.js";
 import { DateScalar, DateTimeScalar, LocalTimeScalar } from "./scalars.js";
 
 const idArgs = z.object({ id: z.uuid() });
-const descriptionFilterArgs = z.object({
+const contentFilterArgs = z.object({
   filter: z.enum(["TO_REVIEW", "REJECTED_BY_MODEL", "APPROVED_BY_MODEL"]),
-});
-const rejectDescriptionArgs = z.object({
-  id: z.uuid(),
-  category: z.enum([
-    "VULGAR",
-    "SEXUAL",
-    "HATE",
-    "HARASSMENT",
-    "VIOLENCE",
-    "CONTACT",
-    "ADVERTISING",
-    "OTHER",
-  ]),
 });
 
 // A null sort argument means the default order.
@@ -261,13 +248,10 @@ export const resolvers: Resolvers = {
       }),
     ),
     admins: adminOnly((_adminId, _args, { db }) => listAdmins(db)),
-    adminPhotos: adminOnly((_adminId, args, { db }) =>
-      listPendingPhotos(db, parseInput(adminListSchema, args)),
-    ),
-    adminDescriptions: adminOnly((_adminId, { filter, ...args }, { db }) =>
-      listDescriptions(
+    adminContent: adminOnly((_adminId, { filter, ...args }, { db }) =>
+      listContent(
         db,
-        parseInput(descriptionFilterArgs, { filter }).filter,
+        parseInput(contentFilterArgs, { filter }).filter,
         parseInput(adminListSchema, args),
       ),
     ),
@@ -410,10 +394,14 @@ export const resolvers: Resolvers = {
     approveDescription: adminOnly((adminId, args, { db }) =>
       approveDescription(db, adminId, parseInput(idArgs, args).id),
     ),
-    rejectDescription: adminOnly((adminId, args, { db }) => {
-      const { id, category } = parseInput(rejectDescriptionArgs, args);
-      return rejectDescription(db, adminId, id, category);
-    }),
+    rejectDescription: adminOnly((adminId, { id, ...input }, { db }) =>
+      rejectDescription(
+        db,
+        adminId,
+        parseInput(idArgs, { id }).id,
+        parseInput(rejectDescriptionSchema, input),
+      ),
+    ),
     requestDescriptionReview: (_parent, _args, context) =>
       requestDescriptionReview(context.db, viewerIdOf(context)),
     removeProfilePhoto: async (_parent, _args, context) => {
@@ -647,8 +635,9 @@ export const resolvers: Resolvers = {
     photo: (review, _args, { storage }) => (review.key ? photoOf(storage, review.key) : null),
   },
 
-  AdminPhoto: {
-    photo: (photo, _args, { storage }) => photoOf(storage, photo.key ?? ""),
+  AdminContent: {
+    photo: (content, _args, { storage }) =>
+      content.photoKey ? photoOf(storage, content.photoKey) : null,
   },
 
   AdminAction: {
