@@ -5,7 +5,9 @@ You run in GitHub Actions, without a person to ask. Review the commits listed un
 ## Scope
 
 - Read `CLAUDE.md` and the `CLAUDE.md` of every workspace the commits touch.
-- Look at every commit on its own with `git show <sha>`, using the SHA from the list. The workflow checks this.
+- Read the full diff of every commit, one commit per call: `git show <sha>`, with the SHA from the list. The workflow checks this; `--stat` and several commits in one call do not count.
+- When the output is cut, read the rest by path: `git show <sha> -- <path>`. Generated files, `yarn.lock` and images can be skipped.
+- For each commit that changes code, open the changed files and the code that calls them before you decide there is no problem.
 - Compare the changes with the whole codebase, not only with the changed lines (read the files and their callers).
 - The reference points are `docs/security.md` (`SR-…`), `docs/use-cases.md` and `docs/decisions.md`.
 
@@ -77,4 +79,4 @@ Label it `claude-review`. Collect related small remarks in one issue.
 Finish with the structured report. It appears in public logs, so it holds no findings:
 
 - `reviewed_commits`: the SHAs you really reviewed, as they appear in the list. A commit you did not get to stays out: the workflow then fails and the next run reviews it again,
-- `blocked_by`: what stopped you from finishing a part of this review: `permissions`, `access` (GitHub or network), `failing-checks` (the checks fail without your change), `limits` or `other`. Empty when nothing did.
+- `blocked_by`: what stopped you from finishing a part of this review: `permissions`, `access` (GitHub or network), `failing-checks` (the checks fail without your change), `limits` or `other`. Leave it empty when a call was refused but you finished that part another way.

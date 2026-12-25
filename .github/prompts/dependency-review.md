@@ -14,28 +14,35 @@ Only the tools in the workflow's allow list work, and a refused call still uses 
 
 ## 1. Known vulnerabilities
 
-1. Run `yarn npm audit --all --recursive`.
-2. For each result, find out whether our code uses the vulnerable function, and how. Check direct and transitive use.
-3. Decide: update, issue, or "does not apply" with the reason.
+The workflow has already prepared a JSON file; its path is in the prompt. Read it first, and do not collect the same data again:
+
+- `vulnerabilities`: `yarn npm audit` results, with the newest versions of each package and their dates,
+- `betterAuth`: high and critical Better Auth advisories that may affect our version,
+- `updates`: the newest patch or minor version at least 3 days old (SR-DEP-05) for each direct dependency,
+- `leftOut`: dependencies with only a major version or one that is too young; `major` in `updates` means the same,
+- `deprecations`: deprecated packages.
+
+For each vulnerability, find out whether our code uses the vulnerable function, directly or through another package. Decide: update, issue, or "does not apply" with the reason.
 
 ## 2. Better Auth (SR-DEP-04)
 
-Read its published advisories: `gh api repos/better-auth/better-auth/security-advisories`. If one of high or critical severity affects our version, the patched version goes into the pull request. If that needs a major update, open a separate issue.
+If an advisory in `betterAuth` affects our version, the patched version goes into the pull request. If that needs a major update, open a separate issue.
 
 ## 3. Updates
 
-- Take patch and minor versions only, published at least 3 days ago (SR-DEP-05). Check the date with `yarn npm info <package> --fields time --json`.
+- Install every version in `updates` in one call: `yarn up <package>@<range> …`. Keep the range style of `range` (`^`, `~` or exact).
+- For a vulnerable transitive package use `yarn up -R <package>`. Check in `yarn.lock` that the version it brings in is at least 3 days old (`yarn npm info <package> --fields time --json`); otherwise undo it.
 - A younger version that fixes a high or critical vulnerability is not installed: put it in the issue for the author to decide.
-- Update with `yarn up`, and keep the range style (`^`, `~`) of each `package.json`. Update packages of one family together.
-- The `resolutions` in the root `package.json` are security overrides. Say in the report when one is no longer needed; do not remove it.
-- Run `yarn codegen`, `yarn lint`, `yarn typecheck`, `yarn build` and `yarn test`. If an update breaks one of them, leave that update out and put it in the issue. Do not rewrite application code to make it fit.
+- The `resolutions` in the root `package.json` are security overrides. Do not change them.
+- Do not run the lint, typecheck, build or tests: CI does that on the pull request. Do not change application code.
+- Every update you leave out goes into the issue with its reason.
 
 ## 4. Pull request
 
 - One pull request with all the updates: branch `claude/deps-YYYY-MM-DD` from `main`, label `claude-review`.
 - A one-line commit message without a body or trailers (a git hook checks it).
-- `git push origin <branch>`; the pre-push hook runs the typecheck and tests again, so allow it several minutes. Never use `--no-verify` or a force push, and never push to `main`.
-- The description lists each package with its old and new version, the CVE it fixes if any, and the checks you ran.
+- `git push origin <branch>`. Never use `--no-verify` or a force push, and never push to `main`.
+- The description lists each package with its old and new version, and the CVE it fixes if any. Say that CI checks the updates.
 
 ## 5. Issue
 
@@ -43,6 +50,7 @@ One issue titled "Dependency review YYYY-MM-DD", label `claude-review`, only whe
 
 - major updates and updates that change an API we use,
 - updates left out, and why,
+- deprecated packages,
 - audit results without a fix, and those that do not apply, with the reason.
 
 This repository is public. Name public CVEs and advisories only; do not describe how one could be used against Pogramy. If a vulnerability can be exploited in our code and this pull request does not fix it, report it as a draft advisory instead:
@@ -69,4 +77,4 @@ If this fails, open an issue titled "Dependency review needs a manual run" with 
 Finish with the structured report. It appears in public logs, so it holds no findings:
 
 - `completed_steps`: the parts you really finished: `audit` (section 1), `better-auth` (section 2), `updates` (sections 3–5, also when there was nothing to update),
-- `blocked_by`: what stopped you from finishing a part of this review: `permissions`, `access` (GitHub or network), `failing-checks` (the checks fail without your change), `limits` or `other`. Empty when nothing did.
+- `blocked_by`: what stopped you from finishing a part of this review: `permissions`, `access` (GitHub or network), `failing-checks` (the checks fail without your change), `limits` or `other`. Leave it empty when a call was refused but you finished that part another way.

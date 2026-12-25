@@ -8,6 +8,7 @@ const PROGRAMS = new Set(
   ),
 );
 const WITH_SUBCOMMAND = new Set(["gh", "git", "yarn"]);
+const SUMMARY_ONLY = /\s(--(stat|shortstat|numstat|name-only|name-status|no-patch|summary)|-s)\b/;
 const DEPENDENCY_STEPS = ["audit", "better-auth", "updates"];
 
 const describeCommand = (command) => {
@@ -82,14 +83,22 @@ if (!EXECUTION_FILE || !existsSync(EXECUTION_FILE)) {
       const commands = calls
         .filter(({ id, name }) => name === "Bash" && !deniedIds.has(id))
         .map(({ input }) => input.command);
-      const missing = COMMITS.trim()
+      const listed = COMMITS.trim()
         .split("\n")
-        .map((line) => line.split(" ")[0])
-        .filter(
-          (sha) =>
-            !report.reviewed_commits.some((reviewed) => reviewed.startsWith(sha)) ||
-            !commands.some((command) => command.includes(sha)),
+        .map((line) => line.split(" ")[0]);
+      const hasReadDiff = (sha) =>
+        commands.some(
+          (command) =>
+            /\bgit show\b/.test(command) &&
+            !SUMMARY_ONLY.test(command) &&
+            new RegExp(`${sha}\\w*(\\s|$)`).test(command) &&
+            listed.every((other) => other === sha || !command.includes(other)),
         );
+      const missing = listed.filter(
+        (sha) =>
+          !report.reviewed_commits.some((reviewed) => reviewed.startsWith(sha)) ||
+          !hasReadDiff(sha),
+      );
       if (missing.length > 0) {
         fail(`Commits not reviewed: ${missing.join(", ")}.`);
       }
