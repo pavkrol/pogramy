@@ -1337,10 +1337,6 @@ msgstr "Nie odwołuj"
 msgid "Nie pamiętasz hasła?"
 msgstr "Nie pamiętasz hasła?"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:271
-msgid "Nie podejmujemy wobec Ciebie decyzji w sposób zautomatyzowany."
-msgstr "Nie podejmujemy wobec Ciebie decyzji w sposób zautomatyzowany."
-
 #: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:124
 msgid "Nie udało się nadać roli."
 msgstr "Nie udało się nadać roli."
@@ -1657,8 +1653,8 @@ msgid "obie strony"
 msgstr "obie strony"
 
 #: ../../apps/web/src/modules/system/pages/privacy-page.tsx:54
-msgid "Obowiązuje od 22 grudnia 2026 r."
-msgstr "Obowiązuje od 22 grudnia 2026 r."
+msgid "Obowiązuje od 25 grudnia 2026 r."
+msgstr "Obowiązuje od 25 grudnia 2026 r."
 
 #: ../../apps/web/src/shared/lib/content-categories.ts:46
 msgid "Obraża innych graczy."
@@ -1928,6 +1924,10 @@ msgstr "Opis zatwierdzony"
 #: ../../apps/web/src/modules/onboarding/constants.ts:19
 msgid "Opis, który do Ciebie pasuje"
 msgstr "Opis, który do Ciebie pasuje"
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:271
+msgid "Opisy i zdjęcia profilu sprawdza model AI, który może je zatwierdzić albo odrzucić bez udziału człowieka. Odrzuconych treści nie widzą inni gracze. Przez 30 dni od odrzucenia możesz poprosić, żeby sprawdził je człowiek. O zawieszeniu konta zawsze decyduje człowiek."
+msgstr "Opisy i zdjęcia profilu sprawdza model AI, który może je zatwierdzić albo odrzucić bez udziału człowieka. Odrzuconych treści nie widzą inni gracze. Przez 30 dni od odrzucenia możesz poprosić, żeby sprawdził je człowiek. O zawieszeniu konta zawsze decyduje człowiek."
 
 #: ../../apps/web/src/shared/lib/validation-messages.ts:21
 msgid "Opisz powód"

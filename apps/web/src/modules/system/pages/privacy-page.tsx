@@ -51,7 +51,7 @@ export const PrivacyPage = () => (
           <Trans>Polityka prywatności</Trans>
         </h1>
         <p className="text-body-sm text-muted-foreground">
-          <Trans>Obowiązuje od 22 grudnia 2026 r.</Trans>
+          <Trans>Obowiązuje od 25 grudnia 2026 r.</Trans>
         </p>
         <p>
           <Trans>
@@ -268,7 +268,12 @@ export const PrivacyPage = () => (
           </Trans>
         </p>
         <p>
-          <Trans>Nie podejmujemy wobec Ciebie decyzji w sposób zautomatyzowany.</Trans>
+          <Trans>
+            Opisy i zdjęcia profilu sprawdza model AI, który może je zatwierdzić albo odrzucić bez
+            udziału człowieka. Odrzuconych treści nie widzą inni gracze. Przez 30 dni od odrzucenia
+            możesz poprosić, żeby sprawdził je człowiek. O zawieszeniu konta zawsze decyduje
+            człowiek.
+          </Trans>
         </p>
       </Section>
     </main>

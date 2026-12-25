@@ -1337,10 +1337,6 @@ msgstr "Keep it"
 msgid "Nie pamiętasz hasła?"
 msgstr "Forgot your password?"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:271
-msgid "Nie podejmujemy wobec Ciebie decyzji w sposób zautomatyzowany."
-msgstr "We make no automated decisions about you."
-
 #: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:124
 msgid "Nie udało się nadać roli."
 msgstr "Couldn't grant the role."
@@ -1657,8 +1653,8 @@ msgid "obie strony"
 msgstr "both sides"
 
 #: ../../apps/web/src/modules/system/pages/privacy-page.tsx:54
-msgid "Obowiązuje od 22 grudnia 2026 r."
-msgstr "In force from 22 December 2026."
+msgid "Obowiązuje od 25 grudnia 2026 r."
+msgstr "In force from 25 December 2026."
 
 #: ../../apps/web/src/shared/lib/content-categories.ts:46
 msgid "Obraża innych graczy."
@@ -1928,6 +1924,10 @@ msgstr "Description approved"
 #: ../../apps/web/src/modules/onboarding/constants.ts:19
 msgid "Opis, który do Ciebie pasuje"
 msgstr "The description that fits you"
+
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:271
+msgid "Opisy i zdjęcia profilu sprawdza model AI, który może je zatwierdzić albo odrzucić bez udziału człowieka. Odrzuconych treści nie widzą inni gracze. Przez 30 dni od odrzucenia możesz poprosić, żeby sprawdził je człowiek. O zawieszeniu konta zawsze decyduje człowiek."
+msgstr "Profile descriptions and photos are checked by an AI model, which can approve or reject them without a person. Other players do not see rejected content. For 30 days after a rejection you can ask for a person to check it. Suspending an account is always a person's decision."
 
 #: ../../apps/web/src/shared/lib/validation-messages.ts:21
 msgid "Opisz powód"
