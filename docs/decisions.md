@@ -27,6 +27,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
   - `Dependency review` runs weekly: `yarn npm audit`, Better Auth advisories, and patch and minor updates at least 3 days old, in one pull request; major updates go to one issue. Dependabot stays on for alerts only,
   - a vulnerability in our own code is reported only as a draft security advisory, because the repository, its issues and its logs are public,
   - the agent ends with a short report, and `scripts/check-review.js` fails the run when a commit or a step is missing or something blocked it, so unfinished commits come back in the next run. Each commit needs its own `git show`: the first two runs ended green within 30 seconds without reading most of the changes. The script logs only tool and program names, because the logs are public,
+  - `Main review` can be started by hand for one commit and with another model, to compare the quality of reviews; such a run does not count as the last review,
   - `scripts/list-updates.js` collects the vulnerabilities, Better Auth advisories and versions before the agent starts, and CI checks the agent's pull request, so the agent spends turns only on judgement; with nothing to review it does not start,
   - the instructions are in `.github/prompts/`, apart from the workflows; the limits on the agent are SR-REPO-06,
   - the project settings block pushes and ask before commits (D-110), and those rules outrank the workflow's allow list, so each workflow removes the two rules from its own copy on the runner; local sessions keep them,
