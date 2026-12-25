@@ -1,0 +1,103 @@
+// Fails an agent review that did not finish (D-115). Logs are public, so it prints tool and program names only.
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const PROGRAMS = new Set(
+  "awk bash cat cd corepack cp curl cut diff docker echo export find for gh git grep head jq ls mkdir mv node npm npx printf python3 rg rm sed sh sort tail tee tr uniq wc which while xargs yarn".split(
+    " ",
+  ),
+);
+const WITH_SUBCOMMAND = new Set(["gh", "git", "yarn"]);
+const DEPENDENCY_STEPS = ["audit", "better-auth", "updates"];
+
+const describeCommand = (command) => {
+  const programs = command.split(/[|;&\n]+/).flatMap((part) => {
+    const [program = "", subcommand = ""] = part.trim().split(/\s+/);
+    if (!PROGRAMS.has(program)) {
+      return [];
+    }
+    const hasSubcommand = WITH_SUBCOMMAND.has(program) && /^[a-z-]+$/.test(subcommand);
+    return [hasSubcommand ? `${program} ${subcommand}` : program];
+  });
+  const names = programs.length > 0 ? programs.slice(0, 5).join(" + ") : "other command";
+  return /(^|[^0-9&=-])>+\s*[^&\s]/.test(command) ? `${names} > file` : names;
+};
+
+const describeCall = (name, input) => {
+  if (name === "Bash") {
+    return `Bash: ${describeCommand(input?.command ?? "")}`;
+  }
+  const path = input?.file_path ?? input?.path;
+  const isOutside = path !== undefined && !resolve(path).startsWith(process.cwd());
+  return isOutside ? `${name} (outside the workspace)` : name;
+};
+
+const printCounts = (title, calls) => {
+  const counts = new Map();
+  for (const call of calls) {
+    counts.set(call, (counts.get(call) ?? 0) + 1);
+  }
+  console.log(`${title}: ${calls.length}`);
+  for (const [call, count] of [...counts].sort((a, b) => b[1] - a[1])) {
+    console.log(`  ${count} × ${call}`);
+  }
+};
+
+const fail = (message) => {
+  console.log(`::error::${message}`);
+  process.exitCode = 1;
+};
+
+const { COMMITS, EXECUTION_FILE, REPORT } = process.env;
+
+if (!EXECUTION_FILE || !existsSync(EXECUTION_FILE)) {
+  fail("The agent left no execution file, so the review did not run.");
+} else {
+  const messages = JSON.parse(readFileSync(EXECUTION_FILE, "utf8"));
+  const denials = messages.findLast(({ type }) => type === "result")?.permission_denials ?? [];
+  const deniedIds = new Set(denials.map((denial) => denial.tool_use_id));
+  const calls = messages
+    .filter(({ type }) => type === "assistant")
+    .flatMap(({ message }) => message.content)
+    .filter(({ type }) => type === "tool_use");
+
+  printCounts(
+    "Tool calls",
+    calls.map(({ name, input }) => describeCall(name, input)),
+  );
+  printCounts(
+    "Denied by permissions",
+    denials.map((denial) => describeCall(denial.tool_name, denial.tool_input)),
+  );
+
+  const report = REPORT ? JSON.parse(REPORT) : undefined;
+  if (!report) {
+    fail("The agent did not finish: there is no final report.");
+  } else {
+    if (report.blocked_by.length > 0) {
+      fail(`The agent was blocked by: ${report.blocked_by.join(", ")}.`);
+    }
+
+    if (COMMITS) {
+      const commands = calls
+        .filter(({ id, name }) => name === "Bash" && !deniedIds.has(id))
+        .map(({ input }) => input.command);
+      const missing = COMMITS.trim()
+        .split("\n")
+        .map((line) => line.split(" ")[0])
+        .filter(
+          (sha) =>
+            !report.reviewed_commits.some((reviewed) => reviewed.startsWith(sha)) ||
+            !commands.some((command) => command.includes(sha)),
+        );
+      if (missing.length > 0) {
+        fail(`Commits not reviewed: ${missing.join(", ")}.`);
+      }
+    } else {
+      const missing = DEPENDENCY_STEPS.filter((step) => !report.completed_steps.includes(step));
+      if (missing.length > 0) {
+        fail(`Steps not completed: ${missing.join(", ")}.`);
+      }
+    }
+  }
+}

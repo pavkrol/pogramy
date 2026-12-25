@@ -8,6 +8,16 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-116 · The nightly demo reset ends the demo account's sessions
+
+- **Date:** 2026-12-25
+- **Status:** accepted
+- **Decision:** the demo reset (D-106) also deletes the sessions of the demo world, so everyone on the demo account is signed out at midnight (Warsaw) and enters it again with „Wypróbuj konto demo” („Try the demo account”). Real players' sessions do not change.
+- **Reason:** a session is renewed while it is used, so a visitor who came back after three days continued the same visit, and the activity log (D-112) showed it as 4681 minutes long. Now a visit ends at the reset at the latest, and coming back the next day is a new visit.
+- **Rejected options:** a maximum session length for every player (active players would be signed out regularly for little gain); splitting visits by inactivity in the activity log (more code, and the session would still outlive the data it was opened for).
+
+---
+
 ## D-115 · Automated reviews with Claude in GitHub Actions
 
 - **Date:** 2026-12-25
@@ -16,6 +26,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
   - `Main review` runs daily and reviews the commits on `main` since its last successful run; without new commits the agent does not start. A small, obvious fix becomes a pull request; anything that needs a decision or touches authentication, authorization, moderation, migrations or personal data becomes an issue,
   - `Dependency review` runs weekly: `yarn npm audit`, Better Auth advisories, and patch and minor updates at least 3 days old, in one pull request; major updates go to one issue. Dependabot stays on for alerts only,
   - a vulnerability in our own code is reported only as a draft security advisory, because the repository, its issues and its logs are public,
+  - the agent ends with a short report, and `scripts/check-review.js` fails the run when a commit or a step is missing or something blocked it, so unfinished commits come back in the next run; the first run ended green after 16 seconds without reviewing them. The script logs only tool and program names, because the logs are public,
   - the instructions are in `.github/prompts/`, apart from the workflows; the limits on the agent are SR-REPO-06,
   - the project settings block pushes and ask before commits (D-110), and those rules outrank the workflow's allow list, so each workflow removes the two rules from its own copy on the runner; local sessions keep them,
   - the `security-reviewer` subagent checks local changes against `security.md`; it adds the project's own requirements to what the built-in `/security-review` looks for,

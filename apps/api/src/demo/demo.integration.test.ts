@@ -113,6 +113,14 @@ describe("demo account (D-106)", () => {
     expect(await t.db.player.count({ where: { isDemo: true } })).toBe(8);
   });
 
+  it("signs visitors out on reset, but not real players", async () => {
+    await resetDemoWorld(t.db, t.storage, DEMO_PASSWORD);
+
+    expect((await call(FRIENDS, {}, demoCookie)).code).toBe("UNAUTHENTICATED");
+    const ola = await call<{ me: { isDemo: boolean } }>(FRIENDS, {}, olaCookie);
+    expect(ola.data?.me.isDemo).toBe(false);
+  });
+
   it("puts the games on days counted from the reset", async () => {
     const now = new Date("2026-12-14T10:00:00Z");
     await resetDemoWorld(t.db, t.storage, DEMO_PASSWORD, now);

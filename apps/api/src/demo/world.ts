@@ -392,6 +392,7 @@ const shiftedDate = (today: string, days: number) => {
 const clearWorld = async (tx: Tx, ids: string[]) => {
   const involving = { OR: [{ inviterId: { in: ids } }, { inviteeId: { in: ids } }] };
   const conversations = { OR: [{ playerLowId: { in: ids } }, { playerHighId: { in: ids } }] };
+  await tx.session.deleteMany({ where: { playerId: { in: ids } } });
   await tx.notification.deleteMany({
     where: { OR: [{ recipientId: { in: ids } }, { actorId: { in: ids } }] },
   });

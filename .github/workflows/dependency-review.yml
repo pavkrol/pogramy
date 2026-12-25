@@ -39,7 +39,8 @@ jobs:
           jq '.permissions.deny -= ["Bash(git push:*)"] | .permissions.ask -= ["Bash(git commit:*)"]' .claude/settings.json > "$RUNNER_TEMP/settings.json"
           cp "$RUNNER_TEMP/settings.json" .claude/settings.json
           git update-index --skip-worktree .claude/settings.json
-      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+      - id: agent
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         env:
           ADVISORY_TOKEN: ${{ secrets.ADVISORY_TOKEN }}
           BASH_DEFAULT_TIMEOUT_MS: "600000"
@@ -50,7 +51,17 @@ jobs:
           prompt: Read `.github/prompts/dependency-review.md` and do the review it describes.
           claude_args: >-
             --model sonnet
-            --max-turns 30
-            --max-budget-usd 2
+            --max-turns 60
+            --max-budget-usd 5
             --permission-mode default
+            --json-schema '{"type":"object","properties":{"completed_steps":{"type":"array","items":{"enum":["audit","better-auth","updates"]}},"blocked_by":{"type":"array","items":{"enum":["permissions","access","failing-checks","limits","other"]}}},"required":["completed_steps","blocked_by"],"additionalProperties":false}'
             --allowedTools "Read,Grep,Glob,Edit,Write,Bash(git *),Bash(yarn lint*),Bash(yarn typecheck*),Bash(yarn test*),Bash(yarn format*),Bash(yarn npm audit*),Bash(yarn npm info*),Bash(yarn up*),Bash(yarn install*),Bash(yarn build*),Bash(yarn codegen*),Bash(gh pr *),Bash(gh issue *),Bash(gh api repos/pavkrol/pogramy/security-advisories*),Bash(gh api repos/better-auth/better-auth/security-advisories*)"
+      - name: Check that the review is complete
+        if: ${{ !cancelled() }}
+        env:
+          EXECUTION_FILE: ${{ steps.agent.outputs.execution_file }}
+          REPORT: ${{ steps.agent.outputs.structured_output }}
+        # Read from the commit: the agent may have changed the working tree or the branch.
+        run: |
+          git show "$GITHUB_SHA:scripts/check-review.js" > "$RUNNER_TEMP/check-review.mjs"
+          node "$RUNNER_TEMP/check-review.mjs"
