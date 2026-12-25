@@ -128,6 +128,8 @@ if (!EXECUTION_FILE || !existsSync(EXECUTION_FILE)) {
         fail(`Commits without a security review: ${unchecked.join(", ")}.`);
       }
       console.log(`Dismissed findings: ${report.dismissed}`);
+    } else if (report.outcome) {
+      console.log(`Outcome: ${report.outcome}`);
     } else {
       const missing = DEPENDENCY_STEPS.filter((step) => !report.completed_steps.includes(step));
       if (missing.length > 0) {
