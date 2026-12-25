@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { CircleCheck, CircleMinus, CircleX, Info, TriangleAlert } from "lucide-react";
-import * as React from "react";
+import type * as React from "react";
 
 import { cn } from "@/shared/lib/utils";
 
