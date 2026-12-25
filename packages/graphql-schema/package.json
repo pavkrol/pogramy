@@ -11,8 +11,8 @@
     "@graphql-codegen/client-preset": "^6.2.3",
     "@graphql-codegen/typescript": "^6.1.2",
     "@graphql-codegen/typescript-resolvers": "^6.1.1",
-    "@types/node": "^24",
-    "graphql": "^16.11.0",
+    "@types/node": "^24.19.5",
+    "graphql": "^16.15.0",
     "typescript": "~6.0.3"
   },
   "scripts": {
