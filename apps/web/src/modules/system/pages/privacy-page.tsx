@@ -206,7 +206,8 @@ export const PrivacyPage = () => (
               Anthropic (przetwarzanie w USA) – automatyczne sprawdzanie opisów i zdjęć profilu pod
               kątem treści łamiących zasady. Przekazujemy tylko treść opisu albo zdjęcie, bez
               imienia i adresu e-mail. Anthropic nie używa ich do trenowania modeli i usuwa je w
-              ciągu 30 dni.
+              ciągu 30 dni, a treści oznaczone przez jego systemy bezpieczeństwa może przechowywać
+              do 2 lat.
             </Trans>
           </li>
         </List>

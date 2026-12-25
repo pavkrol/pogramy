@@ -187,8 +187,8 @@ msgid "Aktywny"
 msgstr "Active"
 
 #: ../../apps/web/src/modules/system/pages/privacy-page.tsx:205
-msgid "Anthropic (przetwarzanie w USA) – automatyczne sprawdzanie opisów i zdjęć profilu pod kątem treści łamiących zasady. Przekazujemy tylko treść opisu albo zdjęcie, bez imienia i adresu e-mail. Anthropic nie używa ich do trenowania modeli i usuwa je w ciągu 30 dni."
-msgstr "Anthropic (processing in the US) – automatic checks of profile descriptions and photos for content that breaks the rules. We send only the text of the description or the photo, without your name or email address. Anthropic does not use them to train models and deletes them within 30 days."
+msgid "Anthropic (przetwarzanie w USA) – automatyczne sprawdzanie opisów i zdjęć profilu pod kątem treści łamiących zasady. Przekazujemy tylko treść opisu albo zdjęcie, bez imienia i adresu e-mail. Anthropic nie używa ich do trenowania modeli i usuwa je w ciągu 30 dni, a treści oznaczone przez jego systemy bezpieczeństwa może przechowywać do 2 lat."
+msgstr "Anthropic (processing in the US) – automatic checks of profile descriptions and photos for content that breaks the rules. We send only the text of the description or the photo, without your name or email address. Anthropic does not use them to train models and deletes them within 30 days; content flagged by its safety systems may be kept for up to 2 years."
 
 #: ../../apps/web/src/modules/admin/components/add-admin-dialog.tsx:144
 #: ../../apps/web/src/modules/admin/components/club-dialog.tsx:82
@@ -807,7 +807,7 @@ msgstr "Another club"
 msgid "Inny klub…"
 msgstr "Another club…"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:222
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:223
 msgid "Jak długo przechowujemy dane"
 msgstr "How long we keep data"
 
@@ -927,7 +927,7 @@ msgstr "Player unfollowed"
 msgid "Konta admina nie można usunąć."
 msgstr "An admin account can't be deleted."
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:225
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:226
 msgid "konto – do jego usunięcia; usunięcie kasuje dane osobowe, a w historii innych graczy zostaje konto bez nich,"
 msgstr "your account – until you delete it; deletion erases the personal data, and other players' history keeps the account without it,"
 
@@ -986,7 +986,7 @@ msgstr "Continue with Google"
 msgid "Kopia rozmowy"
 msgstr "Copy of the conversation"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:249
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:250
 msgid "kopie zapasowe bazy – 30 dni; usunięte dane znikają z nich w tym czasie."
 msgstr "database backups – 30 days; deleted data leaves them within that time."
 
@@ -1111,7 +1111,7 @@ msgstr "You already have a game arranged at this time."
 msgid "Masz już zaproszenie do tej osoby na ten czas."
 msgstr "You've already invited this player for this time."
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:256
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:257
 msgid "Masz prawo dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania i przeniesienia, a także sprzeciwu wobec przetwarzania opartego na naszym prawnie uzasadnionym interesie. Profil zmienisz i konto usuniesz w „Profilu”. W innych sprawach napisz na <0/>."
 msgstr "You have the right to access your data, to correct it, to have it deleted, to restrict its processing and to take it with you, and to object to processing based on our legitimate interest. You can change your profile and delete your account in Profile. For anything else, write to <0/>."
 
@@ -1162,7 +1162,7 @@ msgstr "when you entered the account,"
 msgid "Możesz grać {0}"
 msgstr "You can play {0}"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:264
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:265
 msgid "Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, uodo.gov.pl)."
 msgstr "You can also complain to the President of the Personal Data Protection Office (Prezes Urzędu Ochrony Danych Osobowych, ul. Stawki 2, 00-193 Warszawa, uodo.gov.pl)."
 
@@ -1337,7 +1337,7 @@ msgstr "Keep it"
 msgid "Nie pamiętasz hasła?"
 msgstr "Forgot your password?"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:270
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:271
 msgid "Nie podejmujemy wobec Ciebie decyzji w sposób zautomatyzowany."
 msgstr "We make no automated decisions about you."
 
@@ -2148,7 +2148,7 @@ msgstr "Confirmed"
 msgid "Powiadomienia"
 msgstr "Notifications"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:234
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:235
 msgid "powiadomienia – 30 dni,"
 msgstr "notifications – 30 days,"
 
@@ -2362,7 +2362,7 @@ msgstr "Conversation"
 msgid "Rozmowy"
 msgstr "Conversations"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:231
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:232
 msgid "rozmowy – 12 miesięcy od ostatniej wiadomości,"
 msgstr "conversations – 12 months after the last message,"
 
@@ -2454,7 +2454,7 @@ msgstr "Check your Wi-Fi or mobile data and try again."
 msgid "Sprawdzamy link…"
 msgstr "Checking the link…"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:237
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:238
 msgid "sprawdzone wersje opisu profilu – 30 dni od decyzji,"
 msgstr "checked versions of the profile description – 30 days after the decision,"
 
@@ -2644,7 +2644,7 @@ msgstr "Hours must cover at least one hour"
 msgid "termin zajęty"
 msgstr "slot taken"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:214
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:215
 msgid "To firmy z USA. Gdy dane trafiają poza Europejski Obszar Gospodarczy, chronią je standardowe klauzule umowne zatwierdzone przez Komisję Europejską lub EU-US Data Privacy Framework. Nie sprzedajemy danych i nie pokazujemy reklam."
 msgstr "These are US companies. When data leaves the European Economic Area, it is protected by standard contractual clauses approved by the European Commission or by the EU-US Data Privacy Framework. We do not sell data and show no ads."
 
@@ -2741,7 +2741,7 @@ msgstr "Your account"
 msgid "Twoje konto jest zawieszone. Szczegóły i informację o odwołaniu wysłaliśmy mailem."
 msgstr "Your account is suspended. We've emailed you the details and how to appeal."
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:254
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:255
 msgid "Twoje prawa"
 msgstr "Your rights"
 
@@ -3543,7 +3543,7 @@ msgstr "One-off availability saved"
 msgid "Zapisanie stałej dostępności"
 msgstr "Regular availability saved"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:246
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:247
 msgid "zapisy konta demonstracyjnego – 30 dni,"
 msgstr "demo account records – 30 days,"
 
@@ -3770,7 +3770,7 @@ msgstr "Your photo was not accepted"
 msgid "Zdjęcie odrzucone"
 msgstr "Photo rejected"
 
-#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:240
+#: ../../apps/web/src/modules/system/pages/privacy-page.tsx:241
 msgid "zdjęcie profilowe odrzucone przy automatycznym sprawdzaniu – 30 dni od decyzji, żeby można było poprosić o sprawdzenie,"
 msgstr "a profile photo rejected by the automatic check – 30 days after the decision, so you can ask for a review,"
 

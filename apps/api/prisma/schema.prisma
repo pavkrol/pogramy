@@ -488,6 +488,15 @@ model ProfilePhoto {
   @@map("profile_photos")
 }
 
+/// Files to delete from storage, written with the change that drops them and kept until storage confirms (D-117).
+model PhotoFileRemoval {
+  /// The storage prefix, as in ProfilePhoto.key.
+  key       String   @id
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("photo_file_removals")
+}
+
 /// D-105: one row per changed „Opis”; `Player.bio` holds only the approved text.
 /// At most one waiting (pending or in review) description per player (partial unique index, hand-written).
 model ProfileDescription {

@@ -8,6 +8,26 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-118 · CodeQL and secret scanning on GitHub
+
+- **Date:** 2026-12-25
+- **Status:** accepted
+- **Decision:** the repository uses GitHub's secret scanning with push protection and CodeQL in its default setup, without a workflow file of our own.
+- **Reason:** the repository is public, so a leaked key is found by others within minutes; both are free for public repositories and need no upkeep. CodeQL follows data through the code by fixed rules, which complements the AI reviews (D-115): those check the project's own requirements but do not find the same things every time.
+- **Rejected options:** a CodeQL workflow in the repository (more to maintain, and we need no custom queries yet).
+
+---
+
+## D-117 · Photo files are deleted through a queue in the database
+
+- **Date:** 2026-12-25
+- **Status:** accepted; completes the file removal of D-105 and D-108
+- **Decision:** a change that drops a photo writes its storage key to `photo_file_removals` in the same transaction. After the commit the API deletes the files at once and then the row. When storage fails, the row stays, the player's or admin's action still succeeds, and an hourly job tries again and logs a warning with the number of files left.
+- **Reason:** the key used to be cleared before the files were deleted, so a storage failure left files nobody could find any more, against SR-DATA-12 and SR-DATA-16. The same failure showed an error to a player whose account was already deleted, and deleted the files of a photo that had just been uploaded.
+- **Rejected options:** deleting the files before the database change (a failed transaction would leave a photo without files); keeping the key on the photo's row (rows are deleted when a photo is replaced or an account closed); a job that lists the whole bucket and deletes what the database does not know (slower, and a mistake in it would delete photos in use).
+
+---
+
 ## D-116 · The nightly demo reset ends the demo account's sessions
 
 - **Date:** 2026-12-25

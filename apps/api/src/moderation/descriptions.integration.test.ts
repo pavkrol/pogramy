@@ -7,8 +7,10 @@ import {
   startApp,
   type TestApp,
 } from "../../test/harness.js";
+import type { ContentStatus } from "../generated/prisma/client.js";
 import { deliverNotifications } from "../notifications/delivery.js";
 import { type CheckResult, MemoryContentChecker } from "./checker.js";
+import { listContent } from "./content.js";
 import {
   checkDescriptions,
   MAX_CHECK_ATTEMPTS,
@@ -346,6 +348,66 @@ describe("profile description check (D-105)", () => {
     });
     expect((await page(2))?.items).toEqual([]);
     expect((await adminList("REJECTED_BY_MODEL"))?.total).toBe(0);
+  });
+
+  it("pages both tables as one list with the same conditions as the counters", async () => {
+    const admin = await t.db.player.findUniqueOrThrow({ where: { email: "admin@example.com" } });
+    const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    let players = 0;
+    // A new player for every row: the database allows one waiting version per player.
+    const add = async (
+      kind: "DESCRIPTION" | "PHOTO",
+      status: ContentStatus,
+      days: number,
+      { isDemo = false, reviewedById = null as string | null } = {},
+    ) => {
+      players += 1;
+      const player = await t.db.player.create({
+        data: {
+          email: `player${players}@example.com`,
+          displayName: "Gracz",
+          isDemo,
+          termsAcceptedAt: new Date(),
+        },
+      });
+      const data = {
+        playerId: player.id,
+        status,
+        reviewedById,
+        createdAt: daysAgo(days),
+        decidedAt: status === "IN_REVIEW" ? null : daysAgo(days),
+      };
+      await (kind === "PHOTO"
+        ? t.db.profilePhoto.create({ data: { ...data, key: `photos/${players}` } })
+        : t.db.profileDescription.create({ data: { ...data, text: "Opis" } }));
+    };
+    for (const status of ["IN_REVIEW", "REJECTED", "APPROVED"] as const) {
+      await add("DESCRIPTION", status, 1);
+      await add("PHOTO", status, 2);
+      await add("DESCRIPTION", status, 3);
+      await add("PHOTO", status, 4);
+      await add("DESCRIPTION", status, 5);
+      await add("DESCRIPTION", status, 2, { isDemo: true });
+      await add("PHOTO", status, 1, { isDemo: true });
+      if (status !== "IN_REVIEW") {
+        await add("PHOTO", status, 1, { reviewedById: admin.id });
+        await add("PHOTO", status, 31);
+      }
+    }
+
+    for (const filter of ["TO_REVIEW", "REJECTED_BY_MODEL", "APPROVED_BY_MODEL"] as const) {
+      const pages = await Promise.all(
+        [1, 2, 3, 4].map((page) => listContent(t.db, filter, { page, pageSize: 2 })),
+      );
+      const kinds = ["DESCRIPTION", "PHOTO", "DESCRIPTION", "PHOTO", "DESCRIPTION"];
+      expect(pages.map((page) => page.total)).toEqual([5, 5, 5, 5]);
+      expect(pages.map((page) => page.items.length)).toEqual([2, 2, 1, 0]);
+      const items = pages.flatMap((page) => page.items);
+      expect(items.map((item) => item.kind)).toEqual(kinds);
+      const times = items.map((item) => item.createdAt.getTime());
+      const oldestFirst = times.toSorted((a, b) => a - b);
+      expect(times).toEqual(filter === "TO_REVIEW" ? oldestFirst : oldestFirst.toReversed());
+    }
   });
 
   it("lets the admin overturn a description the model allowed", async () => {

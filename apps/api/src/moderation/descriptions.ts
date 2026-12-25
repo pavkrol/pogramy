@@ -81,10 +81,14 @@ export const requestDescriptionReview = async (db: Db, playerId: string) =>
     if (!newest || !canRequestReview(newest)) {
       throw new DomainError("INVALID_STATE");
     }
-    await tx.profileDescription.update({
-      where: { id: newest.id },
+    // The player may have saved another description since this one was read.
+    const { count } = await tx.profileDescription.updateMany({
+      where: { id: newest.id, status: "REJECTED", reviewRequestedAt: null },
       data: { status: "IN_REVIEW", reviewRequestedAt: new Date() },
     });
+    if (count === 0) {
+      throw new DomainError("INVALID_STATE");
+    }
     return player;
   });
 

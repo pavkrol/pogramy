@@ -20,6 +20,7 @@ import {
   REMIND_OF_GAMES,
   REQUEST_RATINGS,
   RETENTION_CRON,
+  RETRY_PHOTO_FILE_REMOVALS,
   SLOT_ENDS_CRON,
   SLOT_STARTS_CRON,
   startJobs,
@@ -73,6 +74,7 @@ describe("background jobs (D-080)", () => {
         { name: NOTIFY_ADMINS_OF_REPORTS, cron: HOURLY_CRON, timezone: "Europe/Warsaw" },
         { name: REMIND_OF_GAMES, cron: SLOT_ENDS_CRON, timezone: "Europe/Warsaw" },
         { name: REQUEST_RATINGS, cron: SLOT_ENDS_CRON, timezone: "Europe/Warsaw" },
+        { name: RETRY_PHOTO_FILE_REMOVALS, cron: HOURLY_CRON, timezone: "Europe/Warsaw" },
       ]);
     } finally {
       await stopJobs();

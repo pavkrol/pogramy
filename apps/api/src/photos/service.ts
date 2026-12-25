@@ -60,41 +60,85 @@ export const photoOf = async (storage: Storage, key: string) => {
   return { url, thumbnailUrl };
 };
 
+const isKey = (key: string | null): key is string => key !== null;
+
+// D-117: called in the transaction that drops the keys, so a failed removal is never forgotten.
+export const queuePhotoFileRemoval = async (tx: Tx | Db, keys: readonly (string | null)[]) => {
+  await tx.photoFileRemoval.createMany({
+    data: keys.filter(isKey).map((key) => ({ key })),
+    skipDuplicates: true,
+  });
+};
+
+const removeQueuedFiles = async (db: Db, storage: Storage, key: string) => {
+  try {
+    await storage.remove(filesOf([key]));
+    await db.photoFileRemoval.deleteMany({ where: { key } });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+// Called after the commit; the hourly job tries again and logs what still fails.
+export const removePhotoFiles = async (
+  db: Db,
+  storage: Storage,
+  keys: readonly (string | null)[],
+) => {
+  await Promise.all(keys.filter(isKey).map((key) => removeQueuedFiles(db, storage, key)));
+};
+
+export const retryPhotoFileRemovals = async (db: Db, storage: Storage) => {
+  const queued = await db.photoFileRemoval.findMany({ orderBy: { createdAt: "asc" } });
+  let failed = 0;
+  for (const { key } of queued) {
+    if (!(await removeQueuedFiles(db, storage, key))) {
+      failed += 1;
+    }
+  }
+  return { removed: queued.length - failed, failed };
+};
+
 // PRO-05: a new photo replaces the one still waiting and clears a rejection; the approved one stays until then.
 export const uploadPhoto = async (db: Db, storage: Storage, playerId: string, input: Buffer) => {
   const files = await resized(input, ACCEPTED_FORMATS);
   const key = `photos/${randomUUID()}`;
-  await putPhoto(storage, key, files);
+  let replacedKeys: (string | null)[];
   try {
-    const replaced = await db.$transaction(async (tx) => {
+    await putPhoto(storage, key, files);
+    replacedKeys = await db.$transaction(async (tx) => {
       const old = await tx.profilePhoto.findMany({
         where: { playerId, status: { in: NOT_APPROVED } },
       });
       await tx.profilePhoto.deleteMany({ where: { id: { in: old.map((photo) => photo.id) } } });
       // D-105: the check job asks the model first.
       await tx.profilePhoto.create({ data: { playerId, key, checkDueAt: new Date() } });
-      return old;
+      const keys = old.map((photo) => photo.key);
+      await queuePhotoFileRemoval(tx, keys);
+      return keys;
     });
-    await storage.remove(filesOf(replaced.map((photo) => photo.key)));
   } catch (error) {
-    await storage.remove(filesOf([key]));
+    // The upload's own error matters more than a failed clean-up.
+    await queuePhotoFileRemoval(db, [key]).catch(() => undefined);
+    await removePhotoFiles(db, storage, [key]);
     throw error;
   }
+  await removePhotoFiles(db, storage, replacedKeys);
 };
 
 // Returns the storage keys to remove once the transaction commits.
 export const deletePhotosOf = async (tx: Tx, playerId: string) => {
   const photos = await tx.profilePhoto.findMany({ where: { playerId } });
   await tx.profilePhoto.deleteMany({ where: { playerId } });
-  return photos.map((photo) => photo.key);
+  const keys = photos.map((photo) => photo.key);
+  await queuePhotoFileRemoval(tx, keys);
+  return keys;
 };
-
-export const removePhotoFiles = (storage: Storage, keys: readonly (string | null)[]) =>
-  storage.remove(filesOf(keys));
 
 export const removeProfilePhoto = async (db: Db, storage: Storage, playerId: string) => {
   const keys = await db.$transaction((tx) => deletePhotosOf(tx, playerId));
-  await removePhotoFiles(storage, keys);
+  await removePhotoFiles(db, storage, keys);
 };
 
 export const approvedPhotoKeys = async (db: Db, playerIds: readonly string[]) => {

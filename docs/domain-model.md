@@ -125,6 +125,10 @@ erDiagram
         datetime decidedAt "optional"
         datetime reviewedAt "optional"
     }
+    PhotoFileRemoval {
+        string key PK "files waiting to be deleted from storage, no link to a player, D-117"
+        datetime createdAt
+    }
     ProfileDescription {
         uuid id PK
         string text "at most 200 characters, D-102"

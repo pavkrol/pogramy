@@ -6,7 +6,7 @@ import type { Db } from "../db.js";
 import type { ContentStatus, Prisma, ProfilePhoto } from "../generated/prisma/client.js";
 import { DomainError } from "../graphql/errors.js";
 import { notify } from "../notifications/service.js";
-import { largeFileOf, removePhotoFiles } from "../photos/service.js";
+import { largeFileOf, queuePhotoFileRemoval, removePhotoFiles } from "../photos/service.js";
 import type { Storage } from "../storage/storage.js";
 import type { CheckResult, ContentChecker } from "./checker.js";
 import {
@@ -40,10 +40,14 @@ export const requestPhotoReview = (db: Db, playerId: string) =>
     if (!newest || !canRequestPhotoReview(newest)) {
       throw new DomainError("INVALID_STATE");
     }
-    await tx.profilePhoto.update({
-      where: { id: newest.id },
+    // A new upload or the retention job may have changed the photo since it was read.
+    const { count } = await tx.profilePhoto.updateMany({
+      where: { id: newest.id, status: "REJECTED", key: { not: null }, reviewRequestedAt: null },
       data: { status: "IN_REVIEW", reviewRequestedAt: new Date() },
     });
+    if (count === 0) {
+      throw new DomainError("INVALID_STATE");
+    }
     return player;
   });
 
@@ -51,7 +55,9 @@ export const requestPhotoReview = (db: Db, playerId: string) =>
 const replaceApproved = async (tx: Tx, playerId: string) => {
   const replaced = await tx.profilePhoto.findMany({ where: { playerId, status: "APPROVED" } });
   await tx.profilePhoto.deleteMany({ where: { id: { in: replaced.map((photo) => photo.id) } } });
-  return replaced.map((photo) => photo.key);
+  const keys = replaced.map((photo) => photo.key);
+  await queuePhotoFileRemoval(tx, keys);
+  return keys;
 };
 
 const applyResult = async (
@@ -105,7 +111,7 @@ const applyResult = async (
     });
     return [];
   });
-  await removePhotoFiles(storage, replacedKeys);
+  await removePhotoFiles(db, storage, replacedKeys);
 };
 
 const postpone = (db: Db, photo: ProfilePhoto, isDemo: boolean) => {
@@ -197,7 +203,7 @@ export const approvePhoto = async (db: Db, storage: Storage, adminId: string, id
     }
     return keys;
   });
-  await removePhotoFiles(storage, replacedKeys);
+  await removePhotoFiles(db, storage, replacedKeys);
   return true;
 };
 
@@ -224,6 +230,7 @@ export const rejectPhoto = async (
         reviewedById: adminId,
       },
     });
+    await queuePhotoFileRemoval(tx, [photo.key]);
     await logAction(tx, { adminId, action: "PHOTO_REJECTED", targetPlayerId: photo.playerId });
     // After a review request the model's rejection already notified once for this photo.
     await notify(tx, [
@@ -231,7 +238,7 @@ export const rejectPhoto = async (
     ]);
     return photo.key;
   });
-  await removePhotoFiles(storage, [key]);
+  await removePhotoFiles(db, storage, [key]);
   return true;
 };
 
@@ -244,16 +251,25 @@ export const deleteOldRejectedPhotoFiles = async (db: Db, storage: Storage) => {
       decidedAt: { lt: new Date(Date.now() - DECISION_DAYS * DAY_MS) },
     },
   });
-  for (const photo of old) {
-    const { count } = await db.profilePhoto.updateMany({
-      where: { id: photo.id, key: photo.key },
-      data: { key: null },
+  let cleared = 0;
+  for (const { id, key } of old) {
+    const isCleared = await db.$transaction(async (tx) => {
+      // The owner may have asked for a review since the photo was picked.
+      const { count } = await tx.profilePhoto.updateMany({
+        where: { id, key, status: "REJECTED" },
+        data: { key: null },
+      });
+      if (count === 1) {
+        await queuePhotoFileRemoval(tx, [key]);
+      }
+      return count === 1;
     });
-    if (count === 1) {
-      await removePhotoFiles(storage, [photo.key]);
+    if (isCleared) {
+      cleared += 1;
+      await removePhotoFiles(db, storage, [key]);
     }
   }
-  return old.length;
+  return cleared;
 };
 
 export const photosToReviewCount = (db: Db) =>

@@ -14,7 +14,7 @@ import type {
   PreferredSide,
   Prisma,
 } from "../generated/prisma/client.js";
-import { putDemoPhoto, removePhotoFiles } from "../photos/service.js";
+import { putDemoPhoto, queuePhotoFileRemoval, removePhotoFiles } from "../photos/service.js";
 import type { Storage } from "../storage/storage.js";
 import { warsawInstant } from "../time.js";
 import { DEMO_EMAIL_DOMAIN } from "./constants.js";
@@ -422,7 +422,9 @@ const clearWorld = async (tx: Tx, ids: string[]) => {
   await tx.profileDescription.deleteMany({ where: { playerId: { in: ids } } });
   const photos = await tx.profilePhoto.findMany({ where: { playerId: { in: ids } } });
   await tx.profilePhoto.deleteMany({ where: { playerId: { in: ids } } });
-  return photos.map((photo) => photo.key).filter((key) => !key?.startsWith("demo/"));
+  const keys = photos.map((photo) => photo.key).filter((key) => !key?.startsWith("demo/"));
+  await queuePhotoFileRemoval(tx, keys);
+  return keys;
 };
 
 const upsertPlayers = async (tx: Tx, password: string, now: Date) => {
@@ -637,5 +639,5 @@ export const resetDemoWorld = async (
     },
     { timeout: 60_000 },
   );
-  await removePhotoFiles(storage, uploadedKeys);
+  await removePhotoFiles(db, storage, uploadedKeys);
 };

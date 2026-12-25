@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   graphql,
@@ -11,6 +11,7 @@ import {
 } from "../../test/harness.js";
 import { checkPhotos } from "../moderation/photos.js";
 import { PHOTO_UPLOAD_PATH } from "./routes.js";
+import { retryPhotoFileRemovals } from "./service.js";
 
 let t: TestApp;
 let olaCookie: string;
@@ -241,6 +242,25 @@ describe("profile photos (PRO-05, D-108)", () => {
       "FORBIDDEN",
     );
     expect(await t.db.profilePhoto.count()).toBe(1);
+  });
+
+  it("keeps the new photo and deletes the account while the storage is down (D-117)", async () => {
+    await upload(await jpeg());
+    const remove = vi.spyOn(t.storage, "remove").mockRejectedValue(new Error("R2 is down"));
+
+    expect((await upload(await jpeg(300, 300))).status).toBe(204);
+    const { key } = await t.db.profilePhoto.findFirstOrThrow({ where: { playerId: olaId } });
+    expect(t.storage.files.has(`${key}/512.webp`)).toBe(true);
+
+    const emails = t.email.sent.length;
+    const DELETE = `mutation { deleteAccount(displayName: "Ola") }`;
+    expect((await call(DELETE, {}, olaCookie)).code).toBeUndefined();
+    expect(t.email.sent).toHaveLength(emails + 1);
+    expect(t.storage.files.size).toBe(4);
+
+    remove.mockRestore();
+    expect(await retryPhotoFileRemovals(t.db, t.storage)).toEqual({ removed: 2, failed: 0 });
+    expect(t.storage.files.size).toBe(0);
   });
 
   it("removes every photo and its files on request and with the account", async () => {

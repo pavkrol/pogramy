@@ -294,7 +294,7 @@ export const resolvers: Resolvers = {
         viewerIdOf(context),
         displayName,
       );
-      await removePhotoFiles(context.storage, photoKeys);
+      await removePhotoFiles(context.db, context.storage, photoKeys);
       // The account is gone either way; a failed email only loses the confirmation.
       await context.email
         .send(accountDeletedEmail(address, false))
@@ -455,7 +455,7 @@ export const resolvers: Resolvers = {
         parseInput(idArgs, args).id,
         displayName,
       );
-      await removePhotoFiles(storage, photoKeys);
+      await removePhotoFiles(db, storage, photoKeys);
       await email
         .send(accountDeletedEmail(address, true))
         .catch((error: unknown) => log.error(error, "account deletion email failed"));

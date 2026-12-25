@@ -17,6 +17,7 @@ import { checkDescriptions, deleteOldDescriptions } from "./moderation/descripti
 import { checkPhotos, deleteOldRejectedPhotoFiles } from "./moderation/photos.js";
 import { deliverNotifications } from "./notifications/delivery.js";
 import { deleteOldNotifications, remindOfGames } from "./notifications/service.js";
+import { retryPhotoFileRemovals } from "./photos/service.js";
 import { expireRatings, requestRatings } from "./ratings/service.js";
 import type { Storage } from "./storage/storage.js";
 
@@ -35,6 +36,7 @@ export const CHECK_DESCRIPTIONS = "check-descriptions";
 export const DELETE_OLD_DESCRIPTIONS = "delete-old-descriptions";
 export const CHECK_PHOTOS = "check-photos";
 export const DELETE_OLD_PHOTO_FILES = "delete-old-photo-files";
+export const RETRY_PHOTO_FILE_REMOVALS = "retry-photo-file-removals";
 // D-087: at most one email an hour about new reports.
 export const HOURLY_CRON = "0 * * * *";
 export const EVERY_MINUTE_CRON = "* * * * *";
@@ -205,6 +207,21 @@ export const startJobs = async (
   await boss.work(DELETE_OLD_PHOTO_FILES, { pollingIntervalSeconds: 30 }, async () => {
     const count = await deleteOldRejectedPhotoFiles(db, storage);
     log.info({ count }, "files of old rejected photos deleted");
+  });
+
+  // D-117: the files the API could not delete at once, e.g. when R2 was down.
+  await boss.createQueue(RETRY_PHOTO_FILE_REMOVALS);
+  await boss.schedule(RETRY_PHOTO_FILE_REMOVALS, HOURLY_CRON, null, {
+    tz: "Europe/Warsaw",
+    missed: "once",
+  });
+  await boss.work(RETRY_PHOTO_FILE_REMOVALS, { pollingIntervalSeconds: 30 }, async () => {
+    const { removed, failed } = await retryPhotoFileRemovals(db, storage);
+    if (failed > 0) {
+      log.warn({ removed, failed }, "photo files still not deleted");
+    } else if (removed > 0) {
+      log.info({ removed }, "photo files deleted on a retry");
+    }
   });
 
   if (demoPassword) {

@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   graphql,
@@ -11,9 +11,10 @@ import {
 } from "../../test/harness.js";
 import { deliverNotifications } from "../notifications/delivery.js";
 import { PHOTO_UPLOAD_PATH } from "../photos/routes.js";
+import { retryPhotoFileRemovals } from "../photos/service.js";
 import { type CheckResult, MemoryContentChecker } from "./checker.js";
 import { MAX_CHECK_ATTEMPTS } from "./descriptions.js";
-import { checkPhotos, deleteOldRejectedPhotoFiles } from "./photos.js";
+import { checkPhotos, deleteOldRejectedPhotoFiles, requestPhotoReview } from "./photos.js";
 
 let t: TestApp;
 let checker: MemoryContentChecker;
@@ -269,6 +270,38 @@ describe("profile photo check (D-105)", () => {
       status: "REJECTED",
       photo: null,
       canRequestReview: false,
+    });
+  });
+
+  it("rejects a photo while the storage is down and deletes its files later (D-117)", async () => {
+    await upload();
+    await runCheck({ decision: "REVIEW", categories: [], reason: "Unclear." });
+    const [item] = (await adminList())?.items ?? [];
+    const remove = vi.spyOn(t.storage, "remove").mockRejectedValue(new Error("R2 is down"));
+
+    const { code } = await call(REJECT, { id: item?.id, category: "CONTACT" }, adminCookie);
+    expect(code).toBeUndefined();
+    expect(await reviewOf()).toMatchObject({ status: "REJECTED", photo: null });
+    expect(await retryPhotoFileRemovals(t.db, t.storage)).toEqual({ removed: 0, failed: 1 });
+    expect(t.storage.files.size).toBe(2);
+
+    remove.mockRestore();
+    expect(await retryPhotoFileRemovals(t.db, t.storage)).toEqual({ removed: 1, failed: 0 });
+    expect(t.storage.files.size).toBe(0);
+    expect(await t.db.photoFileRemoval.count()).toBe(0);
+  });
+
+  it("accepts one of two review requests sent at once", async () => {
+    await upload();
+    await runCheck({ decision: "REJECT", categories: ["CONTACT"], reason: "Phone number." });
+
+    const results = await Promise.allSettled([
+      requestPhotoReview(t.db, olaId),
+      requestPhotoReview(t.db, olaId),
+    ]);
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(results.find((result) => result.status === "rejected")?.reason).toMatchObject({
+      extensions: { code: "INVALID_STATE" },
     });
   });
 
