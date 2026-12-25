@@ -1,6 +1,6 @@
 # Pogramy — tech stack
 
-Last updated: 2026-09-24. Reasons for the key choices: `decisions.md` (D-008–D-011, D-016, D-033, D-042, D-043, D-045).
+Last updated: 2026-12-25. Reasons for the key choices: `decisions.md` (D-008–D-011, D-016, D-033, D-042, D-043, D-045).
 
 TypeScript across the project: mobile app (Expo), web (Vite SPA), API (Fastify + GraphQL), tied together by a single GraphQL schema and shared packages in a monorepo.
 
@@ -12,7 +12,11 @@ TypeScript across the project: mobile app (Expo), web (Vite SPA), API (Fastify +
 - Local database: Postgres in `compose.yaml` (host port 5433).
 - A pre-commit hook (simple-git-hooks + lint-staged) + CI keep formatting, lint and the generated types in sync; a commit-msg hook (`scripts/check-commit-msg.js`) allows one-line messages only.
 - `scripts/check-names.js` (CI) checks what ESLint cannot: kebab-case file names and no barrel files in `apps/web/src`, no inflected „Pogramy” in the catalogs. `yarn verify` (`scripts/verify.sh`) runs the whole CI check locally without the `.env` files.
-- Claude Code project settings (`.claude/settings.json`): permissions for the routine checks, `git push` denied, and hooks that block edits of generated files and run Prettier after each edit (D-110); project skills in `.claude/skills/` for the repeated procedures: `handover`, `prisma-migration`, `feature-slice`, `review-changes` (D-111).
+- Claude Code project settings (`.claude/settings.json`): permissions for the routine checks, `git push` denied, and hooks that block edits of generated files and run Prettier after each edit (D-110); project skills in `.claude/skills/` for the repeated procedures: `handover`, `prisma-migration`, `feature-slice`, `review-changes` (D-111); the `security-reviewer` subagent in `.claude/agents/` checks changes against `security.md` (D-115).
+- Automated reviews (D-115): `.github/workflows/main-review.yml` (daily, only when `main` has new commits) and `dependency-review.yml` (weekly), with their instructions in `.github/prompts/`.
+  - `anthropics/claude-code-action` runs Claude Code on a GitHub runner, where Docker is available for the integration tests, so there is no agent runner to build or host.
+  - The Claude GitHub App gives the action a short-lived token for this repository, so no personal access token is needed for branches, pull requests and issues.
+  - GitHub secrets: `CLAUDE_CODE_OAUTH_TOKEN` (Claude subscription) and `ADVISORY_TOKEN` (fine-grained, this repository, security advisories only).
 
 ```
 apps/
@@ -150,7 +154,7 @@ Rules:
 | API mocks             | MSW                                                                                                                                                                                                                                                                                                                   |
 | API integration tests | Vitest + real Postgres (Testcontainers)                                                                                                                                                                                                                                                                               |
 | Web E2E               | Playwright                                                                                                                                                                                                                                                                                                            |
-| CI                    | GitHub Actions: lint, typecheck, tests, codegen check, migrations check (apply to an empty Postgres, diff against `schema.prisma`)                                                                                                                                                                                    |
+| CI                    | GitHub Actions: lint, typecheck, tests, codegen check, migrations check (apply to an empty Postgres, diff against `schema.prisma`); agent reviews of `main` (daily) and of the dependencies (weekly, with `yarn npm audit`) (D-115)                                                                                   |
 | Formatting / lint     | Prettier; ESLint with typescript-eslint (type-checked), simple-import-sort, prefer-arrow-functions, @vitest/eslint-plugin; web: eslint-plugin-boundaries (routes → modules → shared, no imports between modules); web: @eslint-react, react-hooks, react-refresh, jsx-a11y, TanStack Query and Router plugins (D-056) |
 
 ## Infrastructure and costs

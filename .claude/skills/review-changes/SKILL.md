@@ -22,6 +22,8 @@ Look for what lint, typecheck and tests do not catch:
 - the CLAUDE.md rules on names, comments and UI (no control that does not work, no pre-filled choices, no copy the design did not ask for),
 - missing tests, docs or demo world updates for changed behaviour.
 
+When the target touches authentication, uploads, moderation or the API, run the `security-reviewer` subagent on the same target and add its findings to the list of fixes.
+
 Confirm each finding in the code before reporting it; leave out what you cannot confirm. Do not change files in this step.
 
 ## 3. Report

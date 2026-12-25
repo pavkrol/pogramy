@@ -26,7 +26,8 @@
       "Bash(git push:*)",
       "Bash(yarn workspace @pogramy/api prisma migrate reset:*)",
       "Bash(docker compose down -v:*)",
-      "Read(**/.env)"
+      "Read(**/.env)",
+      "Edit(**/.env*)"
     ]
   },
   "hooks": {

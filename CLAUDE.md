@@ -50,7 +50,7 @@ The physical model is `apps/api/prisma/schema.prisma`; the API contract is `pack
 - A new or changed query, mutation or the screen that uses it → the `feature-slice` skill.
 - A review the user asks for → the `review-changes` skill.
 - Finish every change with the `handover` skill: checks, docs, demo world, screenshots and the handover message, which always ends with `Deviations from CLAUDE.md:`.
-- Never `git push` and never offer to; commit messages are one line, no body, no trailers.
+- Never `git push` and never offer to; the review workflows (`.github/prompts/`) push only to `claude/*` branches and follow their prompt file instead of `handover`. Commit messages are one line, no body, no trailers.
 
 ## Language
 

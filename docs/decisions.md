@@ -8,6 +8,23 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-115 · Automated reviews with Claude in GitHub Actions
+
+- **Date:** 2026-12-25
+- **Status:** accepted
+- **Decision:**
+  - `Main review` runs daily and reviews the commits on `main` since its last successful run; without new commits the agent does not start. A small, obvious fix becomes a pull request; anything that needs a decision or touches authentication, authorization, moderation, migrations or personal data becomes an issue,
+  - `Dependency review` runs weekly: `yarn npm audit`, Better Auth advisories, and patch and minor updates at least 3 days old, in one pull request; major updates go to one issue. Dependabot stays on for alerts only,
+  - a vulnerability in our own code is reported only as a draft security advisory, because the repository, its issues and its logs are public,
+  - the instructions are in `.github/prompts/`, apart from the workflows; the limits on the agent are SR-REPO-06,
+  - the project settings block pushes and ask before commits (D-110), and those rules outrank the workflow's allow list, so each workflow removes the two rules from its own copy on the runner; local sessions keep them,
+  - the `security-reviewer` subagent checks local changes against `security.md`; it adds the project's own requirements to what the built-in `/security-review` looks for,
+  - agents can no longer edit `.env*` files, `.env.example` included; they report the change to the author instead.
+- **Reason:** one developer has no second reviewer, and changes go straight to `main`. A scheduled review finds problems without blocking work, and one weekly pull request takes less attention than one per package.
+- **Rejected options:** Dependabot version and security updates (too many pull requests); a scheduled cloud task (no Docker for the integration tests); OpenTelemetry with a dashboard (a new service to run); `@claude` in issues (features need mockups and the `handover` steps); `yarn npm audit` in CI (a new advisory would block unrelated pushes); git tags to mark the reviewed commit (the workflow's run history already holds it); a workflow step that opens the pull request for the agent (one per run, and `GITHUB_TOKEN` would not start CI on it).
+
+---
+
 ## D-114 · Images load into a reserved, placeholder-filled space
 
 - **Date:** 2026-12-18
