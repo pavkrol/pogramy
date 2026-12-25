@@ -28,6 +28,10 @@ const describeCall = (name, input) => {
   if (name === "Bash") {
     return `Bash: ${describeCommand(input?.command ?? "")}`;
   }
+  if (name === "Agent" || name === "Task") {
+    const type = input?.subagent_type ?? "";
+    return /^[a-z-]+$/.test(type) ? `Agent: ${type}` : "Agent";
+  }
   const path = input?.file_path ?? input?.path;
   const isOutside = path !== undefined && !resolve(path).startsWith(process.cwd());
   return isOutside ? `${name} (outside the workspace)` : name;
@@ -49,7 +53,7 @@ const fail = (message) => {
   process.exitCode = 1;
 };
 
-const { COMMITS, EXECUTION_FILE, REPORT } = process.env;
+const { COMMITS, EXECUTION_FILE, REPORT, SECURITY_COMMITS } = process.env;
 
 if (!EXECUTION_FILE || !existsSync(EXECUTION_FILE)) {
   fail("The agent left no execution file, so the review did not run.");
@@ -57,14 +61,23 @@ if (!EXECUTION_FILE || !existsSync(EXECUTION_FILE)) {
   const messages = JSON.parse(readFileSync(EXECUTION_FILE, "utf8"));
   const denials = messages.findLast(({ type }) => type === "result")?.permission_denials ?? [];
   const deniedIds = new Set(denials.map((denial) => denial.tool_use_id));
-  const calls = messages
-    .filter(({ type }) => type === "assistant")
-    .flatMap(({ message }) => message.content)
-    .filter(({ type }) => type === "tool_use");
+  const listCalls = (isSubagent) =>
+    messages
+      .filter(
+        ({ type, parent_tool_use_id: parent }) =>
+          type === "assistant" && Boolean(parent) === isSubagent,
+      )
+      .flatMap(({ message }) => message.content)
+      .filter(({ type }) => type === "tool_use");
+  const calls = listCalls(false);
 
   printCounts(
     "Tool calls",
     calls.map(({ name, input }) => describeCall(name, input)),
+  );
+  printCounts(
+    "Subagent tool calls",
+    listCalls(true).map(({ name, input }) => describeCall(name, input)),
   );
   printCounts(
     "Denied by permissions",
@@ -102,6 +115,19 @@ if (!EXECUTION_FILE || !existsSync(EXECUTION_FILE)) {
       if (missing.length > 0) {
         fail(`Commits not reviewed: ${missing.join(", ")}.`);
       }
+
+      const securityPrompts = calls
+        .filter(
+          ({ id, input }) => input?.subagent_type === "security-reviewer" && !deniedIds.has(id),
+        )
+        .map(({ input }) => input.prompt ?? "");
+      const unchecked = (SECURITY_COMMITS ?? "")
+        .split(" ")
+        .filter((sha) => sha !== "" && !securityPrompts.some((prompt) => prompt.includes(sha)));
+      if (unchecked.length > 0) {
+        fail(`Commits without a security review: ${unchecked.join(", ")}.`);
+      }
+      console.log(`Dismissed findings: ${report.dismissed}`);
     } else {
       const missing = DEPENDENCY_STEPS.filter((step) => !report.completed_steps.includes(step));
       if (missing.length > 0) {
