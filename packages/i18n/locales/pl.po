@@ -92,7 +92,7 @@ msgstr "{unreadConversations, plural, one {# nieprzeczytana} few {# nieprzeczyta
 msgid "{waiting, plural, one {# zaproszenie na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.} few {# zaproszenia na ten termin czekają na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.} many {# zaproszeń na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.} other {# zaproszenia na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.}}"
 msgstr "{waiting, plural, one {# zaproszenie na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.} few {# zaproszenia na ten termin czekają na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.} many {# zaproszeń na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.} other {# zaproszenia na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.}}"
 
-#: ../../apps/web/src/modules/auth/components/auth-links.tsx:25
+#: ../../apps/web/src/modules/auth/components/auth-links.tsx:22
 msgid "<0/>albo<1/>"
 msgstr "<0/>albo<1/>"
 
@@ -974,14 +974,6 @@ msgstr "Konto z tym adresem już istnieje. Zaloguj się."
 msgid "Konto zawieszone"
 msgstr "Konto zawieszone"
 
-#: ../../apps/web/src/modules/auth/components/auth-links.tsx:40
-msgid "Kontynuuj z Apple"
-msgstr "Kontynuuj z Apple"
-
-#: ../../apps/web/src/modules/auth/components/auth-links.tsx:37
-msgid "Kontynuuj z Google"
-msgstr "Kontynuuj z Google"
-
 #: ../../apps/web/src/modules/admin/pages/report-page.tsx:55
 msgid "Kopia rozmowy"
 msgstr "Kopia rozmowy"
@@ -1099,7 +1091,7 @@ msgstr "Mam pełen zestaw: bandeja, vibora i smecz, który kończy punkt, także
 msgid "Masz już 3 zaproszenia czekające na odpowiedź tej osoby."
 msgstr "Masz już 3 zaproszenia czekające na odpowiedź tej osoby."
 
-#: ../../apps/web/src/modules/auth/pages/sign-up-page.tsx:57
+#: ../../apps/web/src/modules/auth/pages/sign-up-page.tsx:51
 msgid "Masz już konto? <0>Zaloguj się</0>"
 msgstr "Masz już konto? <0>Zaloguj się</0>"
 
@@ -1290,7 +1282,7 @@ msgstr "Nie masz jeszcze stałych terminów. Dodaj je albo skorzystaj z szybkieg
 msgid "Nie masz jeszcze znajomych."
 msgstr "Nie masz jeszcze znajomych."
 
-#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:36
+#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:33
 msgid "Nie masz konta? <0>Załóż je</0>"
 msgstr "Nie masz konta? <0>Załóż je</0>"
 
@@ -3137,7 +3129,7 @@ msgstr "Wpisz nazwę"
 msgid "Wróć"
 msgstr "Wróć"
 
-#: ../../apps/web/src/modules/auth/components/auth-links.tsx:15
+#: ../../apps/web/src/modules/auth/components/auth-links.tsx:12
 msgid "Wróć do logowania"
 msgstr "Wróć do logowania"
 
@@ -3505,7 +3497,7 @@ msgstr "Zaloguj się"
 msgid "Zaloguj się linkiem"
 msgstr "Zaloguj się linkiem"
 
-#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:30
+#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:29
 msgid "Zaloguj się linkiem z e-maila"
 msgstr "Zaloguj się linkiem z e-maila"
 

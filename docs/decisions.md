@@ -8,6 +8,19 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 
 ---
 
+## D-119 · Google sign-in on the web first, Apple with the mobile app
+
+- **Date:** 2026-12-28
+- **Status:** accepted; changes the order in D-011 and the disabled buttons of D-058
+- **Decision:**
+  - the web app shows no Google or Apple button until it works; sign-up also loses the „albo” ("or") divider, as nothing is left under it,
+  - Google comes to the web once the Google Cloud project exists. Its button returns together with the account linking test (SR-AUTH-04) and Google in the privacy policy (SR-DATA-10),
+  - Apple comes with the mobile app, and so does the Google Play account.
+- **Reason:** a disabled button promises something that does not work. Google sign-in costs nothing, while Apple needs the USD 99 a year developer account also for the web, and the App Store rule that requires it (Guideline 4.8) applies only to the mobile app.
+- **Rejected options:** keeping the disabled buttons; Apple on the web now (a yearly fee, a client secret to renew and token revocation, SR-AUTH-14, for one button).
+
+---
+
 ## D-118 · CodeQL and secret scanning on GitHub
 
 - **Date:** 2026-12-25
@@ -750,7 +763,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-058 · Web auth screens: a sheet over the welcome screen; error screens for a failed session check
 
 - **Date:** 2026-09-27
-- **Status:** accepted; refines the auth screens of D-055
+- **Status:** accepted; refines the auth screens of D-055; the disabled Google and Apple buttons removed by D-119
 - **Decision:**
   - `/` shows the welcome screen when signed out and „Twój tydzień" ("Your week") when signed in,
   - on phones, sign-in, sign-up and the email-link screens open as a near full-height bottom sheet (Base UI Drawer) over the welcome screen; on desktop (≥1024 px) the welcome content is the left column and the form a card on the right,
@@ -1292,7 +1305,7 @@ UI copy is quoted in Polish (the primary UI language) with an English gloss.
 ## D-011 · Sign-in: four methods, Apple in MVP
 
 - **Date:** 2026-09-16
-- **Status:** accepted
+- **Status:** accepted; order changed by D-119 (Google on the web first, Apple with the mobile app)
 - **Decision:** email + password, magic link, Google and Apple, all in MVP.
 - **Reason:** a low barrier to entry on the phone. App Store Guideline 4.8 requires, alongside Google sign-in, an equivalent service that can hide the email (in practice, Apple); our own email sign-in does not satisfy it. An Apple Developer account is needed for publishing anyway.
 - **Rejected options:** Apple after MVP; email + password only.

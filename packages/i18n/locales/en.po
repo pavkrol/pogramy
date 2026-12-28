@@ -92,7 +92,7 @@ msgstr "{unreadConversations, plural, one {# unread} other {# unread}}"
 msgid "{waiting, plural, one {# zaproszenie na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.} few {# zaproszenia na ten termin czekają na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.} many {# zaproszeń na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.} other {# zaproszenia na ten termin czeka na odpowiedź. „Mam komplet” odwoła je jako nieaktualne.}}"
 msgstr "{waiting, plural, one {# invitation for this time slot is waiting for an answer. “Team complete” cancels it as no longer needed.} other {# invitations for this time slot are waiting for an answer. “Team complete” cancels them as no longer needed.}}"
 
-#: ../../apps/web/src/modules/auth/components/auth-links.tsx:25
+#: ../../apps/web/src/modules/auth/components/auth-links.tsx:22
 msgid "<0/>albo<1/>"
 msgstr "<0/>or<1/>"
 
@@ -974,14 +974,6 @@ msgstr "An account with this address already exists. Sign in."
 msgid "Konto zawieszone"
 msgstr "Account suspended"
 
-#: ../../apps/web/src/modules/auth/components/auth-links.tsx:40
-msgid "Kontynuuj z Apple"
-msgstr "Continue with Apple"
-
-#: ../../apps/web/src/modules/auth/components/auth-links.tsx:37
-msgid "Kontynuuj z Google"
-msgstr "Continue with Google"
-
 #: ../../apps/web/src/modules/admin/pages/report-page.tsx:55
 msgid "Kopia rozmowy"
 msgstr "Copy of the conversation"
@@ -1099,7 +1091,7 @@ msgstr "I have the full set: bandeja, víbora and a smash that ends the point, a
 msgid "Masz już 3 zaproszenia czekające na odpowiedź tej osoby."
 msgstr "You already have 3 invitations waiting for this player's answer."
 
-#: ../../apps/web/src/modules/auth/pages/sign-up-page.tsx:57
+#: ../../apps/web/src/modules/auth/pages/sign-up-page.tsx:51
 msgid "Masz już konto? <0>Zaloguj się</0>"
 msgstr "Already have an account? <0>Sign in</0>"
 
@@ -1290,7 +1282,7 @@ msgstr "You have no weekly hours yet. Add them or use the quick start."
 msgid "Nie masz jeszcze znajomych."
 msgstr "You have no friends here yet."
 
-#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:36
+#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:33
 msgid "Nie masz konta? <0>Załóż je</0>"
 msgstr "No account yet? <0>Create one</0>"
 
@@ -3137,7 +3129,7 @@ msgstr "Enter the name"
 msgid "Wróć"
 msgstr "Back"
 
-#: ../../apps/web/src/modules/auth/components/auth-links.tsx:15
+#: ../../apps/web/src/modules/auth/components/auth-links.tsx:12
 msgid "Wróć do logowania"
 msgstr "Back to sign in"
 
@@ -3505,7 +3497,7 @@ msgstr "Sign in"
 msgid "Zaloguj się linkiem"
 msgstr "Sign in with a link"
 
-#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:30
+#: ../../apps/web/src/modules/auth/pages/sign-in-page.tsx:29
 msgid "Zaloguj się linkiem z e-maila"
 msgstr "Sign in with an email link"
 

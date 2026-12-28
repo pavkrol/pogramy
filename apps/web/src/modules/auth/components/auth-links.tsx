@@ -1,10 +1,7 @@
-import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
-
-import { Button } from "@/shared/ui/button";
 
 export const BackToSignIn = () => (
   <Link
@@ -28,16 +25,4 @@ export const OrDivider = () => (
       <span className="h-px flex-1 bg-border" />
     </Trans>
   </div>
-);
-
-// Shown but disabled until the providers are configured.
-export const SocialSignIn = ({ short = false }: { short?: boolean }) => (
-  <>
-    <Button variant="outline" size="lg" disabled>
-      {short ? "Google" : t`Kontynuuj z Google`}
-    </Button>
-    <Button variant="outline" size="lg" disabled>
-      {short ? "Apple" : t`Kontynuuj z Apple`}
-    </Button>
-  </>
 );

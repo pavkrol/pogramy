@@ -86,7 +86,7 @@ Nothing here needs an algorithm — the hardest technical parts are push notific
 - at the end of sign-up the question „Dodać <osoba> do znajomych?" ("Add <person> as a friend?") — "yes" sends a regular friend request, which the inviter must accept,
 - a recipient who already has an account sees the same question when opening the link (D-023).
 
-**Sign-in:** email + password, magic link, Google, Apple (D-011).
+**Sign-in:** email + password, magic link, Google, Apple (D-011); Google comes to the web first, Apple with the mobile app (D-119).
 
 **Forgotten partner reminder** — every 7 days after the last game two players played together, if both have overlapping availability in the next 7 days and have not arranged another game, each gets a push „Dawno nie graliście z <gracz>…" ("You haven't played with <player> for a while…") with an invite action. Works from the first game (D-051).
 

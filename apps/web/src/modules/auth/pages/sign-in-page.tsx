@@ -8,7 +8,7 @@ import { env } from "@/shared/lib/env";
 import { buttonVariants } from "@/shared/ui/button";
 
 import { AuthHeader } from "../components/auth-header";
-import { AuthFooter, OrDivider, SocialSignIn } from "../components/auth-links";
+import { AuthFooter, OrDivider } from "../components/auth-links";
 import { DemoSignInButton } from "../components/demo-sign-in-button";
 import { SignInForm } from "../components/sign-in-form";
 
@@ -24,13 +24,10 @@ export const SignInPage = () => (
           <DemoSignInButton />
         </div>
       )}
-      <div className="flex flex-col gap-2.5">
-        <Link to="/magic-link" className={buttonVariants({ variant: "outline", size: "lg" })}>
-          <Mail className="size-4.5" aria-hidden />
-          <Trans>Zaloguj się linkiem z e-maila</Trans>
-        </Link>
-        <SocialSignIn />
-      </div>
+      <Link to="/magic-link" className={buttonVariants({ variant: "outline", size: "lg" })}>
+        <Mail className="size-4.5" aria-hidden />
+        <Trans>Zaloguj się linkiem z e-maila</Trans>
+      </Link>
     </div>
     <AuthFooter>
       <Trans>

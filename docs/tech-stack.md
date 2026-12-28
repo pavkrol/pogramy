@@ -89,8 +89,8 @@ Session: a cookie set by `api.<domain>` for the parent domain (same-site, also w
 
 - email + password
 - magic link
-- Google
-- Apple (required by App Store Guideline 4.8 alongside Google sign-in)
+- Google (not built yet; the web first, D-119)
+- Apple (required by App Store Guideline 4.8 alongside Google sign-in; with the mobile app, D-119)
 
 Implementation: Better Auth (core + `magicLink` and `expo` plugins), mounted in the API at `/api/auth/*`, outside the GraphQL contract (D-045). Web: `HttpOnly` cookie; mobile: session in `expo-secure-store` through the Expo plugin. Links carrying a token are `https://` universal links / App Links. Hardening requirements: `security.md` (SR-AUTH).
 

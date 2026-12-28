@@ -5,7 +5,7 @@ import { TextLink } from "@/shared/components/text-link";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 
 import { AuthHeader } from "../components/auth-header";
-import { AuthFooter, BackToSignIn, OrDivider, SocialSignIn } from "../components/auth-links";
+import { AuthFooter, BackToSignIn } from "../components/auth-links";
 import { AuthResult } from "../components/auth-result";
 import { SignUpForm } from "../components/sign-up-form";
 import { useSignUp } from "../hooks";
@@ -46,13 +46,7 @@ export const SignUpPage = () => {
   return (
     <div className="flex flex-col gap-7">
       <AuthHeader title={t`Załóż konto`} />
-      <div className="flex flex-col gap-5">
-        <SignUpForm signUp={signUp} />
-        <OrDivider />
-        <div className="grid grid-cols-2 gap-2.5">
-          <SocialSignIn short />
-        </div>
-      </div>
+      <SignUpForm signUp={signUp} />
       <AuthFooter>
         <Trans>
           Masz już konto? <TextLink to="/sign-in">Zaloguj się</TextLink>
