@@ -1,6 +1,6 @@
 # Pogramy — tech stack
 
-Last updated: 2026-12-25. Reasons for the key choices: `decisions.md` (D-008–D-011, D-016, D-033, D-042, D-043, D-045).
+Last updated: 2026-12-28. Reasons for the key choices: `decisions.md` (D-008–D-011, D-016, D-033, D-042, D-043, D-045).
 
 TypeScript across the project: mobile app (Expo), web (Vite SPA), API (Fastify + GraphQL), tied together by a single GraphQL schema and shared packages in a monorepo.
 
@@ -47,7 +47,7 @@ packages/
 | Translations | Lingui (`@lingui/core`, `@lingui/react`, `@lingui/vite-plugin`; `@lingui/cli` and `@lingui/conf` in `packages/i18n`) — Polish text stays in the code as the source and is collected into `.po` catalogs, with Polish plurals and the same tool for React Native and API emails; the Vite plugin compiles catalogs and macros (D-104) |
 | Photo crop   | `react-easy-crop` — drag, pinch and wheel zoom under a round frame for the profile photo (D-108); Base UI has no cropper                                                                                                                                                                                                             |
 | Calendar     | `react-day-picker` — accessible keyboard date grid in the active language, styled in `shared/ui/calendar.tsx`; Base UI has no date picker                                                                                                                                                                                            |
-| Styling      | Tailwind CSS v4; theme generated from `packages/tokens/tokens.json` (design system), dark theme follows the system; Hanken Grotesk self-hosted (`@fontsource`)                                                                                                                                                                       |
+| Styling      | Tailwind CSS v4; theme generated from `packages/tokens/tokens.json` (design system), light theme by default, dark theme switched in the app (D-059); Hanken Grotesk self-hosted (`@fontsource`)                                                                                                                                      |
 | Long lists   | `@tanstack/react-virtual` — renders only the visible messages of a conversation and keeps the position when older ones load above (D-081)                                                                                                                                                                                            |
 | Forms        | React Hook Form + `@hookform/resolvers` (zod), schemas from `packages/validation`                                                                                                                                                                                                                                                    |
 | Hosting      | Cloudflare (static SPA)                                                                                                                                                                                                                                                                                                              |

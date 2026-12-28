@@ -1,6 +1,6 @@
 # Pogramy — product scope
 
-Last updated: 2026-09-25
+Last updated: 2026-12-28
 
 ## Problem
 
@@ -31,7 +31,7 @@ The search scope relies on three complementary mechanisms (D-001):
 2. **Friends and followed players.** You see them among available players regardless of club, when they are available in the window (D-012):
    - **friends** — a mutual relationship, after a friend request is accepted,
    - **followed players** — a one-way relationship, without the other party's consent. You enjoyed playing with someone and want to see their availability, but a friendship would feel like too much of a commitment.
-3. **Pogramy invite links.** You invite your regular partners to the app with a single-use link (D-014).
+3. **Pogramy invite links.** You invite your regular partners to the app with your permanent link, which leads to an ordinary friend request (D-014, D-103).
 
 Besides searching for a slot, you can browse players from your clubs without a time filter — „Do regularnej gry" ("For regular play"), the second way into „Szukam gracza" (D-025, D-070).
 
@@ -79,7 +79,7 @@ Nothing here needs an algorithm — the hardest technical parts are push notific
 
 **Relationships** — friends (friend request and acceptance) and followed players (one tap, without the other party's consent). Both from a player's profile (D-023).
 
-**Pogramy invite links** (D-014):
+**Pogramy invite links** (D-014, D-103):
 
 - one permanent link per player; „Utwórz nowy link” replaces it and the old one stops working (D-103),
 - signing up from a link creates no relationship automatically,
@@ -137,7 +137,6 @@ Terminology note: Playtomic already uses the word _reliability_, but for them it
 | Swipe and regular-partner matching             | With few players it runs out after a few cards; needs a matching order algorithm and duplicates relationships. Comes back when clubs have more users (D-025) |
 | Searching players by name and outside my clubs | "Club players", profiles and links are enough to start (D-023, D-025)                                                                                        |
 | Gender on the profile and a gender filter      | Empty lists with few players, a filter that invites harassment, data without a use. Back when players ask for it (D-066)                                     |
-| Permanent player invite link                   | Would circulate online and in groups (D-014)                                                                                                                 |
 
 ## Technical decisions
 
@@ -154,13 +153,13 @@ Full stack: `tech-stack.md`. The most important:
 ## To clarify
 
 - [ ] Game invitation: whether the inviter must confirm after the invitee accepts (D-016).
-- [ ] Handling a wrongful "didn't show up" — to be revisited (D-032).
+- [x] Handling a wrongful "didn't show up": a dispute in the app within 7 days, decided by the admin (D-032, D-092).
 - [x] Pogramy invite link: one permanent link per player, replaced with „Utwórz nowy link”; only „Dodaj do znajomych” at the end of sign-up (D-103). Passing the token after the app is installed comes with the mobile app.
 - [x] Follows: a followed player sees who follows them; a block is the only way to stop it (D-101).
 - [x] How friends differ from followed players: a friendship replaces following, friend requests are notified in the app (D-101).
-- [ ] Order of the available players list — decide later.
-- [ ] "Club players": order (no algorithm) and filters (D-025).
+- [x] Order of the available players list: friends, followed players, the rest, each by name (D-071).
+- [x] "Club players": players with recurring windows first, then the same order; filters as in the slot search, without a time (D-073).
 - [x] Admin panel: scope and form — `/admin` in `apps/web`, desktop only, role on the account (D-087).
-- [ ] Account deletion: what happens to message content in conversations; grace period (D-019).
-- [ ] Player reports: categories; whether a suspended player sees the reason (D-020).
-- [ ] When the single rating reminder is sent (D-033).
+- [x] Account deletion: the player's messages are deleted at once (D-048); no grace period (D-093).
+- [x] Player reports: four reasons; a suspended player sees the reason (D-086).
+- [ ] When the single rating reminder is sent (D-033); it is a push only, so it comes with the mobile app (D-091).

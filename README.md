@@ -8,9 +8,9 @@ The name is Polish for "let's play". The interface is Polish-first, with a full 
 
 ## What works today
 
-- **Availability:** weekly hours and date-specific hours, shared across the clubs a player plays at; availability can be paused until a date.
+- **Availability:** weekly hours and date-specific hours, shared across the clubs a player plays at.
 - **Finding a player:** players free for a chosen slot at your clubs, plus free friends and followed players from any club; filters by level, side and relationship. Or browse your clubs' players without a time filter, to find a regular partner.
-- **Game invitations:** send, accept, decline, cancel with a message, reschedule. „Mam komplet” („Team complete”) cancels the other pending invitations for the same slot. Unanswered invitations expire when the slot starts.
+- **Game invitations:** send, accept, decline, cancel with a message. „Mam komplet” („Team complete”) cancels the other pending invitations for the same slot. Unanswered invitations expire when the slot starts.
 - **After the game:** both players rate each other's level against what was declared, and the inviter confirms attendance. The ratings build a profile others can trust. A no-show can be disputed.
 - **Start:** a timeline of the coming weeks, with arranged games, invitations waiting for an answer, and free time showing how many players are free then too.
 - **Profiles and relationships:** level, side, playing since, activities, a short description; friends (with requests), followed players and followers; a personal invite link that ends in a friend request.
