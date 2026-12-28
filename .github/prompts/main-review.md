@@ -7,7 +7,7 @@ You run in GitHub Actions, without a person to ask. Review the commits listed un
 - Read `CLAUDE.md` and the `CLAUDE.md` of every workspace the commits touch.
 - Read the full diff of every commit, one commit per call: `git show <sha>`, with the SHA from the list. The workflow checks this; `--stat` and several commits in one call do not count.
 - When the output is cut, read the rest by path: `git show <sha> -- <path>`. Generated files, `yarn.lock` and images can be skipped.
-- For each commit that changes code, open the changed files and the code that calls them before you decide there is no problem.
+- For each commit that changes code, open the changed files and the code that calls them before you decide there is no problem. The workflow checks this: use the Read tool on at least five changed code files per commit, or on all of them when there are fewer. Tests, generated files, new files and files the subagent opened do not count.
 - Compare the changes with the whole codebase, not only with the changed lines (read the files and their callers).
 - The reference points are `docs/security.md` (`SR-…`), `docs/use-cases.md` and `docs/decisions.md`.
 

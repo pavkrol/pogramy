@@ -65,7 +65,7 @@ jobs:
             The prepared list is in `${{ runner.temp }}/updates.json`.
           claude_args: >-
             --model sonnet
-            --max-turns 25
+            --max-turns 35
             --max-budget-usd 1
             --permission-mode default
             --json-schema '{"type":"object","properties":{"completed_steps":{"type":"array","items":{"enum":["audit","better-auth","updates"]}},"blocked_by":{"type":"array","items":{"enum":["permissions","access","failing-checks","limits","other"]}}},"required":["completed_steps","blocked_by"],"additionalProperties":false}'

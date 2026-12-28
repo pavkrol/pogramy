@@ -1,4 +1,5 @@
 // Fails an agent review that did not finish (D-115). Logs are public, so it prints tool and program names only.
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -9,6 +10,9 @@ const PROGRAMS = new Set(
 );
 const WITH_SUBCOMMAND = new Set(["gh", "git", "yarn"]);
 const SUMMARY_ONLY = /\s(--(stat|shortstat|numstat|name-only|name-status|no-patch|summary)|-s)\b/;
+const CODE_FILE = /\.(tsx?|js|graphql|prisma|sql|sh|yml)$/;
+const SKIPPED_FILE = /\.test\.tsx?$|\/generated\/|\.gen\.ts$/;
+const MAX_REQUIRED_FILES = 5;
 const DEPENDENCY_STEPS = ["audit", "better-auth", "updates"];
 
 const describeCommand = (command) => {
@@ -47,6 +51,15 @@ const printCounts = (title, calls) => {
     console.log(`  ${count} × ${call}`);
   }
 };
+
+const listGitFiles = (...args) =>
+  execFileSync("git", args, { encoding: "utf8" }).split("\n").filter(Boolean);
+
+// A new file is left out: its diff already shows all of it.
+const listChangedCode = (sha) =>
+  listGitFiles("show", "--format=", "--name-only", "--diff-filter=MR", sha).filter(
+    (file) => CODE_FILE.test(file) && !SKIPPED_FILE.test(file),
+  );
 
 const fail = (message) => {
   console.log(`::error::${message}`);
@@ -114,6 +127,24 @@ if (!EXECUTION_FILE || !existsSync(EXECUTION_FILE)) {
       );
       if (missing.length > 0) {
         fail(`Commits not reviewed: ${missing.join(", ")}.`);
+      }
+
+      const existingFiles = new Set(
+        listGitFiles("ls-tree", "-r", "--name-only", process.env.GITHUB_SHA ?? "HEAD"),
+      );
+      const readPaths = new Set(
+        calls
+          .filter(({ id, name }) => name === "Read" && !deniedIds.has(id))
+          .map(({ input }) => resolve(input.file_path)),
+      );
+      const unopened = listed.filter((sha) => {
+        const files = listChangedCode(sha).filter((file) => existingFiles.has(file));
+        const openedCount = files.filter((file) => readPaths.has(resolve(file))).length;
+        console.log(`Changed code files opened in ${sha}: ${openedCount} of ${files.length}`);
+        return openedCount < Math.min(files.length, MAX_REQUIRED_FILES);
+      });
+      if (unopened.length > 0) {
+        fail(`Commits with too few changed files opened: ${unopened.join(", ")}.`);
       }
 
       const securityPrompts = calls
